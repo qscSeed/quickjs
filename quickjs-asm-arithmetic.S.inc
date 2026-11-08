@@ -347,7 +347,7 @@ Larith_lnot:
     NEXT
 Larith_slow_lnot:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-16]
     CALL_C js_asm_truthy
     eor w11, w0, #1
@@ -494,7 +494,7 @@ Larith_cmp_result_strict_eq:
 Larith_slow_strict_eq:
     REFERENCE_EQUAL 0, 1
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
     CALL_C js_asm_strict_compare
@@ -522,7 +522,7 @@ Larith_cmp_result_strict_neq:
 Larith_slow_strict_neq:
     REFERENCE_EQUAL 1, 1
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
     CALL_C js_asm_strict_compare
@@ -552,7 +552,7 @@ Larith_typeof_is_undefined:
     cmn x9, #1
     b.ne Larith_primitive_typeof_is_undefined
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-16]
     CALL_C js_asm_typeof_object
     cmp w0, #JS_ATOM_undefined
@@ -568,7 +568,7 @@ Larith_typeof_is_function:
     cmn x9, #1
     b.ne Larith_primitive_typeof_is_function
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-16]
     CALL_C js_asm_typeof_object
     cmp w0, #JS_ATOM_function
@@ -628,7 +628,7 @@ Larith_typeof_string_atom:
     b Larith_typeof_replace
 Larith_typeof_object_class:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     ldp x1, x2, [x21, #-16]
     CALL_C js_asm_typeof_object
     mov w3, w0
@@ -637,13 +637,11 @@ Larith_typeof_replace:
     ldp x1, x2, [x21, #-16]
     tbz x2, #63, Larith_typeof_make_string
     str x3, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     RELEASE_VALUE
     ldr x3, [sp], #16
-    .cfi_adjust_cfa_offset -16
 Larith_typeof_make_string:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     mov w1, w3
     CALL_C js_asm_typeof_string
     stp x0, x1, [x21, #-16]
@@ -661,7 +659,6 @@ Larith_typeof_make_string:
 .macro ARITH_LOCAL_ENTER
     /* Two temporary JSValues and a stable local-slot address. */
     sub sp, sp, #48
-    .cfi_adjust_cfa_offset 48
     str x15, [sp, #32]
     ldp x1, x2, [x15]
     stp x1, x2, [sp]
@@ -689,12 +686,10 @@ Llocal_commit_done\@:
 Larith_local_done_\name:
     .cfi_remember_state
     add sp, sp, #48
-    .cfi_adjust_cfa_offset -48
     NEXT
 Larith_local_error_\name:
     .cfi_restore_state
     add sp, sp, #48
-    .cfi_adjust_cfa_offset -48
     mov x0, x19
     CALL_C js_asm_raise_exception
     ldr x21, [x19, #JS_ASM_SP]

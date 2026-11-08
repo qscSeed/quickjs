@@ -301,14 +301,14 @@ Lbranch_truth_end_if_true:
     POLL_NEXT
 Lbranch_truth_slow_if_true:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     mov x1, x10
     mov x2, x11
     CALL_C js_asm_truthy
-    str w0, [sp, #112]
+    str w0, [x19, #(JS_ASM_SCRATCH + 16)]
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
-    ldr w10, [sp, #112]
+    ldr w10, [x19, #(JS_ASM_SCRATCH + 16)]
     b Lbranch_truth_ready_if_true
 
 
@@ -328,14 +328,14 @@ Lbranch_truth_end_if_false:
     POLL_NEXT
 Lbranch_truth_slow_if_false:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     mov x1, x10
     mov x2, x11
     CALL_C js_asm_truthy
-    str w0, [sp, #112]
+    str w0, [x19, #(JS_ASM_SCRATCH + 16)]
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
-    ldr w10, [sp, #112]
+    ldr w10, [x19, #(JS_ASM_SCRATCH + 16)]
     b Lbranch_truth_ready_if_false
 
 
@@ -355,14 +355,14 @@ Lbranch_truth_end_if_true8:
     POLL_NEXT
 Lbranch_truth_slow_if_true8:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     mov x1, x10
     mov x2, x11
     CALL_C js_asm_truthy
-    str w0, [sp, #112]
+    str w0, [x19, #(JS_ASM_SCRATCH + 16)]
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
-    ldr w10, [sp, #112]
+    ldr w10, [x19, #(JS_ASM_SCRATCH + 16)]
     b Lbranch_truth_ready_if_true8
 
 
@@ -382,26 +382,23 @@ Lbranch_truth_end_if_false8:
     POLL_NEXT
 Lbranch_truth_slow_if_false8:
     stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x0, [x19, #JS_ASM_CTX]
+    mov x0, x28
     mov x1, x10
     mov x2, x11
     CALL_C js_asm_truthy
-    str w0, [sp, #112]
+    str w0, [x19, #(JS_ASM_SCRATCH + 16)]
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
-    ldr w10, [sp, #112]
+    ldr w10, [x19, #(JS_ASM_SCRATCH + 16)]
     b Lbranch_truth_ready_if_false8
 
 
 Lbase_catch:
     ldrsw x9, [x20]
     add x0, x20, x9
-#ifdef JS_ASM_TOS_CACHE
-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    ldr x12, [x19, #JS_ASM_STATE_B]
+    ldr x12, [x12, #JS_ASM_B_CODE]
     sub x0, x0, x12
-#else
-    sub x0, x0, x24
-#endif
     mov w0, w0
     mov x1, #5
     add x20, x20, #4
@@ -410,12 +407,9 @@ Lbase_catch:
 Lbase_gosub:
     ldrsw x9, [x20]
     add x0, x20, #4
-#ifdef JS_ASM_TOS_CACHE
-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    ldr x12, [x19, #JS_ASM_STATE_B]
+    ldr x12, [x12, #JS_ASM_B_CODE]
     sub x0, x0, x12
-#else
-    sub x0, x0, x24
-#endif
     mov w0, w0
     mov x1, #0
     add x20, x20, x9
@@ -425,16 +419,14 @@ Lbase_ret:
     ldp x9, x10, [x21, #-16]
     cbnz x10, Lbad_ret
     mov w9, w9
-    ldr x10, [x19, #JS_ASM_BYTE_CODE_LEN]
+    ldr x10, [x19, #JS_ASM_STATE_B]
+    ldr w10, [x10, #JS_ASM_B_CODE_LEN]
     cmp x9, x10
     b.hs Lbad_ret
     sub x21, x21, #16
-#ifdef JS_ASM_TOS_CACHE
-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    ldr x12, [x19, #JS_ASM_STATE_B]
+    ldr x12, [x12, #JS_ASM_B_CODE]
     add x20, x12, x9
-#else
-    add x20, x24, x9
-#endif
     NEXT
 
 Lbase_return:

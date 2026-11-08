@@ -17,19 +17,11 @@ _Static_assert(offsetof(JSValue, tag) == 8, "assembly JSValue tag offset");
     _Static_assert(offsetof(JSAsmState, field) == JS_ASM_ ## name, "assembly state " #field)
 CHECK_OFFSET(pc, PC);
 CHECK_OFFSET(sp, SP);
-CHECK_OFFSET(ctx, CTX);
-CHECK_OFFSET(byte_code, BYTE_CODE);
-CHECK_OFFSET(var_buf, VAR_BUF);
-CHECK_OFFSET(arg_buf, ARG_BUF);
-CHECK_OFFSET(cpool, CPOOL);
-CHECK_OFFSET(byte_code_len, BYTE_CODE_LEN);
 CHECK_OFFSET(jump_offset, JUMP_OFFSET);
 CHECK_OFFSET(result, RESULT);
-CHECK_OFFSET(interrupt_counter, INTERRUPT);
 CHECK_OFFSET(cursor_delta, CURSOR_DELTA);
 CHECK_OFFSET(new_target, NEW_TARGET);
 CHECK_OFFSET(this_obj, THIS_OBJECT);
-CHECK_OFFSET(func_obj, FUNC_OBJECT);
 CHECK_OFFSET(argc, ARGC);
 CHECK_OFFSET(argv, ARGV);
 #undef CHECK_OFFSET
@@ -73,8 +65,8 @@ static void __attribute__((destructor)) js_asm_trace_dump(void)
 /* Never assigns s->pc: assembly alone commits branch and resume targets. */
 static int js_asm_exception(JSAsmState *s, const uint8_t *cursor)
 {
-    JSContext *ctx = s->ctx;
-    JSRuntime *rt = s->rt;
+    JSContext *ctx = s->b->realm;
+    JSRuntime *rt = s->b->realm->rt;
     JSValue *sp = s->sp;
     if (is_backtrace_needed(ctx, rt->current_exception)) {
         s->sf->cur_pc = cursor;
@@ -109,7 +101,7 @@ static int js_asm_exception(JSAsmState *s, const uint8_t *cursor)
 /* Called only when assembly's decrement reaches the interrupt threshold. */
 int js_asm_poll(JSAsmState *s)
 {
-    if (__js_poll_interrupts(s->ctx))
+    if (__js_poll_interrupts(s->b->realm))
         return js_asm_exception(s, s->pc);
     return JS_ASM_NEXT;
 }
@@ -118,13 +110,13 @@ int js_asm_poll(JSAsmState *s)
 #ifdef CONFIG_ASM_INTERPRETER_TEST
 int js_asm_to_bool(JSAsmState *s)
 {
-    return JS_ToBoolFree(s->ctx, *--s->sp);
+    return JS_ToBoolFree(s->b->realm, *--s->sp);
 }
 #endif
 
 int js_asm_bad_ret(JSAsmState *s)
 {
-    JS_ThrowInternalError(s->ctx, "invalid ret value");
+    JS_ThrowInternalError(s->b->realm, "invalid ret value");
     return js_asm_exception(s, s->pc);
 }
 
@@ -136,7 +128,7 @@ int js_asm_raise_exception(JSAsmState *s)
    again here. The original destructor retains its GC/finalizer handling. */
 void js_asm_destroy_value(JSAsmState *s, JSValue value)
 {
-    __JS_FreeValue(s->ctx, value);
+    __JS_FreeValue(s->b->realm, value);
 }
 #include "quickjs-asm-arithmetic-runtime.inc"
 #include "quickjs-asm-properties-runtime.inc"
@@ -150,15 +142,15 @@ void js_asm_destroy_value(JSAsmState *s, JSValue value)
    pc is only a local operand/diagnostic cursor, never the VM's live PC. */
 int js_asm_step(JSAsmState *s, unsigned opcode)
 {
-    JSContext *ctx = s->ctx, *caller_ctx = s->caller_ctx;
-    JSRuntime *rt = s->rt;
+    JSContext *ctx = s->b->realm, *caller_ctx = s->caller_ctx;
+    JSRuntime *rt = s->b->realm->rt;
     JSValue *stack_buf = s->stack_buf;
-    JSValueConst func_obj = s->func_obj;
+    JSValueConst func_obj = s->sf->cur_func;
     JSFunctionBytecode *b = s->b;
     JSObject *p = JS_VALUE_GET_OBJ(s->sf->cur_func);
     JSStackFrame *sf = s->sf;
     const uint8_t *pc = s->pc;
-    JSValue *sp = s->sp, *var_buf = s->var_buf, *arg_buf = s->arg_buf;
+    JSValue *sp = s->sp, *var_buf = s->sf->var_buf, *arg_buf = s->sf->arg_buf;
     JSValue ret_val, *call_argv;
     JSVarRef **var_refs = s->var_refs;
     JSValueConst this_obj = s->this_obj, new_target = s->new_target;

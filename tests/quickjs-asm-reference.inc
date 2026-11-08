@@ -13,7 +13,7 @@ int js_asm_run(JSAsmState *s, int action)
     int res, take;
     for (;;) {
         if (action == JS_ASM_REBASE) {
-            s->pc = s->byte_code + s->jump_offset;
+            s->pc = s->b->byte_code_buf + s->jump_offset;
         } else if (action == JS_ASM_DONE || action == JS_ASM_GENERATOR) {
             s->pc += s->cursor_delta;
             return action;
@@ -43,24 +43,24 @@ int js_asm_run(JSAsmState *s, int action)
             else
                 s->pc += take ? (int32_t)get_u32(operand) : 4;
         poll:
-            if (--*s->interrupt_counter <= 0)
+            if (--s->b->realm->interrupt_counter <= 0)
                 action = js_asm_poll(s);
             break;
         case OP_catch:
-            *s->sp++ = JS_NewCatchOffset(s->ctx,
-                operand + (int32_t)get_u32(operand) - s->byte_code);
+            *s->sp++ = JS_NewCatchOffset(s->b->realm,
+                operand + (int32_t)get_u32(operand) - s->b->byte_code_buf);
             s->pc += 4;
             break;
         case OP_gosub:
-            *s->sp++ = JS_NewInt32(s->ctx, operand + 4 - s->byte_code);
+            *s->sp++ = JS_NewInt32(s->b->realm, operand + 4 - s->b->byte_code_buf);
             s->pc += (int32_t)get_u32(operand);
             break;
         case OP_ret:
             if (JS_VALUE_GET_TAG(s->sp[-1]) != JS_TAG_INT ||
-                (uint32_t)JS_VALUE_GET_INT(s->sp[-1]) >= s->byte_code_len) {
+                (uint32_t)JS_VALUE_GET_INT(s->sp[-1]) >= s->b->byte_code_len) {
                 action = js_asm_bad_ret(s);
             } else {
-                s->pc = s->byte_code + (uint32_t)JS_VALUE_GET_INT(*--s->sp);
+                s->pc = s->b->byte_code_buf + (uint32_t)JS_VALUE_GET_INT(*--s->sp);
             }
             break;
         default:

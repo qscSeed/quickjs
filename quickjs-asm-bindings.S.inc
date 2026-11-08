@@ -341,11 +341,9 @@ Lbind_close_loc:
     ldr x1, [x0]
     cbz x1, Lbind_close_loc_done
     str x0, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     BIND_SYNC
     CALL_C js_asm_binding_close
     ldr x10, [sp], #16
-    .cfi_adjust_cfa_offset -16
     str xzr, [x10]
 Lbind_close_loc_done:
     NEXT
@@ -364,7 +362,6 @@ Lbind_make_loc_ref:
     CALL_C js_asm_binding_capture
     cbz x0, Lexception
     str x0, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     ldr x1, [x21, #-16]
     ldur w2, [x20, #-6]
     BIND_SYNC
@@ -380,7 +377,6 @@ Lbind_make_loc_ref_attach:
     str x9, [x0]
 Lbind_make_loc_ref_cleanup:
     add sp, sp, #16
-    .cfi_adjust_cfa_offset -16
     cbz x0, Lexception
     ldur w1, [x20, #-6]
     BIND_SYNC
@@ -402,7 +398,6 @@ Lbind_make_arg_ref:
     CALL_C js_asm_binding_capture
     cbz x0, Lexception
     str x0, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     ldr x1, [x21, #-16]
     ldur w2, [x20, #-6]
     BIND_SYNC
@@ -418,7 +413,6 @@ Lbind_make_arg_ref_attach:
     str x9, [x0]
 Lbind_make_arg_ref_cleanup:
     add sp, sp, #16
-    .cfi_adjust_cfa_offset -16
     cbz x0, Lexception
     ldur w1, [x20, #-6]
     BIND_SYNC
@@ -441,7 +435,6 @@ Lbind_make_var_ref_ref:
     add w9, w9, #1
     stur w9, [x0, #-4]
     str x0, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     ldr x1, [x21, #-16]
     ldur w2, [x20, #-6]
     BIND_SYNC
@@ -457,7 +450,6 @@ Lbind_make_var_ref_ref_attach:
     str x9, [x0]
 Lbind_make_var_ref_ref_cleanup:
     add sp, sp, #16
-    .cfi_adjust_cfa_offset -16
     cbz x0, Lexception
     ldur w1, [x20, #-6]
     BIND_SYNC

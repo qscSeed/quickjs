@@ -14,6 +14,38 @@ ASM_OFFSET(JSShape, hash_table, JS_ASM_SHAPE_HASH_TABLE);
 ASM_OFFSET(JSShapeProperty, atom, 4);
 ASM_OFFSET(JSAsmState, var_refs, JS_ASM_STATE_VAR_REFS);
 ASM_OFFSET(JSVarRef, pvalue, JS_ASM_VAR_REF_PVALUE);
+ASM_OFFSET(JSAsmState, b, JS_ASM_STATE_B);
+ASM_OFFSET(JSAsmState, sf, JS_ASM_STATE_SF);
+ASM_OFFSET(JSAsmState, stack_buf, JS_ASM_STATE_STACK_BUF);
+ASM_OFFSET(JSAsmState, parent, JS_ASM_PARENT);
+ASM_OFFSET(JSAsmState, scratch, JS_ASM_SCRATCH);
+ASM_OFFSET(JSFunctionBytecode, js_mode, JS_ASM_B_MODE);
+ASM_OFFSET(JSFunctionBytecode, byte_code_buf, JS_ASM_B_CODE);
+ASM_OFFSET(JSFunctionBytecode, byte_code_len, JS_ASM_B_CODE_LEN);
+ASM_OFFSET(JSFunctionBytecode, arg_count, JS_ASM_B_ARG_COUNT);
+ASM_OFFSET(JSFunctionBytecode, var_count, JS_ASM_B_VAR_COUNT);
+ASM_OFFSET(JSFunctionBytecode, stack_size, JS_ASM_B_STACK_SIZE);
+ASM_OFFSET(JSFunctionBytecode, var_ref_count, JS_ASM_B_REF_COUNT);
+ASM_OFFSET(JSFunctionBytecode, realm, JS_ASM_B_REALM);
+ASM_OFFSET(JSFunctionBytecode, cpool, JS_ASM_B_CPOOL);
+ASM_OFFSET(JSObject, u.func.function_bytecode, JS_ASM_OBJECT_B);
+ASM_OFFSET(JSObject, u.func.var_refs, JS_ASM_OBJECT_VAR_REFS);
+ASM_OFFSET(JSRuntime, stack_limit, JS_ASM_RT_STACK_LIMIT);
+ASM_OFFSET(JSRuntime, current_stack_frame, JS_ASM_RT_CURRENT_FRAME);
+ASM_OFFSET(JSContext, rt, JS_ASM_CTX_RT);
+ASM_OFFSET(JSContext, interrupt_counter, JS_ASM_CTX_INTERRUPT);
+_Static_assert(sizeof(JSAsmState) == 176 && sizeof(JSStackFrame) == 72,
+               "assembly child frame sizes");
+_Static_assert(JS_CLASS_BYTECODE_FUNCTION == JS_ASM_CLASS_BYTECODE && JS_FUNC_NORMAL == 0,
+               "assembly callable classes");
+ASM_OFFSET(JSStackFrame, cur_func, 8);
+ASM_OFFSET(JSStackFrame, arg_buf, 24);
+ASM_OFFSET(JSStackFrame, var_buf, 32);
+ASM_OFFSET(JSStackFrame, var_refs, 40);
+ASM_OFFSET(JSStackFrame, cur_pc, 48);
+ASM_OFFSET(JSStackFrame, arg_count, 56);
+ASM_OFFSET(JSStackFrame, js_mode, 60);
+ASM_OFFSET(JSStackFrame, cur_sp, 64);
 #undef ASM_OFFSET
 _Static_assert(sizeof(JSShape) == JS_ASM_SHAPE_SIZE, "assembly shape size");
 _Static_assert(sizeof(JSShapeProperty) == 8 && sizeof(JSProperty) == 16,
@@ -31,6 +63,9 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     JSObject object = {0};
     JSShapeProperty property = {0};
     uint32_t bits;
+    JSFunctionBytecode bytecode = {0};
+    bytecode.func_kind = 3;
+    if (((uint8_t *)&bytecode)[JS_ASM_B_FLAGS] != 0x30) abort();
     object.is_std_array_prototype = 1;
     if (((uint8_t *)&object)[JS_ASM_OBJECT_FLAGS] != 1) abort();
     object.is_std_array_prototype = 0;

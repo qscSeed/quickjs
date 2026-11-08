@@ -1,0 +1,49 @@
+{
+  "symbols": {
+    "asm": {
+      "_JS_CallInternal": "000000010001f520",
+      "_js_asm_run": "00000001000c1950",
+      "_qjs_asm_handler_if_false8": "00000001000c2390",
+      "_qjs_asm_handler_get_field": "00000001000c5aec",
+      "_qjs_asm_handler_call_method": "00000001000c73dc"
+    },
+    "slow": {
+      "_JS_CallInternal": "000000010001f520",
+      "_js_asm_run": "00000001000c1950",
+      "_qjs_asm_handler_if_false8": "00000001000c2390",
+      "_qjs_asm_handler_get_field": "00000001000c5aec",
+      "_qjs_asm_handler_call_method": "00000001000c73dc"
+    },
+    "br": {
+      "_JS_CallInternal": "000000010001f520",
+      "_js_asm_run": "00000001000c1950",
+      "_qjs_asm_handler_if_false8": "00000001000c2390",
+      "_qjs_asm_handler_get_field": "00000001000c5aec",
+      "_qjs_asm_handler_call_method": "00000001000c73dc"
+    }
+  },
+  "text_words": 6676,
+  "changed_words": {
+    "slow": [
+      44
+    ],
+    "br": [
+      212
+    ]
+  },
+  "definitions": {
+    "asm": "private ABI BL/RET, no C ordinary call",
+    "br": "same BL entry; one RET x17 changed to BR x17",
+    "slow": "same ABI/layout; ordinary callees use C entry"
+  },
+  "binary_sha256": {
+    "focus-br": "b7a3ef29eca265c729c227aa7a4cf8ad5b8c4711cb290971808343522200181b",
+    "methodedge-asm": "22c980f92c69ee820319a4bfc8824ff9585319f10449ea0df77bd2fe024efad3",
+    "octane-asm": "a78c805a6fd47cf4627cc4acf4325b3a606ad9f3e3f7b24dbd62bb93d211f6fa",
+    "focus-c": "e4e6a3a3328ae78a121d33d8e7c0c3632a2c5629c1f597baa390b6741993eb05",
+    "focus-before": "f03c635b688e6596ea7cae2358e103f4639a1b5c5b7e6c3df57fc3857f5b4aa6",
+    "focus-asm": "9c9f4b1cb2cb00023d7a4e57478e3a0600f0094b253454ffe7af4f826b3d2972",
+    "focus-slow": "c332ae19cda68283507c98e53a2988e8c1a70d6f9d14960be69262d1513ceb12",
+    "libquickjs-ras.a": "01c3bd1caf4e5bc618bda0233f1ff49b2b1c7f37a2ecfe656487d34890c3578c"
+  }
+}

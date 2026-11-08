@@ -26,6 +26,9 @@ earlier ASM; +1.9% over C, insufficient to establish a stable C-relative win).
 Richards/Typescript retain -6.3%/-5.1% C-relative gaps. The single-value stack
 cache remains a separate opt-in experiment; its old measurements predate
 these changes.
+The subsequent [JS call ABI](JS_CALL_ABI.md) keeps ordinary bytecode-function
+call/return in one assembly invocation and removes duplicated frame state.
+Its measurements are separate from the historical scores above.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 
@@ -51,7 +54,7 @@ AArch64 backend. The C opcode oracle is compiled only for
 
 The handlers contain operand decoding, value-stack movement, fast paths,
 branching and ownership transitions. Complex JavaScript services still use C,
-including coercion, property lookup, allocation, calls, class/iterator helpers
+including coercion, exceptional property lookup, allocation, special calls, class/iterator helpers
 and exception unwinding. **This is not a claim that all JavaScript semantics
 are implemented in assembly.** In particular, pre-existing arithmetic and
 class/iterator runtime routines may consume or rewrite operand cells. See
@@ -61,7 +64,8 @@ class/iterator runtime routines may consume or rewrite operand cells. See
 
 `js_asm_run` owns the live PC in x20 and value SP in x21. Assembly decodes
 immediates, advances PC, selects normal branches, computes catch/resume targets,
-and exits on return/suspension. Each normal handler expands its own `NEXT`
+and resumes the parent frame on an internal JS return. Only a root return or
+suspension exits to C. Each normal handler expands its own `NEXT`
 fetch/indirect `BR` site; shared cold exception/exit paths do not dispatch normal
 opcodes. The dispatch table has 256 absolute handler pointers in `.data.rel.ro`
 (ELF) or `__DATA_CONST,__const` (Mach-O), relocated by the loader.
@@ -90,17 +94,19 @@ ABI, not a stable embedder API.
 | x21 | JSValue SP, one past the top |
 | x22 | Absolute handler-pointer table |
 | w23 | Current opcode |
-| x24 | Current function bytecode base; cache table with TOS experiment |
+| x24 | Runtime, unchanged across internal calls; cache table with TOS experiment |
 | x25 / x26 / x27 | Locals / arguments / constants |
-| x28 | Current realm interrupt-counter address |
+| x28 | Current JSContext; interrupt counter accessed at a checked fixed offset |
 | x0-x17 | Scratch and AAPCS64 C arguments/results |
 | x18 | Untouched, platform-reserved |
 | x29 / x30 | Machine frame / link registers |
 
-The entry frame is 128 bytes and saves x19-x30. Two 16-byte scratch slots start
-at offsets 96 and 112. The machine stack remains 16-byte aligned. Temporary
-call frames have CFI; the property/iterator portions anchor CFA to x29
-when they use dynamic scratch space. C calls preserve x19-x28 by AAPCS64.
+The C entry frame is 128 bytes and saves x19-x30 once. Internal JS calls do
+not repeat that C prologue: a 272-byte header contains the state, two scratch
+cells, runtime frame and return metadata. Scratch cells are relative to x19,
+independent of native SP. The machine stack remains 16-byte aligned and CFA
+stays anchored to the root x29 throughout internal calls. C semantic helpers
+preserve x19-x28 by AAPCS64. See [JS_CALL_ABI.md](JS_CALL_ABI.md).
 
 JSValue payload is at +0, tag at +8. This fork's refcount is at **payload - 4**,
 not the classic QuickJS object header. Layouts/tags/flags used by assembly have

@@ -1,4 +1,4 @@
-/* QuickJS assembly interpreter internal ABI, version 1. MIT license. */
+/* QuickJS assembly interpreter internal ABI, version 2. MIT license. */
 #ifndef QUICKJS_ASM_H
 #define QUICKJS_ASM_H
 #include "quickjs-asm-layout.h"
@@ -10,23 +10,17 @@
 #define JS_ASM_TAG_STRING_ROPE (-6)
 
 /* Keep the fixed prefix synchronized with the static assertions in the bridge. */
-#define JS_ASM_PC               0
-#define JS_ASM_SP               8
-#define JS_ASM_CTX             16
-#define JS_ASM_BYTE_CODE       24
-#define JS_ASM_VAR_BUF         32
-#define JS_ASM_ARG_BUF         40
-#define JS_ASM_CPOOL           48
-#define JS_ASM_BYTE_CODE_LEN   56
-#define JS_ASM_JUMP_OFFSET     64
-#define JS_ASM_RESULT          72
-#define JS_ASM_INTERRUPT       88
-#define JS_ASM_CURSOR_DELTA    96
-#define JS_ASM_FUNC_OBJECT    144
-#define JS_ASM_THIS_OBJECT    160
-#define JS_ASM_NEW_TARGET     176
-#define JS_ASM_ARGC           192
-#define JS_ASM_ARGV           200
+#define JS_ASM_PC              0
+#define JS_ASM_SP              8
+#define JS_ASM_JUMP_OFFSET     16
+#define JS_ASM_RESULT          24
+#define JS_ASM_CURSOR_DELTA    40
+#define JS_ASM_THIS_OBJECT     80
+#define JS_ASM_NEW_TARGET      96
+#define JS_ASM_ARGC            112
+#define JS_ASM_ARGV            120
+#define JS_ASM_PARENT          136
+#define JS_ASM_SCRATCH         144
 
 #define JS_ASM_NEXT       0
 #define JS_ASM_DONE       1
@@ -39,27 +33,22 @@
 typedef struct JSAsmState {
     const uint8_t *pc;
     JSValue *sp;
-    JSContext *ctx;
-    const uint8_t *byte_code;
-    JSValue *var_buf;
-    JSValue *arg_buf;
-    JSValue *cpool;
-    uint64_t byte_code_len;
     int64_t jump_offset;
     JSValue result;
-    int *interrupt_counter;
     int64_t cursor_delta;
     JSContext *caller_ctx;
-    JSRuntime *rt;
     JSFunctionBytecode *b;
     JSStackFrame *sf;
     JSVarRef **var_refs;
-    JSValue func_obj;
     JSValue this_obj;
     JSValue new_target;
     int argc;
     JSValue *argv;
     JSValue *stack_buf;
+    /* NULL at a C entry; otherwise an assembly-owned child frame. */
+    struct JSAsmState *parent;
+    /* Two VM scratch cells; independent of native SP and C callee saves. */
+    uint64_t scratch[4];
 } JSAsmState;
 
 int js_asm_run(JSAsmState *s, int action);

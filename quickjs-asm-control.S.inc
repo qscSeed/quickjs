@@ -143,89 +143,133 @@ Lcontrol_rest:
     NEXT
 
 Lcontrol_call:
-    ldrh w1, [x20], #2
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_control_call
+    ldrh w5, [x20], #2
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_call
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call
+    adr x16, Ljs_slow_call
+    bl Ljs_call_enter
+Ljs_resume_call:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
-
-Lcontrol_tail_call:
-    ldrh w1, [x20], #2
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
+Ljs_slow_call:
+    mov w3, w5
+    mov x4, x6
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_call
+    b Ljs_resume_call
+
+
+Lcontrol_tail_call:
+    ldrh w5, [x20], #2
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_tail_call
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_tail_call
+    adr x16, Ljs_slow_tail_call
+    bl Ljs_call_enter
+Ljs_resume_tail_call:
     cmp x1, #6
     b.eq Lexception
     stp x0, x1, [x19, #JS_ASM_RESULT]
     mov w0, #JS_ASM_DONE
     b Lexit
-
-Lcontrol_call_method:
-    ldrh w1, [x20], #2
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x6, x2
-    mov w5, w1
-    ldp x1, x2, [x6, #-16]
-    ldp x3, x4, [x6, #-32]
+Ljs_slow_tail_call:
+    mov w3, w5
+    mov x4, x6
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_control_call_method
+    CALL_C js_asm_control_call
+    b Ljs_resume_tail_call
+
+
+Lcontrol_call_method:
+    ldrh w5, [x20], #2
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    ldp x3, x4, [x6, #-32]
+    cmn x2, #1
+    b.ne Ljs_slow_call_method
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call_method
+    adr x16, Ljs_slow_call_method
+    bl Ljs_call_enter
+Ljs_resume_call_method:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #32
     add w2, w2, #2
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #32
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
-
-Lcontrol_tail_call_method:
-    ldrh w1, [x20], #2
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x6, x2
-    mov w5, w1
-    ldp x1, x2, [x6, #-16]
-    ldp x3, x4, [x6, #-32]
+Ljs_slow_call_method:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_call_method
+    b Ljs_resume_call_method
+
+
+Lcontrol_tail_call_method:
+    ldrh w5, [x20], #2
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    ldp x3, x4, [x6, #-32]
+    cmn x2, #1
+    b.ne Ljs_slow_tail_call_method
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_tail_call_method
+    adr x16, Ljs_slow_tail_call_method
+    bl Ljs_call_enter
+Ljs_resume_tail_call_method:
     cmp x1, #6
     b.eq Lexception
     stp x0, x1, [x19, #JS_ASM_RESULT]
     mov w0, #JS_ASM_DONE
     b Lexit
+Ljs_slow_tail_call_method:
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_control_call_method
+    b Ljs_resume_tail_call_method
+
 
 Lcontrol_call_constructor:
     ldrh w1, [x20], #2
     sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
+    stp x1, x2, [x19, #JS_ASM_SCRATCH]
     mov x6, x2
     mov w5, w1
     // Stack order: constructor, new.target, arguments.
@@ -236,127 +280,179 @@ Lcontrol_call_constructor:
     CALL_C js_asm_control_call_constructor
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #32
     add w2, w2, #2
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #32
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 
 Lcontrol_call0:
-    mov w1, #0
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_control_call
+    mov w5, #0
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_call0
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call0
+    adr x16, Ljs_slow_call0
+    bl Ljs_call_enter
+Ljs_resume_call0:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
+Ljs_slow_call0:
+    mov w3, w5
+    mov x4, x6
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_control_call
+    b Ljs_resume_call0
+
 
 Lcontrol_call1:
-    mov w1, #1
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_control_call
+    mov w5, #1
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_call1
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call1
+    adr x16, Ljs_slow_call1
+    bl Ljs_call_enter
+Ljs_resume_call1:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
+Ljs_slow_call1:
+    mov w3, w5
+    mov x4, x6
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_control_call
+    b Ljs_resume_call1
+
 
 Lcontrol_call2:
-    mov w1, #2
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_control_call
+    mov w5, #2
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_call2
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call2
+    adr x16, Ljs_slow_call2
+    bl Ljs_call_enter
+Ljs_resume_call2:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
+Ljs_slow_call2:
+    mov w3, w5
+    mov x4, x6
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_control_call
+    b Ljs_resume_call2
+
 
 Lcontrol_call3:
-    mov w1, #3
-    sub x2, x21, x1, lsl #4
-    stp x1, x2, [sp, #96]
-    mov x4, x2
-    mov w3, w1
-    ldp x1, x2, [x4, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_control_call
+    mov w5, #3
+    sub x6, x21, x5, lsl #4
+    stp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-16]
+    mov x3, #0
+    mov x4, #3
+    cmn x2, #1
+    b.ne Ljs_slow_call3
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Ljs_slow_call3
+    adr x16, Ljs_slow_call3
+    bl Ljs_call_enter
+Ljs_resume_call3:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
+Ljs_slow_call3:
+    mov w3, w5
+    mov x4, x6
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_control_call
+    b Ljs_resume_call3
+
 
 Lcontrol_eval:
     ldrh w9, [x20], #2
     ldrh w3, [x20], #2
     sub x10, x21, x9, lsl #4
-    stp x9, x10, [sp, #96]
-    str w3, [sp, #112]
+    stp x9, x10, [x19, #JS_ASM_SCRATCH]
+    str w3, [x19, #(JS_ASM_SCRATCH + 16)]
     ldp x1, x2, [x10, #-16]
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_is_eval
     cbnz w0, 1f
-    ldp x3, x4, [sp, #96]
+    ldp x3, x4, [x19, #JS_ASM_SCRATCH]
     ldp x1, x2, [x4, #-16]
     mov x0, x19
     CALL_C js_asm_control_call
     b 3f
 1:
-    ldp x9, x10, [sp, #96]
+    ldp x9, x10, [x19, #JS_ASM_SCRATCH]
     cbz w9, 2f
     ldp x1, x2, [x10]
     b 4f
@@ -364,20 +460,20 @@ Lcontrol_eval:
     mov x1, #0
     mov x2, #3
 4:
-    ldr w3, [sp, #112]
+    ldr w3, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
     CALL_C js_asm_control_eval_value
 3:
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
-    ldp x2, x1, [sp, #96]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    ldp x2, x1, [x19, #JS_ASM_SCRATCH]
     sub x1, x1, #16
     add w2, w2, #1
     RELEASE_RANGE
-    ldr x21, [sp, #104]
+    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 
@@ -402,20 +498,19 @@ Lcontrol_apply:
     CALL_C js_asm_control_apply
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
     sub x1, x21, #48
     mov w2, #3
     RELEASE_RANGE
     sub x21, x21, #48
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 
 Lcontrol_apply_eval:
     ldrh w9, [x20], #2
     sub sp, sp, #64
-    .cfi_adjust_cfa_offset 64
     str w9, [sp]
     ldp x1, x2, [x21, #-16]
     add x3, sp, #8
@@ -456,22 +551,20 @@ Lcontrol_apply_eval:
     ldp x0, x1, [sp, #32]
     .cfi_remember_state
     add sp, sp, #64
-    .cfi_adjust_cfa_offset -64
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
     RELEASE_RANGE
     sub x21, x21, #32
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 5:
     .cfi_restore_state
     add sp, sp, #64
-    .cfi_adjust_cfa_offset -64
     b Lexception
 
 Lcontrol_check_ctor_return:
@@ -516,11 +609,12 @@ Lcontrol_init_ctor:
     1:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    ldp x1, x2, [x19, #JS_ASM_FUNC_OBJECT]
+    ldr x9, [x19, #JS_ASM_STATE_SF]
+    ldp x1, x2, [x9, #8]
     CALL_C js_asm_control_super
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #96]
+    stp x0, x1, [x19, #JS_ASM_SCRATCH]
     mov x2, x1
     mov x1, x0
     ldp x3, x4, [x19, #JS_ASM_NEW_TARGET]
@@ -528,11 +622,11 @@ Lcontrol_init_ctor:
     ldr x6, [x19, #JS_ASM_ARGV]
     mov x0, x19
     CALL_C js_asm_control_constructor_copy
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
-    ldp x1, x2, [sp, #96]
+    ldp x1, x2, [x19, #JS_ASM_SCRATCH]
     RELEASE_VALUE
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     cmp x1, #6
     b.eq Lexception
     stp x0, x1, [x21], #16
@@ -631,13 +725,13 @@ Lcontrol_get_super:
     CALL_C js_asm_control_super
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
     sub x1, x21, #16
     mov w2, #1
     RELEASE_RANGE
     sub x21, x21, #16
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 
@@ -649,13 +743,13 @@ Lcontrol_import:
     CALL_C js_asm_control_import
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
     RELEASE_RANGE
     sub x21, x21, #32
-    ldp x0, x1, [sp, #112]
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     stp x0, x1, [x21], #16
     NEXT
 
@@ -730,18 +824,18 @@ Lcontrol_using_dispose:
     ldur x9, [x21, #-8]
     cmp x9, #4
     b.eq 4f
-    stp x0, x1, [sp, #112]
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
     mov x3, x0
     mov x4, x1
     ldp x1, x2, [x21, #-16]
     mov x0, x19
     CALL_C js_asm_control_suppressed
-    stp x0, x1, [sp, #96]
+    stp x0, x1, [x19, #JS_ASM_SCRATCH]
     ldp x1, x2, [x21, #-16]
     RELEASE_VALUE
-    ldp x1, x2, [sp, #112]
+    ldp x1, x2, [x19, #(JS_ASM_SCRATCH + 16)]
     RELEASE_VALUE
-    ldp x0, x1, [sp, #96]
+    ldp x0, x1, [x19, #JS_ASM_SCRATCH]
     cmp x1, #6
     b.ne 4f
     mov x0, x19
@@ -784,12 +878,12 @@ Lcontrol_using_dispose_merge:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_suppressed
-    stp x0, x1, [sp, #96]
+    stp x0, x1, [x19, #JS_ASM_SCRATCH]
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
     RELEASE_RANGE
-    ldp x0, x1, [sp, #96]
+    ldp x0, x1, [x19, #JS_ASM_SCRATCH]
     cmp x1, #6
     b.ne 2f
     mov x0, x19

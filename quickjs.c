@@ -18213,12 +18213,9 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 #ifdef JS_ASM_ENABLED
     {
         JSAsmState state = {
-            .pc = pc, .sp = sp, .ctx = ctx, .byte_code = b->byte_code_buf,
-            .var_buf = var_buf, .arg_buf = arg_buf, .cpool = b->cpool,
-            .byte_code_len = b->byte_code_len,
-            .interrupt_counter = &ctx->interrupt_counter,
-            .caller_ctx = caller_ctx, .rt = rt, .b = b, .sf = sf,
-            .var_refs = var_refs, .func_obj = func_obj, .this_obj = this_obj,
+            .pc = pc, .sp = sp,
+            .caller_ctx = caller_ctx, .b = b, .sf = sf,
+            .var_refs = var_refs, .this_obj = this_obj,
             .new_target = new_target, .argc = argc, .argv = argv,
             .stack_buf = stack_buf,
         };

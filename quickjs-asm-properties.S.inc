@@ -1,5 +1,4 @@
-/* x29 is the fixed js_asm_run frame base; native temporary pushes do not
- * change CFA. Restore SP-based CFA for the following included handlers. */
+/* x29 is the root machine frame even while SP points at a JS child frame. */
 .cfi_def_cfa x29, 128
 HIDDEN js_asm_prop_object
 HIDDEN js_asm_prop_private_symbol
@@ -931,4 +930,4 @@ Lprop_exception:
     ldr x21, [x19, #JS_ASM_SP]
     b Lexception
 
-.cfi_def_cfa sp, 128
+.cfi_def_cfa x29, 128

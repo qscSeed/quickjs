@@ -11,7 +11,8 @@ selection; normal value-stack pointer movement; integer/number fast paths;
 stack permutations, local/reference access and tag checks; property/method
 opcode sequencing and descriptors; lexical/global binding choice; reference
 object rooting, attachment and ownership; iterator-call opcode sequencing;
-call/eval/constructor argument selection and stack cleanup; return/yield/await
+ordinary JS call entry/return, argument preparation, frame switching and cleanup;
+eval/constructor argument selection; return/yield/await
 state; resource-disposal opcode state machine.
 
 C runtime APIs still allocate and implement JavaScript semantics. Assembly
@@ -45,7 +46,8 @@ These are explicitly not rewritten in assembly:
 
 Other nontrivial C runtime services include property/private-field APIs,
 prototype and class metadata, atom conversion, coercion, object creation,
-function calls and direct eval, closures/arguments/import-meta creation,
+native/bound/proxy/generator/constructor calls and direct eval,
+closures/arguments/import-meta creation,
 reference allocation/capture/closing, iterator close, array construction,
 resource-method lookup and suppressed-error creation. They are not a claim of
 native-assembly implementation of those services.
@@ -70,3 +72,26 @@ exception PCs, ABI behavior under callbacks, refcount balance or performance.
 The original patch was compile-only. Current Apple Silicon execution results
 and remaining gaps are in [DARWIN_VALIDATION.md](DARWIN_VALIDATION.md).
 Directed tests and partial opcode coverage do not establish production readiness.
+
+## Ordinary JS call ABI
+
+`call`, `call0`–`call3`, `call_method`, `tail_call` and `tail_call_method`
+recognize ordinary bytecode functions and stay within the current assembly
+invocation. The entry reproduces C's missing-argument copy/duplication,
+undefined locals, captured-slot storage, caller-context interrupt polling,
+realm selection and linked runtime frames. Return restores the parent and
+branches to the original call handler's result continuation. It does not call
+`JS_CallInternal` or re-enter `js_asm_run` for these callees.
+
+The standard bytecode-function `JSStackFrame` is retained for C services,
+backtraces, eval, arguments and captured-variable lifetime. Its pointers are
+canonical: the ABI has no second copy of locals/arguments/bytecode/constants,
+context/runtime/counter pointers or current function value. Runtime and dispatch
+are invariant across internal calls; context is live in x28 and recoverable
+from the function's realm. Cold interrupt/overflow/exception handling, captured
+slot closing and zero-count destruction remain semantic C operations. This is
+not a claim that function bodies can never call C.
+
+Constructors, apply/eval, iterator/runtime callback invocations and nonordinary
+callable classes retain their existing semantic entry. This change covers the
+ordinary call opcodes, not every possible JavaScript invocation mechanism.

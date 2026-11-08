@@ -1,0 +1,79 @@
+{
+  "method": "difference of medians; exploratory whole-round paired bootstrap, 10000 resamples of 5 rounds; one machine, not a hardware attribution",
+  "workloads": {
+    "richards": {
+      "median_ns": {
+        "before": 1677811.0,
+        "slow": 1687151.0,
+        "br": 1775401.0,
+        "asm": 1757865.0
+      },
+      "contrasts": {
+        "ret_saving": {
+          "delta_ns": 17536.0,
+          "percent_of_control": 0.9975737613525437,
+          "exploratory95_ns": [
+            728.0,
+            42333.0
+          ],
+          "positive_rounds": 5
+        },
+        "direct_excess": {
+          "delta_ns": 70714.0,
+          "percent_of_control": 4.191326087587899,
+          "exploratory95_ns": [
+            25779.0,
+            79842.0
+          ],
+          "positive_rounds": 5
+        },
+        "legacy_excess": {
+          "delta_ns": 80054.0,
+          "percent_of_control": 4.771335984804015,
+          "exploratory95_ns": [
+            69194.0,
+            100374.0
+          ],
+          "positive_rounds": 5
+        }
+      }
+    },
+    "typescript": {
+      "median_ns": {
+        "before": 807228500.009,
+        "slow": 816219000.0,
+        "br": 833043000.006,
+        "asm": 824131500.005
+      },
+      "contrasts": {
+        "ret_saving": {
+          "delta_ns": 8911500.001000047,
+          "percent_of_control": 1.0813201535126327,
+          "exploratory95_ns": [
+            3498999.9989999533,
+            9614499.998999953
+          ],
+          "positive_rounds": 5
+        },
+        "direct_excess": {
+          "delta_ns": 7912500.004999995,
+          "percent_of_control": 0.969408946005923,
+          "exploratory95_ns": [
+            -713999.993999958,
+            12609999.991000056
+          ],
+          "positive_rounds": 4
+        },
+        "legacy_excess": {
+          "delta_ns": 16902999.99600005,
+          "percent_of_control": 2.0939548090548765,
+          "exploratory95_ns": [
+            13211500.001000047,
+            20724500.006000042
+          ],
+          "positive_rounds": 5
+        }
+      }
+    }
+  }
+}

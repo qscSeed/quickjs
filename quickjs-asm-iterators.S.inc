@@ -1,5 +1,5 @@
 /* x29 is the fixed js_asm_run frame base; native temporary pushes do not
- * change CFA. Restore SP-based CFA for the following included handlers. */
+ * change CFA. Keep root-frame CFA for the following included handlers. */
 .cfi_def_cfa x29, 128
 HIDDEN js_asm_iter_bad_nip
 HIDDEN js_asm_iter_bad_object
@@ -470,4 +470,4 @@ Liter_exception:
     ldr x21, [x19, #JS_ASM_SP]
     b Lexception
 
-.cfi_def_cfa sp, 128
+.cfi_def_cfa x29, 128

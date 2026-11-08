@@ -80,9 +80,9 @@
 #endif
 .endm
 .macro POLL_NEXT
-    ldr w9, [x28]
+    ldr w9, [x28, #JS_ASM_CTX_INTERRUPT]
     subs w9, w9, #1
-    str w9, [x28]
+    str w9, [x28, #JS_ASM_CTX_INTERRUPT]
     b.gt Lpoll_done\@
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
@@ -104,14 +104,12 @@ Lpoll_done\@:
     b.gt Lrelease_done\@
     .if \keep_range
     stp x10, x11, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     .endif
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_destroy_value
     .if \keep_range
     ldp x10, x11, [sp], #16
-    .cfi_adjust_cfa_offset -16
     .endif
 Lrelease_done\@:
 .endm
@@ -173,10 +171,13 @@ C_SYMBOL(js_asm_run):
     .cfi_offset 27, -48
     .cfi_offset 28, -40
     mov x29, sp
+    .cfi_def_cfa x29, 128
     mov x19, x0
     ldp x20, x21, [x19, #JS_ASM_PC]
+    ldr x10, [x19, #JS_ASM_STATE_B]
+    ldr x28, [x10, #JS_ASM_B_REALM]
 #ifndef JS_ASM_TOS_CACHE
-    ldr x24, [x19, #JS_ASM_BYTE_CODE]
+    ldr x24, [x28, #JS_ASM_CTX_RT]
 #else
 #ifdef __APPLE__
     adrp x24, Lcache_table@PAGE
@@ -186,9 +187,10 @@ C_SYMBOL(js_asm_run):
     add x24, x24, :lo12:Lcache_table
 #endif
 #endif
-    ldp x25, x26, [x19, #JS_ASM_VAR_BUF]
-    ldr x27, [x19, #JS_ASM_CPOOL]
-    ldr x28, [x19, #JS_ASM_INTERRUPT]
+    ldr x10, [x19, #JS_ASM_STATE_SF]
+    ldp x26, x25, [x10, #24]
+    ldr x10, [x19, #JS_ASM_STATE_B]
+    ldr x27, [x10, #JS_ASM_B_CPOOL]
 #ifdef __APPLE__
     adrp x22, Ltable@PAGE
     add x22, x22, Ltable@PAGEOFF
@@ -214,12 +216,9 @@ Laction:
     b Lexit
 Lrebase:
     ldr x9, [x19, #JS_ASM_JUMP_OFFSET]
-#ifdef JS_ASM_TOS_CACHE
-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    ldr x12, [x19, #JS_ASM_STATE_B]
+    ldr x12, [x12, #JS_ASM_B_CODE]
     add x20, x12, x9
-#else
-    add x20, x24, x9
-#endif
     NEXT
 Lbad_ret:
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -228,6 +227,7 @@ Lbad_ret:
     ldr x21, [x19, #JS_ASM_SP]
     b Laction
 
+#include "quickjs-asm-calls.S.inc"
 #include "quickjs-asm-base.S.inc"
 #include "quickjs-asm-values.S.inc"
 #include "quickjs-asm-arithmetic.S.inc"
@@ -240,6 +240,8 @@ Lbad_ret:
 #endif
 
 Lexit:
+    ldr x9, [x19, #JS_ASM_PARENT]
+    cbnz x9, Ljs_call_return
     stp x20, x21, [x19, #JS_ASM_PC]
     ldp x19, x20, [sp, #16]
     ldp x21, x22, [sp, #32]
@@ -247,7 +249,7 @@ Lexit:
     ldp x25, x26, [sp, #64]
     ldp x27, x28, [sp, #80]
     ldp x29, x30, [sp], #128
-    .cfi_def_cfa_offset 0
+    .cfi_def_cfa sp, 0
     ret
     .cfi_endproc
 #ifndef __APPLE__
