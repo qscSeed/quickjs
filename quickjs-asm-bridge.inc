@@ -1,5 +1,6 @@
 /* C boundary for the assembly-owned interpreter. MIT license. */
 #include "quickjs-asm.h"
+#include "quickjs-asm-layout.inc"
 #if defined(CONFIG_ASM_AARCH64) && defined(CONFIG_ASM_INTERPRETER_TEST)
 #error Assembly backend and test model are mutually exclusive
 #endif

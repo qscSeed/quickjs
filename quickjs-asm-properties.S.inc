@@ -60,8 +60,71 @@ HIDDEN js_asm_rt_undefined_ref
     stur w9, [\payload, #-4]
 Lprop_dup_done\@:
 .endm
+/* x9 = object, w3 = atom. Return x10 = value slot, w11 = flags.
+ * x12 retains the shape on a miss. Only x9-x17 are scratch. */
+.macro FIND_OWN_PROPERTY miss
+    ldr x12, [x9, #JS_ASM_OBJECT_SHAPE]
+    ldr w13, [x12, #JS_ASM_SHAPE_HASH_MASK]
+    and w14, w3, w13
+    add x16, x12, #JS_ASM_SHAPE_HASH_TABLE
+    ldr w15, [x16, w14, uxtw #2]
+    add w13, w13, #1
+    add x14, x12, #JS_ASM_SHAPE_SIZE
+    add x14, x14, x13, lsl #2
+Lown_loop\@:
+    cbz w15, \miss
+    sub w15, w15, #1
+    add x16, x14, x15, lsl #3
+    ldr w17, [x16, #4]
+    cmp w17, w3
+    b.eq Lown_found\@
+    ldr w15, [x16]
+    and w15, w15, #0x03ffffff
+    b Lown_loop\@
+Lown_found\@:
+    ldr w11, [x16]
+    lsr w11, w11, #26
+    ldr x10, [x9, #JS_ASM_OBJECT_PROP]
+    add x10, x10, x15, lsl #4
+.endm
+
+/* Borrowed object/key, same dense-array fast path as GET_ARRAY_EL_INLINE.
+ * Result is owned in x0/x1; failure leaves x1-x4 unchanged. */
+.macro DENSE_ARRAY_GET miss
+    cmn x2, #1
+    b.ne \miss
+    cbnz x4, \miss
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_ARRAY
+    b.ne \miss
+    ldr w9, [x1, #JS_ASM_ARRAY_COUNT]
+    cmp w3, w9
+    b.hs \miss
+    ldr x9, [x1, #JS_ASM_ARRAY_VALUES]
+    add x9, x9, w3, uxtw #4
+    ldp x0, x1, [x9]
+    PROPS_DUP x0, x1
+.endm
+
 Lprop_put_field:
     ldr w3, [x20], #4
+    ldp x1, x2, [x21, #-32]
+    cmn x2, #1
+    b.ne Lprop_put_field_slow
+    mov x9, x1
+    FIND_OWN_PROPERTY Lprop_put_field_slow
+    tst w11, #(JS_ASM_PROP_TMASK | 8)
+    b.ne Lprop_put_field_slow
+    tbz w11, #1, Lprop_put_field_slow
+    // set_value: publish the new owned value before releasing the old one.
+    ldp x1, x2, [x10]
+    ldp x4, x5, [x21, #-16]
+    stp x4, x5, [x10]
+    PROPS_CALL js_asm_free_value
+    PROPS_FREE -32
+    sub x21, x21, #32
+    NEXT
+Lprop_put_field_slow:
     ldp x1, x2, [x21, #-32]
     ldp x4, x5, [x21, #-16]
     mov x6, x1
@@ -293,6 +356,12 @@ Lprop_define_class_computed:
     NEXT
 
 Lprop_get_array_el3:
+    ldp x1, x2, [x21, #-32]
+    ldp x3, x4, [x21, #-16]
+    DENSE_ARRAY_GET Lprop_get_array_el3_slow
+    stp x0, x1, [x21], #16
+    NEXT
+Lprop_get_array_el3_slow:
     ldur x9, [x21, #-8]
     cbz x9, Lprop_get_array_el3_read
     cmn x9, #-JS_ASM_TAG_STRING
@@ -395,6 +464,65 @@ Lprop_get_super_value:
     NEXT
 
 Lprop_put_array_el:
+    ldp x1, x2, [x21, #-48]
+    ldp x3, x4, [x21, #-32]
+    cmn x2, #1
+    b.ne Lprop_put_array_el_slow
+    cbnz x4, Lprop_put_array_el_slow
+    mov x9, x1
+    ldrh w10, [x9, #JS_ASM_OBJECT_CLASS]
+    cmp w10, #JS_ASM_CLASS_ARRAY
+    b.ne Lprop_put_array_el_slow
+    ldr w10, [x9, #JS_ASM_ARRAY_COUNT]
+    cmp w3, w10
+    b.lo Lprop_put_array_el_existing
+    b.ne Lprop_put_array_el_slow
+    // Original in-capacity append guard, including prototype and length rules.
+    ldrb w11, [x9, #JS_ASM_OBJECT_FLAGS]
+    tbz w11, #4, Lprop_put_array_el_slow
+    tbz w11, #1, Lprop_put_array_el_slow
+    ldr x12, [x9, #JS_ASM_OBJECT_SHAPE]
+    ldr x13, [x12, #JS_ASM_SHAPE_PROTO]
+    cbz x13, Lprop_put_array_el_extend
+    ldrb w13, [x13, #JS_ASM_OBJECT_FLAGS]
+    tbz w13, #0, Lprop_put_array_el_slow
+Lprop_put_array_el_extend:
+    ldr x14, [x9, #JS_ASM_OBJECT_PROP]
+    ldr x11, [x14, #8]
+    cbnz x11, Lprop_put_array_el_slow
+    add w15, w3, #1
+    ldr w16, [x9, #JS_ASM_ARRAY_CAPACITY]
+    cmp w15, w16
+    b.hi Lprop_put_array_el_slow
+    ldr w17, [x14]
+    cmp w15, w17
+    b.ls Lprop_put_array_el_extend_store
+    ldr w16, [x12, #JS_ASM_SHAPE_HASH_MASK]
+    add w16, w16, #1
+    add x12, x12, #JS_ASM_SHAPE_SIZE
+    add x12, x12, x16, lsl #2
+    ldr w16, [x12]
+    tbz w16, #27, Lprop_put_array_el_slow
+    stp x15, xzr, [x14]
+Lprop_put_array_el_extend_store:
+    str w15, [x9, #JS_ASM_ARRAY_COUNT]
+    ldr x10, [x9, #JS_ASM_ARRAY_VALUES]
+    add x10, x10, w3, uxtw #4
+    ldp x5, x6, [x21, #-16]
+    stp x5, x6, [x10]
+    b Lprop_put_array_el_release
+Lprop_put_array_el_existing:
+    ldr x10, [x9, #JS_ASM_ARRAY_VALUES]
+    add x10, x10, w3, uxtw #4
+    ldp x1, x2, [x10]
+    ldp x5, x6, [x21, #-16]
+    stp x5, x6, [x10]
+    PROPS_CALL js_asm_free_value
+Lprop_put_array_el_release:
+    PROPS_FREE -48
+    sub x21, x21, #48
+    NEXT
+Lprop_put_array_el_slow:
     ldp x1, x2, [x21, #-48]
     ldp x3, x4, [x21, #-32]
     ldp x5, x6, [x21, #-16]
@@ -674,75 +802,88 @@ Lprop_to_propkey_done:
     NEXT
 
 
-Lprop_get_field:
+.macro NATIVE_FIELD_GET name, keep=0, length=0
+Lprop_\name:
     ldp x1, x2, [x21, #-16]
+    .if \length
+    mov w3, #JS_ATOM_length
+    .else
     ldr w3, [x20], #4
-    mov x4, x1
-    mov x5, x2
+    .endif
+    cmn x2, #1
+    b.ne Lfield_slow\@
+    mov x9, x1
+Lfield_proto\@:
+    FIND_OWN_PROPERTY Lfield_missing\@
+    tst w11, #JS_ASM_PROP_TMASK
+    b.ne Lfield_slow\@
+    ldp x0, x1, [x10]
+    PROPS_DUP x0, x1
+    b Lfield_result\@
+Lfield_missing\@:
+    ldrb w10, [x9, #JS_ASM_OBJECT_FLAGS]
+    tbnz w10, #3, Lfield_exotic\@
+    ldr x9, [x12, #JS_ASM_SHAPE_PROTO]
+    cbnz x9, Lfield_proto\@
+    mov x0, #0
+    mov x1, #3
+    b Lfield_result\@
+Lfield_exotic\@:
+    // Resume the generic lookup at the exotic prototype, retaining receiver.
+    mov x1, x9
+    mov x2, #-1
+Lfield_slow\@:
+    ldp x4, x5, [x21, #-16]
     PROPS_CALL js_asm_rt_get
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
-    stp x0, x1, [x21, #-16]
-    NEXT
-
-
-Lprop_get_field2:
-    ldp x1, x2, [x21, #-16]
-    ldr w3, [x20], #4
-    mov x4, x1
-    mov x5, x2
-    PROPS_CALL js_asm_rt_get
-    cmp x1, #6
-    b.eq Lexception
+Lfield_result\@:
+    .if \keep
     stp x0, x1, [x21], #16
-    NEXT
-
-
-Lprop_get_length:
-    ldp x1, x2, [x21, #-16]
-    PROPS_CALL js_asm_rt_length
-    cmp x1, #6
-    b.eq Lexception
+    .else
     stp x0, x1, [sp, #-16]!
     PROPS_FREE -16
     ldp x0, x1, [sp], #16
     stp x0, x1, [x21, #-16]
+    .endif
     NEXT
+.endm
+NATIVE_FIELD_GET get_field
+NATIVE_FIELD_GET get_field2, 1
+NATIVE_FIELD_GET get_length, 0, 1
 
-
-Lprop_get_array_el:
+.macro NATIVE_ARRAY_GET name, keep=0
+Lprop_\name:
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
+    DENSE_ARRAY_GET Larray_slow\@
+    b Larray_result\@
+Larray_slow\@:
     PROPS_CALL js_asm_rt_get_key
     cmp x1, #6
-    b.eq Lprop_get_array_el_error
+    b.eq Larray_error\@
+Larray_result\@:
+    .if \keep
+    stp x0, x1, [x21, #-16]
+    .else
     stp x0, x1, [sp, #-16]!
     PROPS_FREE -32
     ldp x0, x1, [sp], #16
     stp x0, x1, [x21, #-32]
     sub x21, x21, #16
+    .endif
     NEXT
-Lprop_get_array_el_error:
-    sub x21, x21, #16
-    b Lexception
-
-
-Lprop_get_array_el2:
-    ldp x1, x2, [x21, #-32]
-    ldp x3, x4, [x21, #-16]
-    PROPS_CALL js_asm_rt_get_key
-    cmp x1, #6
-    b.eq Lprop_get_array_el2_error
-    stp x0, x1, [x21, #-16]
-    NEXT
-Lprop_get_array_el2_error:
+Larray_error\@:
+    .if \keep
     mov x9, #3
     stp xzr, x9, [x21, #-16]
+    .else
+    sub x21, x21, #16
+    .endif
     b Lexception
-
+.endm
+NATIVE_ARRAY_GET get_array_el
+NATIVE_ARRAY_GET get_array_el2, 1
 
 Lprop_push_atom_value:
     ldr w1, [x20], #4

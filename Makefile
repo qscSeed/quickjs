@@ -623,6 +623,7 @@ $(OBJDIR)/test_asm_interrupt: $(OBJDIR)/tests/test_asm_interrupt.o $(QJS_LIB_OBJ
 .PHONY: test-asm
 # For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
 test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt
+	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
 	$(WINE) $(OBJDIR)/test_asm_raw
 	$(WINE) $(OBJDIR)/test_asm_interrupt

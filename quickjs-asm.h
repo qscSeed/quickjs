@@ -1,6 +1,7 @@
 /* QuickJS assembly interpreter internal ABI, version 1. MIT license. */
 #ifndef QUICKJS_ASM_H
 #define QUICKJS_ASM_H
+#include "quickjs-asm-layout.h"
 
 /* Value tags of this checkout; checked against quickjs.h in the runtime. */
 #define JS_ASM_TAG_BIG_INT     (-9)
