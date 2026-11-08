@@ -99,3 +99,29 @@ Large samples/binaries stay in sibling artifact directory
 start from the `87bf13c` source/build; they must not be run assuming an arbitrary
 newer working tree. The primary change is in `quickjs-asm-calls.S.inc`; bytecode
 format and the default C backend are unchanged.
+
+## Direct comparison with pre-internal-call ASM and pristine C
+
+A subsequent five-round serial rotated cohort compares corrected `32fefb6`
+with the frozen ASM from before internal JS calls and pristine non-IC C, using
+identical bytecode and the same fixed-work harness. These are direct
+same-cohort measurements, not subtraction of earlier percentage changes.
+
+| Median elapsed time | Pristine C | Earlier ASM, C-managed JS calls | Corrected internal-call ASM |
+| --- | ---: | ---: | ---: |
+| Richards | 1.672338 ms | 1.786444 ms | 1.843776 ms |
+| Typescript | 801.626500 ms | 857.155500 ms | 873.714500 ms |
+
+Current versus earlier ASM is +3.21% Richards and +1.93% Typescript elapsed
+time; versus pristine C it is +10.25% and +8.99%. Richards is slower than
+earlier ASM in all five paired rounds; Typescript in three. The exploratory
+paired-bootstrap time-excess intervals versus earlier ASM are 25.980–78.670 us
+and -19.201–65.313 ms. Thus the Typescript comparison is noisy and does not
+establish a stable regression, but neither workload demonstrates a gain over
+the earlier ASM. Both C-relative excess intervals remain positive.
+
+The earlier 12-round improvement is relative to `87bf13c`, an intermediate
+internal-call implementation. It must not be presented as a gain over the
+pre-internal-call ASM or pristine C. [Raw comparison](benchmarks/call-path-audit/current-vs-original/)
+records identities, commands and all accepted runs. These two workloads do
+not establish an aggregate Octane score result.
