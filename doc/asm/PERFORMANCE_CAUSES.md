@@ -1,5 +1,10 @@
 # Pristine QuickJS baseline and ARM64 regression analysis — 2026-11-08
 
+This report describes initial commit `722b69f`, before the native fast-path
+and ownership changes. Code references below are historical and line numbers
+may have moved. Current implementation and measurements are recorded in
+[OPTIMIZATION.md](OPTIMIZATION.md).
+
 ## Backend identity
 
 The previous experiment did **not** use the property/bytecode IC branch.
@@ -121,8 +126,8 @@ would require controlled ablations or additional counters.
 3. Remove redundant addressing and repeated state synchronization on safe paths.
 4. Then measure top-of-stack caching, fusion and dispatch-layout changes.
 
-No optimization was applied during these measurements. The current backend is
-functionally broad but does not yet match the original interpreter's hot paths.
+No optimization was applied during these measurements. That initial backend was
+functionally broad but did not yet match the original interpreter's hot paths.
 
 ## Raw evidence and reproduction
 

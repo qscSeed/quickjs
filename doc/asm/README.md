@@ -19,7 +19,9 @@ reproduced a 15.3% score regression with no IC changes.
 The subsequent [optimization stages](OPTIMIZATION.md) restore ordinary-property
 and dense-array fast paths, inline non-final reference releases and closure
 reads, and reduce dispatch/addressing/spill work. A single-value stack-cache
-experiment is available separately and remains opt-in.
+experiment is available separately and remains opt-in. The final three-round
+bytecode medians are C 7382, optimized ASM 6738 (-8.7%), and cache 7011
+(-5.0% versus C; +4.1% versus ASM, with higher variation).
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 

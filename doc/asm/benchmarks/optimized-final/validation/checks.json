@@ -1,0 +1,18 @@
+{
+  "upstream_suites": 10,
+  "property_guards": 57,
+  "ownership_checks": 178,
+  "raw_bytecode_checks": 161,
+  "interrupt_reentry_checks": 34,
+  "cache_numeric_transition_checks": 1738,
+  "pristine_c_signature": -1045143274,
+  "sanitizers": "ASan + UBSan; leak detection disabled; assembly memory access not instrumented",
+  "cross_assembly": "clang --target=aarch64-linux-gnu -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE -DCONFIG_TEMPORAL_INTL -c quickjs-asm-aarch64.S",
+  "known_baseline_failure": "test_for_await: next,close-start,after instead of next,close-start,close-end,after; also reproduced in pristine C; first 14 integration groups pass",
+  "final_default_asm_text": {
+    "matches_stage3": true,
+    "bytes": 24856,
+    "sha256": "84a734105ee0bcd58b05977a5353155015372cbfa844be3ed3f46096c44c4669"
+  },
+  "trace_cache_disabled": "trace assembly objects with/without CONFIG_ASM_TOS_CACHE byte-identical"
+}

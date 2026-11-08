@@ -1,0 +1,24 @@
+{
+  "kind": "pristine bellard/quickjs, no IC, no assembly patch",
+  "commit": "7d1c13c5d8f8c6b32893786ed35cdcebd88194d2",
+  "pristine_files_verified": 109,
+  "archive_sha256": "82cc8b3eed192d7455df9bd664317869d40444bd77cf5d6bfaa47e9d4754446c",
+  "identity_shim": "host-only JS_GetInterpreterBackend() returns c; no engine modification",
+  "optimization_stage": "3: fixed-slot addressing, cold-only spills, state sync cleanup, absolute dispatch",
+  "variants": {
+    "c": {
+      "commit": "7d1c13c5d8f8c6b32893786ed35cdcebd88194d2",
+      "source": "pristine .obj-original/source; 109 tracked files verified"
+    },
+    "asm": {
+      "commit": "f77b498",
+      "archive": "../arm64-opt3-bytecode-20261108/bin/libquickjs-asm.a",
+      "flags": "CONFIG_ASM_AARCH64=y"
+    },
+    "tos": {
+      "commit": "53cd878",
+      "archive": "bin/libquickjs-tos.a",
+      "flags": "CONFIG_ASM_AARCH64=y CONFIG_ASM_TOS_CACHE=y"
+    }
+  }
+}

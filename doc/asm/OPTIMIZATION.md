@@ -65,6 +65,87 @@ destroyed while the returned object must remain live, and a missing-property
 undefined result. The C control and ASM sanitizer builds agree. ASan/UBSan
 reports no diagnostics; object auditing and Linux cross-assembly pass.
 
-A final multi-round experiment will compare this checkpoint with pristine C
-and separately evaluate an opt-in one-value stack-cache prototype. Stage-1/2
+The final three-round comparison below measures this checkpoint against
+pristine C and separately evaluates the opt-in one-value cache. Stage-1/2
 single-pair results are not used to select cache behavior.
+
+## Stage 4: opt-in one-value cache experiment
+
+Commit `53cd878` adds `CONFIG_ASM_TOS_CACHE` (off by default), keeping one
+owned top in x0/x1 and selecting a second table in x24. Constant/local/argument
+loads, duplication and integer arithmetic can produce cached values. Selected
+numeric arithmetic/comparisons, integer bit operations, primitive branches
+and local/argument stores consume them. All other instructions materialize the
+slot before their existing native handler. Guard failures preserve inputs.
+C boundaries and suspension always have an ordinary materialized stack.
+Trace builds disable caching.
+
+The prototype passes all 10 upstream suites, 57 property guards, 161 raw and
+34 interrupt/reentry checks. Ownership checks now total 178, including local
+replacement of the last reference with a cached integer. The 1,738 numerical
+and transition checks include a fixed signature from pristine C, so errors
+shared by two assembly expressions are detected. Sanitizer builds pass the
+same suites (handwritten assembly memory accesses are not instrumented).
+The known baseline async-close failure is unchanged. Both Mach-O object audit
+and Linux ELF cross-assembly pass.
+
+The final experiment uses three serial rounds with rotated C/ASM/TOS order,
+the same 21 bytecode files, and the pristine C binary reused from the original
+five-round comparison. The non-cached ASM binary is the frozen `f77b498`
+checkpoint; the TOS binary is the normal release build of `53cd878`.
+
+## Final bytecode measurements
+
+All nine runs passed all 18 score entries (17 component scores plus total),
+with `bytecode_files_loaded=21 source_files_loaded=0`. Intrinsic Octane
+`eval`/`new Function` remains enabled. Apple M5, Darwin arm64, Clang 21, `-O2`,
+no trace/sanitizer/LTO, 8 MiB stack. The machine was on battery (45% to 40%);
+`pmset` reported no thermal/performance warnings at either endpoint.
+
+| Backend | Total score median | Three scores | CV | Relative to pristine C |
+| --- | ---: | --- | ---: | ---: |
+| Pristine C | 7382 | 7439, 7156, 7382 | 2.04% | 1.000x |
+| Optimized ASM | 6738 | 6816, 6738, 6736 | 0.67% | 0.913x (-8.7%) |
+| ASM with one-value cache | 7011 | 7011, 7091, 6708 | 2.91% | 0.950x (-5.0%) |
+
+The initial five-round ASM/C ratio was 0.847x (-15.3%). The new result narrows
+the gap, but these are separate sessions, not a controlled attribution of
+speedup to each edit. Common property accesses, non-final releases and closure
+slot loads no longer require C; remaining cost cannot all be attributed to
+C calls without a new profile or controlled ablation.
+
+The cache's median score is 4.1% above optimized ASM. Component medians show
+zlib +20.6%, Gameboy +8.6%, PdfJS +6.6%, but SplayLatency -8.1% and RegExp
+-0.4%. Its third total score is slightly below non-cached ASM, and its variation
+is larger. Three rounds do not establish a reliable confidence interval or a
+uniform gain. **Keep the cache experimental and off by default.** Investigate
+spill frequency, branch/layout cost and latency variation before expanding it.
+The numerical and ownership results support further experimentation, not a
+claim of production readiness or complete opcode-path coverage.
+
+Median wall times are C 63.50 s, ASM 68.04 s and cache 62.27 s. Octane's
+geometric score weights components differently from process wall time, so the
+cache's lower wall time does not imply a higher total score than C.
+
+The final ordinary assembly build was restored. Its 24,856-byte text section
+matches the pre-cache `f77b498` object byte-for-byte, confirming the optional
+cache leaves the disabled assembly instruction stream unchanged. All directed
+checks and the 10 upstream suites pass again.
+
+Compact evidence: [comparison](benchmarks/optimized-final/comparison.md),
+[all runs](benchmarks/optimized-final/runs.json),
+[build/backend identities](benchmarks/optimized-final/baseline.json),
+[validation](benchmarks/optimized-final/validation/checks.json).
+Binaries and shared bytecode remain outside Git in
+`../quickjs-ic-bench/arm64-optimized-bytecode-20261108`.
+
+Reproduce from that artifact directory using a fresh copy without result files:
+
+```sh
+python3 tools/bench-octane-bytecode.py NEW_ARTIFACT_DIR --rounds 3 --tos
+```
+
+The directory must contain the frozen `bin/octane-c`, `bin/octane-asm`,
+`bin/octane-tos`, `manifest.json`, shared `bytecode`, empty `runtime`, and `logs`.
+Existing `runs.json` is never overwritten. Ordinary two-backend usage remains
+compatible when `--tos` is omitted.
