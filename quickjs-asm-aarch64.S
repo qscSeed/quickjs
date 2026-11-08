@@ -52,6 +52,11 @@
 
 /* Keep the indirect branch replicated at each handler's own normal tail. */
 .macro NEXT
+#ifdef JS_ASM_TOS_CACHE
+    ldrb w9, [x20], #1
+    ldr x9, [x22, w9, uxtw #3]
+    br x9
+#else
     ldrb w23, [x20], #1
 #ifdef CONFIG_ASM_TRACE
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -60,14 +65,15 @@
 #endif
     ldr x9, [x22, w23, uxtw #3]
     br x9
+#endif
 .endm
 
 /* One owned top value lives in x0/x1. SP still counts its slot. No C call
  * may occur until the cache is materialized. Unsupported consumers do that
  * through Lcache_flush before entering their ordinary handler. */
 .macro NEXT_CACHED
-    ldrb w23, [x20], #1
-    ldr x9, [x24, w23, uxtw #3]
+    ldrb w9, [x20], #1
+    ldr x9, [x23, w9, uxtw #3]
     br x9
 .endm
 .macro PUSH_VALUE
@@ -175,22 +181,28 @@ C_SYMBOL(js_asm_run):
     mov x19, x0
     ldp x20, x21, [x19, #JS_ASM_PC]
     ldr x10, [x19, #JS_ASM_STATE_B]
-    ldr x28, [x10, #JS_ASM_B_REALM]
-#ifndef JS_ASM_TOS_CACHE
+#ifdef JS_ASM_TOS_CACHE
+    // Pair realm/pool reads so the invariant runtime needs no extra code slot.
+    ldp x28, x27, [x10, #JS_ASM_B_REALM]
     ldr x24, [x28, #JS_ASM_CTX_RT]
-#else
 #ifdef __APPLE__
-    adrp x24, Lcache_table@PAGE
-    add x24, x24, Lcache_table@PAGEOFF
+    adrp x23, Lcache_table@PAGE
+    add x23, x23, Lcache_table@PAGEOFF
 #else
-    adrp x24, Lcache_table
-    add x24, x24, :lo12:Lcache_table
+    adrp x23, Lcache_table
+    add x23, x23, :lo12:Lcache_table
 #endif
-#endif
+    ldr x10, [x19, #JS_ASM_STATE_SF]
+    ldp x26, x25, [x10, #24]
+    nop // preserve the preceding cache ABI's following handler addresses
+#else
+    ldr x28, [x10, #JS_ASM_B_REALM]
+    ldr x24, [x28, #JS_ASM_CTX_RT]
     ldr x10, [x19, #JS_ASM_STATE_SF]
     ldp x26, x25, [x10, #24]
     ldr x10, [x19, #JS_ASM_STATE_B]
     ldr x27, [x10, #JS_ASM_B_CPOOL]
+#endif
 #ifdef __APPLE__
     adrp x22, Ltable@PAGE
     add x22, x22, Ltable@PAGEOFF

@@ -175,6 +175,7 @@ DEFINES+=-DCONFIG_TEMPORAL_INTL
 endif
 
 ifdef CONFIG_ASM_AARCH64
+CONFIG_ASM_TOS_CACHE?=y
 ifdef CONFIG_ASM_INTERPRETER_TEST
 $(error CONFIG_ASM_AARCH64 and CONFIG_ASM_INTERPRETER_TEST are mutually exclusive)
 endif
@@ -636,6 +637,7 @@ $(OBJDIR)/test_asm_refcount: $(OBJDIR)/tests/test_asm_refcount.o $(filter-out $(
 # For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
 test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
+	$(WINE) ./qjs$(EXE) tests/test_asm_cached_properties.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_compare.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_bindings.js

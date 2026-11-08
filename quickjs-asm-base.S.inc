@@ -1,93 +1,119 @@
 /* Base handlers: no generic C opcode fallback. MIT license. */
 
+/* Cached producers spill once, then fall through to the ordinary load body. */
+.macro CACHE_LOAD_ENTRY name
+#ifdef JS_ASM_TOS_CACHE
+Lcache_load_\name:
+    stp x0, x1, [x21, #-16]
+#endif
+.endm
+
 Lbase_nop:
     NEXT
 
+CACHE_LOAD_ENTRY push_i32
 Lbase_push_i32:
     ldr w0, [x20], #4
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_i8
 Lbase_push_i8:
     ldrsb w0, [x20], #1
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_i16
 Lbase_push_i16:
     ldrsh w0, [x20], #2
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_bigint_i32
 Lbase_push_bigint_i32:
     ldrsw x0, [x20], #4
     mov x1, #7
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_minus1
 Lbase_push_minus1:
     mov w0, #-1
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_0
 Lbase_push_0:
     mov w0, #0
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_1
 Lbase_push_1:
     mov w0, #1
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_2
 Lbase_push_2:
     mov w0, #2
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_3
 Lbase_push_3:
     mov w0, #3
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_4
 Lbase_push_4:
     mov w0, #4
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_5
 Lbase_push_5:
     mov w0, #5
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_6
 Lbase_push_6:
     mov w0, #6
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_7
 Lbase_push_7:
     mov w0, #7
     mov x1, #0
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY undefined
 Lbase_undefined:
     mov x0, #0
     mov x1, #3
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY null
 Lbase_null:
     mov x0, #0
     mov x1, #2
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_false
 Lbase_push_false:
     mov x0, #0
     mov x1, #1
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_true
 Lbase_push_true:
     mov x0, #1
     mov x1, #1
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_const
 Lbase_push_const:
     ldr w9, [x20], #4
     add x9, x27, x9, lsl #4
@@ -99,6 +125,7 @@ Lbase_push_const:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY push_const8
 Lbase_push_const8:
     ldrb w9, [x20], #1
     add x9, x27, x9, lsl #4
@@ -110,6 +137,7 @@ Lbase_push_const8:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc
 Lbase_get_loc:
     ldrh w9, [x20], #2
     add x9, x25, x9, lsl #4
@@ -121,6 +149,7 @@ Lbase_get_loc:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc8
 Lbase_get_loc8:
     ldrb w9, [x20], #1
     add x9, x25, x9, lsl #4
@@ -132,6 +161,7 @@ Lbase_get_loc8:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc0
 Lbase_get_loc0:
     ldp x0, x1, [x25, #0]
     tbz x1, #63, 1f
@@ -141,6 +171,7 @@ Lbase_get_loc0:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc1
 Lbase_get_loc1:
     ldp x0, x1, [x25, #16]
     tbz x1, #63, 1f
@@ -150,6 +181,7 @@ Lbase_get_loc1:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc2
 Lbase_get_loc2:
     ldp x0, x1, [x25, #32]
     tbz x1, #63, 1f
@@ -159,6 +191,7 @@ Lbase_get_loc2:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_loc3
 Lbase_get_loc3:
     ldp x0, x1, [x25, #48]
     tbz x1, #63, 1f
@@ -168,6 +201,7 @@ Lbase_get_loc3:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_arg
 Lbase_get_arg:
     ldrh w9, [x20], #2
     add x9, x26, x9, lsl #4
@@ -179,6 +213,7 @@ Lbase_get_arg:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_arg0
 Lbase_get_arg0:
     ldp x0, x1, [x26, #0]
     tbz x1, #63, 1f
@@ -188,6 +223,7 @@ Lbase_get_arg0:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_arg1
 Lbase_get_arg1:
     ldp x0, x1, [x26, #16]
     tbz x1, #63, 1f
@@ -197,6 +233,7 @@ Lbase_get_arg1:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_arg2
 Lbase_get_arg2:
     ldp x0, x1, [x26, #32]
     tbz x1, #63, 1f
@@ -206,6 +243,7 @@ Lbase_get_arg2:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY get_arg3
 Lbase_get_arg3:
     ldp x0, x1, [x26, #48]
     tbz x1, #63, 1f
@@ -215,6 +253,7 @@ Lbase_get_arg3:
     1:
     PUSH_VALUE
 
+CACHE_LOAD_ENTRY dup
 Lbase_dup:
     sub x9, x21, #16
     ldp x0, x1, [x9]

@@ -1,5 +1,9 @@
 # ARM64 optimization stages
 
+Historical staged experiments: the later [cached-consumer optimization](CACHE_CONSUMERS.md)
+supersedes the earlier cache opt-in/default recommendation and performance status.
+
+
 Initial checkpoint: `722b69f`. All stages preserve the bytecode format and
 use the same 21 offline Octane files and pristine Bellard C baseline.
 

@@ -861,6 +861,7 @@ Lprop_\name:
     DENSE_ARRAY_GET Larray_slow\@
     b Larray_result\@
 Larray_slow\@:
+Lprop_array_slow_\name:
     PROPS_CALL js_asm_rt_get_key
     cmp x1, #6
     b.eq Larray_error\@

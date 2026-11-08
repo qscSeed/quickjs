@@ -4,6 +4,8 @@
 #include "../quickjs.c"
 
 static unsigned checks, polls;
+static unsigned native_entries;
+static JSContext *native_realm;
 #define CHECK(c) do { checks++; if (!(c)) { \
     fprintf(stderr, "JS call check failed at %d: %s\n", __LINE__, #c); abort(); \
 } } while (0)
@@ -29,6 +31,47 @@ static int on_interrupt(JSRuntime *rt, void *opaque)
     (void)rt; (void)opaque;
     polls++;
     return 0;
+}
+static int abort_interrupt(JSRuntime *rt, void *opaque)
+{
+    (void)rt; (void)opaque;
+    polls++;
+    return 1;
+}
+static JSValue native_probe(JSContext *ctx, JSValueConst receiver,
+                            int argc, JSValueConst *argv)
+{
+    native_entries++;
+    CHECK(ctx == native_realm);
+    JSStackFrame *sf = ctx->rt->current_stack_frame;
+    CHECK(sf && JS_VALUE_GET_OBJ(sf->cur_func)->class_id == JS_CLASS_C_FUNCTION);
+    CHECK(sf->prev_frame && JS_VALUE_GET_OBJ(sf->prev_frame->cur_func)->class_id == JS_CLASS_BYTECODE_FUNCTION);
+    for (int i = argc; i < 3; i++) CHECK(JS_IsUndefined(argv[i]));
+    int n;
+    CHECK(JS_ToInt32(ctx, &n, argv[0]) == 0);
+    return JS_NewInt32(ctx, n + argc + (JS_IsObject(receiver) ? 10 : 0));
+}
+static JSValue native_data(JSContext *ctx, JSValueConst receiver,
+                           int argc, JSValueConst *argv, int magic, JSValue *data)
+{
+    CHECK(ctx == native_realm && argc == 1 && JS_IsUndefined(argv[1]));
+    int n, d;
+    CHECK(JS_ToInt32(ctx, &n, argv[0]) == 0 && JS_ToInt32(ctx, &d, data[0]) == 0);
+    return JS_NewInt32(ctx, n + d + magic);
+}
+static JSValue native_reenter(JSContext *ctx, JSValueConst receiver,
+                              int argc, JSValueConst *argv)
+{
+    JSStackFrame *sf = ctx->rt->current_stack_frame;
+    JSValue result = JS_Call(ctx, argv[0], JS_UNDEFINED, 0, NULL);
+    CHECK(ctx->rt->current_stack_frame == sf);
+    return result;
+}
+static JSValue native_arm_interrupt(JSContext *ctx, JSValueConst receiver,
+                                    int argc, JSValueConst *argv)
+{
+    ctx->interrupt_counter = 1;
+    return JS_UNDEFINED;
 }
 static void test_tail(JSContext *ctx, const char *source, int method, int expected)
 {
@@ -103,6 +146,40 @@ int main(void)
     eval_int(ctx, "holder.f(2,3)", 8);
     test_tail(ctx, "(function(){return f4(1,2,3,4)})", 0, 10);
     test_tail(ctx, "(function(){return holder.f(2,3)})", 1, 8);
+    // Native calls must retain padding, receiver, realm and reentry rules.
+    JS_SetMaxStackSize(rt, 1024 * 1024);
+    native_realm = ctx;
+    global = JS_GetGlobalObject(ctx);
+    JS_SetPropertyStr(ctx, global, "nativeProbe", JS_NewCFunction(ctx, native_probe, "nativeProbe", 3));
+    JS_SetPropertyStr(ctx, global, "nativeReenter", JS_NewCFunction(ctx, native_reenter, "nativeReenter", 1));
+    JS_SetPropertyStr(ctx, global, "nativeArmInterrupt", JS_NewCFunction(ctx, native_arm_interrupt, "nativeArmInterrupt", 0));
+    JS_SetPropertyStr(ctx, global, "foreignNative", JS_NewCFunction(other, native_probe, "foreignNative", 3));
+    JSValue data = JS_NewInt32(ctx, 11);
+    JS_SetPropertyStr(ctx, global, "foreignData", JS_NewCFunctionData(other, native_data, 2, 7, 1, &data));
+    JS_FreeValue(ctx, global);
+    eval_int(ctx, "nativeProbe(4)", 5);
+    eval_int(ctx, "({f:nativeProbe}).f(4,5,6)", 17);
+    eval_int(ctx, "nativeReenter(function(){return holder.f(2,3)})", 8);
+    eval_int(ctx, "Math.sqrt(81)+Math.atan2(0,1)+parseInt('12',10)", 21);
+    eval_int(ctx, "var nativeErrors=0;try{WeakMap()}catch(e){nativeErrors+=e instanceof TypeError}"
+        "try{nativeReenter(function(){throw Error('callback')})}catch(e){nativeErrors+=e.message==='callback'}"
+        "try{(3)()}catch(e){nativeErrors+=e instanceof TypeError} nativeErrors", 3);
+    eval_int(ctx, "nativeProbe.bind(null,4)()+new Proxy(nativeProbe,{})(4)", 10);
+    native_realm = other;
+    eval_int(ctx, "foreignNative(4)", 5);
+    native_realm = ctx; // C-function-data keeps the caller's realm in the original engine.
+    eval_int(ctx, "foreignData(4)+nativeProbe(4)", 27);
+    test_tail(ctx, "(function(){return nativeProbe(4,5,6,7)})", 0, 8);
+    test_tail(ctx, "(function(){return ({f:nativeProbe}).f(4,5,6,7)})", 1, 18);
+    unsigned entries_before_interrupt = native_entries;
+    JS_SetInterruptHandler(rt, abort_interrupt, NULL);
+    ctx->interrupt_counter = 1000;
+    JSValue interrupted = JS_Eval(ctx, "nativeArmInterrupt();nativeProbe(4)",
+        strlen("nativeArmInterrupt();nativeProbe(4)"), "<native-interrupt>", JS_EVAL_TYPE_GLOBAL);
+    CHECK(JS_IsException(interrupted) && native_entries == entries_before_interrupt);
+    JS_FreeValue(ctx, JS_GetException(ctx));
+    CHECK(rt->current_stack_frame == NULL);
+    JS_SetInterruptHandler(rt, NULL, NULL);
     JS_FreeContext(other);
     JS_FreeContext(ctx);
     JS_FreeRuntime(rt);

@@ -1,6 +1,7 @@
 # Execution-only tuning, 2026-11-09
 
-Goal remains active: exceed pristine C, and at minimum exceed the earlier ASM.
+Historical checkpoint `c064083`: exceed pristine C, and at minimum exceed the earlier ASM.
+The subsequent cached-consumer work is recorded in [CACHE_CONSUMERS.md](CACHE_CONSUMERS.md).
 This checkpoint improves the current call implementation but does not yet
 prove the full requested outcome. No GC policy, heap threshold, benchmark
 source, bytecode format, warmup or stack-limit tuning is included.

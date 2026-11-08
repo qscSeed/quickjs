@@ -3,7 +3,11 @@
 Lcontrol_invalid:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
+#ifdef JS_ASM_TOS_CACHE
+    ldrb w1, [x20, #-1]
+#else
     mov w1, w23
+#endif
     CALL_C js_asm_control_invalid
     b Lexception
 

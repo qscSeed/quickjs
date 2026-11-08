@@ -108,6 +108,23 @@ static void branch_tests(JSContext *ctx)
         CHECK(JS_IsException(s.result));
         JS_FreeValue(ctx, JS_GetException(ctx));
     }
+    /* Cached dispatch can reach an invalid byte after owning a top value.
+     * The cold stub must recover that byte and release the materialized top. */
+    for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) {
+        uint8_t code[] = {OP_push_const8, 0, j ? 255 : OP_invalid};
+        JSValue constant = i ? JS_NewString(ctx, "cached-invalid") : JS_NewInt32(ctx, 1);
+        CHECK(run_raw(ctx, code, sizeof(code), stack, 0, &constant, NULL, NULL, &s) == JS_ASM_DONE);
+        CHECK(JS_IsException(s.result) && s.sp == stack && s.pc == code + sizeof(code));
+        JSValue error = JS_GetException(ctx);
+        const char *message = JS_ToCString(ctx, error);
+        char expected[32];
+        snprintf(expected, sizeof(expected), "opcode=0x%02x", code[2]);
+        CHECK(message && strstr(message, expected));
+        JS_FreeCString(ctx, message);
+        JS_FreeValue(ctx, error);
+        if (i) CHECK(__js_rc(JS_VALUE_GET_PTR(constant))->ref_count == 1);
+        JS_FreeValue(ctx, constant);
+    }
     {
         uint8_t code[] = {OP_ret};
         stack[0] = JS_NewString(ctx, "not a return address");

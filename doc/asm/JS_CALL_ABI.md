@@ -1,5 +1,9 @@
 # Assembly-internal ordinary JS calls, 2026-11-08
 
+This report describes the original internal-call checkpoint. The current cache
+register mapping and later measurements are in [CACHE_CONSUMERS.md](CACHE_CONSUMERS.md).
+Its state/frame sizes remain unchanged.
+
 Ordinary `call`, `call0`–`call3`, `call_method` and their tail-call variants now
 switch to the callee in the same `js_asm_run` invocation. They neither call
 `js_asm_control_call{,_method}` nor recursively enter `JS_CallInternal` for

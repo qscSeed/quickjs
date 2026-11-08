@@ -1,0 +1,31 @@
+['./qjs', 'tests/test_closure.js']
+['./qjs', 'tests/test_language.js']
+['./qjs', 'tests/test_loop.js']
+['./qjs', 'tests/test_bigint.js']
+['./qjs', 'tests/test_cyclic_import.js']
+['./qjs', 'tests/test_worker.js']
+['./qjs', 'tests/test_std.js']
+['./qjs', 'tests/test_rw_handler.js']
+['./qjs', 'tests/test_asm_fast_paths.js']
+asm fast paths: 57 checks passed
+['./qjs', 'tests/test_asm_tos.js']
+asm top cache: 1738 checks passed
+['./qjs', 'tests/test_asm_compare.js']
+asm comparisons: 3153 checks passed
+['./qjs', 'tests/test_asm_bindings.js']
+asm bindings: 45 checks passed
+['./qjs', '--std', 'tests/test_builtin.js']
+['./qjs', '--experimental', 'tests/test_intl.js']
+['.obj-arm64/test_asm_js_calls']
+asm JS calls: 137 checks, C ordinary-bytecode fallbacks=0, polls=11
+['.obj-arm64/test_asm_interrupt']
+ok interrupt and context reuse
+ok nested native eval and interrupt propagation
+ok JavaScript and native reentry stack limits
+asm interrupt integration: 34 checks passed
+['.obj-arm64/test_asm_refcount']
+asm ownership: 223 checks passed (aarch64-asm-tos)
+['.obj-arm64/test_asm_raw']
+raw bytecode: 175 checks passed (AArch64 backend)
+['./qjs', 'tests/test_asm_cached_properties.js']
+asm cached properties: 78 checks passed

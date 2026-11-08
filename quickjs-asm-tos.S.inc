@@ -1,11 +1,11 @@
-/* Experimental one-value cache. x0/x1 own [SP-16]; x24 is its dispatch table.
+/* Experimental one-value cache. x0/x1 own [SP-16]; x23 is its dispatch table.
  * Every unsupported consumer spills before entering its ordinary handler.
  * Numeric misses likewise materialize the unmodified input before fallback.
  */
 Lcache_flush:
     stp x0, x1, [x21, #-16]
-    ldr x9, [x22, w23, uxtw #3]
-    br x9
+    b Lcontrol_invalid
+    nop // retain the original three-word cold entry
 
 .macro CACHE_SPILL_ENTRY name
 Lcache_spill_\name:
@@ -208,9 +208,180 @@ CACHE_PUT put_arg1, x26, 2, 1
 CACHE_PUT put_arg2, x26, 2, 2
 CACHE_PUT put_arg3, x26, 2, 3
 
+/* Consume an owned register top directly. x4/x5 retain its receiver through
+ * ordinary/prototype lookup; all C boundaries first materialize that value. */
+.macro CACHE_FIELD_GET name, keep=0, length=0
+Lcache_\name:
+    mov x4, x0
+    mov x5, x1
+    .if \length
+    mov w3, #JS_ATOM_length
+    .else
+    ldr w3, [x20], #4
+    .endif
+    cmn x1, #1
+    b.ne Lcache_field_slow\@
+    mov x9, x0
+Lcache_field_proto\@:
+    FIND_OWN_PROPERTY Lcache_field_missing\@
+    tst w11, #JS_ASM_PROP_TMASK
+    b.ne Lcache_field_slow\@
+    ldp x0, x1, [x10]
+    PROPS_DUP x0, x1
+    b Lcache_field_result\@
+Lcache_field_missing\@:
+    ldrb w10, [x9, #JS_ASM_OBJECT_FLAGS]
+    tbnz w10, #3, Lcache_field_slow\@
+    ldr x9, [x12, #JS_ASM_SHAPE_PROTO]
+    cbnz x9, Lcache_field_proto\@
+    mov x0, #0
+    mov x1, #3
+    b Lcache_field_result\@
+Lcache_field_slow\@:
+    stp x4, x5, [x21, #-16]
+    mov x1, x4
+    mov x2, x5
+    PROPS_CALL js_asm_rt_get
+    cmp x1, #6
+    b.eq Lexception
+    ldp x4, x5, [x21, #-16]
+Lcache_field_result\@:
+    .if \keep
+    stp x4, x5, [x21, #-16]
+    add x21, x21, #16
+    .else
+    tbz x5, #63, Lcache_field_done\@
+    ldur w9, [x4, #-4]
+    subs w9, w9, #1
+    stur w9, [x4, #-4]
+    b.gt Lcache_field_done\@
+    stp x4, x5, [x21, #-16]
+    stp x0, x1, [sp, #-16]!
+    mov x1, x4
+    mov x2, x5
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_destroy_value
+    ldp x0, x1, [sp], #16
+    .endif
+Lcache_field_done\@:
+    NEXT_CACHED
+.endm
+CACHE_FIELD_GET get_field
+CACHE_FIELD_GET get_field2, 1
+CACHE_FIELD_GET get_length, 0, 1
+
+/* A dense indexed read consumes the cached integer key without spilling it.
+ * Generic property/key semantics remain in the unchanged normal handler. */
+.macro CACHE_ARRAY_GET name, keep=0
+Lcache_\name:
+    mov x3, x0
+    mov x4, x1
+    ldp x1, x2, [x21, #-32]
+    .if !\keep
+    mov x5, x1
+    .endif
+    DENSE_ARRAY_GET Lcache_array_miss\@
+    .if !\keep
+    // The successful guard proves an object receiver and integer key.
+    ldur w9, [x5, #-4]
+    subs w9, w9, #1
+    stur w9, [x5, #-4]
+    b.gt Lcache_array_done\@
+    stp x3, x4, [x21, #-16]
+    stp x0, x1, [sp, #-16]!
+    mov x1, x5
+    mov x2, #-1
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_destroy_value
+    ldp x0, x1, [sp], #16
+Lcache_array_done\@:
+    sub x21, x21, #16
+    .endif
+    NEXT_CACHED
+Lcache_array_miss\@:
+    stp x3, x4, [x21, #-16]
+    b Lprop_array_slow_\name
+.endm
+CACHE_ARRAY_GET get_array_el
+CACHE_ARRAY_GET get_array_el2, 1
+
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
 .macro CACHE_TABLE_ENTRY name
-    .if OP_\name == OP_add
+    .if OP_\name == OP_push_i32
+    .quad Lcache_load_push_i32
+    .elseif OP_\name == OP_push_i8
+    .quad Lcache_load_push_i8
+    .elseif OP_\name == OP_push_i16
+    .quad Lcache_load_push_i16
+    .elseif OP_\name == OP_push_bigint_i32
+    .quad Lcache_load_push_bigint_i32
+    .elseif OP_\name == OP_push_minus1
+    .quad Lcache_load_push_minus1
+    .elseif OP_\name == OP_push_0
+    .quad Lcache_load_push_0
+    .elseif OP_\name == OP_push_1
+    .quad Lcache_load_push_1
+    .elseif OP_\name == OP_push_2
+    .quad Lcache_load_push_2
+    .elseif OP_\name == OP_push_3
+    .quad Lcache_load_push_3
+    .elseif OP_\name == OP_push_4
+    .quad Lcache_load_push_4
+    .elseif OP_\name == OP_push_5
+    .quad Lcache_load_push_5
+    .elseif OP_\name == OP_push_6
+    .quad Lcache_load_push_6
+    .elseif OP_\name == OP_push_7
+    .quad Lcache_load_push_7
+    .elseif OP_\name == OP_undefined
+    .quad Lcache_load_undefined
+    .elseif OP_\name == OP_null
+    .quad Lcache_load_null
+    .elseif OP_\name == OP_push_false
+    .quad Lcache_load_push_false
+    .elseif OP_\name == OP_push_true
+    .quad Lcache_load_push_true
+    .elseif OP_\name == OP_push_const
+    .quad Lcache_load_push_const
+    .elseif OP_\name == OP_push_const8
+    .quad Lcache_load_push_const8
+    .elseif OP_\name == OP_get_loc
+    .quad Lcache_load_get_loc
+    .elseif OP_\name == OP_get_loc8
+    .quad Lcache_load_get_loc8
+    .elseif OP_\name == OP_get_loc0
+    .quad Lcache_load_get_loc0
+    .elseif OP_\name == OP_get_loc1
+    .quad Lcache_load_get_loc1
+    .elseif OP_\name == OP_get_loc2
+    .quad Lcache_load_get_loc2
+    .elseif OP_\name == OP_get_loc3
+    .quad Lcache_load_get_loc3
+    .elseif OP_\name == OP_get_arg
+    .quad Lcache_load_get_arg
+    .elseif OP_\name == OP_get_arg0
+    .quad Lcache_load_get_arg0
+    .elseif OP_\name == OP_get_arg1
+    .quad Lcache_load_get_arg1
+    .elseif OP_\name == OP_get_arg2
+    .quad Lcache_load_get_arg2
+    .elseif OP_\name == OP_get_arg3
+    .quad Lcache_load_get_arg3
+    .elseif OP_\name == OP_dup
+    .quad Lcache_load_dup
+    .elseif OP_\name == OP_get_field
+    .quad Lcache_get_field
+    .elseif OP_\name == OP_get_field2
+    .quad Lcache_get_field2
+    .elseif OP_\name == OP_get_length
+    .quad Lcache_get_length
+    .elseif OP_\name == OP_get_array_el
+    .quad Lcache_get_array_el
+    .elseif OP_\name == OP_get_array_el2
+    .quad Lcache_get_array_el2
+    .elseif OP_\name == OP_add
     .quad Lcache_add
     .elseif OP_\name == OP_sub
     .quad Lcache_sub

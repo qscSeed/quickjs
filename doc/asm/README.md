@@ -95,11 +95,12 @@ ABI, not a stable embedder API.
 | x20 | Live PC, pointing to the operand immediately after fetch |
 | x21 | JSValue SP, one past the top |
 | x22 | Absolute handler-pointer table |
-| w23 | Current opcode |
-| x24 | Runtime, unchanged across internal calls; cache table with TOS experiment |
+| x23 | Cache dispatch table in cached mode; w23 is the opcode in plain mode |
+| x24 | Runtime, unchanged across internal calls in both modes |
 | x25 / x26 / x27 | Locals / arguments / constants |
 | x28 | Current JSContext; interrupt counter accessed at a checked fixed offset |
-| x0-x17 | Scratch and AAPCS64 C arguments/results |
+| x0 / x1 | Owned top value in cached mode; C arguments/results at materialized boundaries |
+| x2-x17 | Scratch and AAPCS64 C arguments/results; w9 fetches cached-mode opcodes |
 | x18 | Untouched, platform-reserved |
 | x29 / x30 | Machine frame / link registers |
 
@@ -193,28 +194,34 @@ Preserve the original ownership, exception, callback and reentry ordering, then
 repeat the same bytecode comparison. No such performance tuning is included
 in this checkpoint.
 
-## Optional single-value top cache
+## Single-value top cache
 
-Build with `make CONFIG_ASM_AARCH64=y CONFIG_ASM_TOS_CACHE=y`. Backend identity
-is `aarch64-asm-tos`. Without the extra flag, the ordinary assembly backend is
-unchanged. Trace builds disable the cache and identify as `aarch64-asm`.
+`make CONFIG_ASM_AARCH64=y` enables the cache by default and identifies the
+backend as `aarch64-asm-tos`. Use `CONFIG_ASM_TOS_CACHE=` to select the plain
+`aarch64-asm` mode. The default C interpreter is unchanged. Trace builds disable
+the cache and identify as `aarch64-asm`.
 
-The cache owns the top value in x0/x1; SP still includes its reserved slot.
-Loads/constants and integer results can enter cached dispatch. Numeric binary
-operations, comparisons, primitive conditional branches and local/argument
-stores consume it directly. Other instructions spill at their own direct
-assembly entry before entering the existing handler. Numeric guard misses
-materialize unchanged operands before fallback. Every C call, interrupt poll,
-exception or suspension sees a materialized operand stack. x24 holds the
-second dispatch table; rare bytecode-base calculations load it from state.
-There is no runtime cache flag tested on every normal dispatch.
+The cache owns the top value in x0/x1; SP includes its reserved slot. x22/x23
+hold the normal/cached dispatch tables and x24 always holds the runtime. The
+opcode is temporary in w9, freeing x23 for the cache table. C entry pairs realm
+and constant-pool reads; ordinary JS entry/return reuse the invariant runtime.
 
-This is a one-value experiment, not a fully cached stack machine. Two
-consecutive loads still spill the first value, and many consumers do not yet
-avoid a store. The extra entries, branches and code footprint can outweigh
-saved loads/stores; performance must decide whether to expand this approach.
+Loads/constants and integer results enter cached dispatch. Numeric operations,
+comparisons, primitive conditional branches, local/argument stores, ordinary
+property reads and dense-array indexed reads consume the register top directly.
+Property and array results can remain cached. Generic getters/proxies, key
+conversion and final destruction first materialize the values they expose.
+Calls, exceptions, polling and suspension retain the established materialized
+stack protocol.
 
-The active [execution-only tuning](EXECUTION_TUNING.md) pairs entry metadata
-operations and uses tag-first cleanup. Five complete bytecode Octane rounds
-score C 7100, earlier ASM 7228 and candidate 7180. The minimum earlier-ASM
-performance goal remains unproven; GC and benchmark parameters are unchanged.
+A cached value followed by another base load is stored at an entry immediately
+before that load's ordinary handler. Execution then falls through, avoiding the
+old separate spill stub's extra branch. The normal dispatch skips that entry.
+Other unsupported consumers retain their spill path. There is no runtime cache
+flag checked on each dispatch. This is one cached value, not a fully cached
+operand stack.
+
+See [cached-consumer optimization](CACHE_CONSUMERS.md) for controls, correctness
+scope and the current complete-bytecode comparison. The earlier
+[execution-only tuning](EXECUTION_TUNING.md) is the `c064083` checkpoint; its
+numbers are not the current candidate's performance result.

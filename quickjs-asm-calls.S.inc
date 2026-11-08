@@ -37,11 +37,7 @@ Ljs_call_checked:
     and x14, x14, #-16
     mov x15, sp
     sub x15, x15, x14
-#ifdef JS_ASM_TOS_CACHE
-    ldr x11, [x28, #JS_ASM_CTX_RT]
-#else
     mov x11, x24
-#endif
     ldr x11, [x11, #JS_ASM_RT_STACK_LIMIT]
     cmp x15, x11
     b.lo Ljs_call_overflow
@@ -87,22 +83,22 @@ Ljs_copy_next:
     b Ljs_copy_args
 Ljs_fill_args:
     mov x2, #3
+    subs w0, w10, w0
+    b.eq Ljs_args_ready
 Ljs_fill_arg_loop:
-    cmp w0, w10
-    b.hs Ljs_args_ready
     stp xzr, x2, [x12], #16
-    add w0, w0, #1
-    b Ljs_fill_arg_loop
+    subs w0, w0, #1
+    b.ne Ljs_fill_arg_loop
 Ljs_args_ready:
     // x12 is the end of the optional copied argument area.
     mov x25, x12
     ldrh w11, [x9, #JS_ASM_B_VAR_COUNT]
     mov x2, #3
-Ljs_init_vars:
     cbz w11, Ljs_vars_ready
+Ljs_init_vars:
     stp xzr, x2, [x12], #16
-    sub w11, w11, #1
-    b Ljs_init_vars
+    subs w11, w11, #1
+    b.ne Ljs_init_vars
 Ljs_vars_ready:
     mov x21, x12
     str x21, [x19, #JS_ASM_STATE_STACK_BUF]
@@ -110,20 +106,16 @@ Ljs_vars_ready:
     add x12, x12, x11, lsl #4
     mov x13, x12
     ldrh w11, [x9, #JS_ASM_B_REF_COUNT]
-Ljs_init_refs:
     cbz w11, Ljs_refs_ready
+Ljs_init_refs:
     str xzr, [x12], #8
-    sub w11, w11, #1
-    b Ljs_init_refs
+    subs w11, w11, #1
+    b.ne Ljs_init_refs
 Ljs_refs_ready:
     // x15 still holds the child frame; its state pointer was paired with var_refs.
     nop
     nop
-#ifdef JS_ASM_TOS_CACHE
-    ldr x11, [x28, #JS_ASM_CTX_RT]
-#else
     mov x11, x24
-#endif
     stp x26, x25, [x15, #24]
     str x13, [x15, #40]
     ldr x20, [x9, #JS_ASM_B_CODE]
@@ -173,10 +165,10 @@ Ljs_call_abort:
  * uncaught exceptions. Captured slots close before locals are released. */
 Ljs_call_return:
     // Captured-slot closing does not read PC/SP; destruction publishes them.
-    nop // preserve the measured handler layout
+    add x10, sp, #JS_ASM_CHILD_HEADER
     ldr x9, [x19, #JS_ASM_STATE_B]
     ldrh w9, [x9, #JS_ASM_B_REF_COUNT]
-    cbz w9, Ljs_release_locals
+    cbz w9, Ljs_clean_check
     mov x0, x19
     CALL_C js_asm_call_close_refs
 Ljs_release_locals:
@@ -207,11 +199,7 @@ Ljs_locals_done:
     // Child state and inline JSStackFrame have fixed offsets from native SP.
     // Reuse the already loaded parent frame and saved caller context.
     ldr x9, [sp, #JS_ASM_CHILD_SF]
-#ifdef JS_ASM_TOS_CACHE
-    ldr x10, [x28, #JS_ASM_CTX_RT]
-#else
     mov x10, x24
-#endif
     str x9, [x10, #JS_ASM_RT_CURRENT_FRAME]
     ldp x0, x1, [sp, #JS_ASM_RESULT]
     ldr x28, [sp, #48]

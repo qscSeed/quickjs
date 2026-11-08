@@ -20,12 +20,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('artifact_dir', type=Path)
     p.add_argument('--variants', nargs='+', default=['c', 'asm'])
+    p.add_argument('--tos-variants', nargs='*', default=[],
+                   help='variants expected to use the stack-cache backend')
     p.add_argument('--rounds', type=int, default=5)
     p.add_argument('--tag', required=True)
     p.add_argument('--bytecode-dir', type=Path, required=True)
     a = p.parse_args()
     if a.rounds < 1 or len(set(a.variants)) != len(a.variants):
         p.error('positive rounds and distinct variants required')
+    if not set(a.tos_variants) <= set(a.variants) or 'c' in a.tos_variants:
+        p.error('TOS variants must be listed assembly variants')
     if not all(re.fullmatch(r'[a-zA-Z0-9_-]+', x) for x in [a.tag, *a.variants]):
         p.error('tag and variants must be simple names')
     root, bc = a.artifact_dir.resolve(), a.bytecode_dir.resolve()
@@ -35,7 +39,8 @@ def main():
     binaries = {v: root / f'bin/focus-{v}' for v in a.variants}
     metadata = dict(started=time.strftime('%Y-%m-%dT%H:%M:%S%z'),
                     mode=__doc__, platform=platform.platform(), rounds=a.rounds,
-                    variants=a.variants, binary_sha256={v: digest(b) for v, b in binaries.items()},
+                    variants=a.variants, tos_variants=a.tos_variants,
+                    binary_sha256={v: digest(b) for v, b in binaries.items()},
                     bytecode_sha256={f.name: digest(f) for f in bc.glob('*.qbc')},
                     power_start=subprocess.check_output(['pmset', '-g', 'batt'], text=True),
                     thermal_start=subprocess.check_output(['pmset', '-g', 'therm'], text=True))
@@ -56,7 +61,8 @@ def main():
                 assert result.returncode == 0 and fields['success'] == '1', result
                 assert fields['source_files_loaded'] == '0'
                 assert int(fields['bytecode_files_loaded']) == (2 if suite == 'richards' else 4)
-                assert fields['backend'] == ('c' if v == 'c' else 'aarch64-asm')
+                assert fields['backend'] == ('c' if v == 'c' else
+                    'aarch64-asm-tos' if v in a.tos_variants else 'aarch64-asm')
                 records.append(dict(suite=suite, round=i+1, variant=v, command=cmd,
                                     ns_per_iteration=float(fields['ns_per_iteration'])))
                 (output / 'runs.json').write_text(json.dumps(records, indent=2) + '\n')

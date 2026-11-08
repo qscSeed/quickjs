@@ -1,0 +1,52 @@
+{
+  "candidate_sources_match_frozen_snapshot": [
+    "quickjs-asm-native.h",
+    "quickjs-asm-dispatch.h",
+    "quickjs-asm-iterators.h",
+    "quickjs-asm-arithmetic-runtime.inc",
+    "quickjs-asm-properties.S.inc",
+    "quickjs-asm-bindings.h",
+    "quickjs-asm-arithmetic.S.inc",
+    "test_asm_cached_properties.js",
+    "quickjs-asm-calls.S.inc",
+    "quickjs-asm-base.S.inc",
+    "quickjs-asm-properties-runtime.inc",
+    "quickjs-asm-iterators-runtime.inc",
+    "Makefile",
+    "quickjs-asm-layout.inc",
+    "quickjs-asm-aarch64.S",
+    "quickjs-asm-control.h",
+    "quickjs-asm-bindings.S.inc",
+    "quickjs-asm-iterators.S.inc",
+    "quickjs-asm-bridge.inc",
+    "test_asm_js_calls.c",
+    "quickjs-asm-control.S.inc",
+    "quickjs-asm-layout.h",
+    "quickjs-asm-values.h",
+    "quickjs-asm-control-runtime.inc",
+    "quickjs-asm-values.S.inc",
+    "quickjs-asm-bindings-runtime.inc",
+    "quickjs-asm-properties.h",
+    "quickjs-asm-arithmetic.h",
+    "quickjs-asm.h",
+    "test_asm_raw.c",
+    "quickjs-asm-tos.S.inc"
+  ],
+  "unchanged_core_sources": [
+    "quickjs.c",
+    "quickjs.h",
+    "quickjs-interpreter.inc"
+  ],
+  "current_default_backend": "aarch64-asm-tos",
+  "current_executable_sections_match_timed_candidate": [
+    "__text",
+    "__const",
+    "__cstring"
+  ],
+  "full_runs": 20,
+  "same_serialized_inputs": 21,
+  "source_files_loaded_per_run": 0,
+  "gc_heap_warmup_stack_settings": "unchanged",
+  "correctness": "19 default suites, 19 opt-out suites, 19 ASan/UBSan C-core suites; original for-await failure separately recorded",
+  "tool_smoke": "tools/bench-octane-focus.py --tos-variants all: one Richards/Typescript correctness run passed; excluded from performance cohort"
+}
