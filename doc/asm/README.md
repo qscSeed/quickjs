@@ -11,11 +11,15 @@ This is an opt-in bytecode interpreter, not a JIT. It now builds and runs
 natively on Apple Silicon/macOS, in addition to its ELF assembly target.
 See [DARWIN_VALIDATION.md](DARWIN_VALIDATION.md) for current execution results,
 the constructor-call fix, 213/249 observed valid opcodes, and the known
-`for await` failure shared with the pristine C baseline. A subsequent
+`for await` failure shared with the pristine C baseline. At the initial checkpoint `722b69f`, the
 [offline-bytecode Octane comparison](OCTANE_BYTECODE.md) passed all ten measured
 runs, but the assembly backend's median total score was 15.9% lower than C.
 A later [pristine-C follow-up and cause analysis](PERFORMANCE_CAUSES.md)
 reproduced a 15.3% score regression with no IC changes.
+The subsequent [optimization stages](OPTIMIZATION.md) restore ordinary-property
+and dense-array fast paths, inline non-final reference releases and closure
+reads, and reduce dispatch/addressing/spill work. A single-value stack-cache
+experiment is available separately and remains opt-in.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 
@@ -53,8 +57,8 @@ class/iterator runtime routines may consume or rewrite operand cells. See
 immediates, advances PC, selects normal branches, computes catch/resume targets,
 and exits on return/suspension. Each normal handler expands its own `NEXT`
 fetch/indirect `BR` site; shared cold exception/exit paths do not dispatch normal
-opcodes. The read-only relative dispatch table has 256 entries in `.rodata`
-(ELF) or `__TEXT,__const` (Mach-O).
+opcodes. The dispatch table has 256 absolute handler pointers in `.data.rel.ro`
+(ELF) or `__DATA_CONST,__const` (Mach-O), relocated by the loader.
 No writable executable memory is used.
 
 - `goto*` and `if_*` displacements are relative to the first operand byte.
@@ -78,9 +82,9 @@ ABI, not a stable embedder API.
 | x19 | JSAsmState pointer |
 | x20 | Live PC, pointing to the operand immediately after fetch |
 | x21 | JSValue SP, one past the top |
-| x22 | Relative dispatch table |
+| x22 | Absolute handler-pointer table |
 | w23 | Current opcode |
-| x24 | Current function bytecode base |
+| x24 | Current function bytecode base; cache table with TOS experiment |
 | x25 / x26 / x27 | Locals / arguments / constants |
 | x28 | Current realm interrupt-counter address |
 | x0-x17 | Scratch and AAPCS64 C arguments/results |
@@ -96,8 +100,8 @@ JSValue payload is at +0, tag at +8. This fork's refcount is at **payload - 4**,
 not the classic QuickJS object header. Layouts/tags/flags used by assembly have
 C static assertions. `quickjs-asm.h` defines the accessed state-field offsets.
 PC/SP are published before callbacks or throwing runtime calls. Runtime calls
-do not assign the live PC. Ordinary releases often still cross the C ABI;
-only inlined fast paths avoid that cost.
+do not assign the live PC. Non-final reference releases stay in assembly; actual destruction uses C.
+Ordinary bytecode dispatch has no C argument marshaling or state publication.
 
 ## Build and validation usage
 
@@ -174,3 +178,24 @@ Any private layout offsets added to assembly need matching C static assertions.
 Preserve the original ownership, exception, callback and reentry ordering, then
 repeat the same bytecode comparison. No such performance tuning is included
 in this checkpoint.
+
+## Optional single-value top cache
+
+Build with `make CONFIG_ASM_AARCH64=y CONFIG_ASM_TOS_CACHE=y`. Backend identity
+is `aarch64-asm-tos`. Without the extra flag, the ordinary assembly backend is
+unchanged. Trace builds disable the cache and identify as `aarch64-asm`.
+
+The cache owns the top value in x0/x1; SP still includes its reserved slot.
+Loads/constants and integer results can enter cached dispatch. Numeric binary
+operations, comparisons, primitive conditional branches and local/argument
+stores consume it directly. Other instructions spill at their own direct
+assembly entry before entering the existing handler. Numeric guard misses
+materialize unchanged operands before fallback. Every C call, interrupt poll,
+exception or suspension sees a materialized operand stack. x24 holds the
+second dispatch table; rare bytecode-base calculations load it from state.
+There is no runtime cache flag tested on every normal dispatch.
+
+This is a one-value experiment, not a fully cached stack machine. Two
+consecutive loads still spill the first value, and many consumers do not yet
+avoid a store. The extra entries, branches and code footprint can outweigh
+saved loads/stores; performance must decide whether to expand this approach.

@@ -51,10 +51,17 @@ Larith_bool_store\@:
     ldur w12, [x21, #-16]
 .endm
 .macro ARITH_INT_RESULT
+#ifdef JS_ASM_TOS_CACHE
+    mov w0, w11
+    mov x1, #0
+    sub x21, x21, #16
+    NEXT_CACHED
+#else
     stur x11, [x21, #-32]
     stur xzr, [x21, #-24]
     sub x21, x21, #16
     NEXT
+#endif
 .endm
 /* Numeric mixed INT/FLOAT64 operands. No coercion or reference changes. */
 .macro ARITH_NUMBERS name

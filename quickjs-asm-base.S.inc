@@ -6,104 +6,87 @@ Lbase_nop:
 Lbase_push_i32:
     ldr w0, [x20], #4
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_i8:
     ldrsb w0, [x20], #1
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_i16:
     ldrsh w0, [x20], #2
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_bigint_i32:
     ldrsw x0, [x20], #4
     mov x1, #7
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_minus1:
     mov w0, #-1
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_0:
     mov w0, #0
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_1:
     mov w0, #1
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_2:
     mov w0, #2
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_3:
     mov w0, #3
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_4:
     mov w0, #4
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_5:
     mov w0, #5
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_6:
     mov w0, #6
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_7:
     mov w0, #7
     mov x1, #0
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_undefined:
     mov x0, #0
     mov x1, #3
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_null:
     mov x0, #0
     mov x1, #2
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_false:
     mov x0, #0
     mov x1, #1
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_true:
     mov x0, #1
     mov x1, #1
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_const:
     ldr w9, [x20], #4
@@ -114,8 +97,7 @@ Lbase_push_const:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_push_const8:
     ldrb w9, [x20], #1
@@ -126,8 +108,7 @@ Lbase_push_const8:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc:
     ldrh w9, [x20], #2
@@ -138,8 +119,7 @@ Lbase_get_loc:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc8:
     ldrb w9, [x20], #1
@@ -150,8 +130,7 @@ Lbase_get_loc8:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc0:
     ldp x0, x1, [x25, #0]
@@ -160,8 +139,7 @@ Lbase_get_loc0:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc1:
     ldp x0, x1, [x25, #16]
@@ -170,8 +148,7 @@ Lbase_get_loc1:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc2:
     ldp x0, x1, [x25, #32]
@@ -180,8 +157,7 @@ Lbase_get_loc2:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_loc3:
     ldp x0, x1, [x25, #48]
@@ -190,8 +166,7 @@ Lbase_get_loc3:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_arg:
     ldrh w9, [x20], #2
@@ -202,8 +177,7 @@ Lbase_get_arg:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_arg0:
     ldp x0, x1, [x26, #0]
@@ -212,8 +186,7 @@ Lbase_get_arg0:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_arg1:
     ldp x0, x1, [x26, #16]
@@ -222,8 +195,7 @@ Lbase_get_arg1:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_arg2:
     ldp x0, x1, [x26, #32]
@@ -232,8 +204,7 @@ Lbase_get_arg2:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_get_arg3:
     ldp x0, x1, [x26, #48]
@@ -242,8 +213,7 @@ Lbase_get_arg3:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_dup:
     sub x9, x21, #16
@@ -253,8 +223,7 @@ Lbase_dup:
     add w9, w9, #1
     stur w9, [x0, #-4]
     1:
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_swap:
     ldp x0, x1, [x21, #-32]
@@ -423,22 +392,30 @@ Lbase_if_false8:
 Lbase_catch:
     ldrsw x9, [x20]
     add x0, x20, x9
+#ifdef JS_ASM_TOS_CACHE
+    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    sub x0, x0, x12
+#else
     sub x0, x0, x24
+#endif
     mov w0, w0
     mov x1, #5
     add x20, x20, #4
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_gosub:
     ldrsw x9, [x20]
     add x0, x20, #4
+#ifdef JS_ASM_TOS_CACHE
+    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    sub x0, x0, x12
+#else
     sub x0, x0, x24
+#endif
     mov w0, w0
     mov x1, #0
     add x20, x20, x9
-    stp x0, x1, [x21], #16
-    NEXT
+    PUSH_VALUE
 
 Lbase_ret:
     ldp x9, x10, [x21, #-16]
@@ -448,7 +425,12 @@ Lbase_ret:
     cmp x9, x10
     b.hs Lbad_ret
     sub x21, x21, #16
+#ifdef JS_ASM_TOS_CACHE
+    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    add x20, x12, x9
+#else
     add x20, x24, x9
+#endif
     NEXT
 
 Lbase_return:

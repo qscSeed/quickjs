@@ -180,6 +180,12 @@ $(error CONFIG_ASM_AARCH64 and CONFIG_ASM_INTERPRETER_TEST are mutually exclusiv
 endif
 DEFINES+=-DCONFIG_ASM_AARCH64
 endif
+ifdef CONFIG_ASM_TOS_CACHE
+ifndef CONFIG_ASM_AARCH64
+$(error CONFIG_ASM_TOS_CACHE requires CONFIG_ASM_AARCH64)
+endif
+DEFINES+=-DCONFIG_ASM_TOS_CACHE
+endif
 ifdef CONFIG_ASM_INTERPRETER_TEST
 DEFINES+=-DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_JSVALUE_16
 endif
@@ -396,7 +402,7 @@ $(OBJDIR)/fuzz_%.o: fuzz/fuzz_%.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -I. -o $@ $<
 
 $(OBJDIR)/%.host.o: %.c .quickjs-build-config | $(OBJDIR)
-	$(HOST_CC) $(filter-out -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_ASM_TRACE,$(CFLAGS_OPT)) -c -o $@ $<
+	$(HOST_CC) $(filter-out -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_ASM_TRACE -DCONFIG_ASM_TOS_CACHE,$(CFLAGS_OPT)) -c -o $@ $<
 
 $(OBJDIR)/%.pic.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -fPIC -DJS_SHARED_LIBRARY -c -o $@ $<
@@ -627,6 +633,7 @@ $(OBJDIR)/test_asm_refcount: $(OBJDIR)/tests/test_asm_refcount.o $(filter-out $(
 # For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
 test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
+	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
 	$(WINE) $(OBJDIR)/test_asm_raw
 	$(WINE) $(OBJDIR)/test_asm_interrupt
 	$(WINE) $(OBJDIR)/test_asm_refcount

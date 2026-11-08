@@ -33,6 +33,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('artifact_dir', type=Path)
     parser.add_argument('--rounds', type=int, default=5)
+    parser.add_argument('--tos', action='store_true', help='also compare bin/octane-tos')
     parser.add_argument('--timeout', type=int, default=1200)
     args = parser.parse_args()
     if args.rounds < 1:
@@ -45,8 +46,11 @@ def main():
     for name, info in manifest.items():
         assert digest(root / 'bytecode' / name) == info['sha256'], name
     variants = {'c': root / 'bin/octane-c', 'asm': root / 'bin/octane-asm'}
-    assert capture(str(variants['c']), '--backend') == 'c'
-    assert capture(str(variants['asm']), '--backend') == 'aarch64-asm'
+    backends = {'c': 'c', 'asm': 'aarch64-asm', 'tos': 'aarch64-asm-tos'}
+    if args.tos:
+        variants['tos'] = root / 'bin/octane-tos'
+    for variant, binary in variants.items():
+        assert capture(str(binary), '--backend') == backends[variant]
     engine = Path(__file__).resolve().parent.parent
     sources = [engine / name for name in ('quickjs.c', 'quickjs.h', 'quickjs-opcode.h', 'quickjs-interpreter.inc')]
     sources += sorted(engine.glob('quickjs-asm*'))
@@ -68,12 +72,17 @@ def main():
         'timer': 'CLOCK_MONOTONIC, milliseconds, exposed as performance.now()',
         'warmup': 'unmodified Octane defaults, fresh process per run',
         'dynamic_eval': 'unmodified eval/new Function inside workloads remain enabled',
-        'comparison': 'ASM/C score ratio; higher scores are better; compare medians of five fresh processes',
+        'comparison': 'ASM/C score ratio; higher scores are better; compare medians of fresh processes',
     }
     (root / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     records = []
     for round_id in range(1, args.rounds + 1):
-        order = ['c', 'asm'] if round_id % 2 else ['asm', 'c']
+        if args.tos:
+            labels = list(variants)
+            offset = (round_id - 1) % len(labels)
+            order = labels[offset:] + labels[:offset]
+        else:
+            order = ['c', 'asm'] if round_id % 2 else ['asm', 'c']
         for variant in order:
             # Check artifacts have not changed between serial runs.
             assert digest(variants[variant]) == metadata['binaries'][variant]['sha256']
@@ -103,7 +112,7 @@ def main():
                     if process.poll() is None:
                         process.kill()
                         process.wait()
-            marker = ('backend=' + ('c' if variant == 'c' else 'aarch64-asm') +
+            marker = ('backend=' + backends[variant] +
                       ' bytecode_files_loaded=21 source_files_loaded=0\n')
             valid = code == 0 and set(scores) == EXPECTED and marker in lines
             records.append({'round': round_id, 'variant': variant, 'command': command,
@@ -129,20 +138,32 @@ def main():
                          'values': values,
                          'cv_percent': {v: statistics.stdev(x) / statistics.mean(x) * 100
                                         if len(x) > 1 else 0 for v, x in values.items()}}
+        if args.tos:
+            summary[name].update(tos_median=medians['tos'],
+                                 tos_over_c=medians['tos'] / medians['c'],
+                                 tos_over_asm=medians['tos'] / medians['asm'])
     summary['aggregate'] = {
         'geomean_of_median_score_ratios': math.exp(statistics.mean(
             math.log(v['asm_over_c']) for k, v in summary.items() if k != 'Score (version 9)')),
         'median_process_seconds': {v: statistics.median(r['elapsed_seconds'] for r in records
                                                        if r['variant'] == v) for v in variants},
     }
+    if args.tos:
+        summary['aggregate']['tos_geomean_over_asm'] = math.exp(statistics.mean(
+            math.log(v['tos_over_asm']) for k, v in summary.items()
+            if k not in ('aggregate', 'Score (version 9)')))
     (root / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
-    rows = ['| Benchmark | C median | ASM median | ASM/C | Change |',
-            '| --- | ---: | ---: | ---: | ---: |']
-    for name, result in summary.items():
-        if name == 'aggregate':
-            continue
-        rows.append(f"| {name} | {result['c_median']:g} | {result['asm_median']:g} | "
-                    f"{result['asm_over_c']:.3f}x | {result['change_percent']:+.1f}% |")
+    rows = ['| Benchmark | C median | ASM median | ASM/C | Change |' +
+            (' TOS median | TOS/ASM |' if args.tos else ''),
+            '| --- | ---: | ---: | ---: | ---: |' +
+            (' ---: | ---: |' if args.tos else '')]
+    for name in sorted(EXPECTED):
+        result = summary[name]
+        row = (f"| {name} | {result['c_median']:g} | {result['asm_median']:g} | "
+               f"{result['asm_over_c']:.3f}x | {result['change_percent']:+.1f}% |")
+        if args.tos:
+            row += f" {result['tos_median']:g} | {result['tos_over_asm']:.3f}x |"
+        rows.append(row)
     (root / 'comparison.md').write_text('\n'.join(rows) + '\n')
     print('\n'.join(rows), flush=True)
 

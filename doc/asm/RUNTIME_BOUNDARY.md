@@ -16,7 +16,12 @@ state; resource-disposal opcode state machine.
 
 C runtime APIs still allocate and implement JavaScript semantics. Assembly
 calls them through AAPCS64, so those paths have C calling-convention overhead.
-Reference destruction and callbacks can recursively enter the interpreter.
+Callbacks and runtime operations can recursively enter the interpreter.
+Non-final releases and attached/detached closure-slot reads stay in assembly.
+Only zero-count destruction crosses to `js_asm_destroy_value`; finalizers obey
+the original C API restrictions. Ordinary data-property/prototype lookup and
+existing dense-array access (including guarded in-capacity append) also stay
+in assembly; accessors, exotic objects, holes, growth and failed guards use C.
 
 ## Existing operand-cell semantic algorithms retained in C
 

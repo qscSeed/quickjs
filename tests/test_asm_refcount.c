@@ -113,6 +113,12 @@ int main(void)
     JS_FreeValue(ctx, value);
 
     start = token_count;
+    value = evaluate(ctx, "(function(){let old=makeToken();old=42;return old;})()");
+    CHECK(JS_VALUE_GET_INT(value) == 42 && token_count == start + 1);
+    CHECK(tokens[start].finalized == 1);
+    JS_FreeValue(ctx, value);
+
+    start = token_count;
     pos = snprintf(source, sizeof(source), "(function(){return 1;})(");
     for (i = 0; i < 48; i++)
         pos += snprintf(source + pos, sizeof(source) - pos, "%smakeToken()", i ? "," : "");

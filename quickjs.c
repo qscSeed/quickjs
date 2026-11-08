@@ -18299,7 +18299,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
 const char *JS_GetInterpreterBackend(void)
 {
 #ifdef CONFIG_ASM_AARCH64
+#if defined(CONFIG_ASM_TOS_CACHE) && !defined(CONFIG_ASM_TRACE)
+    return "aarch64-asm-tos";
+#else
     return "aarch64-asm";
+#endif
 #elif defined(CONFIG_ASM_INTERPRETER_TEST)
     return "host-reference";
 #else

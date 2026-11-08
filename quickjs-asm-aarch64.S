@@ -26,6 +26,9 @@
 .endm
 #endif
 #define SHORT_OPCODES 1
+#if defined(CONFIG_ASM_TOS_CACHE) && !defined(CONFIG_ASM_TRACE)
+#define JS_ASM_TOS_CACHE 1
+#endif
 .set opcode_number, 0
 /* Mach-O ARM64 treats semicolons as comments, not statement separators. */
 .macro ENUM_OPCODE name
@@ -57,6 +60,24 @@
 #endif
     ldr x9, [x22, w23, uxtw #3]
     br x9
+.endm
+
+/* One owned top value lives in x0/x1. SP still counts its slot. No C call
+ * may occur until the cache is materialized. Unsupported consumers do that
+ * through Lcache_flush before entering their ordinary handler. */
+.macro NEXT_CACHED
+    ldrb w23, [x20], #1
+    ldr x9, [x24, w23, uxtw #3]
+    br x9
+.endm
+.macro PUSH_VALUE
+#ifdef JS_ASM_TOS_CACHE
+    add x21, x21, #16
+    NEXT_CACHED
+#else
+    stp x0, x1, [x21], #16
+    NEXT
+#endif
 .endm
 .macro POLL_NEXT
     ldr w9, [x28]
@@ -154,7 +175,17 @@ C_SYMBOL(js_asm_run):
     mov x29, sp
     mov x19, x0
     ldp x20, x21, [x19, #JS_ASM_PC]
+#ifndef JS_ASM_TOS_CACHE
     ldr x24, [x19, #JS_ASM_BYTE_CODE]
+#else
+#ifdef __APPLE__
+    adrp x24, Lcache_table@PAGE
+    add x24, x24, Lcache_table@PAGEOFF
+#else
+    adrp x24, Lcache_table
+    add x24, x24, :lo12:Lcache_table
+#endif
+#endif
     ldp x25, x26, [x19, #JS_ASM_VAR_BUF]
     ldr x27, [x19, #JS_ASM_CPOOL]
     ldr x28, [x19, #JS_ASM_INTERRUPT]
@@ -183,7 +214,12 @@ Laction:
     b Lexit
 Lrebase:
     ldr x9, [x19, #JS_ASM_JUMP_OFFSET]
+#ifdef JS_ASM_TOS_CACHE
+    ldr x12, [x19, #JS_ASM_BYTE_CODE]
+    add x20, x12, x9
+#else
     add x20, x24, x9
+#endif
     NEXT
 Lbad_ret:
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -199,6 +235,9 @@ Lbad_ret:
 #include "quickjs-asm-bindings.S.inc"
 #include "quickjs-asm-iterators.S.inc"
 #include "quickjs-asm-control.S.inc"
+#ifdef JS_ASM_TOS_CACHE
+#include "quickjs-asm-tos.S.inc"
+#endif
 
 Lexit:
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -247,6 +286,18 @@ Ltable:
 .rept 256 - opcode_number
     .quad Lcontrol_invalid
 .endr
+#ifdef JS_ASM_TOS_CACHE
+.p2align 3
+Lcache_table:
+/* Emit the full table through an assembler macro so overrides can select
+ * cache-aware consumers while every other opcode has a native flush path. */
+#define DEF(id, size, pop, push, f) CACHE_TABLE_ENTRY id
+#define def(id, size, pop, push, f)
+#include "quickjs-opcode.h"
+.rept 256 - opcode_number
+    .quad Lcache_flush
+.endr
+#endif
 #ifndef __APPLE__
 .section .note.GNU-stack,"",%progbits
 #endif
