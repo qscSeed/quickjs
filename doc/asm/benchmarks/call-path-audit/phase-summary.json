@@ -1,0 +1,173 @@
+{
+  "richards": {
+    "asm": {
+      "total_samples": 6830,
+      "phase_self_counts": {
+        "release_local_next": 290,
+        "refs_ready": 153,
+        "locals_done": 99,
+        "call_checked": 178,
+        "call_return": 39,
+        "call_enter": 43,
+        "vars_ready": 125,
+        "release_locals": 19,
+        "init_vars": 105,
+        "args_ready": 22
+      },
+      "phase_self_percent": {
+        "release_local_next": 4.246,
+        "refs_ready": 2.24,
+        "locals_done": 1.449,
+        "call_checked": 2.606,
+        "call_return": 0.571,
+        "call_enter": 0.63,
+        "vars_ready": 1.83,
+        "release_locals": 0.278,
+        "init_vars": 1.537,
+        "args_ready": 0.322
+      },
+      "c_call_internal_self_lines": {},
+      "c_cleanup_inclusive_samples": 0,
+      "c_cleanup_inclusive_percent": 0.0
+    },
+    "slow": {
+      "total_samples": 6795,
+      "phase_self_counts": {
+        "call_slow": 36
+      },
+      "phase_self_percent": {
+        "call_slow": 0.53
+      },
+      "c_call_internal_self_lines": {
+        "18285": 142,
+        "18215": 116,
+        "18199": 110,
+        "0": 92,
+        "18284": 82,
+        "18200": 82,
+        "18076": 76,
+        "18121": 72,
+        "18185": 57,
+        "18290": 50,
+        "18176": 45,
+        "18155": 32,
+        "18279": 17,
+        "18226": 16,
+        "18288": 8,
+        "18203": 6,
+        "18218": 4,
+        "18202": 3,
+        "18077": 1,
+        "18225": 1,
+        "18209": 1
+      },
+      "c_cleanup_inclusive_samples": 232,
+      "c_cleanup_inclusive_percent": 3.414
+    }
+  },
+  "typescript": {
+    "asm": {
+      "total_samples": 6771,
+      "phase_self_counts": {
+        "call_checked": 91,
+        "refs_ready": 61,
+        "init_vars": 44,
+        "release_local_next": 137,
+        "call_enter": 31,
+        "locals_done": 74,
+        "args_ready": 23,
+        "vars_ready": 22,
+        "call_return": 20,
+        "release_locals": 21,
+        "copy_args": 2,
+        "fill_args": 1,
+        "init_refs": 3
+      },
+      "phase_self_percent": {
+        "call_checked": 1.344,
+        "refs_ready": 0.901,
+        "init_vars": 0.65,
+        "release_local_next": 2.023,
+        "call_enter": 0.458,
+        "locals_done": 1.093,
+        "args_ready": 0.34,
+        "vars_ready": 0.325,
+        "call_return": 0.295,
+        "release_locals": 0.31,
+        "copy_args": 0.03,
+        "fill_args": 0.015,
+        "init_refs": 0.044
+      },
+      "c_call_internal_self_lines": {
+        "0": 25,
+        "18076": 20,
+        "18121": 19,
+        "18290": 14,
+        "18162": 11,
+        "18123": 5,
+        "18185": 4,
+        "18215": 4,
+        "18176": 3,
+        "18285": 2,
+        "18218": 2,
+        "18284": 2,
+        "18189": 1,
+        "18190": 1,
+        "18226": 1,
+        "18279": 1,
+        "18155": 1,
+        "18225": 1,
+        "18157": 1
+      },
+      "c_cleanup_inclusive_samples": 4,
+      "c_cleanup_inclusive_percent": 0.059
+    },
+    "slow": {
+      "total_samples": 6513,
+      "phase_self_counts": {
+        "call_slow": 17
+      },
+      "phase_self_percent": {
+        "call_slow": 0.261
+      },
+      "c_call_internal_self_lines": {
+        "18284": 70,
+        "0": 61,
+        "18285": 58,
+        "18121": 53,
+        "18215": 41,
+        "18076": 40,
+        "18199": 39,
+        "18290": 38,
+        "18185": 33,
+        "18176": 25,
+        "18155": 20,
+        "18226": 17,
+        "18225": 9,
+        "18162": 8,
+        "18203": 6,
+        "18202": 5,
+        "18189": 5,
+        "18288": 4,
+        "18200": 4,
+        "18279": 3,
+        "18219": 3,
+        "18157": 2,
+        "18210": 2,
+        "18218": 2,
+        "18175": 2,
+        "18179": 1,
+        "18191": 1,
+        "18077": 1,
+        "18209": 1,
+        "18195": 1,
+        "18187": 1,
+        "18190": 1,
+        "18207": 1,
+        "18183": 1
+      },
+      "c_cleanup_inclusive_samples": 159,
+      "c_cleanup_inclusive_percent": 2.441
+    }
+  }
+}

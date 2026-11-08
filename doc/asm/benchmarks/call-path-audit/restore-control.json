@@ -1,0 +1,50 @@
+{
+  "definition": "only rewrite 16-word final restore block, two padding NOPs after RET, all other text words identical",
+  "changed_words": [
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212
+  ],
+  "text_words": 6676,
+  "linked_addresses": {
+    "_JS_CallInternal": "000000010001f520",
+    "_js_asm_run": "00000001000c1950",
+    "_qjs_asm_handler_get_field": "00000001000c5aec",
+    "_qjs_asm_handler_call_method": "00000001000c73dc"
+  },
+  "checks": [
+    {
+      "test": "test_asm_js_calls",
+      "returncode": 0
+    },
+    {
+      "test": "test_asm_raw",
+      "returncode": 0
+    },
+    {
+      "test": "test_asm_refcount",
+      "returncode": 0
+    },
+    {
+      "test": "test_asm_interrupt",
+      "returncode": 0
+    }
+  ],
+  "binary_sha256": {
+    "base": "9c9f4b1cb2cb00023d7a4e57478e3a0600f0094b253454ffe7af4f826b3d2972",
+    "restore": "625e498b29e7655e2eb7f8c8329d53ede1762a2d882e90124101aa7b69168066"
+  }
+}

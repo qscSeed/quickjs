@@ -1,0 +1,270 @@
+{
+  "definition": "nosync replaces exactly two unnecessary child entry/exit PC/SP stores with NOP; both also reuses parent-frame/context loads",
+  "changed_words": {
+    "nosync": [
+      146,
+      176
+    ],
+    "both": [
+      146,
+      176,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212
+    ]
+  },
+  "linked_addresses": {
+    "_JS_CallInternal": "000000010001f520",
+    "_js_asm_run": "00000001000c1950",
+    "_qjs_asm_handler_get_field": "00000001000c5aec",
+    "_qjs_asm_handler_call_method": "00000001000c73dc"
+  },
+  "checks": [
+    {
+      "variant": "nosync",
+      "test": "test_asm_js_calls",
+      "returncode": 0,
+      "output": "asm JS calls: 57 checks, C ordinary-bytecode fallbacks=0, polls=10\n"
+    },
+    {
+      "variant": "nosync",
+      "test": "test_asm_raw",
+      "returncode": 0,
+      "output": "raw bytecode: 161 checks passed (AArch64 backend)\n"
+    },
+    {
+      "variant": "nosync",
+      "test": "test_asm_refcount",
+      "returncode": 0,
+      "output": "asm ownership: 223 checks passed (aarch64-asm)\n"
+    },
+    {
+      "variant": "nosync",
+      "test": "test_asm_interrupt",
+      "returncode": 0,
+      "output": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n"
+    },
+    {
+      "variant": "both",
+      "test": "test_asm_js_calls",
+      "returncode": 0,
+      "output": "asm JS calls: 57 checks, C ordinary-bytecode fallbacks=0, polls=10\n"
+    },
+    {
+      "variant": "both",
+      "test": "test_asm_raw",
+      "returncode": 0,
+      "output": "raw bytecode: 161 checks passed (AArch64 backend)\n"
+    },
+    {
+      "variant": "both",
+      "test": "test_asm_refcount",
+      "returncode": 0,
+      "output": "asm ownership: 223 checks passed (aarch64-asm)\n"
+    },
+    {
+      "variant": "both",
+      "test": "test_asm_interrupt",
+      "returncode": 0,
+      "output": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "test": "test_asm_js_calls",
+      "returncode": 0,
+      "output": "asm JS calls: 57 checks, C ordinary-bytecode fallbacks=0, polls=10\n"
+    },
+    {
+      "variant": "poison",
+      "test": "test_asm_raw",
+      "returncode": 0,
+      "output": "raw bytecode: 161 checks passed (AArch64 backend)\n"
+    },
+    {
+      "variant": "poison",
+      "test": "test_asm_refcount",
+      "returncode": 0,
+      "output": "asm ownership: 223 checks passed (aarch64-asm)\n"
+    },
+    {
+      "variant": "poison",
+      "test": "test_asm_interrupt",
+      "returncode": 0,
+      "output": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_closure.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_language.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_loop.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_bigint.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_cyclic_import.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_worker.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_std.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_rw_handler.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_asm_fast_paths.js"
+      ],
+      "returncode": 0,
+      "output": "asm fast paths: 57 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_asm_tos.js"
+      ],
+      "returncode": 0,
+      "output": "asm top cache: 1738 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_asm_compare.js"
+      ],
+      "returncode": 0,
+      "output": "asm comparisons: 3153 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "tests/test_asm_bindings.js"
+      ],
+      "returncode": 0,
+      "output": "asm bindings: 45 checks passed\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "--std",
+        "tests/test_builtin.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/qjs",
+        "--experimental",
+        "tests/test_intl.js"
+      ],
+      "returncode": 0,
+      "output": ""
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/bin/focus-poison",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "richards",
+        "1",
+        "1",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/ready"
+      ],
+      "returncode": 0,
+      "output": "backend=aarch64-asm suite=richards iterations=1 warmup=1 seconds=0.002825000 ns_per_iteration=2825000.003 bytecode_files_loaded=2 source_files_loaded=0 success=1\n"
+    },
+    {
+      "variant": "poison",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/bin/focus-poison",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "typescript",
+        "1",
+        "1",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-call-path-audit-20261108/poison/ready"
+      ],
+      "returncode": 0,
+      "output": "backend=aarch64-asm suite=typescript iterations=1 warmup=1 seconds=0.828596000 ns_per_iteration=828595999.978 bytecode_files_loaded=4 source_files_loaded=0 success=1\n"
+    }
+  ],
+  "binary_sha256": {
+    "slow": "c332ae19cda68283507c98e53a2988e8c1a70d6f9d14960be69262d1513ceb12",
+    "base": "9c9f4b1cb2cb00023d7a4e57478e3a0600f0094b253454ffe7af4f826b3d2972",
+    "restore": "625e498b29e7655e2eb7f8c8329d53ede1762a2d882e90124101aa7b69168066",
+    "nosync": "c63346774e2cc7adb948c3c0f66adcdb8edfb947095fc4d8f5aeb1fdf632af3b",
+    "both": "6d5c4b189d95f5d516f70d9ca90b799c044a678aa0ef7e9019476a8590aeb479"
+  }
+}

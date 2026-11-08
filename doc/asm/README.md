@@ -28,7 +28,9 @@ cache remains a separate opt-in experiment; its old measurements predate
 these changes.
 The subsequent [JS call ABI](JS_CALL_ABI.md) keeps ordinary bytecode-function
 call/return in one assembly invocation and removes duplicated frame state.
-Its measurements are separate from the historical scores above.
+Its measurements are separate from the historical scores above. A subsequent
+[call-path audit](CALL_PATH_AUDIT.md) removes redundant state publication and
+parent-frame reads; the remaining regression is not fully attributed.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 

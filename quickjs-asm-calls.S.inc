@@ -134,7 +134,8 @@ Ljs_refs_ready:
     str x15, [x11, #JS_ASM_RT_CURRENT_FRAME]
     ldr x27, [x9, #JS_ASM_B_CPOOL]
     ldr x28, [x9, #JS_ASM_B_REALM]
-    stp x20, x21, [x19, #JS_ASM_PC]
+    // Child PC/SP stay in registers until a runtime boundary observes them.
+    nop // preserve the measured handler layout
     NEXT
 Ljs_call_slow:
     ret x16 // pop this internal BL before the rare nonordinary C entry
@@ -170,7 +171,8 @@ Ljs_call_abort:
 /* All exits from an assembly-owned ordinary child converge here, including
  * uncaught exceptions. Captured slots close before locals are released. */
 Ljs_call_return:
-    stp x20, x21, [x19, #JS_ASM_PC]
+    // Captured-slot closing does not read PC/SP; destruction publishes them.
+    nop // preserve the measured handler layout
     ldr x9, [x19, #JS_ASM_STATE_B]
     ldrh w9, [x9, #JS_ASM_B_REF_COUNT]
     cbz w9, Ljs_release_locals
@@ -186,23 +188,26 @@ Ljs_release_local_next:
     RELEASE_VALUE 1
     b Ljs_release_local_next
 Ljs_locals_done:
-    ldr x9, [x19, #JS_ASM_STATE_SF]
-    ldr x9, [x9]
+    // Child state and inline JSStackFrame have fixed offsets from native SP.
+    // Reuse the already loaded parent frame and saved caller context.
+    ldr x9, [sp, #JS_ASM_CHILD_SF]
 #ifdef JS_ASM_TOS_CACHE
     ldr x10, [x28, #JS_ASM_CTX_RT]
 #else
     mov x10, x24
 #endif
     str x9, [x10, #JS_ASM_RT_CURRENT_FRAME]
-    ldp x0, x1, [x19, #JS_ASM_RESULT]
-    ldr x16, [sp, #JS_ASM_CHILD_SAVED_SP]
-    ldr x17, [sp, #JS_ASM_CHILD_CONTINUE]
-    ldr x19, [x19, #JS_ASM_PARENT]
-    mov sp, x16
-    ldp x20, x21, [x19, #JS_ASM_PC]
-    ldr x9, [x19, #JS_ASM_STATE_SF]
+    ldp x0, x1, [sp, #JS_ASM_RESULT]
+    ldr x28, [sp, #48]
+    ldr x19, [sp, #JS_ASM_PARENT]
     ldp x26, x25, [x9, #24]
+    ldp x20, x21, [x19, #JS_ASM_PC]
     ldr x9, [x19, #JS_ASM_STATE_B]
     ldr x27, [x9, #JS_ASM_B_CPOOL]
-    ldr x28, [x9, #JS_ASM_B_REALM]
+    ldr x16, [sp, #JS_ASM_CHILD_SAVED_SP]
+    ldr x17, [sp, #JS_ASM_CHILD_CONTINUE]
+    mov sp, x16
     ret x17
+    // Preserve all following instruction addresses for the counterfactual.
+    nop
+    nop

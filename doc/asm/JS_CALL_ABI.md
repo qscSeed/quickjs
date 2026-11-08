@@ -194,3 +194,11 @@ Large frozen binaries, sources and `.qbc` inputs remain in sibling artifacts
 the engine is ordinary non-IC ASM. The C backend outside JS_ASM_ENABLED stays
 unchanged. Production code lands only the final internal BL/RET path, not the
 forced-C/BR controls or intermediate layouts.
+
+## Follow-up: remove redundant state management
+
+[The call-path audit](CALL_PATH_AUDIT.md) removes two redundant child PC/SP
+stores and reuses the already available parent-frame/context data on return.
+A layout-matched 12-round confirmation reduces fixed-work times by 1.73% in
+Richards and 0.65% in Typescript. This recovers part of the regression; it is
+not evidence that all internal-call overhead has become lower than C entry.

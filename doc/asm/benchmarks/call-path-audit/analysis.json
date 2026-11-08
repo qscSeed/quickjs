@@ -1,0 +1,97 @@
+{
+  "method": "five-round rotated serial cohort; medians, joint round bootstrap 10000 repetitions; exploratory intervals, not additive hardware attribution",
+  "suites": {
+    "richards": {
+      "median_ns": {
+        "slow": 1723680.0,
+        "base": 1785569.0,
+        "restore": 1774161.0,
+        "nosync": 1762655.0,
+        "both": 1761517.0
+      },
+      "effects": {
+        "restore_saves": {
+          "delta_ns": 11408.0,
+          "exploratory95_ns": [
+            -1851.0,
+            27961.0
+          ],
+          "positive_rounds": 4
+        },
+        "sync_saves": {
+          "delta_ns": 22914.0,
+          "exploratory95_ns": [
+            -7260.0,
+            35063.0
+          ],
+          "positive_rounds": 4
+        },
+        "combined_saves": {
+          "delta_ns": 24052.0,
+          "exploratory95_ns": [
+            -4625.0,
+            51855.0
+          ],
+          "positive_rounds": 4,
+          "percent_of_base_time": 1.347021593676867,
+          "point_fraction_of_matched_direct_gap_percent": 38.86312591898399
+        },
+        "remaining_excess": {
+          "delta_ns": 37837.0,
+          "exploratory95_ns": [
+            30521.0,
+            54809.0
+          ],
+          "positive_rounds": 5,
+          "percent_of_slow": 2.1951290262693712
+        }
+      }
+    },
+    "typescript": {
+      "median_ns": {
+        "slow": 838502000.013,
+        "base": 855448999.995,
+        "restore": 851015499.997,
+        "nosync": 850550500.007,
+        "both": 848211000.004
+      },
+      "effects": {
+        "restore_saves": {
+          "delta_ns": 4433499.998000026,
+          "exploratory95_ns": [
+            -5646499.995000005,
+            5830499.983999968
+          ],
+          "positive_rounds": 3
+        },
+        "sync_saves": {
+          "delta_ns": 4898499.988000035,
+          "exploratory95_ns": [
+            -21527999.99699998,
+            5389499.986999989
+          ],
+          "positive_rounds": 3
+        },
+        "combined_saves": {
+          "delta_ns": 7237999.991000056,
+          "exploratory95_ns": [
+            -1111000.0049999952,
+            7788999.9960000515
+          ],
+          "positive_rounds": 3,
+          "percent_of_base_time": 0.8461053775318361,
+          "point_fraction_of_matched_direct_gap_percent": 42.709624114520516
+        },
+        "remaining_excess": {
+          "delta_ns": 9708999.990999937,
+          "exploratory95_ns": [
+            4688500.004999995,
+            13400500.0
+          ],
+          "positive_rounds": 5,
+          "percent_of_slow": 1.1578982507912228
+        }
+      }
+    }
+  }
+}
