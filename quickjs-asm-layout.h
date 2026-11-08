@@ -16,4 +16,6 @@
 #define JS_ASM_PROP_TMASK            48
 #define JS_ASM_PROP_WRITE_MASK       58
 #define JS_ASM_PROP_WRITABLE          2
+#define JS_ASM_STATE_VAR_REFS       136
+#define JS_ASM_VAR_REF_PVALUE        24
 #endif

@@ -1,7 +1,6 @@
 /* x29 is the fixed js_asm_run frame base; native temporary pushes do not
  * change CFA. Restore SP-based CFA for the following included handlers. */
 .cfi_def_cfa x29, 128
-HIDDEN js_asm_free_value
 HIDDEN js_asm_prop_object
 HIDDEN js_asm_prop_private_symbol
 HIDDEN js_asm_prop_push_atom_value
@@ -51,7 +50,7 @@ HIDDEN js_asm_rt_undefined_ref
 .endm
 .macro PROPS_FREE offset
     ldp x1, x2, [x21, #\offset]
-    PROPS_CALL js_asm_free_value
+    RELEASE_VALUE
 .endm
 .macro PROPS_DUP payload, tag
     tbz \tag, #63, Lprop_dup_done\@
@@ -120,7 +119,7 @@ Lprop_put_field:
     ldp x1, x2, [x10]
     ldp x4, x5, [x21, #-16]
     stp x4, x5, [x10]
-    PROPS_CALL js_asm_free_value
+    RELEASE_VALUE
     PROPS_FREE -32
     sub x21, x21, #32
     NEXT
@@ -517,7 +516,7 @@ Lprop_put_array_el_existing:
     ldp x1, x2, [x10]
     ldp x5, x6, [x21, #-16]
     stp x5, x6, [x10]
-    PROPS_CALL js_asm_free_value
+    RELEASE_VALUE
 Lprop_put_array_el_release:
     PROPS_FREE -48
     sub x21, x21, #48

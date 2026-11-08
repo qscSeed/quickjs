@@ -620,11 +620,15 @@ $(OBJDIR)/test_asm_raw: $(OBJDIR)/tests/test_asm_raw.o $(filter-out $(OBJDIR)/qu
 $(OBJDIR)/test_asm_interrupt: $(OBJDIR)/tests/test_asm_interrupt.o $(QJS_LIB_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
+$(OBJDIR)/test_asm_refcount: $(OBJDIR)/tests/test_asm_refcount.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
 .PHONY: test-asm
 # For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
-test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt
+test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
-	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
 	$(WINE) $(OBJDIR)/test_asm_raw
 	$(WINE) $(OBJDIR)/test_asm_interrupt
+	$(WINE) $(OBJDIR)/test_asm_refcount
 	python3 tools/asm-coverage.py
+	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js

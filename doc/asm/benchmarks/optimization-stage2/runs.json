@@ -1,0 +1,66 @@
+[
+  {
+    "round": 1,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-opt2-bytecode-20261108/bin/octane-c",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-opt2-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 63.523496875001,
+    "scores": {
+      "Richards": 2153.0,
+      "DeltaBlue": 2023.0,
+      "Crypto": 2850.0,
+      "RayTrace": 4869.0,
+      "EarleyBoyer": 5837.0,
+      "RegExp": 1103.0,
+      "Splay": 10219.0,
+      "SplayLatency": 24614.0,
+      "NavierStokes": 5222.0,
+      "PdfJS": 13097.0,
+      "Mandreel": 2597.0,
+      "MandreelLatency": 22456.0,
+      "Gameboy": 20700.0,
+      "CodeLoad": 38507.0,
+      "Box2D": 9840.0,
+      "zlib": 5469.0,
+      "Typescript": 35203.0,
+      "Score (version 9)": 7394.0
+    },
+    "valid": true
+  },
+  {
+    "round": 1,
+    "variant": "asm",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-opt2-bytecode-20261108/bin/octane-asm",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-opt2-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 69.37376262500766,
+    "scores": {
+      "Richards": 1534.0,
+      "DeltaBlue": 1714.0,
+      "Crypto": 3009.0,
+      "RayTrace": 4156.0,
+      "EarleyBoyer": 5116.0,
+      "RegExp": 1090.0,
+      "Splay": 8785.0,
+      "SplayLatency": 20768.0,
+      "NavierStokes": 6281.0,
+      "PdfJS": 11441.0,
+      "Mandreel": 2327.0,
+      "MandreelLatency": 19704.0,
+      "Gameboy": 16578.0,
+      "CodeLoad": 38693.0,
+      "Box2D": 8505.0,
+      "zlib": 4745.0,
+      "Typescript": 26664.0,
+      "Score (version 9)": 6555.0
+    },
+    "valid": true
+  }
+]

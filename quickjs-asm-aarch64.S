@@ -73,6 +73,49 @@ Lpoll_done\@:
     NEXT
 .endm
 
+/* Owned value x1/x2. Only actual destruction crosses the C ABI. On that
+ * cold path all caller-saved registers may be clobbered, as with the old
+ * free helper. Optional x10/x11 preservation supports the native range loop. */
+.macro RELEASE_VALUE keep_range=0
+    tbz x2, #63, Lrelease_done\@
+    ldur w9, [x1, #-4]
+    subs w9, w9, #1
+    stur w9, [x1, #-4]
+    b.gt Lrelease_done\@
+    .if \keep_range
+    stp x10, x11, [sp, #-16]!
+    .cfi_adjust_cfa_offset 16
+    .endif
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_destroy_value
+    .if \keep_range
+    ldp x10, x11, [sp], #16
+    .cfi_adjust_cfa_offset -16
+    .endif
+Lrelease_done\@:
+.endm
+
+/* Explicit owned range x1/count=w2, in original left-to-right order. */
+.macro RELEASE_RANGE
+    mov x10, x1
+    mov w11, w2
+Lrelease_range\@:
+    cbz w11, Lrelease_range_done\@
+    ldp x1, x2, [x10], #16
+    RELEASE_VALUE 1
+    sub w11, w11, #1
+    b Lrelease_range\@
+Lrelease_range_done\@:
+.endm
+
+/* w1 = closure index, x0 = address of the current value (attached or closed). */
+.macro LOAD_VAR_REF_SLOT
+    ldr x9, [x19, #JS_ASM_STATE_VAR_REFS]
+    ldr x9, [x9, w1, uxtw #3]
+    ldr x0, [x9, #JS_ASM_VAR_REF_PVALUE]
+.endm
+
 .text
 .p2align 4
 .global C_SYMBOL(js_asm_run)
@@ -80,6 +123,7 @@ HIDDEN js_asm_run
 HIDDEN js_asm_poll
 HIDDEN js_asm_bad_ret
 HIDDEN js_asm_raise_exception
+HIDDEN js_asm_destroy_value
 #ifndef __APPLE__
 .type js_asm_run, %function
 #endif

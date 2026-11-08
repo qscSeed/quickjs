@@ -157,7 +157,7 @@ Lcontrol_call:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -198,7 +198,7 @@ Lcontrol_call_method:
     sub x1, x1, #32
     add w2, w2, #2
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #32
     ldp x0, x1, [sp, #112]
@@ -241,7 +241,7 @@ Lcontrol_call_constructor:
     sub x1, x1, #32
     add w2, w2, #2
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #32
     ldp x0, x1, [sp, #112]
@@ -265,7 +265,7 @@ Lcontrol_call0:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -289,7 +289,7 @@ Lcontrol_call1:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -313,7 +313,7 @@ Lcontrol_call2:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -337,7 +337,7 @@ Lcontrol_call3:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -380,7 +380,7 @@ Lcontrol_eval:
     sub x1, x1, #16
     add w2, w2, #1
     mov x0, x19
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
@@ -412,7 +412,7 @@ Lcontrol_apply:
     mov x0, x19
     sub x1, x21, #48
     mov w2, #3
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     sub x21, x21, #48
     ldp x0, x1, [sp, #112]
     stp x0, x1, [x21], #16
@@ -469,7 +469,7 @@ Lcontrol_apply_eval:
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     sub x21, x21, #32
     ldp x0, x1, [sp, #112]
     stp x0, x1, [x21], #16
@@ -537,7 +537,7 @@ Lcontrol_init_ctor:
     stp x0, x1, [sp, #112]
     mov x0, x19
     ldp x1, x2, [sp, #96]
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldp x0, x1, [sp, #112]
     cmp x1, #6
     b.eq Lexception
@@ -569,7 +569,7 @@ Lcontrol_add_brand:
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     sub x21, x21, #32
     NEXT
 
@@ -641,7 +641,7 @@ Lcontrol_get_super:
     mov x0, x19
     sub x1, x21, #16
     mov w2, #1
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     sub x21, x21, #16
     ldp x0, x1, [sp, #112]
     stp x0, x1, [x21], #16
@@ -659,7 +659,7 @@ Lcontrol_import:
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     sub x21, x21, #32
     ldp x0, x1, [sp, #112]
     stp x0, x1, [x21], #16
@@ -729,7 +729,7 @@ Lcontrol_using_dispose:
     mov x2, x1
     mov x1, x0
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     NEXT
 1:
     mov x0, x19
@@ -746,10 +746,10 @@ Lcontrol_using_dispose:
     stp x0, x1, [sp, #96]
     ldp x1, x2, [x21, #-16]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldp x1, x2, [sp, #112]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldp x0, x1, [sp, #96]
     cmp x1, #6
     b.ne 4f
@@ -797,7 +797,7 @@ Lcontrol_using_dispose_merge:
     mov x0, x19
     sub x1, x21, #32
     mov w2, #2
-    CALL_C js_asm_free_range
+    RELEASE_RANGE
     ldp x0, x1, [sp, #96]
     cmp x1, #6
     b.ne 2f

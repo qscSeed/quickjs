@@ -1,7 +1,6 @@
 /* x29 is the fixed js_asm_run frame base; native temporary pushes do not
  * change CFA. Restore SP-based CFA for the following included handlers. */
 .cfi_def_cfa x29, 128
-HIDDEN js_asm_free_value
 HIDDEN js_asm_iter_bad_nip
 HIDDEN js_asm_iter_bad_object
 HIDDEN js_asm_iter_close
@@ -366,7 +365,7 @@ Liter_iterator_close:
     ldp x1, x2, [x21, #-16]
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     sub x21, x21, #16
     ldur x9, [x21, #-8]
     cmp x9, #3
@@ -379,7 +378,7 @@ Liter_iterator_close:
     ldp x1, x2, [x21, #-16]
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
 Liter_close_done:
     sub x21, x21, #16
     NEXT
@@ -401,7 +400,7 @@ Liter_nip_scan:
     ldp x1, x2, [x21, #-16]!
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     b Liter_nip_scan
 Liter_nip_found:
     ldp x9, x10, [sp], #32
@@ -414,7 +413,7 @@ Liter_nip_missing:
     ldp x1, x2, [sp], #32
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     b Lexception
 
 Liter_iterator_next:

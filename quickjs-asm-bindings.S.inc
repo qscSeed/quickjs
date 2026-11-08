@@ -18,8 +18,6 @@ HIDDEN js_asm_binding_tdz
 HIDDEN js_asm_binding_tdz_this
 HIDDEN js_asm_binding_undefined
 HIDDEN js_asm_binding_uninitialized
-HIDDEN js_asm_free_value
-HIDDEN js_asm_get_var_ref_slot
 /* Binding handlers: operands, TDZ checks, refcounts and stack movement
  * live in assembly; C services perform binding resolution/object creation. */
 .macro BIND_SYNC
@@ -36,7 +34,7 @@ Lbind_dup_done\@:
 .macro BIND_FREE
     tbz x2, #63, Lbind_free_done\@
     BIND_SYNC
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
 Lbind_free_done\@:
 .endm
 
@@ -129,8 +127,7 @@ Lbind_put_loc_check_init_ok:
 
 Lbind_get_var_ref_check:
     ldrh w1, [x20], #2
-    BIND_SYNC
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4
@@ -147,8 +144,7 @@ Lbind_get_var_ref_check_ok:
 
 Lbind_put_var_ref_check:
     ldrh w1, [x20], #2
-    BIND_SYNC
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4
@@ -168,8 +164,7 @@ Lbind_put_var_ref_check_ok:
 
 Lbind_put_var_ref_check_init:
     ldrh w1, [x20], #2
-    BIND_SYNC
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4

@@ -1,0 +1,136 @@
+/* Destructor ordering, result ownership, range cleanup and closure slots.
+ * Finalizers inspect C memory only; they never execute JS (the API forbids it).
+ */
+#include "../quickjs.c"
+
+typedef struct Token {
+    unsigned finalized;
+    JSValue *watched_slot;
+    int expected;
+} Token;
+static Token tokens[128];
+static unsigned token_count, checks;
+static JSClassID token_class;
+#define CHECK(c) do { checks++; if (!(c)) { \
+    fprintf(stderr, "refcount check failed at %d: %s\n", __LINE__, #c); abort(); \
+} } while (0)
+
+static void token_finalizer(JSRuntime *rt, JSValue value)
+{
+    Token *token = JS_GetOpaque(value, token_class);
+    (void)rt;
+    CHECK(token && token->finalized == 0);
+    token->finalized++;
+    if (token->watched_slot) {
+        CHECK(JS_VALUE_GET_TAG(*token->watched_slot) == JS_TAG_INT);
+        CHECK(JS_VALUE_GET_INT(*token->watched_slot) == token->expected);
+    }
+}
+
+static JSValue make_token(JSContext *ctx, JSValueConst this_value,
+                          int argc, JSValueConst *argv)
+{
+    JSValue value = JS_NewObjectClass(ctx, token_class);
+    (void)this_value; (void)argc; (void)argv;
+    CHECK(!JS_IsException(value) && token_count < countof(tokens));
+    JS_SetOpaque(value, &tokens[token_count++]);
+    return value;
+}
+
+static JSValue make_holder(JSContext *ctx, JSValueConst this_value,
+                           int argc, JSValueConst *argv)
+{
+    JSValue holder = JS_NewObject(ctx);
+    CHECK(JS_SetPropertyStr(ctx, holder, "field",
+                           make_token(ctx, JS_UNDEFINED, 0, NULL)) >= 0);
+    (void)this_value; (void)argc; (void)argv;
+    return holder;
+}
+
+static JSValue evaluate(JSContext *ctx, const char *source)
+{
+    JSValue value = JS_Eval(ctx, source, strlen(source), "<asm-refcount>", JS_EVAL_TYPE_GLOBAL);
+    if (JS_IsException(value)) {
+        JSValue error = JS_GetException(ctx);
+        const char *text = JS_ToCString(ctx, error);
+        fprintf(stderr, "unexpected exception: %s\n", text ? text : "<error>");
+        abort();
+    }
+    return value;
+}
+
+int main(void)
+{
+    JSRuntime *rt = JS_NewRuntime();
+    JSContext *ctx = JS_NewContext(rt);
+    JSValue global = JS_GetGlobalObject(ctx), object, array, value;
+    JSProperty *property;
+    JSClassDef cls = {.class_name = "AsmOwnedToken", .finalizer = token_finalizer};
+    unsigned start, i;
+    char source[4096];
+    size_t pos;
+    JS_NewClassID(&token_class);
+    CHECK(JS_NewClass(rt, token_class, &cls) == 0);
+    CHECK(JS_SetPropertyStr(ctx, global, "makeToken", JS_NewCFunction(ctx, make_token, "makeToken", 0)) >= 0);
+    CHECK(JS_SetPropertyStr(ctx, global, "makeHolder", JS_NewCFunction(ctx, make_holder, "makeHolder", 0)) >= 0);
+
+    object = JS_NewObject(ctx);
+    CHECK(JS_SetPropertyStr(ctx, object, "field", make_token(ctx, JS_UNDEFINED, 0, NULL)) >= 0);
+    JSAtom atom = JS_NewAtom(ctx, "field");
+    CHECK(find_own_property(&property, JS_VALUE_GET_OBJ(object), atom) != NULL);
+    tokens[0].watched_slot = &property->u.value;
+    tokens[0].expected = 42;
+    CHECK(JS_SetPropertyStr(ctx, global, "target", JS_DupValue(ctx, object)) >= 0);
+    value = evaluate(ctx, "target.field = target.field; target.field = 42;");
+    JS_FreeValue(ctx, value);
+    CHECK(tokens[0].finalized == 1);
+    tokens[0].watched_slot = NULL;
+    JS_FreeAtom(ctx, atom);
+
+    array = JS_NewArray(ctx);
+    CHECK(JS_SetPropertyUint32(ctx, array, 0, make_token(ctx, JS_UNDEFINED, 0, NULL)) >= 0);
+    tokens[1].watched_slot = JS_VALUE_GET_OBJ(array)->u.array.u.values;
+    tokens[1].expected = 99;
+    CHECK(JS_SetPropertyStr(ctx, global, "arrayTarget", JS_DupValue(ctx, array)) >= 0);
+    value = evaluate(ctx, "arrayTarget[0] = arrayTarget[0]; arrayTarget[0] = 99;");
+    JS_FreeValue(ctx, value);
+    CHECK(tokens[1].finalized == 1);
+    tokens[1].watched_slot = NULL;
+
+    start = token_count;
+    value = evaluate(ctx, "makeHolder().field");
+    CHECK(token_count == start + 1 && tokens[start].finalized == 0);
+    JS_FreeValue(ctx, value);
+    CHECK(tokens[start].finalized == 1);
+
+    start = token_count;
+    pos = snprintf(source, sizeof(source), "(function(){return 1;})(");
+    for (i = 0; i < 48; i++)
+        pos += snprintf(source + pos, sizeof(source) - pos, "%smakeToken()", i ? "," : "");
+    snprintf(source + pos, sizeof(source) - pos, ");");
+    value = evaluate(ctx, source);
+    CHECK(JS_VALUE_GET_INT(value) == 1 && token_count == start + 48);
+    JS_FreeValue(ctx, value);
+    for (i = start; i < token_count; i++) CHECK(tokens[i].finalized == 1);
+
+    value = evaluate(ctx,
+        "var closed = (function(a){let b=2,c=3,d=4;"
+        "function get(){return a+b+c+d;}"
+        "function set(v){a=v;b=v+1;c=v+2;d=v+3;}"
+        "if(get()!==10)throw Error('attached'); set(5);"
+        "if(get()!==26)throw Error('attached write'); return {get,set};})(1);"
+        "closed.set(9); if(closed.get()!==42)throw Error('closed');"
+        "let ref; {ref=()=>tdz; let caught=false;"
+        "try{ref();}catch(e){caught=e instanceof ReferenceError;}"
+        "if(!caught)throw Error('tdz'); let tdz=17;"
+        "if(ref()!==17)throw Error('initialized');} true;");
+    CHECK(JS_ToBool(ctx, value) == 1);
+    JS_FreeValue(ctx, value);
+    JS_FreeValue(ctx, array);
+    JS_FreeValue(ctx, object);
+    JS_FreeValue(ctx, global);
+    JS_FreeContext(ctx);
+    JS_FreeRuntime(rt);
+    printf("asm ownership: %u checks passed (%s)\n", checks, JS_GetInterpreterBackend());
+    return 0;
+}

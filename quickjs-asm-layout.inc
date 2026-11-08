@@ -12,6 +12,8 @@ ASM_OFFSET(JSShape, prop_hash_mask, JS_ASM_SHAPE_HASH_MASK);
 ASM_OFFSET(JSShape, proto, JS_ASM_SHAPE_PROTO);
 ASM_OFFSET(JSShape, hash_table, JS_ASM_SHAPE_HASH_TABLE);
 ASM_OFFSET(JSShapeProperty, atom, 4);
+ASM_OFFSET(JSAsmState, var_refs, JS_ASM_STATE_VAR_REFS);
+ASM_OFFSET(JSVarRef, pvalue, JS_ASM_VAR_REF_PVALUE);
 #undef ASM_OFFSET
 _Static_assert(sizeof(JSShape) == JS_ASM_SHAPE_SIZE, "assembly shape size");
 _Static_assert(sizeof(JSShapeProperty) == 8 && sizeof(JSProperty) == 16,

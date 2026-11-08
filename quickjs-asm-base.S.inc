@@ -347,7 +347,7 @@ Lbase_if_true:
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
     cmp w10, #0
@@ -374,7 +374,7 @@ Lbase_if_false:
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
     cmp w10, #0
@@ -401,7 +401,7 @@ Lbase_if_true8:
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
     cmp w10, #0
@@ -428,7 +428,7 @@ Lbase_if_false8:
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
     cmp w10, #0

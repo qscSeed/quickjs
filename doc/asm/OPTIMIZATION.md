@@ -26,3 +26,26 @@ One complete paired Octane run passes: pristine C 7310, stage-1 ASM 6460
 only a directional checkpoint, not a stable performance claim; final changes
 will receive a multi-round comparison. Compact evidence is in
 [benchmarks/optimization-stage1](benchmarks/optimization-stage1/comparison.md).
+
+## Stage 2: native reference releases and closure slots
+
+All assembly release sites now inline the tag check and reference-count
+decrement, calling `js_asm_destroy_value` only after the count reaches zero.
+That stub invokes `__JS_FreeValue` without decrementing a second time. Argument
+ranges are released in a native left-to-right loop; cursor/count are saved only
+when an actual destructor is called. Simple closure-slot lookups use checked
+state/JSVarRef offsets and cover both attached and detached references. The
+old free-value/free-range/closure-slot helper calls are absent from the object.
+
+Added 169 C-level ownership checks: replacement is published before finalizing
+the old value; alias assignment and getter results retain ownership; 48
+argument destructors run once; attached/detached closures and TDZ work. C and
+ASM agree. Finalizers only inspect C memory and never execute JavaScript.
+The 57 guard checks, upstream/raw/interrupt suites and ASan/UBSan runs pass;
+object audit and Linux cross-assembly pass. The known baseline async-close
+failure is unchanged.
+
+One complete paired bytecode run passes: C 7394, ASM 6555 (0.887x). This remains
+a directional single-pair checkpoint. Removing C calls alone has not erased
+the performance gap; the next stage addresses redundant memory traffic and
+instruction selection. Evidence: [stage 2](benchmarks/optimization-stage2/comparison.md).

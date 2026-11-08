@@ -132,17 +132,11 @@ int js_asm_raise_exception(JSAsmState *s)
 {
     return js_asm_exception(s, s->pc);
 }
-void js_asm_free_value(JSAsmState *s, JSValue value)
+/* Assembly has already decremented the refcount to <= 0. Never decrement it
+   again here. The original destructor retains its GC/finalizer handling. */
+void js_asm_destroy_value(JSAsmState *s, JSValue value)
 {
-    JS_FreeValue(s->ctx, value);
-}
-void js_asm_free_range(JSAsmState *s, JSValue *p, unsigned count)
-{
-    while (count--) JS_FreeValue(s->ctx, *p++);
-}
-JSValue *js_asm_get_var_ref_slot(JSAsmState *s, unsigned index)
-{
-    return s->var_refs[index]->pvalue;
+    __JS_FreeValue(s->ctx, value);
 }
 #include "quickjs-asm-arithmetic-runtime.inc"
 #include "quickjs-asm-properties-runtime.inc"

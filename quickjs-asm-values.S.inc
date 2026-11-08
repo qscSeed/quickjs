@@ -3,8 +3,6 @@
  * Calls use AAPCS64 (state=x0, JSValue=x1/x2), preserve x19-x28,
  * and never rely on volatile registers surviving a helper.
  */
-HIDDEN js_asm_free_value
-HIDDEN js_asm_get_var_ref_slot
 
 /* Duplicate x3/x4, using QuickJS's allocation-header refcount. */
 .macro VALUES_DUP
@@ -20,7 +18,7 @@ Lvalues_dup_done\@:
     tbz x2, #63, Lvalues_free_done\@
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
-    CALL_C js_asm_free_value
+    RELEASE_VALUE
 Lvalues_free_done\@:
 .endm
 
@@ -388,9 +386,7 @@ Lvalues_set_arg3:
 
 Lvalues_get_var_ref:
     ldrh w1, [x20], #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
@@ -399,9 +395,7 @@ Lvalues_get_var_ref:
 
 Lvalues_get_var_ref0:
     mov w1, #0
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
@@ -410,9 +404,7 @@ Lvalues_get_var_ref0:
 
 Lvalues_get_var_ref1:
     mov w1, #1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
@@ -421,9 +413,7 @@ Lvalues_get_var_ref1:
 
 Lvalues_get_var_ref2:
     mov w1, #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
@@ -432,9 +422,7 @@ Lvalues_get_var_ref2:
 
 Lvalues_get_var_ref3:
     mov w1, #3
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
@@ -443,9 +431,7 @@ Lvalues_get_var_ref3:
 
 Lvalues_put_var_ref:
     ldrh w1, [x20], #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
@@ -456,9 +442,7 @@ Lvalues_put_var_ref:
 
 Lvalues_put_var_ref0:
     mov w1, #0
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
@@ -469,9 +453,7 @@ Lvalues_put_var_ref0:
 
 Lvalues_put_var_ref1:
     mov w1, #1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
@@ -482,9 +464,7 @@ Lvalues_put_var_ref1:
 
 Lvalues_put_var_ref2:
     mov w1, #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
@@ -495,9 +475,7 @@ Lvalues_put_var_ref2:
 
 Lvalues_put_var_ref3:
     mov w1, #3
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
@@ -508,9 +486,7 @@ Lvalues_put_var_ref3:
 
 Lvalues_set_var_ref:
     ldrh w1, [x20], #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
@@ -521,9 +497,7 @@ Lvalues_set_var_ref:
 
 Lvalues_set_var_ref0:
     mov w1, #0
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
@@ -534,9 +508,7 @@ Lvalues_set_var_ref0:
 
 Lvalues_set_var_ref1:
     mov w1, #1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
@@ -547,9 +519,7 @@ Lvalues_set_var_ref1:
 
 Lvalues_set_var_ref2:
     mov w1, #2
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
@@ -560,9 +530,7 @@ Lvalues_set_var_ref2:
 
 Lvalues_set_var_ref3:
     mov w1, #3
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_get_var_ref_slot
+    LOAD_VAR_REF_SLOT
     mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
