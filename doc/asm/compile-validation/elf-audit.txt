@@ -1,0 +1,97 @@
+qjs:                             ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=aa9bf81e7f46159bb66e095488ae45a1517c3846, for GNU/Linux 3.7.0, with debug_info, not stripped
+qjsc:                            ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=60963719d68eec70790dee999d7883a19d063174, for GNU/Linux 3.7.0, with debug_info, not stripped
+run-test262:                     ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=c35b9d45b12bf461f31c1fca9781f10c325d06e7, for GNU/Linux 3.7.0, with debug_info, not stripped
+libquickjs.a:                    current ar archive
+.obj-aarch64/test_asm_raw:       ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=370291a3ac1f4c22d9e30dad32b061671457e5e6, for GNU/Linux 3.7.0, with debug_info, not stripped
+.obj-aarch64/test_asm_interrupt: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=9c82cc16f3f30d692746b1951a74c99f696c8520, for GNU/Linux 3.7.0, with debug_info, not stripped
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x91340
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          9366752 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         10
+  Size of section headers:           64 (bytes)
+  Number of section headers:         39
+  Section header string table index: 38
+
+Production C object oracle symbol count: 0
+
+ASM FDE/CFI:
+Contents of the .eh_frame section:
+
+
+00000000 0000000000000010 00000000 CIE "zR" cf=4 df=-8 ra=30
+   LOC           CFA
+0000000000000000 sp+0
+
+00000014 00000000000000f8 00000018 FDE cie=00000000 pc=0000000000000000..0000000000005608
+   LOC           CFA      x19   x20   x21   x22   x23   x24   x25   x26   x27   x28   x29   ra
+0000000000000000 sp+0     u     u     u     u     u     u     u     u     u     u     u     u
+0000000000000004 sp+128   u     u     u     u     u     u     u     u     u     u     c-128 c-120
+0000000000000018 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000001eb4 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000001ecc sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000023a8 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000023d4 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002494 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000024c0 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000024f0 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002508 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002530 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002548 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002570 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002588 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000025d4 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000025ec sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002634 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000264c sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000271c sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000272c sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000027d8 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002890 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002894 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000028a4 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000028a8 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000028e8 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002938 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000293c sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000294c sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002950 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002990 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000029e0 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000029e4 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000029f4 sp+176   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000029f8 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000002a08 x29+128  c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003948 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003eec sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003efc sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003f4c sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003f88 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000003fec sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000004028 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000004090 sp+144   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+00000000000040cc sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000004120 x29+128  c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000004970 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000004fd4 sp+192   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000505c sp+192   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000005060 sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000005098 sp+192   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+000000000000509c sp+128   c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+0000000000005604 sp+0     c-112 c-104 c-96  c-88  c-80  c-72  c-64  c-56  c-48  c-40  c-128 c-120
+
+.obj-aarch64/trace-compile/qjs: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, BuildID[sha1]=1b82b88024e2a154db7af51cb91a69f83017d150, for GNU/Linux 3.7.0, with debug_info, not stripped
+   685: 00000000001028cc    44 FUNC    GLOBAL DEFAULT   12 js_asm_trace_hit
+  4525: 00000000001028cc    44 FUNC    GLOBAL DEFAULT   12 js_asm_trace_hit

@@ -1,0 +1,204 @@
+/* AArch64 ELF/Mach-O threaded QuickJS interpreter. MIT license.
+ * Each normal opcode owns its fetch/BR site. The C opcode switch is absent
+ * from this backend; C calls are fixed semantic runtime operations only.
+ */
+#include "quickjs-asm.h"
+#if !defined(__aarch64__) || defined(__AARCH64EB__) || defined(_WIN32)
+#error This backend supports little-endian AArch64 ELF or Mach-O only
+#endif
+/* Object-format differences; all C calls use named, non-variadic helpers. */
+#ifdef __APPLE__
+#define C_SYMBOL_(name) _ ## name
+#define C_SYMBOL(name) C_SYMBOL_(name)
+.macro CALL_C target
+    bl _\target
+.endm
+.macro HIDDEN target
+    .private_extern _\target
+.endm
+#else
+#define C_SYMBOL(name) name
+.macro CALL_C target
+    bl \target
+.endm
+.macro HIDDEN target
+    .hidden \target
+.endm
+#endif
+#define SHORT_OPCODES 1
+.set opcode_number, 0
+/* Mach-O ARM64 treats semicolons as comments, not statement separators. */
+.macro ENUM_OPCODE name
+    .equ OP_\name, opcode_number
+    .set opcode_number, opcode_number + 1
+.endm
+#define DEF(id, size, pop, push, f) ENUM_OPCODE id
+#define def(id, size, pop, push, f)
+#include "quickjs-opcode.h"
+.set atom_number, 1
+.macro ENUM_ATOM name
+    .equ JS_ATOM_\name, atom_number
+    .set atom_number, atom_number + 1
+.endm
+#define DEF(name, str) ENUM_ATOM name
+#include "quickjs-atom.h"
+#undef DEF
+#define ASM_NATIVE(id, handler) .set handler_ ## id, L ## handler;
+#include "quickjs-asm-dispatch.h"
+#undef ASM_NATIVE
+
+/* Keep the indirect branch replicated at each handler's own normal tail. */
+.macro NEXT
+    ldrb w23, [x20], #1
+#ifdef CONFIG_ASM_TRACE
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov w0, w23
+    CALL_C js_asm_trace_hit
+#endif
+    ldrsw x9, [x22, w23, uxtw #2]
+    add x9, x22, x9
+    br x9
+.endm
+.macro POLL_NEXT
+    ldr w9, [x28]
+    subs w9, w9, #1
+    str w9, [x28]
+    b.gt Lpoll_done\@
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_poll
+    ldr x21, [x19, #JS_ASM_SP]
+    cbnz w0, Laction
+Lpoll_done\@:
+    NEXT
+.endm
+
+.text
+.p2align 4
+.global C_SYMBOL(js_asm_run)
+HIDDEN js_asm_run
+HIDDEN js_asm_poll
+HIDDEN js_asm_bad_ret
+HIDDEN js_asm_raise_exception
+#ifndef __APPLE__
+.type js_asm_run, %function
+#endif
+C_SYMBOL(js_asm_run):
+    .cfi_startproc
+    stp x29, x30, [sp, #-128]!
+    .cfi_def_cfa_offset 128
+    .cfi_offset 29, -128
+    .cfi_offset 30, -120
+    stp x19, x20, [sp, #16]
+    stp x21, x22, [sp, #32]
+    stp x23, x24, [sp, #48]
+    stp x25, x26, [sp, #64]
+    stp x27, x28, [sp, #80]
+    .cfi_offset 19, -112
+    .cfi_offset 20, -104
+    .cfi_offset 21, -96
+    .cfi_offset 22, -88
+    .cfi_offset 23, -80
+    .cfi_offset 24, -72
+    .cfi_offset 25, -64
+    .cfi_offset 26, -56
+    .cfi_offset 27, -48
+    .cfi_offset 28, -40
+    mov x29, sp
+    mov x19, x0
+    ldp x20, x21, [x19, #JS_ASM_PC]
+    ldr x24, [x19, #JS_ASM_BYTE_CODE]
+    ldp x25, x26, [x19, #JS_ASM_VAR_BUF]
+    ldr x27, [x19, #JS_ASM_CPOOL]
+    ldr x28, [x19, #JS_ASM_INTERRUPT]
+#ifdef __APPLE__
+    adrp x22, Ltable@PAGE
+    add x22, x22, Ltable@PAGEOFF
+#else
+    adrp x22, Ltable
+    add x22, x22, :lo12:Ltable
+#endif
+    mov w0, w1
+    cbnz w0, Laction
+    NEXT
+
+/* Error/suspension continuations are cold shared paths, not normal dispatch. */
+Lexception:
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_raise_exception
+    ldr x21, [x19, #JS_ASM_SP]
+Laction:
+    cmp w0, #JS_ASM_REBASE
+    b.eq Lrebase
+    ldr x9, [x19, #JS_ASM_CURSOR_DELTA]
+    add x20, x20, x9
+    b Lexit
+Lrebase:
+    ldr x9, [x19, #JS_ASM_JUMP_OFFSET]
+    add x20, x24, x9
+    NEXT
+Lbad_ret:
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_bad_ret
+    ldr x21, [x19, #JS_ASM_SP]
+    b Laction
+
+#include "quickjs-asm-base.S.inc"
+#include "quickjs-asm-values.S.inc"
+#include "quickjs-asm-arithmetic.S.inc"
+#include "quickjs-asm-properties.S.inc"
+#include "quickjs-asm-bindings.S.inc"
+#include "quickjs-asm-iterators.S.inc"
+#include "quickjs-asm-control.S.inc"
+
+Lexit:
+    stp x20, x21, [x19, #JS_ASM_PC]
+    ldp x19, x20, [sp, #16]
+    ldp x21, x22, [sp, #32]
+    ldp x23, x24, [sp, #48]
+    ldp x25, x26, [sp, #64]
+    ldp x27, x28, [sp, #80]
+    ldp x29, x30, [sp], #128
+    .cfi_def_cfa_offset 0
+    ret
+    .cfi_endproc
+#ifndef __APPLE__
+.size js_asm_run, .-js_asm_run
+#endif
+
+/* Stable, non-function symbols allow BOLT/source-layout correlation. */
+.macro PUBLIC_HANDLER name, target
+#ifdef __APPLE__
+    .global _qjs_asm_handler_\name
+    .private_extern _qjs_asm_handler_\name
+    .alt_entry _qjs_asm_handler_\name
+    .set _qjs_asm_handler_\name, \target
+#else
+    .global qjs_asm_handler_\name
+    .hidden qjs_asm_handler_\name
+    .set qjs_asm_handler_\name, \target
+#endif
+.endm
+#define ASM_NATIVE(id, handler) PUBLIC_HANDLER id, L ## handler
+#include "quickjs-asm-dispatch.h"
+#undef ASM_NATIVE
+
+/* Keep dispatch data out of text so binary tools can identify code ranges. */
+#ifdef __APPLE__
+.section __TEXT,__const
+#else
+.section .rodata
+#endif
+.p2align 2
+Ltable:
+#define DEF(id, size, pop, push, f) .word handler_ ## id - Ltable;
+#define def(id, size, pop, push, f)
+#include "quickjs-opcode.h"
+.rept 256 - opcode_number
+    .word Lcontrol_invalid - Ltable
+.endr
+#ifndef __APPLE__
+.section .note.GNU-stack,"",%progbits
+#endif

@@ -65,7 +65,10 @@ PREFIX?=/usr/local
 TEST262_COMMIT?=7ab7fafa0003f73fc85c1b95d88094d33f7eb8bd
 TEST262_SINCE?=2025-09-01
 
-OBJDIR=.obj
+# Opt-in only. The portable model is for bridge tests, not an ASM backend.
+# CONFIG_ASM_AARCH64=y: little-endian AArch64 ELF or Darwin target.
+# CONFIG_ASM_INTERPRETER_TEST=y: host-only continuation protocol model.
+OBJDIR?=.obj
 
 ifdef CONFIG_ASAN
 OBJDIR:=$(OBJDIR)/asan
@@ -171,6 +174,18 @@ ifdef CONFIG_TEMPORAL_INTL
 DEFINES+=-DCONFIG_TEMPORAL_INTL
 endif
 
+ifdef CONFIG_ASM_AARCH64
+ifdef CONFIG_ASM_INTERPRETER_TEST
+$(error CONFIG_ASM_AARCH64 and CONFIG_ASM_INTERPRETER_TEST are mutually exclusive)
+endif
+DEFINES+=-DCONFIG_ASM_AARCH64
+endif
+ifdef CONFIG_ASM_INTERPRETER_TEST
+DEFINES+=-DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_JSVALUE_16
+endif
+ifdef CONFIG_ASM_TRACE
+DEFINES+=-DCONFIG_ASM_TRACE
+endif
 CFLAGS+=$(DEFINES)
 CFLAGS_DEBUG=$(CFLAGS) -O0
 CFLAGS_SMALL=$(CFLAGS) -Os
@@ -263,6 +278,10 @@ QJS_LIB_OBJS+=$(addprefix $(OBJDIR)/intl/, intl.o locale.o locale-data.o numberf
 QJS_LIB_OBJS+=$(addprefix $(OBJDIR)/temporal/, temporal.o instant.o duration.o plaintime.o now.o plaindate.o plaindatetime.o plainyearmonth.o plainmonthday.o zoneddatetime.o calendar.o timezone.o tzdata_generated.o)
 endif
 
+ifdef CONFIG_ASM_AARCH64
+QJS_LIB_OBJS+=$(OBJDIR)/quickjs-asm-aarch64.o
+endif
+
 QJS_OBJS=$(OBJDIR)/qjs.o $(OBJDIR)/repl.o $(QJS_LIB_OBJS)
 
 HOST_LIBS=-lm -ldl -lpthread
@@ -298,7 +317,7 @@ libfuzzer: fuzz_eval fuzz_compile fuzz_regexp
 ifneq ($(CROSS_PREFIX),)
 
 $(QJSC): $(OBJDIR)/qjsc.host.o \
-    $(patsubst %.o, %.host.o, $(QJS_LIB_OBJS))
+    $(patsubst %.o, %.host.o, $(filter-out $(OBJDIR)/quickjs-asm-aarch64.o,$(QJS_LIB_OBJS)))
 	$(HOST_CC) $(LDFLAGS) -o $@ $^ $(HOST_LIBS)
 
 endif #CROSS_PREFIX
@@ -345,30 +364,53 @@ run-test262$(EXE): $(OBJDIR)/run-test262.o $(QJS_LIB_OBJS)
 run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
+# A configuration change must rebuild objects, even in a reused OBJDIR.
+# Builds with different configurations in one checkout must be sequential.
+.PHONY: force-build-config
+force-build-config:
+.quickjs-build-config: force-build-config
+	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' > $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+
 # object suffix order: nolto
 
-$(OBJDIR)/%.o: %.c | $(OBJDIR)
+$(OBJDIR)/%.o: %.S .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -o $@ $<
 
-$(OBJDIR)/fuzz_%.o: fuzz/fuzz_%.c | $(OBJDIR)
-	$(CC) $(CFLAGS_OPT) -c -I. -o $@ $<
+$(OBJDIR)/%.pic.o: %.S .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_OPT) -fPIC -c -o $@ $<
 
-$(OBJDIR)/%.host.o: %.c | $(OBJDIR)
-	$(HOST_CC) $(CFLAGS_OPT) -c -o $@ $<
-
-$(OBJDIR)/%.pic.o: %.c | $(OBJDIR)
-	$(CC) $(CFLAGS_OPT) -fPIC -DJS_SHARED_LIBRARY -c -o $@ $<
-
-$(OBJDIR)/%.nolto.o: %.c | $(OBJDIR)
-	$(CC) $(CFLAGS_NOLTO) -c -o $@ $<
-
-$(OBJDIR)/%.debug.o: %.c | $(OBJDIR)
+$(OBJDIR)/%.debug.o: %.S .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_DEBUG) -c -o $@ $<
 
-$(OBJDIR)/%.fuzz.o: %.c | $(OBJDIR)
+$(OBJDIR)/%.nolto.o: %.S .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_NOLTO) -MMD -MF $(OBJDIR)/$(@F).d -c -o $@ $<
+
+$(OBJDIR)/%.fuzz.o: %.S .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_OPT) -c -o $@ $<
+
+$(OBJDIR)/%.o: %.c .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_OPT) -c -o $@ $<
+
+$(OBJDIR)/fuzz_%.o: fuzz/fuzz_%.c .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_OPT) -c -I. -o $@ $<
+
+$(OBJDIR)/%.host.o: %.c .quickjs-build-config | $(OBJDIR)
+	$(HOST_CC) $(filter-out -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_ASM_TRACE,$(CFLAGS_OPT)) -c -o $@ $<
+
+$(OBJDIR)/%.pic.o: %.c .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_OPT) -fPIC -DJS_SHARED_LIBRARY -c -o $@ $<
+
+$(OBJDIR)/%.nolto.o: %.c .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_NOLTO) -c -o $@ $<
+
+$(OBJDIR)/%.debug.o: %.c .quickjs-build-config | $(OBJDIR)
+	$(CC) $(CFLAGS_DEBUG) -c -o $@ $<
+
+$(OBJDIR)/%.fuzz.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -fsanitize=fuzzer-no-link -c -o $@ $<
 
-$(OBJDIR)/%.check.o: %.c | $(OBJDIR)
+$(OBJDIR)/%.check.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS) -DCONFIG_CHECK_JSVALUE -c -o $@ $<
 
 regexp_test: libregexp.c libunicode.c cutils.c
@@ -378,7 +420,7 @@ unicode_gen: $(OBJDIR)/unicode_gen.host.o $(OBJDIR)/cutils.host.o libunicode.c u
 	$(HOST_CC) $(LDFLAGS) $(CFLAGS) -o $@ $(OBJDIR)/unicode_gen.host.o $(OBJDIR)/cutils.host.o
 
 clean:
-	rm -f repl.c out.c
+	rm -f repl.c out.c .quickjs-build-config .quickjs-build-config.tmp
 	rm -f *.a *.o *.d *~ unicode_gen regexp_test fuzz_eval fuzz_compile fuzz_regexp $(PROGS)
 	rm -f hello.c test_fib.c
 	rm -f examples/*.so tests/*.so
@@ -570,3 +612,18 @@ benchmarks: run_sunspider_like run_octane
 	./run_octane $(BENCHMARKDIR)/
 
 -include $(wildcard $(OBJDIR)/*.d)
+
+# Directed interpreter tests. Use the same configuration for every linked object.
+$(OBJDIR)/test_asm_raw: $(OBJDIR)/tests/test_asm_raw.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+$(OBJDIR)/test_asm_interrupt: $(OBJDIR)/tests/test_asm_interrupt.o $(QJS_LIB_OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+.PHONY: test-asm
+# For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
+test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt
+	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
+	$(WINE) $(OBJDIR)/test_asm_raw
+	$(WINE) $(OBJDIR)/test_asm_interrupt
+	python3 tools/asm-coverage.py

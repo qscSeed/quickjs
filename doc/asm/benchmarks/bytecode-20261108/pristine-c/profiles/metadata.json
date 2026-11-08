@@ -1,0 +1,42 @@
+[
+  {
+    "variant": "c",
+    "sample_command": [
+      "sample",
+      "18282",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/profiles/c-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "benchmark_command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/bin/octane-c",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/bytecode"
+    ],
+    "included_in_timing_comparison": false,
+    "note": "12-second diagnostic prefix, stopped intentionally after sampling"
+  },
+  {
+    "variant": "asm",
+    "sample_command": [
+      "sample",
+      "18285",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/profiles/asm-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "benchmark_command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/bin/octane-asm",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-original-bytecode-20261108/bytecode"
+    ],
+    "included_in_timing_comparison": false,
+    "note": "12-second diagnostic prefix, stopped intentionally after sampling"
+  }
+]

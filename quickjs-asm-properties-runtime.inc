@@ -1,0 +1,246 @@
+/* Narrow runtime APIs for native property handlers. Opcode stack access,
+ * ownership transitions, branches and descriptor choices live in assembly. */
+_Static_assert(JS_TAG_OBJECT == -1 && JS_TAG_STRING == JS_ASM_TAG_STRING &&
+               JS_TAG_SYMBOL == JS_ASM_TAG_SYMBOL && JS_TAG_EXCEPTION == 6,
+               "native property value tags");
+_Static_assert((JS_PROP_HAS_CONFIGURABLE | JS_PROP_CONFIGURABLE |
+                JS_PROP_HAS_ENUMERABLE | JS_PROP_THROW) == 0x4501 &&
+               (JS_PROP_HAS_VALUE | JS_PROP_HAS_WRITABLE | JS_PROP_WRITABLE) == 0x2202 &&
+               JS_PROP_HAS_GET == 0x800 && JS_PROP_HAS_SET == 0x1000 &&
+               JS_PROP_ENUMERABLE == 4,
+               "native method descriptor flags");
+
+JSValue js_asm_prop_push_atom_value(JSAsmState *s, uint32_t atom)
+{ return JS_AtomToValue(s->ctx, atom); }
+
+JSValue js_asm_prop_private_symbol(JSAsmState *s, uint32_t atom)
+{ return JS_NewSymbolFromAtom(s->ctx, atom, JS_ATOM_TYPE_PRIVATE); }
+
+JSValue js_asm_prop_object(JSAsmState *s, uint32_t atom)
+{ return JS_NewObject(s->ctx); }
+
+JSValue js_asm_prop_push_empty_string(JSAsmState *s, uint32_t atom)
+{ return JS_AtomToString(s->ctx, JS_ATOM_empty_string); }
+
+/* Value-based runtime APIs: no VM stack access or opcode algorithms. */
+JSValue js_asm_rt_get(JSAsmState *s, JSValue obj, uint32_t atom, JSValue receiver)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_GetPropertyInternal(s->ctx, obj, atom, receiver, FALSE);
+}
+
+JSValue js_asm_rt_length(JSAsmState *s, JSValue obj)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_GetProperty(s->ctx, obj, JS_ATOM_length);
+}
+
+int js_asm_rt_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue val, JSValue receiver)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_SetPropertyInternal(s->ctx, obj, atom, val, receiver, JS_PROP_THROW_STRICT);
+}
+
+JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_GetPropertyValue(s->ctx, obj, key);
+}
+
+int js_asm_rt_set_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_SetPropertyValue(s->ctx, obj, key, val, JS_PROP_THROW_STRICT);
+}
+
+JSValue js_asm_rt_object(JSAsmState *s, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_ToObject(s->ctx, val);
+}
+
+JSValue js_asm_rt_key(JSAsmState *s, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_ToPropertyKey(s->ctx, val);
+}
+
+void js_asm_rt_null_property(JSAsmState *s)
+{
+    s->sf->cur_pc = s->pc;
+    JS_ThrowTypeError(s->ctx, "value has no property");
+}
+
+JSValue js_asm_rt_get_private(JSAsmState *s, JSValue obj, JSValue field)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_GetPrivateField(s->ctx, obj, field);
+}
+
+int js_asm_rt_set_private(JSAsmState *s, JSValue obj, JSValue field, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_SetPrivateField(s->ctx, obj, field, val);
+}
+
+int js_asm_rt_define_private(JSAsmState *s, JSValue obj, JSValue field, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefinePrivateField(s->ctx, obj, field, val);
+}
+
+int js_asm_rt_define(JSAsmState *s, JSValue obj, uint32_t atom, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefinePropertyValue(s->ctx, obj, atom, val, JS_PROP_C_W_E | JS_PROP_THROW);
+}
+
+int js_asm_rt_name(JSAsmState *s, JSValue obj, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefineObjectName(s->ctx, obj, atom, JS_PROP_CONFIGURABLE);
+}
+
+int js_asm_rt_name_key(JSAsmState *s, JSValue obj, JSValue key)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefineObjectNameComputed(s->ctx, obj, key, JS_PROP_CONFIGURABLE);
+}
+
+int js_asm_rt_prototype(JSAsmState *s, JSValue obj, JSValue proto)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_SetPrototypeInternal(s->ctx, obj, proto, TRUE);
+}
+
+void js_asm_rt_home(JSAsmState *s, JSValue method, JSValue home)
+{
+    s->sf->cur_pc = s->pc;
+    js_method_set_home_object(s->ctx, method, home);
+}
+
+int js_asm_rt_define_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefinePropertyValueValue(s->ctx, obj, key, val, JS_PROP_C_W_E | JS_PROP_THROW);
+}
+
+int js_asm_rt_delete_global(JSAsmState *s, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DeleteGlobalVar(s->ctx, atom);
+}
+
+uint32_t js_asm_rt_atom(JSAsmState *s, JSValue val)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_ValueToAtom(s->ctx, val);
+}
+
+void js_asm_rt_free_atom(JSAsmState *s, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    JS_FreeAtom(s->ctx, atom);
+}
+
+int js_asm_rt_has(JSAsmState *s, JSValue obj, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_HasProperty(s->ctx, obj, atom);
+}
+
+int js_asm_rt_own(JSAsmState *s, JSValue obj, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    JSProperty *pr; return find_own_property(&pr, JS_VALUE_GET_OBJ(obj), atom) != NULL;
+}
+
+int js_asm_rt_brand(JSAsmState *s, JSValue obj, JSValue method)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_CheckBrand(s->ctx, obj, method);
+}
+
+int js_asm_rt_instance(JSAsmState *s, JSValue obj, JSValue constructor)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_IsInstanceOf(s->ctx, obj, constructor);
+}
+
+int js_asm_rt_delete(JSAsmState *s, JSValue obj, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DeleteProperty(s->ctx, obj, atom, JS_PROP_THROW_STRICT);
+}
+
+void js_asm_rt_bad_in(JSAsmState *s)
+{
+    s->sf->cur_pc = s->pc;
+    JS_ThrowTypeError(s->ctx, "invalid 'in' operand");
+}
+
+void js_asm_rt_bad_object(JSAsmState *s)
+{
+    s->sf->cur_pc = s->pc;
+    JS_ThrowTypeErrorNotAnObject(s->ctx);
+}
+
+void js_asm_rt_undefined_ref(JSAsmState *s, uint32_t atom)
+{
+    s->sf->cur_pc = s->pc;
+    JS_ThrowReferenceErrorNotDefined(s->ctx, atom);
+}
+
+int js_asm_rt_strict(JSAsmState *s)
+{
+    s->sf->cur_pc = s->pc;
+    return is_strict_mode(s->ctx);
+}
+
+JSValue js_asm_rt_global(JSAsmState *s)
+{
+    s->sf->cur_pc = s->pc;
+    return s->ctx->global_obj;
+}
+
+int js_asm_rt_class(JSAsmState *s, JSValue *top, uint32_t atom, uint32_t flags, int computed)
+{
+    s->sf->cur_pc = s->pc;
+    return js_op_define_class(s->ctx, top, atom, flags, s->var_refs, s->sf, computed);
+}
+
+int js_asm_rt_append(JSAsmState *s, JSValue *top)
+{
+    s->sf->cur_pc = s->pc;
+    return js_append_enumerate(s->ctx, top);
+}
+
+int js_asm_rt_copy(JSAsmState *s, JSValue target, JSValue source, JSValue excluded)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_CopyDataProperties(s->ctx, target, source, excluded, 0);
+}
+
+int js_asm_rt_method_properties(JSAsmState *s, JSValue method, uint32_t atom, uint32_t flags, JSValue obj)
+{
+    s->sf->cur_pc = s->pc;
+    return js_method_set_properties(s->ctx, method, atom, flags, obj);
+}
+
+int js_asm_rt_descriptor_value(JSAsmState *s, JSValue obj, uint32_t atom, JSValue method, uint32_t flags)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefineProperty(s->ctx, obj, atom, method, JS_UNDEFINED, JS_UNDEFINED, flags);
+}
+
+int js_asm_rt_descriptor_getter(JSAsmState *s, JSValue obj, uint32_t atom, JSValue method, uint32_t flags)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefineProperty(s->ctx, obj, atom, JS_UNDEFINED, method, JS_UNDEFINED, flags);
+}
+
+int js_asm_rt_descriptor_setter(JSAsmState *s, JSValue obj, uint32_t atom, JSValue method, uint32_t flags)
+{
+    s->sf->cur_pc = s->pc;
+    return JS_DefineProperty(s->ctx, obj, atom, JS_UNDEFINED, JS_UNDEFINED, method, flags);
+}

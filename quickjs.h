@@ -366,6 +366,9 @@ typedef struct JSMallocFunctions {
 
 typedef struct JSGCObjectHeader JSGCObjectHeader;
 
+/* Build identity, used to prevent misleading interpreter benchmarks. */
+const char *JS_GetInterpreterBackend(void);
+
 JSRuntime *JS_NewRuntime(void);
 /* info lifetime must exceed that of rt */
 void JS_SetRuntimeInfo(JSRuntime *rt, const char *info);

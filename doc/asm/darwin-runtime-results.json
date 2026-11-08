@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-08",
+  "platform": "macOS-27.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "checkout_base": "7d1c13c5d8f8c6b32893786ed35cdcebd88194d2",
+  "patch_base": "712e8c0ca26949477c38f91dbaf955cc48e2f261",
+  "patch_sha256": "16cbb83a6ea680a20d4ae1532ba76e5de2b2d2762e4badfae0166f64e230daa7",
+  "target_execution_performed": true,
+  "upstream_regressions": {
+    "timezone": "UTC",
+    "passed": 10,
+    "failed": 0,
+    "command": "TZ=UTC make OBJDIR=.obj-arm64 CONFIG_ASM_AARCH64=y test"
+  },
+  "raw_bytecode_checks": 161,
+  "interrupt_reentry_checks": 34,
+  "integration": {
+    "completed_tests": 14,
+    "total_tests": 15,
+    "exit_code": 1,
+    "failed_test": "test_for_await",
+    "failure": "AsyncIteratorClose does not await close-end before after",
+    "also_reproduced_with_pristine_c_baseline": true
+  },
+  "object_audit": {
+    "sha256": "1541768d1a38cfaed6a60d6d06e347684663d15f186bf243941b1249a9b0a4de",
+    "target": "AArch64 little-endian Mach-O",
+    "distinct_handler_addresses": 250,
+    "generic_opcode_fallback_relocations": 0,
+    "normal_handlers_with_private_dispatch_site": 237,
+    "terminal_handlers_without_normal_dispatch": [
+      "async_yield_star",
+      "await",
+      "initial_yield",
+      "invalid",
+      "return",
+      "return_async",
+      "return_undef",
+      "tail_call",
+      "tail_call_method",
+      "throw",
+      "throw_error",
+      "yield",
+      "yield_star"
+    ],
+    "indirect_dispatch_sites_including_entry_and_rebase": 284
+  },
+  "execution_coverage": {
+    "valid_opcodes_executed": 213,
+    "valid_opcodes_total": 249,
+    "not_observed": [
+      "fclosure",
+      "nip1",
+      "dup1",
+      "dup2",
+      "dup3",
+      "insert3",
+      "insert4",
+      "perm5",
+      "rot4l",
+      "rot5l",
+      "check_ctor_return",
+      "init_ctor",
+      "check_brand",
+      "add_brand",
+      "import",
+      "put_var_init",
+      "put_private_field",
+      "get_super_value",
+      "put_super_value",
+      "set_name_computed",
+      "set_proto",
+      "define_class_computed",
+      "put_loc",
+      "set_loc",
+      "set_arg",
+      "put_var_ref_check_init",
+      "make_arg_ref",
+      "make_var_ref_ref",
+      "async_yield_star",
+      "private_in",
+      "using_dispose_merge",
+      "put_arg2",
+      "put_arg3",
+      "set_arg3",
+      "set_var_ref3",
+      "typeof_is_function"
+    ],
+    "traced_instructions": 7391114
+  },
+  "sanitizers": {
+    "address": true,
+    "undefined": true,
+    "leak_detection": false,
+    "assembly_memory_accesses_instrumented": false,
+    "diagnostics": 0,
+    "tests": [
+      {
+        "test": [
+          ".obj-arm64-sanitize/test_asm_raw"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          ".obj-arm64-sanitize/test_asm_interrupt"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_closure.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_language.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "--std",
+          "tests/test_builtin.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_loop.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_bigint.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_cyclic_import.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_worker.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_std.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_rw_handler.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "--experimental",
+          "tests/test_intl.js"
+        ],
+        "exit_code": 0,
+        "sanitizer_diagnostic": false
+      },
+      {
+        "test": [
+          "./qjs",
+          "tests/test_asm_interpreter.js"
+        ],
+        "exit_code": 1,
+        "sanitizer_diagnostic": false
+      }
+    ]
+  },
+  "linux_elf_assembly_cross_compile": true,
+  "linux_elf_execution": false,
+  "performance_measured": false,
+  "test262_executed": false,
+  "artifacts": [
+    {
+      "path": "qjs",
+      "sha256": "abd7b08f8fadc562b4735886980caa9fdc8a656738fa2960908ec03a7e59bd99"
+    },
+    {
+      "path": "qjsc",
+      "sha256": "34942827dd739ec383e8223a26a9b963ada1cd227e503cfa0be3b5cc91435ffd"
+    },
+    {
+      "path": "run-test262",
+      "sha256": "a94c73f68deb71746707ca46126c4d22b6efee1ef412d4b8bf885b59d6451efe"
+    },
+    {
+      "path": "libquickjs.a",
+      "sha256": "8006e968fee3c88ea25a5e736ddc9ef0067d808bfbc8acb2ae8f9a6ad7101011"
+    }
+  ],
+  "final_build": "make -j6 OBJDIR=.obj-arm64 CONFIG_ASM_AARCH64=y all .obj-arm64/test_asm_raw .obj-arm64/test_asm_interrupt"
+}

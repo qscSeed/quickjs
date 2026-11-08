@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Audit assembly entries and optional observed execution, never infer runtime coverage."""
+import argparse
+import collections
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+
+root = pathlib.Path(__file__).resolve().parent.parent
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--trace', nargs='*', default=[])
+p.add_argument('--json', action='store_true')
+p.add_argument('--check-cases', action='store_true', help='compatibility alias: checks assembly source, NOT the C oracle')
+p.add_argument('--object', help='AArch64 assembly object (ELF or Mach-O)')
+p.add_argument('--native-object', help='production quickjs.o: reject the C opcode oracle symbol')
+p.add_argument('--objdump', help='AArch64-capable objdump, for per-handler indirect-dispatch checks')
+a = p.parse_args()
+opcodes = re.findall(r'^DEF\(\s*(\w+),\s*(\d+),', (root / 'quickjs-opcode.h').read_text(), re.M)
+
+def expand(path):
+    text = path.read_text()
+    return re.sub(r'^#include "(quickjs-asm-[^\"]+)"\s*$',
+                  lambda m: expand(root / m[1]), text, flags=re.M)
+
+registry_text = expand(root / 'quickjs-asm-dispatch.h')
+entries = re.findall(r'^ASM_NATIVE\((\w+),\s*(\w+)\)', registry_text, re.M)
+counts = collections.Counter(name for name, _ in entries)
+expected = set(dict(opcodes))
+assert set(counts) == expected, {'missing': sorted(expected-set(counts)), 'extra': sorted(set(counts)-expected)}
+assert not [n for n, c in counts.items() if c != 1], 'duplicate opcode entries'
+registry = dict(entries)
+assembly = expand(root / 'quickjs-asm-aarch64.S')
+assert len(set(registry.values())) == len(registry), 'aliased handler labels'
+macro_labels = [label for label in registry.values() if 'L' + label + ':' not in assembly]
+# GAS macro labels require actual assembly/symbol validation; never use C cases.
+if macro_labels:
+    assert '.macro' in assembly, 'undefined labels without assembler macros'
+assert not re.search(r'\b(?:bl|b|CALL_C)\s+js_asm_step\b', assembly), 'generic opcode fallback call'
+assert not re.search(r'^\.?Lslow:', assembly, re.M), 'generic slow dispatch tail'
+assert '.macro NEXT' in assembly and re.search(r'\bbr\s+x9\b', assembly)
+object_report = None
+if a.object:
+    path = pathlib.Path(a.object)
+    data = path.read_bytes()
+    macho = data[:4] == b'\xcf\xfa\xed\xfe'
+    if macho:
+        assert int.from_bytes(data[4:8], 'little') == 0x100000c, 'wrong Mach-O CPU'
+        symbols = subprocess.check_output(['nm', '-n', str(path)], text=True)
+        rows = [(int(m[1], 16), m[2]) for m in re.finditer(
+            r'^([0-9a-fA-F]+)\s+[Tt]\s+_qjs_asm_handler_(\w+)$', symbols, re.M)]
+        # Catch assembler dialect errors that collapse the enum counters.
+        absolutes = {m[2]: int(m[1], 16) for m in re.finditer(
+            r'^([0-9a-fA-F]+)\s+[aA]\s+(\w+)$', symbols, re.M)}
+        for number, (name, _) in enumerate(opcodes):
+            assert absolutes.get('OP_' + name) == number, 'opcode number: ' + name
+        atoms = re.findall(r'^DEF\((\w+),', (root / 'quickjs-atom.h').read_text(), re.M)
+        for number, name in enumerate(atoms, 1):
+            assert absolutes.get('JS_ATOM_' + name) == number, 'atom number: ' + name
+        target = 'AArch64 little-endian Mach-O'
+    else:
+        hdr = subprocess.check_output(['readelf', '-h', str(path)], text=True)
+        assert 'AArch64' in hdr and 'little endian' in hdr, 'wrong object target'
+        symbols = subprocess.check_output(['readelf', '--wide', '-s', str(path)], text=True)
+        rows = [(int(row[1], 16), row[-1].removeprefix('qjs_asm_handler_'))
+                for line in symbols.splitlines() if 'qjs_asm_handler_' in line
+                for row in [line.split()]]
+        relocs = subprocess.check_output(['readelf', '--wide', '-r', str(path)], text=True)
+        assert 'js_asm_step' not in relocs
+        target = 'AArch64 little-endian ELF'
+    names = {name for _, name in rows}
+    assert names == expected, 'object handler symbol set differs from source'
+    assert len({addr for addr, _ in rows}) == len(expected), 'object aliases handler addresses'
+    assert 'js_asm_step' not in symbols
+    object_report = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                     'target': target,
+                     'distinct_handler_addresses': len(rows),
+                     'generic_opcode_fallback_relocations': 0}
+    if a.objdump:
+        llvm = 'llvm' in pathlib.Path(a.objdump).name
+        dis = subprocess.check_output([a.objdump, '-d', *(['--no-show-raw-insn'] if llvm else []), str(path)], text=True)
+        ins = [(int(m[1], 16), m[2]) for m in re.finditer(
+            r'^\s*([0-9a-f]+):\s+' + ('' if llvm else r'[0-9a-f]+\s+') + r'(.*)$', dis, re.M)]
+        handlers = sorted(rows)
+        no_dispatch = []
+        for i, (addr, name) in enumerate(handlers):
+            end = handlers[i+1][0] if i+1 < len(handlers) else 1 << 64
+            if not any(re.fullmatch(r'br\s+x9', text) for pc, text in ins if addr <= pc < end):
+                no_dispatch.append(name)
+        terminal = {'return', 'return_undef', 'invalid', 'tail_call', 'tail_call_method',
+                    'throw', 'throw_error', 'return_async', 'initial_yield', 'yield',
+                    'yield_star', 'async_yield_star', 'await'}
+        assert set(no_dispatch) == terminal, 'normal handler missing its own BR: ' + str(no_dispatch)
+        object_report.update({
+            'normal_handlers_with_private_dispatch_site': len(handlers) - len(terminal),
+            'terminal_handlers_without_normal_dispatch': sorted(terminal),
+            'indirect_dispatch_sites_including_entry_and_rebase': sum(
+                bool(re.fullmatch(r'br\s+x9', text)) for _, text in ins),
+        })
+if a.native_object:
+    macho = pathlib.Path(a.native_object).read_bytes()[:4] == b'\xcf\xfa\xed\xfe'
+    command = ['nm', a.native_object] if macho else ['readelf', '--wide', '-s', a.native_object]
+    symbols = subprocess.check_output(command, text=True)
+    assert not re.search(r'\b_?js_asm_step\b', symbols), 'production C oracle present'
+hits = collections.defaultdict(collections.Counter)
+for path in a.trace:
+    for line in pathlib.Path(path).read_text().splitlines():
+        backend, number, name, count = line.split()
+        number, count = int(number), int(count)
+        assert name == (opcodes[number][0] if number < len(opcodes) else 'out_of_range')
+        hits[backend][name] += count
+report = {
+    'runtime_slots_including_invalid': len(opcodes),
+    'valid_runtime_opcodes': len(opcodes) - 1,
+    'compiler_only_opcodes_excluded': len(re.findall(r'^def\(', (root/'quickjs-opcode.h').read_text(), re.M)),
+    'distinct_assembly_entries': len(entries),
+    'unified_c_opcode_fallbacks': 0,
+    'labels_requiring_assembler_expansion': macro_labels,
+    'unused_byte_values_trap': 256-len(opcodes),
+    'assembly_source_sha256': hashlib.sha256(assembly.encode()).hexdigest(),
+    'object_validation': object_report,
+    'observed': {backend: {
+        'valid_opcodes_executed': len(set(c) & (expected-{'invalid'})),
+        'not_observed': [n for n,_ in opcodes if n != 'invalid' and not c[n]],
+        'counts': dict(c),
+    } for backend,c in hits.items()},
+    'routes': [{'opcode': i, 'name': n, 'size': int(size),
+                'assembly_handler': registry[n]} for i,(n,size) in enumerate(opcodes)],
+    'warning': 'Entry/source/object validation is not behavioral coverage. Complex runtime operations may remain in C. No execution is inferred; the host C oracle does not validate assembly.'
+}
+if a.json:
+    print(json.dumps(report, indent=2))
+else:
+    for k,v in report.items():
+        if k not in ('routes','observed'): print(f'{k}: {v}')
+    if not hits: print('runtime execution: not supplied / not verified')
+    for backend,v in report['observed'].items():
+        print(f"{backend}: {v['valid_opcodes_executed']}/{len(opcodes)-1} valid opcodes observed")
+        print('not observed: '+', '.join(v['not_observed']))

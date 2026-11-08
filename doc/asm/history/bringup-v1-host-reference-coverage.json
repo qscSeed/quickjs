@@ -1,0 +1,1771 @@
+{
+  "runtime_slots_including_invalid": 250,
+  "valid_runtime_opcodes": 249,
+  "compiler_only_opcodes_excluded": 19,
+  "native_entry_points": 49,
+  "one_op_c_stub_entries_including_invalid": 201,
+  "unused_byte_values_trap": 6,
+  "observed": {
+    "reference": {
+      "valid_opcodes_executed": 213,
+      "not_observed": [
+        "fclosure",
+        "nip1",
+        "dup1",
+        "dup2",
+        "dup3",
+        "insert3",
+        "insert4",
+        "perm5",
+        "rot4l",
+        "rot5l",
+        "check_ctor_return",
+        "init_ctor",
+        "check_brand",
+        "add_brand",
+        "import",
+        "put_var_init",
+        "put_private_field",
+        "get_super_value",
+        "put_super_value",
+        "set_name_computed",
+        "set_proto",
+        "define_class_computed",
+        "put_loc",
+        "set_loc",
+        "set_arg",
+        "put_var_ref_check_init",
+        "make_arg_ref",
+        "make_var_ref_ref",
+        "async_yield_star",
+        "private_in",
+        "using_dispose_merge",
+        "put_arg2",
+        "put_arg3",
+        "set_arg3",
+        "set_var_ref3",
+        "typeof_is_function"
+      ],
+      "counts": {
+        "push_atom_value": 8731,
+        "undefined": 111,
+        "push_this": 134,
+        "push_false": 129,
+        "push_true": 9627,
+        "object": 4320,
+        "special_object": 16499,
+        "drop": 59139,
+        "dup": 22935,
+        "call_constructor": 470,
+        "tail_call": 59,
+        "call_method": 419051,
+        "array_from": 3531,
+        "return": 880,
+        "return_undef": 20037,
+        "throw_error": 5,
+        "eval": 74,
+        "get_super": 8,
+        "get_var": 220511,
+        "put_var": 31,
+        "put_ref_value": 4,
+        "get_field2": 419120,
+        "put_field": 112,
+        "get_array_el": 19469,
+        "get_array_el2": 7,
+        "define_field": 1369,
+        "set_name": 29,
+        "define_method": 52,
+        "get_var_ref": 85,
+        "put_var_ref": 144,
+        "set_loc_uninitialized": 256,
+        "get_loc_check": 36508,
+        "put_loc_check": 36152,
+        "get_var_ref_check": 1607,
+        "close_loc": 56,
+        "catch": 238,
+        "to_object": 8,
+        "with_get_var": 129,
+        "with_put_var": 8,
+        "with_make_ref": 6,
+        "with_get_ref": 34,
+        "make_loc_ref": 2,
+        "make_var_ref": 1,
+        "post_inc": 39326,
+        "add": 202400,
+        "sub": 941,
+        "lt": 357688,
+        "lte": 63,
+        "instanceof": 229,
+        "eq": 16807,
+        "strict_eq": 38134,
+        "push_0": 123126,
+        "push_1": 21087,
+        "push_2": 275,
+        "push_3": 180,
+        "push_4": 286,
+        "push_5": 36,
+        "push_6": 17,
+        "push_i8": 323,
+        "fclosure8": 16092,
+        "push_empty_string": 101,
+        "get_loc8": 7754,
+        "put_loc8": 4243,
+        "set_loc8": 72,
+        "get_loc0": 1010236,
+        "get_loc1": 538155,
+        "get_loc2": 11359,
+        "get_loc3": 7545,
+        "put_loc0": 17443,
+        "put_loc1": 216553,
+        "put_loc2": 845,
+        "put_loc3": 3279,
+        "set_loc0": 234,
+        "set_loc1": 76,
+        "set_loc2": 31,
+        "get_arg0": 353680,
+        "get_arg1": 52607,
+        "put_arg1": 9239,
+        "get_var_ref0": 384,
+        "get_var_ref1": 3405,
+        "get_var_ref2": 3244,
+        "get_var_ref3": 9409,
+        "put_var_ref0": 23,
+        "put_var_ref2": 3015,
+        "put_var_ref3": 13,
+        "get_length": 16505,
+        "if_false8": 729493,
+        "goto8": 522083,
+        "call0": 280,
+        "call1": 11975,
+        "call2": 6918,
+        "call3": 738,
+        "push_i32": 450033,
+        "null": 438,
+        "perm3": 4,
+        "perm4": 2,
+        "swap": 28,
+        "tail_call_method": 79,
+        "check_ctor": 8,
+        "return_async": 64,
+        "throw": 57,
+        "regexp": 47,
+        "get_var_undef": 8,
+        "get_field": 918,
+        "get_array_el3": 3,
+        "put_array_el": 3273,
+        "set_home_object": 4,
+        "define_array_el": 6,
+        "append": 5,
+        "define_method_computed": 35,
+        "define_class": 9,
+        "put_loc_check_init": 3,
+        "get_loc_checkthis": 3,
+        "gosub": 45,
+        "ret": 45,
+        "to_propkey": 20,
+        "for_of_start": 331,
+        "for_of_next": 972,
+        "iterator_close": 323,
+        "initial_yield": 21,
+        "await": 94,
+        "neg": 125,
+        "plus": 6,
+        "dec": 5,
+        "inc": 44,
+        "post_dec": 16,
+        "inc_loc": 357539,
+        "not": 4,
+        "lnot": 3327,
+        "typeof": 31328,
+        "delete": 6,
+        "delete_var": 1,
+        "mul": 2247,
+        "div": 96,
+        "mod": 37,
+        "pow": 44,
+        "shl": 1028,
+        "sar": 186,
+        "shr": 7,
+        "gt": 33,
+        "in": 4,
+        "neq": 200137,
+        "and": 400169,
+        "xor": 3,
+        "or": 46,
+        "is_undefined_or_null": 13,
+        "using_dispose_init": 10,
+        "using_dispose": 20,
+        "using_dispose_async": 2,
+        "using_dispose_end": 10,
+        "using_check": 23,
+        "push_minus1": 84,
+        "push_i16": 50,
+        "push_const8": 271,
+        "set_loc3": 184,
+        "get_arg2": 619,
+        "set_arg0": 8,
+        "set_arg1": 9,
+        "set_arg2": 2,
+        "put_var_ref1": 13,
+        "if_true8": 15878,
+        "is_undefined": 36,
+        "nip": 9,
+        "insert2": 1,
+        "call": 27,
+        "apply_eval": 1,
+        "get_arg": 54,
+        "put_arg": 27,
+        "set_var_ref": 1,
+        "put_var_ref_check": 215,
+        "if_false": 144,
+        "iterator_check_object": 9,
+        "iterator_next": 8,
+        "yield": 26,
+        "yield_star": 6,
+        "dec_loc": 100114,
+        "gte": 100200,
+        "strict_neq": 15524,
+        "push_bigint_i32": 3771,
+        "push_7": 16,
+        "get_arg3": 29,
+        "set_var_ref2": 1,
+        "goto16": 17,
+        "is_null": 122,
+        "rot3l": 3,
+        "nip_catch": 19,
+        "for_in_start": 13,
+        "for_in_next": 51,
+        "add_loc": 50101,
+        "put_arg0": 20,
+        "set_var_ref1": 10,
+        "typeof_is_undefined": 2,
+        "private_symbol": 1,
+        "rest": 3,
+        "apply": 1,
+        "get_ref_value": 1,
+        "get_private_field": 2,
+        "define_private_field": 1,
+        "copy_data_properties": 2,
+        "set_loc_check": 7,
+        "goto": 4,
+        "with_delete_var": 1,
+        "for_await_of_start": 5,
+        "for_await_of_next": 8,
+        "iterator_get_value_done": 8,
+        "iterator_call": 2,
+        "set_var_ref0": 2,
+        "invalid": 1,
+        "push_const": 1,
+        "swap2": 1,
+        "rot3r": 1,
+        "get_loc": 1,
+        "if_true": 6,
+        "nop": 1,
+        "out_of_range": 6
+      }
+    }
+  },
+  "routes": [
+    {
+      "opcode": 0,
+      "name": "invalid",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 1,
+      "name": "push_i32",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 2,
+      "name": "push_const",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 3,
+      "name": "fclosure",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 4,
+      "name": "push_atom_value",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 5,
+      "name": "private_symbol",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 6,
+      "name": "undefined",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 7,
+      "name": "null",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 8,
+      "name": "push_this",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 9,
+      "name": "push_false",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 10,
+      "name": "push_true",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 11,
+      "name": "object",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 12,
+      "name": "special_object",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 13,
+      "name": "rest",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 14,
+      "name": "drop",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 15,
+      "name": "nip",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 16,
+      "name": "nip1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 17,
+      "name": "dup",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 18,
+      "name": "dup1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 19,
+      "name": "dup2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 20,
+      "name": "dup3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 21,
+      "name": "insert2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 22,
+      "name": "insert3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 23,
+      "name": "insert4",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 24,
+      "name": "perm3",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 25,
+      "name": "perm4",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 26,
+      "name": "perm5",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 27,
+      "name": "swap",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 28,
+      "name": "swap2",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 29,
+      "name": "rot3l",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 30,
+      "name": "rot3r",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 31,
+      "name": "rot4l",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 32,
+      "name": "rot5l",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 33,
+      "name": "call_constructor",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 34,
+      "name": "call",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 35,
+      "name": "tail_call",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 36,
+      "name": "call_method",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 37,
+      "name": "tail_call_method",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 38,
+      "name": "array_from",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 39,
+      "name": "apply",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 40,
+      "name": "return",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 41,
+      "name": "return_undef",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 42,
+      "name": "check_ctor_return",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 43,
+      "name": "check_ctor",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 44,
+      "name": "init_ctor",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 45,
+      "name": "check_brand",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 46,
+      "name": "add_brand",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 47,
+      "name": "return_async",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 48,
+      "name": "throw",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 49,
+      "name": "throw_error",
+      "size": 6,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 50,
+      "name": "eval",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 51,
+      "name": "apply_eval",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 52,
+      "name": "regexp",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 53,
+      "name": "get_super",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 54,
+      "name": "import",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 55,
+      "name": "get_var_undef",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 56,
+      "name": "get_var",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 57,
+      "name": "put_var",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 58,
+      "name": "put_var_init",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 59,
+      "name": "get_ref_value",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 60,
+      "name": "put_ref_value",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 61,
+      "name": "get_field",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 62,
+      "name": "get_field2",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 63,
+      "name": "put_field",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 64,
+      "name": "get_private_field",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 65,
+      "name": "put_private_field",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 66,
+      "name": "define_private_field",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 67,
+      "name": "get_array_el",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 68,
+      "name": "get_array_el2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 69,
+      "name": "get_array_el3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 70,
+      "name": "put_array_el",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 71,
+      "name": "get_super_value",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 72,
+      "name": "put_super_value",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 73,
+      "name": "define_field",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 74,
+      "name": "set_name",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 75,
+      "name": "set_name_computed",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 76,
+      "name": "set_proto",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 77,
+      "name": "set_home_object",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 78,
+      "name": "define_array_el",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 79,
+      "name": "append",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 80,
+      "name": "copy_data_properties",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 81,
+      "name": "define_method",
+      "size": 6,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 82,
+      "name": "define_method_computed",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 83,
+      "name": "define_class",
+      "size": 6,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 84,
+      "name": "define_class_computed",
+      "size": 6,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 85,
+      "name": "get_loc",
+      "size": 3,
+      "route": "native"
+    },
+    {
+      "opcode": 86,
+      "name": "put_loc",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 87,
+      "name": "set_loc",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 88,
+      "name": "get_arg",
+      "size": 3,
+      "route": "native"
+    },
+    {
+      "opcode": 89,
+      "name": "put_arg",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 90,
+      "name": "set_arg",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 91,
+      "name": "get_var_ref",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 92,
+      "name": "put_var_ref",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 93,
+      "name": "set_var_ref",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 94,
+      "name": "set_loc_uninitialized",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 95,
+      "name": "get_loc_check",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 96,
+      "name": "put_loc_check",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 97,
+      "name": "set_loc_check",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 98,
+      "name": "put_loc_check_init",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 99,
+      "name": "get_loc_checkthis",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 100,
+      "name": "get_var_ref_check",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 101,
+      "name": "put_var_ref_check",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 102,
+      "name": "put_var_ref_check_init",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 103,
+      "name": "close_loc",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 104,
+      "name": "if_false",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 105,
+      "name": "if_true",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 106,
+      "name": "goto",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 107,
+      "name": "catch",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 108,
+      "name": "gosub",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 109,
+      "name": "ret",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 110,
+      "name": "nip_catch",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 111,
+      "name": "to_object",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 112,
+      "name": "to_propkey",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 113,
+      "name": "with_get_var",
+      "size": 10,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 114,
+      "name": "with_put_var",
+      "size": 10,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 115,
+      "name": "with_delete_var",
+      "size": 10,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 116,
+      "name": "with_make_ref",
+      "size": 10,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 117,
+      "name": "with_get_ref",
+      "size": 10,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 118,
+      "name": "make_loc_ref",
+      "size": 7,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 119,
+      "name": "make_arg_ref",
+      "size": 7,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 120,
+      "name": "make_var_ref_ref",
+      "size": 7,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 121,
+      "name": "make_var_ref",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 122,
+      "name": "for_in_start",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 123,
+      "name": "for_of_start",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 124,
+      "name": "for_await_of_start",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 125,
+      "name": "for_in_next",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 126,
+      "name": "for_of_next",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 127,
+      "name": "for_await_of_next",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 128,
+      "name": "iterator_check_object",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 129,
+      "name": "iterator_get_value_done",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 130,
+      "name": "iterator_close",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 131,
+      "name": "iterator_next",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 132,
+      "name": "iterator_call",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 133,
+      "name": "initial_yield",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 134,
+      "name": "yield",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 135,
+      "name": "yield_star",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 136,
+      "name": "async_yield_star",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 137,
+      "name": "await",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 138,
+      "name": "neg",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 139,
+      "name": "plus",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 140,
+      "name": "dec",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 141,
+      "name": "inc",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 142,
+      "name": "post_dec",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 143,
+      "name": "post_inc",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 144,
+      "name": "dec_loc",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 145,
+      "name": "inc_loc",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 146,
+      "name": "add_loc",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 147,
+      "name": "not",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 148,
+      "name": "lnot",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 149,
+      "name": "typeof",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 150,
+      "name": "delete",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 151,
+      "name": "delete_var",
+      "size": 5,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 152,
+      "name": "mul",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 153,
+      "name": "div",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 154,
+      "name": "mod",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 155,
+      "name": "add",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 156,
+      "name": "sub",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 157,
+      "name": "pow",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 158,
+      "name": "shl",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 159,
+      "name": "sar",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 160,
+      "name": "shr",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 161,
+      "name": "lt",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 162,
+      "name": "lte",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 163,
+      "name": "gt",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 164,
+      "name": "gte",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 165,
+      "name": "instanceof",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 166,
+      "name": "in",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 167,
+      "name": "eq",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 168,
+      "name": "neq",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 169,
+      "name": "strict_eq",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 170,
+      "name": "strict_neq",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 171,
+      "name": "and",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 172,
+      "name": "xor",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 173,
+      "name": "or",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 174,
+      "name": "is_undefined_or_null",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 175,
+      "name": "private_in",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 176,
+      "name": "push_bigint_i32",
+      "size": 5,
+      "route": "native"
+    },
+    {
+      "opcode": 177,
+      "name": "using_dispose_init",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 178,
+      "name": "using_dispose",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 179,
+      "name": "using_dispose_async",
+      "size": 3,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 180,
+      "name": "using_dispose_merge",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 181,
+      "name": "using_dispose_end",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 182,
+      "name": "using_check",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 183,
+      "name": "nop",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 184,
+      "name": "push_minus1",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 185,
+      "name": "push_0",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 186,
+      "name": "push_1",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 187,
+      "name": "push_2",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 188,
+      "name": "push_3",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 189,
+      "name": "push_4",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 190,
+      "name": "push_5",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 191,
+      "name": "push_6",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 192,
+      "name": "push_7",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 193,
+      "name": "push_i8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 194,
+      "name": "push_i16",
+      "size": 3,
+      "route": "native"
+    },
+    {
+      "opcode": 195,
+      "name": "push_const8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 196,
+      "name": "fclosure8",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 197,
+      "name": "push_empty_string",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 198,
+      "name": "get_loc8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 199,
+      "name": "put_loc8",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 200,
+      "name": "set_loc8",
+      "size": 2,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 201,
+      "name": "get_loc0",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 202,
+      "name": "get_loc1",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 203,
+      "name": "get_loc2",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 204,
+      "name": "get_loc3",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 205,
+      "name": "put_loc0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 206,
+      "name": "put_loc1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 207,
+      "name": "put_loc2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 208,
+      "name": "put_loc3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 209,
+      "name": "set_loc0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 210,
+      "name": "set_loc1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 211,
+      "name": "set_loc2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 212,
+      "name": "set_loc3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 213,
+      "name": "get_arg0",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 214,
+      "name": "get_arg1",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 215,
+      "name": "get_arg2",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 216,
+      "name": "get_arg3",
+      "size": 1,
+      "route": "native"
+    },
+    {
+      "opcode": 217,
+      "name": "put_arg0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 218,
+      "name": "put_arg1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 219,
+      "name": "put_arg2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 220,
+      "name": "put_arg3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 221,
+      "name": "set_arg0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 222,
+      "name": "set_arg1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 223,
+      "name": "set_arg2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 224,
+      "name": "set_arg3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 225,
+      "name": "get_var_ref0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 226,
+      "name": "get_var_ref1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 227,
+      "name": "get_var_ref2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 228,
+      "name": "get_var_ref3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 229,
+      "name": "put_var_ref0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 230,
+      "name": "put_var_ref1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 231,
+      "name": "put_var_ref2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 232,
+      "name": "put_var_ref3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 233,
+      "name": "set_var_ref0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 234,
+      "name": "set_var_ref1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 235,
+      "name": "set_var_ref2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 236,
+      "name": "set_var_ref3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 237,
+      "name": "get_length",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 238,
+      "name": "if_false8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 239,
+      "name": "if_true8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 240,
+      "name": "goto8",
+      "size": 2,
+      "route": "native"
+    },
+    {
+      "opcode": 241,
+      "name": "goto16",
+      "size": 3,
+      "route": "native"
+    },
+    {
+      "opcode": 242,
+      "name": "call0",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 243,
+      "name": "call1",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 244,
+      "name": "call2",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 245,
+      "name": "call3",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 246,
+      "name": "is_undefined",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 247,
+      "name": "is_null",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 248,
+      "name": "typeof_is_undefined",
+      "size": 1,
+      "route": "c_stub"
+    },
+    {
+      "opcode": 249,
+      "name": "typeof_is_function",
+      "size": 1,
+      "route": "c_stub"
+    }
+  ],
+  "warning": "Routing is not behavioral coverage. Host reference execution does not validate AArch64 assembly."
+}
