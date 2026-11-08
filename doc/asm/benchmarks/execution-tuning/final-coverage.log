@@ -1,0 +1,11 @@
+runtime_slots_including_invalid: 250
+valid_runtime_opcodes: 249
+compiler_only_opcodes_excluded: 19
+distinct_assembly_entries: 250
+unified_c_opcode_fallbacks: 0
+labels_requiring_assembler_expansion: ['arith_inc_loc', 'arith_dec_loc', 'prop_get_field', 'prop_get_field2', 'prop_get_length', 'prop_get_array_el', 'prop_get_array_el2']
+unused_byte_values_trap: 6
+assembly_source_sha256: d068ecff069c797f77403f4be05c84925875971525efd931944abdb1eee418a5
+object_validation: {'sha256': '223201c9918be52d888be9240fda3e1673589aada1b57647a61249fc5e71d4b9', 'target': 'AArch64 little-endian Mach-O', 'distinct_handler_addresses': 250, 'generic_opcode_fallback_relocations': 0}
+warning: Entry/source/object validation is not behavioral coverage. Complex runtime operations may remain in C. No execution is inferred; the host C oracle does not validate assembly.
+runtime execution: not supplied / not verified

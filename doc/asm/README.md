@@ -213,3 +213,8 @@ This is a one-value experiment, not a fully cached stack machine. Two
 consecutive loads still spill the first value, and many consumers do not yet
 avoid a store. The extra entries, branches and code footprint can outweigh
 saved loads/stores; performance must decide whether to expand this approach.
+
+The active [execution-only tuning](EXECUTION_TUNING.md) pairs entry metadata
+operations and uses tag-first cleanup. Five complete bytecode Octane rounds
+score C 7100, earlier ASM 7228 and candidate 7180. The minimum earlier-ASM
+performance goal remains unproven; GC and benchmark parameters are unchanged.

@@ -1,0 +1,982 @@
+[
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1628479.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1722638.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1824002.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1818781.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1771952.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1792857.0
+  },
+  {
+    "suite": "richards",
+    "round": 1,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1757465.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1746497.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1797650.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1822398.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1793831.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1797655.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1753405.0
+  },
+  {
+    "suite": "richards",
+    "round": 2,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1666461.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1822407.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1815297.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1788226.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1796975.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1796079.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1662455.0
+  },
+  {
+    "suite": "richards",
+    "round": 3,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1748324.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1834642.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1807888.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1804322.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1762901.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1642521.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1768323.0
+  },
+  {
+    "suite": "richards",
+    "round": 4,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1846807.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1799556.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1801714.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1750694.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1666412.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1760413.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1817409.0
+  },
+  {
+    "suite": "richards",
+    "round": 5,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "1000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 1835051.0
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 822511499.995
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 848973000.0
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 864887500.007
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 882959499.999
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 868612499.995
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 843874500.002
+  },
+  {
+    "suite": "typescript",
+    "round": 1,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 865242499.989
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 861651999.992
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 858761999.989
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 868835500.005
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 903380500.007
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 862583499.998
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 833532999.997
+  },
+  {
+    "suite": "typescript",
+    "round": 2,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 826142000.005
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 877114500.006
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 856859000.007
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 880258999.998
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 863864499.988
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 849126000.001
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 814909499.997
+  },
+  {
+    "suite": "typescript",
+    "round": 3,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 838964499.999
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 855582999.997
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 855121500.004
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 845706500.011
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 835260500.011
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 798374500.009
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 839350999.988
+  },
+  {
+    "suite": "typescript",
+    "round": 4,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 852918499.993
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "clean",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-clean",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 848864500.003
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "pack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-pack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 843553999.992
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "cleanpack",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-cleanpack",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 838139500.003
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 798933500.002
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "before",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-before",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 842795999.997
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "base",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-base",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 863879500.001
+  },
+  {
+    "suite": "typescript",
+    "round": 5,
+    "variant": "padded",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/bin/focus-padded",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "2",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/packing/ready"
+    ],
+    "ns_per_iteration": 862922500.004
+  }
+]

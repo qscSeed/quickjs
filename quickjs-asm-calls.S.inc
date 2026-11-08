@@ -50,23 +50,23 @@ Ljs_call_checked:
     str x20, [x11, #48]
     mov x0, sp
     mov sp, x15
-    str x0, [sp, #JS_ASM_CHILD_SAVED_SP]
-    str x30, [sp, #JS_ASM_CHILD_CONTINUE]
+    stp x0, x30, [sp, #JS_ASM_CHILD_SAVED_SP]
+    nop // retain the controlled entry layout
     mov x14, sp
     str x19, [x14, #JS_ASM_PARENT]
-    str x28, [x14, #48]
+    stp x28, x9, [x14, #48]
     mov x19, x14
-    str x9, [x19, #JS_ASM_STATE_B]
+    nop
     add x15, sp, #JS_ASM_CHILD_SF
     str x11, [x15] // direct JS caller is the previous runtime frame
     stp x1, x2, [x15, #8]
     stp x3, x4, [x19, #JS_ASM_THIS_OBJECT]
     mov x0, #3
     stp xzr, x0, [x19, #JS_ASM_NEW_TARGET]
-    str x5, [x19, #JS_ASM_ARGC]
-    str x6, [x19, #JS_ASM_ARGV]
+    stp x5, x6, [x19, #JS_ASM_ARGC]
+    nop
     ldr x0, [x1, #JS_ASM_OBJECT_VAR_REFS]
-    str x0, [x19, #JS_ASM_STATE_VAR_REFS]
+    stp x15, x0, [x19, #JS_ASM_STATE_SF]
     add x12, sp, #JS_ASM_CHILD_HEADER
     mov x26, x6
     cbz w10, Ljs_args_ready
@@ -116,8 +116,9 @@ Ljs_init_refs:
     sub w11, w11, #1
     b Ljs_init_refs
 Ljs_refs_ready:
-    add x15, sp, #JS_ASM_CHILD_SF
-    str x15, [x19, #JS_ASM_STATE_SF]
+    // x15 still holds the child frame; its state pointer was paired with var_refs.
+    nop
+    nop
 #ifdef JS_ASM_TOS_CACHE
     ldr x11, [x28, #JS_ASM_CTX_RT]
 #else
@@ -128,12 +129,12 @@ Ljs_refs_ready:
     ldr x20, [x9, #JS_ASM_B_CODE]
     cmp w10, #0
     csel w5, w10, w5, ne
-    str w5, [x15, #56]
+    nop
     ldrb w12, [x9, #JS_ASM_B_MODE]
-    str w12, [x15, #60]
+    stp w5, w12, [x15, #56]
     str x15, [x11, #JS_ASM_RT_CURRENT_FRAME]
-    ldr x27, [x9, #JS_ASM_B_CPOOL]
-    ldr x28, [x9, #JS_ASM_B_REALM]
+    ldp x28, x27, [x9, #JS_ASM_B_REALM]
+    nop
     // Child PC/SP stay in registers until a runtime boundary observes them.
     nop // preserve the measured handler layout
     NEXT
@@ -179,14 +180,29 @@ Ljs_call_return:
     mov x0, x19
     CALL_C js_asm_call_close_refs
 Ljs_release_locals:
-    // Match C's local_buf .. sp ownership walk; no duplicated base/count.
+    // C-style tag-first loop: integer slots avoid a payload load and extra jump.
     add x10, sp, #JS_ASM_CHILD_HEADER
-Ljs_release_local_next:
+    b Ljs_clean_check
+Ljs_clean_next:
+    add x10, x10, #16
+Ljs_clean_check:
     cmp x10, x21
     b.hs Ljs_locals_done
-    ldp x1, x2, [x10], #16
-    RELEASE_VALUE 1
-    b Ljs_release_local_next
+    ldr x2, [x10, #8]
+    tbz x2, #63, Ljs_clean_next
+    ldr x1, [x10]
+    ldur w9, [x1, #-4]
+    subs w9, w9, #1
+    stur w9, [x1, #-4]
+    b.gt Ljs_clean_next
+    stp x10, x11, [sp, #-16]!
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_destroy_value
+    ldp x10, x11, [sp], #16
+    b Ljs_clean_next
+    // Fixed cold padding keeps every following handler at the measured address.
+    .fill (192 - (. - Ljs_release_locals)) / 4, 4, 0xd503201f
 Ljs_locals_done:
     // Child state and inline JSStackFrame have fixed offsets from native SP.
     // Reuse the already loaded parent frame and saved caller context.

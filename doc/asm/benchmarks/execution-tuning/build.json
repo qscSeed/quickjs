@@ -1,0 +1,67 @@
+{
+  "base_commit": "547e8f53c0c6f0d5b8c8737a09352d4422c63a08",
+  "constraints": "execution path only; no GC, benchmark, stack limit or bytecode changes",
+  "variants": {
+    "base": {
+      "binary_sha256": "55171da85bbb76592daff97ba5d1db8f90e92d9f0f33d7d8b457c8eaecde3526",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    },
+    "padded": {
+      "binary_sha256": "b18e93a3ed907f045730d786fd30291f5b8f21465e9de9dd296ceb87f5939526",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    },
+    "clean": {
+      "binary_sha256": "aa84545031d0c6400f8468a5097ed65be08ba55e0755c74eeec6868714bc2104",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    },
+    "guard": {
+      "binary_sha256": "87b74eae6b460ac9d4df587c89df762fd6ae006574ffd061336a3f351ecc87d0",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    },
+    "ret30": {
+      "binary_sha256": "bb30ff31d8f177de9205467ba85d02fe22edd2c07c81d813b15ac472fdea06a8",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    },
+    "all": {
+      "binary_sha256": "b9c93f1ff7751ad6ad80a6d3e69f4d04f553ccd4717351ef7a7ec86774a2f1a4",
+      "checks": [
+        "test_asm_js_calls",
+        "test_asm_raw",
+        "test_asm_refcount",
+        "test_asm_interrupt"
+      ]
+    }
+  },
+  "matched_addresses": {
+    "_JS_CallInternal": "000000010001f520",
+    "_js_asm_run": "00000001000c1950",
+    "_qjs_asm_handler_if_false8": "00000001000c2414",
+    "_qjs_asm_handler_get_field": "00000001000c5b70",
+    "_qjs_asm_handler_call_method": "00000001000c7460"
+  }
+}

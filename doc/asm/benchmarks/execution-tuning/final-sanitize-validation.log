@@ -1,0 +1,29 @@
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_closure.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_language.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_loop.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_bigint.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_cyclic_import.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_worker.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_std.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_rw_handler.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_asm_fast_paths.js']
+asm fast paths: 57 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_asm_tos.js']
+asm top cache: 1738 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_asm_compare.js']
+asm comparisons: 3153 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', 'tests/test_asm_bindings.js']
+asm bindings: 45 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', '--std', 'tests/test_builtin.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/qjs', '--experimental', 'tests/test_intl.js']
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/test_asm_js_calls']
+asm JS calls: 57 checks, C ordinary-bytecode fallbacks=0, polls=10
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/test_asm_interrupt']
+ok interrupt and context reuse
+ok nested native eval and interrupt propagation
+ok JavaScript and native reentry stack limits
+asm interrupt integration: 34 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/test_asm_refcount']
+asm ownership: 223 checks passed (aarch64-asm)
+['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-execution-tuning-20261109/sanitize/test_asm_raw']
+raw bytecode: 161 checks passed (AArch64 backend)
