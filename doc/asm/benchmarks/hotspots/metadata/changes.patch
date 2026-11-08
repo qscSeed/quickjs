@@ -1,0 +1,27 @@
+--- a/quickjs-asm-bindings.S.inc
++++ b/quickjs-asm-bindings.S.inc
+@@ -180,0 +181,5 @@
++    LOAD_VAR_REF_SLOT
++    ldp x3, x4, [x10]
++    cmp x4, #4
++    b.ne Ldiag_get_var_undef_ready
++    ldurh w1, [x20, #-2]
+@@ -183,0 +189 @@
++Ldiag_get_var_undef_ready:
+@@ -208,0 +215,5 @@
++    LOAD_VAR_REF_SLOT
++    ldp x3, x4, [x10]
++    cmp x4, #4
++    b.ne Ldiag_get_var_ready
++    ldurh w1, [x20, #-2]
+@@ -211,0 +223 @@
++Ldiag_get_var_ready:
+--- a/quickjs-asm-control.S.inc
++++ b/quickjs-asm-control.S.inc
+@@ -45,3 +45,3 @@
+-    stp x20, x21, [x19, #JS_ASM_PC]
+-    mov x0, x19
+-    CALL_C js_asm_control_strict_this
++    ldr x9, [x19, #128] // JSAsmState.sf
++    ldr w0, [x9, #60] // JSStackFrame.js_mode
++    and w0, w0, #1

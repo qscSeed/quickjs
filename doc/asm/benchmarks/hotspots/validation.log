@@ -1,0 +1,23 @@
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_closure.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_language.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', '--std', 'tests/test_builtin.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_loop.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_bigint.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_cyclic_import.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_worker.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_std.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_rw_handler.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', '--experimental', 'tests/test_intl.js']
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_asm_fast_paths.js']
+asm fast paths: 57 checks passed
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/qjs-branch', 'tests/test_asm_tos.js']
+asm top cache: 1738 checks passed
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/raw-branch']
+raw bytecode: 161 checks passed (AArch64 backend)
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/refcount-branch']
+asm ownership: 178 checks passed (aarch64-asm)
+COMMAND ['/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/interrupt-branch']
+ok interrupt and context reuse
+ok nested native eval and interrupt propagation
+ok JavaScript and native reentry stack limits
+asm interrupt integration: 34 checks passed

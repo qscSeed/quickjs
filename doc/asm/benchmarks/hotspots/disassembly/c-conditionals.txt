@@ -1,0 +1,68 @@
+LLVM disassembly of bin/focus-c, original QuickJS
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19196
+10001a4b4:     	ldp	x1, x2, [x26, #-0x10]!
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19198
+10001a4b8:     	tst	x2, #0xfffffffc
+10001a4bc:     	b.eq	0x10001a4cc <_JS_CallInternal+0x3620>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19201
+10001a4c0:     	mov	x0, x24
+10001a4c4:     	bl	0x10000d7d8 <_JS_ToBoolFree>
+10001a4c8:     	mov	x1, x0
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19204
+10001a4cc:     	cbz	w1, 0x10001a4dc <_JS_CallInternal+0x3630>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19205
+10001a4d0:     	ldrsb	x8, [x23]
+10001a4d4:     	add	x25, x23, x8
+10001a4d8:     	b	0x10001a4e0 <_JS_CallInternal+0x3634>
+10001a4dc:     	add	x25, x23, #0x1
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:7988
+10001a4e0:     	ldr	w8, [x24, #0x228]
+10001a4e4:     	sub	w8, w8, #0x1
+10001a4e8:     	str	w8, [x24, #0x228]
+10001a4ec:     	cmp	w8, #0x0
+10001a4f0:     	b.le	0x10001a504 <_JS_CallInternal+0x3658>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19210
+10001a4f4:     	add	x23, x25, #0x1
+10001a4f8:     	ldrb	w22, [x25]
+10001a4fc:     	ldr	x8, [x27, w22, uxtw #3]
+10001a500:     	br	x8
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:7989
+10001a504:     	mov	x0, x24
+10001a508:     	bl	0x100037f00 <___js_poll_interrupts>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19207
+10001a50c:     	cbnz	w0, 0x100020930 <_JS_CallInternal+0x9a84>
+10001a510:     	b	0x10001a4f4 <_JS_CallInternal+0x3648>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19216
+10001a514:     	ldp	x1, x2, [x26, #-0x10]!
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19218
+10001a518:     	tst	x2, #0xfffffffc
+10001a51c:     	b.eq	0x10001a52c <_JS_CallInternal+0x3680>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19221
+10001a520:     	mov	x0, x24
+10001a524:     	bl	0x10000d7d8 <_JS_ToBoolFree>
+10001a528:     	mov	x1, x0
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19224
+10001a52c:     	cbz	w1, 0x10001a538 <_JS_CallInternal+0x368c>
+10001a530:     	add	x25, x23, #0x1
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19224
+10001a534:     	b	0x10001a540 <_JS_CallInternal+0x3694>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19225
+10001a538:     	ldrsb	x8, [x23]
+10001a53c:     	add	x25, x23, x8
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:7988
+10001a540:     	ldr	w8, [x24, #0x228]
+10001a544:     	sub	w8, w8, #0x1
+10001a548:     	str	w8, [x24, #0x228]
+10001a54c:     	cmp	w8, #0x0
+10001a550:     	b.le	0x10001a564 <_JS_CallInternal+0x36b8>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19230
+10001a554:     	add	x23, x25, #0x1
+10001a558:     	ldrb	w22, [x25]
+10001a55c:     	ldr	x8, [x27, w22, uxtw #3]
+10001a560:     	br	x8
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:7989
+10001a564:     	mov	x0, x24
+10001a568:     	bl	0x100037f00 <___js_poll_interrupts>
+; /Users/wangyimin/workspace/meituan/quickjs/.obj-original/source/quickjs.c:19227
+10001a56c:     	cbnz	w0, 0x100020930 <_JS_CallInternal+0x9a84>
+10001a570:     	b	0x10001a554 <_JS_CallInternal+0x36a8>

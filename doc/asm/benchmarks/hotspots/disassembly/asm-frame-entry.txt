@@ -1,0 +1,43 @@
+LLVM disassembly of bin/focus-asm, frozen f77b498 archive
+<_js_asm_run>:
+1000c1830:     	stp	x29, x30, [sp, #-0x80]!
+1000c1834:     	stp	x19, x20, [sp, #0x10]
+1000c1838:     	stp	x21, x22, [sp, #0x20]
+1000c183c:     	stp	x23, x24, [sp, #0x30]
+1000c1840:     	stp	x25, x26, [sp, #0x40]
+1000c1844:     	stp	x27, x28, [sp, #0x50]
+1000c1848:     	mov	x29, sp
+1000c184c:     	mov	x19, x0
+1000c1850:     	ldp	x20, x21, [x19]
+1000c1854:     	ldr	x24, [x19, #0x18]
+1000c1858:     	ldp	x25, x26, [x19, #0x20]
+1000c185c:     	ldr	x27, [x19, #0x30]
+1000c1860:     	ldr	x28, [x19, #0x58]
+1000c1864:     	adrp	x22, 0x1000ea000 <_js_std_error_props+0x8>
+1000c1868:     	add	x22, x22, #0xa78
+1000c186c:     	mov	w0, w1
+1000c1870:     	cbnz	w0, 0x1000c1890 <_js_asm_run+0x60>
+1000c1874:     	ldrb	w23, [x20], #0x1
+1000c1878:     	ldr	x9, [x22, w23, uxtw #3]
+1000c187c:     	br	x9
+1000c1880:     	stp	x20, x21, [x19]
+1000c1884:     	mov	x0, x19
+1000c1888:     	bl	0x100016e18 <_js_asm_raise_exception>
+1000c188c:     	ldr	x21, [x19, #0x8]
+1000c1890:     	cmp	w0, #0x3
+1000c1894:     	b.eq	0x1000c18a4 <_js_asm_run+0x74>
+1000c1898:     	ldr	x9, [x19, #0x60]
+1000c189c:     	add	x20, x20, x9
+1000c18a0:     	b	0x1000c7928 <handler_using_check+0x2c>
+1000c18a4:     	ldr	x9, [x19, #0x40]
+1000c18a8:     	add	x20, x24, x9
+1000c18ac:     	ldrb	w23, [x20], #0x1
+1000c18b0:     	ldr	x9, [x22, w23, uxtw #3]
+1000c18b4:     	br	x9
+1000c18b8:     	stp	x20, x21, [x19]
+1000c18bc:     	mov	x0, x19
+1000c18c0:     	bl	0x100016de4 <_js_asm_bad_ret>
+1000c18c4:     	ldr	x21, [x19, #0x8]
+1000c18c8:     	b	0x1000c1890 <_js_asm_run+0x60>
+
+00000001000c18cc

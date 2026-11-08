@@ -1,0 +1,37 @@
+--- a/quickjs-asm-aarch64.S
++++ b/quickjs-asm-aarch64.S
+@@ -12,0 +13 @@
++.set diag_next, 0
+@@ -13,0 +15,9 @@
++    .ifndef DIAG_ID_\target
++    .set DIAG_ID_\target, diag_next
++    .set diag_next, diag_next+1
++    .endif
++    adrp x16, _js_diag_helpers@PAGE
++    add x16, x16, _js_diag_helpers@PAGEOFF
++    ldr x17, [x16, #(DIAG_ID_\target * 8)]
++    add x17, x17, #1
++    str x17, [x16, #(DIAG_ID_\target * 8)]
+--- a/quickjs-asm-bridge.inc
++++ b/quickjs-asm-bridge.inc
+@@ -41,0 +42,6 @@
++uint64_t js_diag_helpers[512], js_diag_frames;
++void qjs_diag_reset(void) {
++    memset(js_asm_counts, 0, sizeof(js_asm_counts));
++    memset(js_diag_helpers, 0, sizeof(js_diag_helpers));
++    js_diag_frames = 0;
++}
+@@ -68,0 +75,3 @@
++    fprintf(f, "diag_frames %" PRIu64 "\n", js_diag_frames);
++    for (i=0;i<512;i++) if (js_diag_helpers[i])
++        fprintf(f, "diag_helper %u %" PRIu64 "\n", i, js_diag_helpers[i]);
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -18214,0 +18215 @@
++        js_diag_frames++;
+--- a/tools/octane-focus.c
++++ b/tools/octane-focus.c
+@@ -7,0 +8 @@
++extern void qjs_diag_reset(void) __attribute__((weak_import));
+@@ -57,0 +59 @@
++    if (qjs_diag_reset) qjs_diag_reset();

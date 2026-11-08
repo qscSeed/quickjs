@@ -1,0 +1,122 @@
+{
+  "engine_commit": "34bcc59f02b6f1d1d7290e7ad99e11154bd97182",
+  "sampling": [
+    {
+      "suite": "richards",
+      "variant": "c",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/focus-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "richards",
+        "20000",
+        "30",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/richards-c.ready"
+      ],
+      "sample_command": [
+        "sample",
+        "24266",
+        "12",
+        "1",
+        "-fullPaths",
+        "-file",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/richards-c-sample.txt"
+      ],
+      "sample_returncode": 0,
+      "run_returncode": -15,
+      "excluded_from_timing": true,
+      "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+    },
+    {
+      "suite": "richards",
+      "variant": "asm",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/focus-asm",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "richards",
+        "20000",
+        "30",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/richards-asm.ready"
+      ],
+      "sample_command": [
+        "sample",
+        "24302",
+        "12",
+        "1",
+        "-fullPaths",
+        "-file",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/richards-asm-sample.txt"
+      ],
+      "sample_returncode": 0,
+      "run_returncode": -15,
+      "excluded_from_timing": true,
+      "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+    },
+    {
+      "suite": "typescript",
+      "variant": "c",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/focus-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "typescript",
+        "100",
+        "1",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/typescript-c.ready"
+      ],
+      "sample_command": [
+        "sample",
+        "24323",
+        "12",
+        "1",
+        "-fullPaths",
+        "-file",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/typescript-c-sample.txt"
+      ],
+      "sample_returncode": 0,
+      "run_returncode": -15,
+      "excluded_from_timing": true,
+      "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+    },
+    {
+      "suite": "typescript",
+      "variant": "asm",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/bin/focus-asm",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "typescript",
+        "100",
+        "1",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/typescript-asm.ready"
+      ],
+      "sample_command": [
+        "sample",
+        "24330",
+        "12",
+        "1",
+        "-fullPaths",
+        "-file",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-hotspots-20261108/profiles/typescript-asm-sample.txt"
+      ],
+      "sample_returncode": 0,
+      "run_returncode": -15,
+      "excluded_from_timing": true,
+      "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+    }
+  ],
+  "sampling_files_sha256": {
+    "richards-asm-sample.txt": "6b31cf3c53347406613b534bbd60fafa0469cef9e1552ef0d8d353598e573050",
+    "typescript-asm-sample.txt": "b5917fa41aefce95e445a0606dd68d805afd5dedf716edbe45e5da5a081d29e2",
+    "richards-c-sample.txt": "45871350185988f0847973776ad9838c94db94821b2bfde843dcef74d3e91fc7",
+    "typescript-c-sample.txt": "5db558326b0588e7565a416986dca7b6743d264be6ca345caaf40c22e910df4d"
+  },
+  "counter_instrumentation": "separate CONFIG_ASM_TRACE build; inline per-helper counters in x16/x17 and a C frame-entry counter; reset after warmup; excluded from timings",
+  "counter_build": "make -j6 CONFIG_ASM_AARCH64=y CONFIG_ASM_TRACE=y libquickjs.a in isolated source copy, instrumentation.patch applied",
+  "counter_binary_sha256": "f715a3421f11ebada9489a65ef8813dc1eb221cc73ea73d40ff325dc0ffc9643",
+  "normal_asm_archive_sha256": "0ba2c3f9ed65825a3f17f1be27394e0f7051dba31d63e0ece0dff42b76dcbd1f",
+  "diagnostic_variants": "metadata/compare/combined/lookup/branch each replaces only quickjs-asm-aarch64.o in a copy of that release archive; every variant starts from the unchanged assembly source",
+  "limitations": [
+    "12-second sampling windows repeat one workload and intentionally terminate; no timing scores from sampled/count builds",
+    "fixed-work diagnostics call original functions through JS_Call; these are not official Octane score runs",
+    "direct-branch experiment also changes instruction count and cold-path layout; no hardware counter attribution to prediction or dependency stalls",
+    "diagnostic patches are not production changes or exhaustive semantic validation"
+  ]
+}

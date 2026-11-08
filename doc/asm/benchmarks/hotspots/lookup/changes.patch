@@ -1,0 +1,17 @@
+--- a/quickjs-asm-properties.S.inc
++++ b/quickjs-asm-properties.S.inc
+@@ -86,3 +86,2 @@
+-    add w13, w13, #1
+-    add x14, x12, #JS_ASM_SHAPE_SIZE
+-    add x14, x14, x13, lsl #2
++    add x14, x16, x13, lsl #2
++    add x14, x14, #4
+@@ -93 +92 @@
+-    ldr w17, [x16, #4]
++    ldp w11, w17, [x16]
+@@ -96,2 +95 @@
+-    ldr w15, [x16]
+-    and w15, w15, #0x03ffffff
++    and w15, w11, #0x03ffffff
+@@ -100 +97,0 @@
+-    ldr w11, [x16]

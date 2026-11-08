@@ -1,0 +1,86 @@
+LLVM disassembly of bin/focus-asm, frozen f77b498 archive
+<handler_if_true8>:
+1000c1f30:     	ldp	x10, x11, [x21, #-0x10]
+1000c1f34:     	cmp	x11, #0x3
+1000c1f38:     	b.hi	0x1000c1f44 <handler_if_true8+0x14>
+1000c1f3c:     	sub	x21, x21, #0x10
+1000c1f40:     	b	0x1000c1f84 <handler_if_true8+0x54>
+1000c1f44:     	stp	x20, x21, [x19]
+1000c1f48:     	ldr	x0, [x19, #0x10]
+1000c1f4c:     	mov	x1, x10
+1000c1f50:     	mov	x2, x11
+1000c1f54:     	bl	0x10001a934 <_js_asm_truthy>
+1000c1f58:     	str	w0, [sp, #0x70]
+1000c1f5c:     	ldp	x1, x2, [x21, #-0x10]!
+1000c1f60:     	tbz	x2, #0x3f, 0x1000c1f80 <handler_if_true8+0x50>
+1000c1f64:     	ldur	w9, [x1, #-0x4]
+1000c1f68:     	subs	w9, w9, #0x1
+1000c1f6c:     	stur	w9, [x1, #-0x4]
+1000c1f70:     	b.gt	0x1000c1f80 <handler_if_true8+0x50>
+1000c1f74:     	stp	x20, x21, [x19]
+1000c1f78:     	mov	x0, x19
+1000c1f7c:     	bl	0x100016e20 <_js_asm_destroy_value>
+1000c1f80:     	ldr	w10, [sp, #0x70]
+1000c1f84:     	cmp	w10, #0x0
+1000c1f88:     	cset	w10, ne
+1000c1f8c:     	ldrsb	x9, [x20]
+1000c1f90:     	mov	x11, #0x1               ; =1
+1000c1f94:     	cmp	w10, #0x0
+1000c1f98:     	csel	x9, x9, x11, ne
+1000c1f9c:     	add	x20, x20, x9
+1000c1fa0:     	ldr	w9, [x28]
+1000c1fa4:     	subs	w9, w9, #0x1
+1000c1fa8:     	str	w9, [x28]
+1000c1fac:     	b.gt	0x1000c1fc4 <handler_if_true8+0x94>
+1000c1fb0:     	stp	x20, x21, [x19]
+1000c1fb4:     	mov	x0, x19
+1000c1fb8:     	bl	0x100016b60 <_js_asm_poll>
+1000c1fbc:     	ldr	x21, [x19, #0x8]
+1000c1fc0:     	cbnz	w0, 0x1000c1890 <_js_asm_run+0x60>
+1000c1fc4:     	ldrb	w23, [x20], #0x1
+1000c1fc8:     	ldr	x9, [x22, w23, uxtw #3]
+1000c1fcc:     	br	x9
+
+00000001000c1fd0 <handler_if_false8>:
+1000c1fd0:     	ldp	x10, x11, [x21, #-0x10]
+1000c1fd4:     	cmp	x11, #0x3
+1000c1fd8:     	b.hi	0x1000c1fe4 <handler_if_false8+0x14>
+1000c1fdc:     	sub	x21, x21, #0x10
+1000c1fe0:     	b	0x1000c2024 <handler_if_false8+0x54>
+1000c1fe4:     	stp	x20, x21, [x19]
+1000c1fe8:     	ldr	x0, [x19, #0x10]
+1000c1fec:     	mov	x1, x10
+1000c1ff0:     	mov	x2, x11
+1000c1ff4:     	bl	0x10001a934 <_js_asm_truthy>
+1000c1ff8:     	str	w0, [sp, #0x70]
+1000c1ffc:     	ldp	x1, x2, [x21, #-0x10]!
+1000c2000:     	tbz	x2, #0x3f, 0x1000c2020 <handler_if_false8+0x50>
+1000c2004:     	ldur	w9, [x1, #-0x4]
+1000c2008:     	subs	w9, w9, #0x1
+1000c200c:     	stur	w9, [x1, #-0x4]
+1000c2010:     	b.gt	0x1000c2020 <handler_if_false8+0x50>
+1000c2014:     	stp	x20, x21, [x19]
+1000c2018:     	mov	x0, x19
+1000c201c:     	bl	0x100016e20 <_js_asm_destroy_value>
+1000c2020:     	ldr	w10, [sp, #0x70]
+1000c2024:     	cmp	w10, #0x0
+1000c2028:     	cset	w10, eq
+1000c202c:     	ldrsb	x9, [x20]
+1000c2030:     	mov	x11, #0x1               ; =1
+1000c2034:     	cmp	w10, #0x0
+1000c2038:     	csel	x9, x9, x11, ne
+1000c203c:     	add	x20, x20, x9
+1000c2040:     	ldr	w9, [x28]
+1000c2044:     	subs	w9, w9, #0x1
+1000c2048:     	str	w9, [x28]
+1000c204c:     	b.gt	0x1000c2064 <handler_if_false8+0x94>
+1000c2050:     	stp	x20, x21, [x19]
+1000c2054:     	mov	x0, x19
+1000c2058:     	bl	0x100016b60 <_js_asm_poll>
+1000c205c:     	ldr	x21, [x19, #0x8]
+1000c2060:     	cbnz	w0, 0x1000c1890 <_js_asm_run+0x60>
+1000c2064:     	ldrb	w23, [x20], #0x1
+1000c2068:     	ldr	x9, [x22, w23, uxtw #3]
+1000c206c:     	br	x9
+
+00000001000c2070

@@ -1,0 +1,91 @@
+--- a/quickjs-asm-bindings.S.inc
++++ b/quickjs-asm-bindings.S.inc
+@@ -180,0 +181,5 @@
++    LOAD_VAR_REF_SLOT
++    ldp x3, x4, [x10]
++    cmp x4, #4
++    b.ne Ldiag_get_var_undef_ready
++    ldurh w1, [x20, #-2]
+@@ -183,0 +189 @@
++Ldiag_get_var_undef_ready:
+@@ -208,0 +215,5 @@
++    LOAD_VAR_REF_SLOT
++    ldp x3, x4, [x10]
++    cmp x4, #4
++    b.ne Ldiag_get_var_ready
++    ldurh w1, [x20, #-2]
+@@ -211,0 +223 @@
++Ldiag_get_var_ready:
+--- a/quickjs-asm-arithmetic.S.inc
++++ b/quickjs-asm-arithmetic.S.inc
+@@ -6,0 +7,6 @@
++    .ifc \name,eq
++    DIAG_EQUAL 0
++    .endif
++    .ifc \name,neq
++    DIAG_EQUAL 1
++    .endif
+@@ -43,0 +50,50 @@
++
++/* Diagnostic fast paths: original object/null/undefined equality cases. */
++.macro DIAG_EQUAL invert=0, strict=0
++    ldp x3, x4, [x21, #-32]
++    ldp x5, x6, [x21, #-16]
++    cmn x4, #1
++    b.ne Ldiag_null\@
++    cmn x6, #1
++    b.ne Ldiag_obj_other\@
++    cmp x3, x5
++    cset w11, eq
++    b Ldiag_equal_done\@
++Ldiag_obj_other\@:
++    .if \strict
++    mov w11, #0
++    .else
++    sub x9, x6, #2
++    cmp x9, #1
++    b.hi Ldiag_equal_miss\@
++    ldrb w11, [x3, #17]
++    and w11, w11, #1
++    .endif
++    b Ldiag_equal_done\@
++Ldiag_null\@:
++    sub x9, x4, #2
++    cmp x9, #1
++    b.hi Ldiag_equal_miss\@
++    .if \strict
++    cmp x4, x6
++    cset w11, eq
++    .else
++    sub x9, x6, #2
++    cmp x9, #1
++    b.hi Ldiag_null_object\@
++    mov w11, #1
++    b Ldiag_equal_done\@
++Ldiag_null_object\@:
++    cmn x6, #1
++    b.ne Ldiag_equal_miss\@
++    ldrb w11, [x5, #17]
++    and w11, w11, #1
++    .endif
++Ldiag_equal_done\@:
++    .if \invert
++    eor w11, w11, #1
++    .endif
++    ARITH_BOOL_FINISH 2
++Ldiag_equal_miss\@:
++.endm
++
+@@ -443,0 +500 @@
++    DIAG_EQUAL 0, 1
+@@ -470,0 +528 @@
++    DIAG_EQUAL 1, 1
+--- a/quickjs-asm-control.S.inc
++++ b/quickjs-asm-control.S.inc
+@@ -45,3 +45,3 @@
+-    stp x20, x21, [x19, #JS_ASM_PC]
+-    mov x0, x19
+-    CALL_C js_asm_control_strict_this
++    ldr x9, [x19, #128] // JSAsmState.sf
++    ldr w0, [x9, #60] // JSStackFrame.js_mode
++    and w0, w0, #1

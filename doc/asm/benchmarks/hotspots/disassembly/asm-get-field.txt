@@ -1,0 +1,70 @@
+LLVM disassembly of bin/focus-asm, frozen f77b498 archive
+<handler_get_field>:
+1000c53e8:     	ldp	x1, x2, [x21, #-0x10]
+1000c53ec:     	ldr	w3, [x20], #0x4
+1000c53f0:     	cmn	x2, #0x1
+1000c53f4:     	b.ne	0x1000c5494 <handler_get_field+0xac>
+1000c53f8:     	mov	x9, x1
+1000c53fc:     	ldr	x12, [x9, #0x18]
+1000c5400:     	ldr	w13, [x12, #0x18]
+1000c5404:     	and	w14, w3, w13
+1000c5408:     	add	x16, x12, #0x38
+1000c540c:     	ldr	w15, [x16, w14, uxtw #2]
+1000c5410:     	add	w13, w13, #0x1
+1000c5414:     	add	x14, x12, #0x38
+1000c5418:     	add	x14, x14, x13, lsl #2
+1000c541c:     	cbz	w15, 0x1000c5470 <handler_get_field+0x88>
+1000c5420:     	sub	w15, w15, #0x1
+1000c5424:     	add	x16, x14, x15, lsl #3
+1000c5428:     	ldr	w17, [x16, #0x4]
+1000c542c:     	cmp	w17, w3
+1000c5430:     	b.eq	0x1000c5440 <handler_get_field+0x58>
+1000c5434:     	ldr	w15, [x16]
+1000c5438:     	and	w15, w15, #0x3ffffff
+1000c543c:     	b	0x1000c541c <handler_get_field+0x34>
+1000c5440:     	ldr	w11, [x16]
+1000c5444:     	lsr	w11, w11, #26
+1000c5448:     	ldr	x10, [x9, #0x20]
+1000c544c:     	add	x10, x10, x15, lsl #4
+1000c5450:     	tst	w11, #0x30
+1000c5454:     	b.ne	0x1000c5494 <handler_get_field+0xac>
+1000c5458:     	ldp	x0, x1, [x10]
+1000c545c:     	tbz	x1, #0x3f, 0x1000c546c <handler_get_field+0x84>
+1000c5460:     	ldur	w9, [x0, #-0x4]
+1000c5464:     	add	w9, w9, #0x1
+1000c5468:     	stur	w9, [x0, #-0x4]
+1000c546c:     	b	0x1000c54ac <handler_get_field+0xc4>
+1000c5470:     	ldrb	w10, [x9, #0x10]
+1000c5474:     	tbnz	w10, #0x3, 0x1000c548c <handler_get_field+0xa4>
+1000c5478:     	ldr	x9, [x12, #0x30]
+1000c547c:     	cbnz	x9, 0x1000c53fc <handler_get_field+0x14>
+1000c5480:     	mov	x0, #0x0                ; =0
+1000c5484:     	mov	x1, #0x3                ; =3
+1000c5488:     	b	0x1000c54ac <handler_get_field+0xc4>
+1000c548c:     	mov	x1, x9
+1000c5490:     	mov	x2, #-0x1               ; =-1
+1000c5494:     	ldp	x4, x5, [x21, #-0x10]
+1000c5498:     	stp	x20, x21, [x19]
+1000c549c:     	mov	x0, x19
+1000c54a0:     	bl	0x10001aa5c <_js_asm_rt_get>
+1000c54a4:     	cmp	x1, #0x6
+1000c54a8:     	b.eq	0x1000c1880 <_js_asm_run+0x50>
+1000c54ac:     	ldp	x5, x6, [x21, #-0x10]
+1000c54b0:     	tbz	x6, #0x3f, 0x1000c54e0 <handler_get_field+0xf8>
+1000c54b4:     	ldur	w9, [x5, #-0x4]
+1000c54b8:     	subs	w9, w9, #0x1
+1000c54bc:     	stur	w9, [x5, #-0x4]
+1000c54c0:     	b.gt	0x1000c54e0 <handler_get_field+0xf8>
+1000c54c4:     	stp	x0, x1, [sp, #-0x10]!
+1000c54c8:     	mov	x1, x5
+1000c54cc:     	mov	x2, x6
+1000c54d0:     	stp	x20, x21, [x19]
+1000c54d4:     	mov	x0, x19
+1000c54d8:     	bl	0x100016e20 <_js_asm_destroy_value>
+1000c54dc:     	ldp	x0, x1, [sp], #0x10
+1000c54e0:     	stp	x0, x1, [x21, #-0x10]
+1000c54e4:     	ldrb	w23, [x20], #0x1
+1000c54e8:     	ldr	x9, [x22, w23, uxtw #3]
+1000c54ec:     	br	x9
+
+00000001000c54f0

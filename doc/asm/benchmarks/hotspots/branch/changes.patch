@@ -1,0 +1,114 @@
+--- a/quickjs-asm-base.S.inc
++++ b/quickjs-asm-base.S.inc
+@@ -291 +291 @@
+-    b.hi 1f
++    b.hi Ldiag_truth_slow_if_true
+@@ -293,2 +293,10 @@
+-    b 2f
+-    1:
++Ldiag_truth_ready_if_true:
++    ldrsw x9, [x20]
++    cbz w10, Ldiag_not_taken_if_true
++    add x20, x20, x9
++    b Ldiag_truth_end_if_true
++Ldiag_not_taken_if_true:
++    add x20, x20, #4
++Ldiag_truth_end_if_true:
++    POLL_NEXT
++Ldiag_truth_slow_if_true:
+@@ -304,9 +312,2 @@
+-    2:
+-    cmp w10, #0
+-    cset w10, ne
+-    ldrsw x9, [x20]
+-    mov x11, #4
+-    cmp w10, #0
+-    csel x9, x9, x11, ne
+-    add x20, x20, x9
+-    POLL_NEXT
++    b Ldiag_truth_ready_if_true
++
+@@ -317 +318 @@
+-    b.hi 1f
++    b.hi Ldiag_truth_slow_if_false
+@@ -319,2 +320,10 @@
+-    b 2f
+-    1:
++Ldiag_truth_ready_if_false:
++    ldrsw x9, [x20]
++    cbnz w10, Ldiag_not_taken_if_false
++    add x20, x20, x9
++    b Ldiag_truth_end_if_false
++Ldiag_not_taken_if_false:
++    add x20, x20, #4
++Ldiag_truth_end_if_false:
++    POLL_NEXT
++Ldiag_truth_slow_if_false:
+@@ -330,9 +339,2 @@
+-    2:
+-    cmp w10, #0
+-    cset w10, eq
+-    ldrsw x9, [x20]
+-    mov x11, #4
+-    cmp w10, #0
+-    csel x9, x9, x11, ne
+-    add x20, x20, x9
+-    POLL_NEXT
++    b Ldiag_truth_ready_if_false
++
+@@ -343 +345 @@
+-    b.hi 1f
++    b.hi Ldiag_truth_slow_if_true8
+@@ -345,2 +347,10 @@
+-    b 2f
+-    1:
++Ldiag_truth_ready_if_true8:
++    ldrsb x9, [x20]
++    cbz w10, Ldiag_not_taken_if_true8
++    add x20, x20, x9
++    b Ldiag_truth_end_if_true8
++Ldiag_not_taken_if_true8:
++    add x20, x20, #1
++Ldiag_truth_end_if_true8:
++    POLL_NEXT
++Ldiag_truth_slow_if_true8:
+@@ -356,9 +366,2 @@
+-    2:
+-    cmp w10, #0
+-    cset w10, ne
+-    ldrsb x9, [x20]
+-    mov x11, #1
+-    cmp w10, #0
+-    csel x9, x9, x11, ne
+-    add x20, x20, x9
+-    POLL_NEXT
++    b Ldiag_truth_ready_if_true8
++
+@@ -369 +372 @@
+-    b.hi 1f
++    b.hi Ldiag_truth_slow_if_false8
+@@ -371,2 +374,10 @@
+-    b 2f
+-    1:
++Ldiag_truth_ready_if_false8:
++    ldrsb x9, [x20]
++    cbnz w10, Ldiag_not_taken_if_false8
++    add x20, x20, x9
++    b Ldiag_truth_end_if_false8
++Ldiag_not_taken_if_false8:
++    add x20, x20, #1
++Ldiag_truth_end_if_false8:
++    POLL_NEXT
++Ldiag_truth_slow_if_false8:
+@@ -382,9 +393,2 @@
+-    2:
+-    cmp w10, #0
+-    cset w10, eq
+-    ldrsb x9, [x20]
+-    mov x11, #1
+-    cmp w10, #0
+-    csel x9, x9, x11, ne
+-    add x20, x20, x9
+-    POLL_NEXT
++    b Ldiag_truth_ready_if_false8
++

@@ -149,3 +149,11 @@ The directory must contain the frozen `bin/octane-c`, `bin/octane-asm`,
 `bin/octane-tos`, `manifest.json`, shared `bytecode`, empty `runtime`, and `logs`.
 Existing `runs.json` is never overwritten. Ordinary two-backend usage remains
 compatible when `--tos` is omitted.
+
+## Follow-up hotspot diagnosis
+
+A later [Richards / Typescript investigation](RICHARDS_TYPESCRIPT.md) identifies
+ordinary conditional-handler code generation as a major remaining regression.
+A diagnostic-only direct-branch variant improves isolated throughput by about
+15% in both workloads. This does not change the production engine or replace
+the full-suite measurements above.
