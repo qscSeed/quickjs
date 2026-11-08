@@ -154,9 +154,7 @@ Lbase_get_loc8:
     NEXT
 
 Lbase_get_loc0:
-    mov w9, #0
-    add x9, x25, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x25, #0]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -166,9 +164,7 @@ Lbase_get_loc0:
     NEXT
 
 Lbase_get_loc1:
-    mov w9, #1
-    add x9, x25, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x25, #16]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -178,9 +174,7 @@ Lbase_get_loc1:
     NEXT
 
 Lbase_get_loc2:
-    mov w9, #2
-    add x9, x25, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x25, #32]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -190,9 +184,7 @@ Lbase_get_loc2:
     NEXT
 
 Lbase_get_loc3:
-    mov w9, #3
-    add x9, x25, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x25, #48]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -214,9 +206,7 @@ Lbase_get_arg:
     NEXT
 
 Lbase_get_arg0:
-    mov w9, #0
-    add x9, x26, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x26, #0]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -226,9 +216,7 @@ Lbase_get_arg0:
     NEXT
 
 Lbase_get_arg1:
-    mov w9, #1
-    add x9, x26, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x26, #16]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -238,9 +226,7 @@ Lbase_get_arg1:
     NEXT
 
 Lbase_get_arg2:
-    mov w9, #2
-    add x9, x26, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x26, #32]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -250,9 +236,7 @@ Lbase_get_arg2:
     NEXT
 
 Lbase_get_arg3:
-    mov w9, #3
-    add x9, x26, x9, lsl #4
-    ldp x0, x1, [x9]
+    ldp x0, x1, [x26, #48]
     tbz x1, #63, 1f
     ldur w9, [x0, #-4]
     add w9, w9, #1
@@ -346,7 +330,6 @@ Lbase_if_true:
     CALL_C js_asm_truthy
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
-    mov x0, x19
     RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
@@ -373,7 +356,6 @@ Lbase_if_false:
     CALL_C js_asm_truthy
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
-    mov x0, x19
     RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
@@ -400,7 +382,6 @@ Lbase_if_true8:
     CALL_C js_asm_truthy
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
-    mov x0, x19
     RELEASE_VALUE
     ldr w10, [sp, #112]
     2:
@@ -427,7 +408,6 @@ Lbase_if_false8:
     CALL_C js_asm_truthy
     str w0, [sp, #112]
     ldp x1, x2, [x21, #-16]!
-    mov x0, x19
     RELEASE_VALUE
     ldr w10, [sp, #112]
     2:

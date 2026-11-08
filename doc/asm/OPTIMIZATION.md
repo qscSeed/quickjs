@@ -49,3 +49,22 @@ One complete paired bytecode run passes: C 7394, ASM 6555 (0.887x). This remains
 a directional single-pair checkpoint. Removing C calls alone has not erased
 the performance gap; the next stage addresses redundant memory traffic and
 instruction selection. Evidence: [stage 2](benchmarks/optimization-stage2/comparison.md).
+
+## Stage 3: addressing, synchronization and cold-only spills
+
+Fixed local/argument slots use direct offsets; closure loads no longer copy a
+helper-style return register. Releases publish PC/SP only before actual C
+destruction. Property/iterator getter results remain in x0/x1 through ordinary
+releases and spill only when destruction needs C. Dispatch uses absolute
+handler pointers, matching the original C VM's load-opcode/load-target/branch
+sequence; loader-relocated data resides in Mach-O DATA_CONST / ELF data.rel.ro.
+
+The upstream/57 guard/161 raw/34 interrupt suites pass. Ownership checks were
+extended to 174, including a dense-array getter whose temporary receiver is
+destroyed while the returned object must remain live, and a missing-property
+undefined result. The C control and ASM sanitizer builds agree. ASan/UBSan
+reports no diagnostics; object auditing and Linux cross-assembly pass.
+
+A final multi-round experiment will compare this checkpoint with pristine C
+and separately evaluate an opt-in one-value stack-cache prototype. Stage-1/2
+single-pair results are not used to select cache behavior.

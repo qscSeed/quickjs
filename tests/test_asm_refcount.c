@@ -104,6 +104,15 @@ int main(void)
     CHECK(tokens[start].finalized == 1);
 
     start = token_count;
+    value = evaluate(ctx, "[makeToken()][0]");
+    CHECK(token_count == start + 1 && tokens[start].finalized == 0);
+    JS_FreeValue(ctx, value);
+    CHECK(tokens[start].finalized == 1);
+    value = evaluate(ctx, "({}).absent");
+    CHECK(JS_IsUndefined(value));
+    JS_FreeValue(ctx, value);
+
+    start = token_count;
     pos = snprintf(source, sizeof(source), "(function(){return 1;})(");
     for (i = 0; i < 48; i++)
         pos += snprintf(source + pos, sizeof(source) - pos, "%smakeToken()", i ? "," : "");

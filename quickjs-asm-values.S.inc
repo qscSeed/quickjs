@@ -13,13 +13,9 @@
 Lvalues_dup_done\@:
 .endm
 
-/* Release x1/x2. The helper performs the decrement, including finalizers. */
+/* Release x1/x2; only actual destruction calls C. */
 .macro VALUES_FREE
-    tbz x2, #63, Lvalues_free_done\@
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
-Lvalues_free_done\@:
 .endm
 
 Lvalues_drop:
@@ -185,41 +181,33 @@ Lvalues_put_loc8:
     NEXT
 
 Lvalues_put_loc0:
-    mov w1, #0
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #0]
+    stp x3, x4, [x25, #0]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_loc1:
-    mov w1, #1
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #16]
+    stp x3, x4, [x25, #16]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_loc2:
-    mov w1, #2
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #32]
+    stp x3, x4, [x25, #32]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_loc3:
-    mov w1, #3
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #48]
+    stp x3, x4, [x25, #48]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
@@ -245,42 +233,34 @@ Lvalues_set_loc8:
     NEXT
 
 Lvalues_set_loc0:
-    mov w1, #0
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #0]
+    stp x3, x4, [x25, #0]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc1:
-    mov w1, #1
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #16]
+    stp x3, x4, [x25, #16]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc2:
-    mov w1, #2
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #32]
+    stp x3, x4, [x25, #32]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc3:
-    mov w1, #3
-    add x10, x25, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x25, #48]
+    stp x3, x4, [x25, #48]
     VALUES_FREE
     NEXT
 
@@ -295,41 +275,33 @@ Lvalues_put_arg:
     NEXT
 
 Lvalues_put_arg0:
-    mov w1, #0
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #0]
+    stp x3, x4, [x26, #0]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_arg1:
-    mov w1, #1
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #16]
+    stp x3, x4, [x26, #16]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_arg2:
-    mov w1, #2
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #32]
+    stp x3, x4, [x26, #32]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
 
 Lvalues_put_arg3:
-    mov w1, #3
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #48]
+    stp x3, x4, [x26, #48]
     VALUES_FREE
     sub x21, x21, #16
     NEXT
@@ -345,85 +317,68 @@ Lvalues_set_arg:
     NEXT
 
 Lvalues_set_arg0:
-    mov w1, #0
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #0]
+    stp x3, x4, [x26, #0]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg1:
-    mov w1, #1
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #16]
+    stp x3, x4, [x26, #16]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg2:
-    mov w1, #2
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #32]
+    stp x3, x4, [x26, #32]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg3:
-    mov w1, #3
-    add x10, x26, x1, lsl #4
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
+    ldp x1, x2, [x26, #48]
+    stp x3, x4, [x26, #48]
     VALUES_FREE
     NEXT
 
 Lvalues_get_var_ref:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x10]
     VALUES_DUP
     stp x3, x4, [x21], #16
     NEXT
 
 Lvalues_get_var_ref0:
-    mov w1, #0
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 0
     ldp x3, x4, [x10]
     VALUES_DUP
     stp x3, x4, [x21], #16
     NEXT
 
 Lvalues_get_var_ref1:
-    mov w1, #1
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 1
     ldp x3, x4, [x10]
     VALUES_DUP
     stp x3, x4, [x21], #16
     NEXT
 
 Lvalues_get_var_ref2:
-    mov w1, #2
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 2
     ldp x3, x4, [x10]
     VALUES_DUP
     stp x3, x4, [x21], #16
     NEXT
 
 Lvalues_get_var_ref3:
-    mov w1, #3
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 3
     ldp x3, x4, [x10]
     VALUES_DUP
     stp x3, x4, [x21], #16
@@ -432,7 +387,6 @@ Lvalues_get_var_ref3:
 Lvalues_put_var_ref:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -441,9 +395,7 @@ Lvalues_put_var_ref:
     NEXT
 
 Lvalues_put_var_ref0:
-    mov w1, #0
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 0
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -452,9 +404,7 @@ Lvalues_put_var_ref0:
     NEXT
 
 Lvalues_put_var_ref1:
-    mov w1, #1
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 1
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -463,9 +413,7 @@ Lvalues_put_var_ref1:
     NEXT
 
 Lvalues_put_var_ref2:
-    mov w1, #2
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 2
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -474,9 +422,7 @@ Lvalues_put_var_ref2:
     NEXT
 
 Lvalues_put_var_ref3:
-    mov w1, #3
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 3
     ldp x3, x4, [x21, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -487,7 +433,6 @@ Lvalues_put_var_ref3:
 Lvalues_set_var_ref:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
@@ -496,9 +441,7 @@ Lvalues_set_var_ref:
     NEXT
 
 Lvalues_set_var_ref0:
-    mov w1, #0
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 0
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
@@ -507,9 +450,7 @@ Lvalues_set_var_ref0:
     NEXT
 
 Lvalues_set_var_ref1:
-    mov w1, #1
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 1
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
@@ -518,9 +459,7 @@ Lvalues_set_var_ref1:
     NEXT
 
 Lvalues_set_var_ref2:
-    mov w1, #2
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 2
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
@@ -529,9 +468,7 @@ Lvalues_set_var_ref2:
     NEXT
 
 Lvalues_set_var_ref3:
-    mov w1, #3
-    LOAD_VAR_REF_SLOT
-    mov x10, x0
+    LOAD_VAR_REF_SLOT 3
     ldp x3, x4, [x21, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]

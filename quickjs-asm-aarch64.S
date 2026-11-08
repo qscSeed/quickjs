@@ -55,8 +55,7 @@
     mov w0, w23
     CALL_C js_asm_trace_hit
 #endif
-    ldrsw x9, [x22, w23, uxtw #2]
-    add x9, x22, x9
+    ldr x9, [x22, w23, uxtw #3]
     br x9
 .endm
 .macro POLL_NEXT
@@ -109,11 +108,15 @@ Lrelease_range\@:
 Lrelease_range_done\@:
 .endm
 
-/* w1 = closure index, x0 = address of the current value (attached or closed). */
-.macro LOAD_VAR_REF_SLOT
+/* w1 = closure index (or macro constant), x10 = address of the current value (attached or closed). */
+.macro LOAD_VAR_REF_SLOT index=-1
     ldr x9, [x19, #JS_ASM_STATE_VAR_REFS]
+    .if \index < 0
     ldr x9, [x9, w1, uxtw #3]
-    ldr x0, [x9, #JS_ASM_VAR_REF_PVALUE]
+    .else
+    ldr x9, [x9, #(\index * 8)]
+    .endif
+    ldr x10, [x9, #JS_ASM_VAR_REF_PVALUE]
 .endm
 
 .text
@@ -229,19 +232,20 @@ Lexit:
 #include "quickjs-asm-dispatch.h"
 #undef ASM_NATIVE
 
-/* Keep dispatch data out of text so binary tools can identify code ranges. */
+/* Absolute handler pointers: same three-instruction dispatch as the C VM.
+ * The loader relocates the table before making it read-only. */
 #ifdef __APPLE__
-.section __TEXT,__const
+.section __DATA_CONST,__const
 #else
-.section .rodata
+.section .data.rel.ro,"aw",%progbits
 #endif
-.p2align 2
+.p2align 3
 Ltable:
-#define DEF(id, size, pop, push, f) .word handler_ ## id - Ltable;
+#define DEF(id, size, pop, push, f) .quad handler_ ## id;
 #define def(id, size, pop, push, f)
 #include "quickjs-opcode.h"
 .rept 256 - opcode_number
-    .word Lcontrol_invalid - Ltable
+    .quad Lcontrol_invalid
 .endr
 #ifndef __APPLE__
 .section .note.GNU-stack,"",%progbits

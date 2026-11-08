@@ -52,6 +52,22 @@ HIDDEN js_asm_rt_undefined_ref
     ldp x1, x2, [x21, #\offset]
     RELEASE_VALUE
 .endm
+.macro PROPS_KEEP_RESULT_FREE offset
+    ldp x5, x6, [x21, #\offset]
+    tbz x6, #63, Lkeep_release_done\@
+    ldur w9, [x5, #-4]
+    subs w9, w9, #1
+    stur w9, [x5, #-4]
+    b.gt Lkeep_release_done\@
+    stp x0, x1, [sp, #-16]!
+    mov x1, x5
+    mov x2, x6
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_destroy_value
+    ldp x0, x1, [sp], #16
+Lkeep_release_done\@:
+.endm
 .macro PROPS_DUP payload, tag
     tbz \tag, #63, Lprop_dup_done\@
     ldur w9, [\payload, #-4]
@@ -141,10 +157,8 @@ Lprop_get_private_field:
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
     PROPS_CALL js_asm_rt_get_private
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    PROPS_FREE -32
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
+    PROPS_KEEP_RESULT_FREE -32
     stp x0, x1, [x21, #-32]
     sub x21, x21, #16
     cmp x1, #6
@@ -376,9 +390,7 @@ Lprop_get_array_el3_slow:
     PROPS_CALL js_asm_rt_key
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
     stp x0, x1, [x21, #-16]
 Lprop_get_array_el3_read:
     ldp x1, x2, [x21, #-32]
@@ -453,11 +465,9 @@ Lprop_get_super_value:
     add sp, sp, #32
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    PROPS_FREE -32
-    PROPS_FREE -48
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
+    PROPS_KEEP_RESULT_FREE -32
+    PROPS_KEEP_RESULT_FREE -48
     stp x0, x1, [x21, #-48]
     sub x21, x21, #32
     NEXT
@@ -774,9 +784,7 @@ Lprop_to_object:
     PROPS_CALL js_asm_rt_object
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
     stp x0, x1, [x21, #-16]
 Lprop_to_object_done:
     NEXT
@@ -793,9 +801,7 @@ Lprop_to_propkey:
     PROPS_CALL js_asm_rt_key
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
     stp x0, x1, [x21, #-16]
 Lprop_to_propkey_done:
     NEXT
@@ -840,9 +846,7 @@ Lfield_result\@:
     .if \keep
     stp x0, x1, [x21], #16
     .else
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
     stp x0, x1, [x21, #-16]
     .endif
     NEXT
@@ -865,9 +869,7 @@ Larray_result\@:
     .if \keep
     stp x0, x1, [x21, #-16]
     .else
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -32
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -32
     stp x0, x1, [x21, #-32]
     sub x21, x21, #16
     .endif

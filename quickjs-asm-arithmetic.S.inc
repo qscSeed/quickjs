@@ -23,16 +23,10 @@ Larith_slow_\name:
     .cfi_adjust_cfa_offset 16
     .if \count == 2
     ldp x1, x2, [x21, #-32]
-    tbz x2, #63, Larith_bool_second\@
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
 Larith_bool_second\@:
     .endif
     ldp x1, x2, [x21, #-16]
-    tbz x2, #63, Larith_bool_store\@
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
 Larith_bool_store\@:
     ldr x11, [sp], #16
@@ -584,8 +578,6 @@ Larith_typeof_replace:
     tbz x2, #63, Larith_typeof_make_string
     str x3, [sp, #-16]!
     .cfi_adjust_cfa_offset 16
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
     ldr x3, [sp], #16
     .cfi_adjust_cfa_offset -16
@@ -629,8 +621,6 @@ Llocal_dup_done\@:
     ldp x1, x2, [x15]
     ldp x3, x4, [sp]
     stp x3, x4, [x15]
-    tbz x2, #63, Llocal_commit_done\@
-    mov x0, x19
     RELEASE_VALUE
 Llocal_commit_done\@:
 .endm
@@ -694,7 +684,6 @@ Larith_local_slow_add_loc:
     CALL_C js_asm_local_concat_in_place
     cbz w0, Larith_local_add_concat
     ldp x1, x2, [sp, #16]
-    mov x0, x19
     RELEASE_VALUE
     b Larith_local_done_add_loc
 Larith_local_add_concat:

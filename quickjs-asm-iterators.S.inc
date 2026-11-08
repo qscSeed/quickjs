@@ -363,8 +363,6 @@ Liter_object_ok:
 Liter_iterator_close:
     sub x21, x21, #16
     ldp x1, x2, [x21, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
     sub x21, x21, #16
     ldur x9, [x21, #-8]
@@ -376,8 +374,6 @@ Liter_iterator_close:
     CALL_C js_asm_iter_close
     cbnz w0, Liter_exception
     ldp x1, x2, [x21, #-16]
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
 Liter_close_done:
     sub x21, x21, #16
@@ -398,8 +394,6 @@ Liter_nip_scan:
     cmp x9, #5
     b.eq Liter_nip_found
     ldp x1, x2, [x21, #-16]!
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
     b Liter_nip_scan
 Liter_nip_found:
@@ -411,8 +405,6 @@ Liter_nip_missing:
     mov x0, x19
     CALL_C js_asm_iter_bad_nip
     ldp x1, x2, [sp], #32
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
     RELEASE_VALUE
     b Lexception
 
@@ -424,9 +416,7 @@ Liter_iterator_next:
     PROPS_CALL js_asm_rt_call
     cmp x1, #6
     b.eq Lexception
-    stp x0, x1, [sp, #-16]!
-    PROPS_FREE -16
-    ldp x0, x1, [sp], #16
+    PROPS_KEEP_RESULT_FREE -16
     stp x0, x1, [x21, #-16]
     NEXT
 

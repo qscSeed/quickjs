@@ -32,10 +32,7 @@ HIDDEN js_asm_binding_uninitialized
 Lbind_dup_done\@:
 .endm
 .macro BIND_FREE
-    tbz x2, #63, Lbind_free_done\@
-    BIND_SYNC
     RELEASE_VALUE
-Lbind_free_done\@:
 .endm
 
 Lbind_get_loc_check:
@@ -128,7 +125,6 @@ Lbind_put_loc_check_init_ok:
 Lbind_get_var_ref_check:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4
     b.ne Lbind_get_var_ref_check_ok
@@ -145,7 +141,6 @@ Lbind_get_var_ref_check_ok:
 Lbind_put_var_ref_check:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4
     b.ne Lbind_put_var_ref_check_ok
@@ -165,7 +160,6 @@ Lbind_put_var_ref_check_ok:
 Lbind_put_var_ref_check_init:
     ldrh w1, [x20], #2
     LOAD_VAR_REF_SLOT
-    mov x10, x0
     ldp x3, x4, [x10]
     cmp x4, #4
     b.eq Lbind_put_var_ref_check_init_ok

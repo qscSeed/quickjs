@@ -156,7 +156,6 @@ Lcontrol_call:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -197,7 +196,6 @@ Lcontrol_call_method:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #32
     add w2, w2, #2
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #32
@@ -240,7 +238,6 @@ Lcontrol_call_constructor:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #32
     add w2, w2, #2
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #32
@@ -264,7 +261,6 @@ Lcontrol_call0:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -288,7 +284,6 @@ Lcontrol_call1:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -312,7 +307,6 @@ Lcontrol_call2:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -336,7 +330,6 @@ Lcontrol_call3:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -379,7 +372,6 @@ Lcontrol_eval:
     ldp x2, x1, [sp, #96]
     sub x1, x1, #16
     add w2, w2, #1
-    mov x0, x19
     RELEASE_RANGE
     ldr x21, [sp, #104]
     sub x21, x21, #16
@@ -728,7 +720,6 @@ Lcontrol_using_dispose:
     b.eq 1f
     mov x2, x1
     mov x1, x0
-    mov x0, x19
     RELEASE_VALUE
     NEXT
 1:
@@ -745,10 +736,8 @@ Lcontrol_using_dispose:
     CALL_C js_asm_control_suppressed
     stp x0, x1, [sp, #96]
     ldp x1, x2, [x21, #-16]
-    mov x0, x19
     RELEASE_VALUE
     ldp x1, x2, [sp, #112]
-    mov x0, x19
     RELEASE_VALUE
     ldp x0, x1, [sp, #96]
     cmp x1, #6
