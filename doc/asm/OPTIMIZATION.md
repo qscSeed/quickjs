@@ -157,3 +157,12 @@ ordinary conditional-handler code generation as a major remaining regression.
 A diagnostic-only direct-branch variant improves isolated throughput by about
 15% in both workloads. This does not change the production engine or replace
 the full-suite measurements above.
+
+## Adopt direct conditional branches
+
+The four ordinary conditional opcodes now use the validated direct-branch
+implementation from the hotspot investigation. Both directions retain
+interrupt polling and the original borrowed-value conversion/release path.
+This removes redundant boolean normalization and makes a new profile baseline
+with stack caching disabled. Native and sanitizer upstream/directed checks
+pass; Mach-O auditing and Linux cross-assembly pass.

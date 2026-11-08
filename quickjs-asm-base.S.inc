@@ -288,10 +288,18 @@ Lbase_goto8:
 Lbase_if_true:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi 1f
+    b.hi Lbranch_truth_slow_if_true
     sub x21, x21, #16
-    b 2f
-    1:
+Lbranch_truth_ready_if_true:
+    ldrsw x9, [x20]
+    cbz w10, Lbranch_not_taken_if_true
+    add x20, x20, x9
+    b Lbranch_truth_end_if_true
+Lbranch_not_taken_if_true:
+    add x20, x20, #4
+Lbranch_truth_end_if_true:
+    POLL_NEXT
+Lbranch_truth_slow_if_true:
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     mov x1, x10
@@ -301,23 +309,24 @@ Lbase_if_true:
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
     ldr w10, [sp, #112]
-    2:
-    cmp w10, #0
-    cset w10, ne
-    ldrsw x9, [x20]
-    mov x11, #4
-    cmp w10, #0
-    csel x9, x9, x11, ne
-    add x20, x20, x9
-    POLL_NEXT
+    b Lbranch_truth_ready_if_true
+
 
 Lbase_if_false:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi 1f
+    b.hi Lbranch_truth_slow_if_false
     sub x21, x21, #16
-    b 2f
-    1:
+Lbranch_truth_ready_if_false:
+    ldrsw x9, [x20]
+    cbnz w10, Lbranch_not_taken_if_false
+    add x20, x20, x9
+    b Lbranch_truth_end_if_false
+Lbranch_not_taken_if_false:
+    add x20, x20, #4
+Lbranch_truth_end_if_false:
+    POLL_NEXT
+Lbranch_truth_slow_if_false:
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     mov x1, x10
@@ -327,23 +336,24 @@ Lbase_if_false:
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
     ldr w10, [sp, #112]
-    2:
-    cmp w10, #0
-    cset w10, eq
-    ldrsw x9, [x20]
-    mov x11, #4
-    cmp w10, #0
-    csel x9, x9, x11, ne
-    add x20, x20, x9
-    POLL_NEXT
+    b Lbranch_truth_ready_if_false
+
 
 Lbase_if_true8:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi 1f
+    b.hi Lbranch_truth_slow_if_true8
     sub x21, x21, #16
-    b 2f
-    1:
+Lbranch_truth_ready_if_true8:
+    ldrsb x9, [x20]
+    cbz w10, Lbranch_not_taken_if_true8
+    add x20, x20, x9
+    b Lbranch_truth_end_if_true8
+Lbranch_not_taken_if_true8:
+    add x20, x20, #1
+Lbranch_truth_end_if_true8:
+    POLL_NEXT
+Lbranch_truth_slow_if_true8:
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     mov x1, x10
@@ -353,23 +363,24 @@ Lbase_if_true8:
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
     ldr w10, [sp, #112]
-    2:
-    cmp w10, #0
-    cset w10, ne
-    ldrsb x9, [x20]
-    mov x11, #1
-    cmp w10, #0
-    csel x9, x9, x11, ne
-    add x20, x20, x9
-    POLL_NEXT
+    b Lbranch_truth_ready_if_true8
+
 
 Lbase_if_false8:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi 1f
+    b.hi Lbranch_truth_slow_if_false8
     sub x21, x21, #16
-    b 2f
-    1:
+Lbranch_truth_ready_if_false8:
+    ldrsb x9, [x20]
+    cbnz w10, Lbranch_not_taken_if_false8
+    add x20, x20, x9
+    b Lbranch_truth_end_if_false8
+Lbranch_not_taken_if_false8:
+    add x20, x20, #1
+Lbranch_truth_end_if_false8:
+    POLL_NEXT
+Lbranch_truth_slow_if_false8:
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     mov x1, x10
@@ -379,15 +390,8 @@ Lbase_if_false8:
     ldp x1, x2, [x21, #-16]!
     RELEASE_VALUE
     ldr w10, [sp, #112]
-    2:
-    cmp w10, #0
-    cset w10, eq
-    ldrsb x9, [x20]
-    mov x11, #1
-    cmp w10, #0
-    csel x9, x9, x11, ne
-    add x20, x20, x9
-    POLL_NEXT
+    b Lbranch_truth_ready_if_false8
+
 
 Lbase_catch:
     ldrsw x9, [x20]
