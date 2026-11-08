@@ -42,6 +42,9 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     object.is_exotic = 0;
     object.fast_array = 1;
     if (((uint8_t *)&object)[JS_ASM_OBJECT_FLAGS] != 16) abort();
+    object.fast_array = 0;
+    object.is_HTMLDDA = 1;
+    if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 1) abort();
     property.hash_next = (1u << 26) - 1;
     memcpy(&bits, &property, sizeof(bits));
     if (bits != 0x03ffffff) abort();

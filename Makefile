@@ -634,6 +634,8 @@ $(OBJDIR)/test_asm_refcount: $(OBJDIR)/tests/test_asm_refcount.o $(filter-out $(
 test-asm: qjs$(EXE) $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
+	$(WINE) ./qjs$(EXE) tests/test_asm_compare.js
+	$(WINE) ./qjs$(EXE) tests/test_asm_bindings.js
 	$(WINE) $(OBJDIR)/test_asm_raw
 	$(WINE) $(OBJDIR)/test_asm_interrupt
 	$(WINE) $(OBJDIR)/test_asm_refcount

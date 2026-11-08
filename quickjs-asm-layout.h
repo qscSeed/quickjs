@@ -2,6 +2,7 @@
 #ifndef QUICKJS_ASM_LAYOUT_H
 #define QUICKJS_ASM_LAYOUT_H
 #define JS_ASM_OBJECT_FLAGS          16
+#define JS_ASM_OBJECT_HTMLDDA        17
 #define JS_ASM_OBJECT_CLASS          18
 #define JS_ASM_OBJECT_SHAPE          24
 #define JS_ASM_OBJECT_PROP           32

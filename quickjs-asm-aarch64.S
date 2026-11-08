@@ -95,7 +95,7 @@ Lpoll_done\@:
 
 /* Owned value x1/x2. Only actual destruction crosses the C ABI. On that
  * cold path all caller-saved registers may be clobbered, as with the old
- * free helper. Optional x10/x11 preservation supports the native range loop. */
+ * free helper. Optional x10/x11 preservation supports ranges and live boolean results. */
 .macro RELEASE_VALUE keep_range=0
     tbz x2, #63, Lrelease_done\@
     ldur w9, [x1, #-4]

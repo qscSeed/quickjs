@@ -178,14 +178,17 @@ Lbind_put_var_ref_check_init_ok:
 
 Lbind_get_var_undef:
     ldrh w1, [x20], #2
-    BIND_SYNC
-    CALL_C js_asm_binding_info
-    ldp x3, x4, [x0]
+    LOAD_VAR_REF_SLOT
+    ldp x3, x4, [x10]
     cmp x4, #4
     b.eq Lbind_get_var_undef_uninit
     BIND_DUP
     b Lbind_get_var_undef_push
 Lbind_get_var_undef_uninit:
+    // Metadata is needed only for an uninitialized cell.
+    ldurh w1, [x20, #-2]
+    BIND_SYNC
+    CALL_C js_asm_binding_info
     tbz x1, #2, Lbind_get_var_undef_global
     ldurh w1, [x20, #-2]
     BIND_SYNC
@@ -206,14 +209,17 @@ Lbind_get_var_undef_push:
 
 Lbind_get_var:
     ldrh w1, [x20], #2
-    BIND_SYNC
-    CALL_C js_asm_binding_info
-    ldp x3, x4, [x0]
+    LOAD_VAR_REF_SLOT
+    ldp x3, x4, [x10]
     cmp x4, #4
     b.eq Lbind_get_var_uninit
     BIND_DUP
     b Lbind_get_var_push
 Lbind_get_var_uninit:
+    // Metadata is needed only for an uninitialized cell.
+    ldurh w1, [x20, #-2]
+    BIND_SYNC
+    CALL_C js_asm_binding_info
     tbz x1, #2, Lbind_get_var_global
     ldurh w1, [x20, #-2]
     BIND_SYNC

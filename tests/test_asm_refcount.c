@@ -25,6 +25,10 @@ static void token_finalizer(JSRuntime *rt, JSValue value)
         CHECK(JS_VALUE_GET_TAG(*token->watched_slot) == JS_TAG_INT);
         CHECK(JS_VALUE_GET_INT(*token->watched_slot) == token->expected);
     }
+#if defined(__aarch64__)
+    /* Legal AAPCS64 clobbers: a cold release must preserve live booleans. */
+    __asm__ volatile("mov x10, #0x1234\nmov x11, #0x5678" ::: "x10", "x11");
+#endif
 }
 
 static JSValue make_token(JSContext *ctx, JSValueConst this_value,
@@ -117,6 +121,28 @@ int main(void)
     CHECK(JS_VALUE_GET_INT(value) == 42 && token_count == start + 1);
     CHECK(tokens[start].finalized == 1);
     JS_FreeValue(ctx, value);
+
+    const char *comparisons[] = {
+        "makeToken()==null", "null==makeToken()", "makeToken()!=null",
+        "undefined!=makeToken()", "makeToken()===null",
+        "makeToken()!==undefined", "makeToken()===makeToken()",
+        "(function(t){return t===t;})(makeToken())"
+    };
+    const int expected[] = {0,0,1,1,0,1,0,1};
+    for (unsigned j=0;j<countof(comparisons);j++) {
+        start=token_count;
+        value=evaluate(ctx,comparisons[j]);
+        CHECK(JS_IsBool(value) && JS_ToBool(ctx,value)==expected[j]);
+        JS_FreeValue(ctx,value);
+        CHECK(token_count>start);
+        for (i=start;i<token_count;i++) CHECK(tokens[i].finalized==1);
+    }
+    JSValue html=JS_NewObject(ctx);
+    JS_VALUE_GET_OBJ(html)->is_HTMLDDA=1;
+    CHECK(JS_SetPropertyStr(ctx,global,"html",html)>=0);
+    value=evaluate(ctx,"html==null && undefined==html && html!=({}) && html===html && html!==null && !html");
+    CHECK(JS_ToBool(ctx,value)==1);
+    JS_FreeValue(ctx,value);
 
     start = token_count;
     pos = snprintf(source, sizeof(source), "(function(){return 1;})(");

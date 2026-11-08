@@ -33,7 +33,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('artifact_dir', type=Path)
     parser.add_argument('--rounds', type=int, default=5)
-    parser.add_argument('--tos', action='store_true', help='also compare bin/octane-tos')
+    extra = parser.add_mutually_exclusive_group()
+    extra.add_argument('--tos', action='store_true', help='also compare bin/octane-tos')
+    extra.add_argument('--baseline-asm', type=Path, help='also compare a frozen earlier ASM binary')
     parser.add_argument('--timeout', type=int, default=1200)
     args = parser.parse_args()
     if args.rounds < 1:
@@ -46,9 +48,11 @@ def main():
     for name, info in manifest.items():
         assert digest(root / 'bytecode' / name) == info['sha256'], name
     variants = {'c': root / 'bin/octane-c', 'asm': root / 'bin/octane-asm'}
-    backends = {'c': 'c', 'asm': 'aarch64-asm', 'tos': 'aarch64-asm-tos'}
+    backends = {'c': 'c', 'asm': 'aarch64-asm', 'tos': 'aarch64-asm-tos', 'before': 'aarch64-asm'}
     if args.tos:
         variants['tos'] = root / 'bin/octane-tos'
+    if args.baseline_asm:
+        variants['before'] = args.baseline_asm.resolve()
     for variant, binary in variants.items():
         assert capture(str(binary), '--backend') == backends[variant]
     engine = Path(__file__).resolve().parent.parent
@@ -77,7 +81,7 @@ def main():
     (root / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     records = []
     for round_id in range(1, args.rounds + 1):
-        if args.tos:
+        if len(variants) > 2:
             labels = list(variants)
             offset = (round_id - 1) % len(labels)
             order = labels[offset:] + labels[:offset]
@@ -142,6 +146,10 @@ def main():
             summary[name].update(tos_median=medians['tos'],
                                  tos_over_c=medians['tos'] / medians['c'],
                                  tos_over_asm=medians['tos'] / medians['asm'])
+        if args.baseline_asm:
+            summary[name].update(before_median=medians['before'],
+                                 before_over_c=medians['before'] / medians['c'],
+                                 asm_over_before=medians['asm'] / medians['before'])
     summary['aggregate'] = {
         'geomean_of_median_score_ratios': math.exp(statistics.mean(
             math.log(v['asm_over_c']) for k, v in summary.items() if k != 'Score (version 9)')),
@@ -152,17 +160,24 @@ def main():
         summary['aggregate']['tos_geomean_over_asm'] = math.exp(statistics.mean(
             math.log(v['tos_over_asm']) for k, v in summary.items()
             if k not in ('aggregate', 'Score (version 9)')))
+    if args.baseline_asm:
+        summary['aggregate']['asm_geomean_over_before'] = math.exp(statistics.mean(
+            math.log(v['asm_over_before']) for k, v in summary.items()
+            if k not in ('aggregate', 'Score (version 9)')))
     (root / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     rows = ['| Benchmark | C median | ASM median | ASM/C | Change |' +
-            (' TOS median | TOS/ASM |' if args.tos else ''),
+            (' TOS median | TOS/ASM |' if args.tos else
+             ' Earlier ASM median | ASM/earlier |' if args.baseline_asm else ''),
             '| --- | ---: | ---: | ---: | ---: |' +
-            (' ---: | ---: |' if args.tos else '')]
+            (' ---: | ---: |' if args.tos or args.baseline_asm else '')]
     for name in sorted(EXPECTED):
         result = summary[name]
         row = (f"| {name} | {result['c_median']:g} | {result['asm_median']:g} | "
                f"{result['asm_over_c']:.3f}x | {result['change_percent']:+.1f}% |")
         if args.tos:
             row += f" {result['tos_median']:g} | {result['tos_over_asm']:.3f}x |"
+        if args.baseline_asm:
+            row += f" {result['before_median']:g} | {result['asm_over_before']:.3f}x |"
         rows.append(row)
     (root / 'comparison.md').write_text('\n'.join(rows) + '\n')
     print('\n'.join(rows), flush=True)

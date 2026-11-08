@@ -166,3 +166,22 @@ interrupt polling and the original borrowed-value conversion/release path.
 This removes redundant boolean normalization and makes a new profile baseline
 with stack caching disabled. Native and sanitizer upstream/directed checks
 pass; Mach-O auditing and Linux cross-assembly pass.
+
+## Profile-guided comparison and binding fast paths
+
+After adopting direct branches, new per-workload samples still show Richards'
+loose equality and initialized binding metadata as hotspots. Object/null/
+undefined equality now follows the original C fast cases, including HTMLDDA.
+Boolean results remain in x11, preserving x10/x11 only across actual C
+destruction. Initialized `get_var`/`get_var_undef` load cells directly; metadata
+resolution remains for uninitialized cells. Object receivers bypass the
+strict-this query in both modes, while primitive boxing/strict behavior stays.
+
+The new equality matrix (3,153 checks) and binding/receiver checks (45) agree
+with pristine C. Ownership checks now total 223, including finalizers that
+legally clobber x10/x11, object comparisons that destroy both temporaries,
+and HTMLDDA comparisons. Normal, cache-enabled and sanitizer checks pass.
+Early three-round diagnostics show comparison changes +4.0% Richards / +0.6%
+Typescript, then binding/receiver changes +1.2% / approximately unchanged.
+These are fixed-work results; final profiles and complete-suite measurements
+are recorded separately.

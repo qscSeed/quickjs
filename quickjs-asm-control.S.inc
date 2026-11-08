@@ -42,13 +42,15 @@ Lcontrol_fclosure8:
     NEXT
 
 Lcontrol_push_this:
+    // Object receivers need no strict-mode test or boxing in either mode.
+    ldp x1, x2, [x19, #JS_ASM_THIS_OBJECT]
+    cmn x2, #1
+    b.eq 3f
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_strict_this
     ldp x1, x2, [x19, #JS_ASM_THIS_OBJECT]
     cbnz w0, 3f
-    cmn x2, #1
-    b.eq 3f
     sub x9, x2, #2
     cmp x9, #1
     b.ls 2f

@@ -4,6 +4,12 @@
  */
 .macro ARITH_SLOW name, delta=0
 Larith_slow_\name:
+    .ifc \name,eq
+    REFERENCE_EQUAL 0
+    .endif
+    .ifc \name,neq
+    REFERENCE_EQUAL 1
+    .endif
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_arith_\name
@@ -19,18 +25,14 @@ Larith_slow_\name:
 
 /* Preserve the boolean across finalizers, release exactly the owned operands. */
 .macro ARITH_BOOL_FINISH count
-    str x11, [sp, #-16]!
-    .cfi_adjust_cfa_offset 16
     .if \count == 2
     ldp x1, x2, [x21, #-32]
-    RELEASE_VALUE
+    RELEASE_VALUE 1
 Larith_bool_second\@:
     .endif
     ldp x1, x2, [x21, #-16]
-    RELEASE_VALUE
+    RELEASE_VALUE 1
 Larith_bool_store\@:
-    ldr x11, [sp], #16
-    .cfi_adjust_cfa_offset -16
     mov x9, #1
     .if \count == 2
     stp x11, x9, [x21, #-32]
@@ -39,6 +41,55 @@ Larith_bool_store\@:
     stp x11, x9, [x21, #-16]
     .endif
     NEXT
+.endm
+
+/* Original object/null/undefined equality cases; other tags retain coercion. */
+.macro REFERENCE_EQUAL invert=0, strict=0
+    ldp x3, x4, [x21, #-32]
+    ldp x5, x6, [x21, #-16]
+    cmn x4, #1
+    b.ne Lrefeq_null\@
+    cmn x6, #1
+    b.ne Lrefeq_obj_other\@
+    cmp x3, x5
+    cset w11, eq
+    b Lrefeq_equal_done\@
+Lrefeq_obj_other\@:
+    .if \strict
+    mov w11, #0
+    .else
+    sub x9, x6, #2
+    cmp x9, #1
+    b.hi Lrefeq_equal_miss\@
+    ldrb w11, [x3, #JS_ASM_OBJECT_HTMLDDA]
+    and w11, w11, #1
+    .endif
+    b Lrefeq_equal_done\@
+Lrefeq_null\@:
+    sub x9, x4, #2
+    cmp x9, #1
+    b.hi Lrefeq_equal_miss\@
+    .if \strict
+    cmp x4, x6
+    cset w11, eq
+    .else
+    sub x9, x6, #2
+    cmp x9, #1
+    b.hi Lrefeq_null_object\@
+    mov w11, #1
+    b Lrefeq_equal_done\@
+Lrefeq_null_object\@:
+    cmn x6, #1
+    b.ne Lrefeq_equal_miss\@
+    ldrb w11, [x5, #JS_ASM_OBJECT_HTMLDDA]
+    and w11, w11, #1
+    .endif
+Lrefeq_equal_done\@:
+    .if \invert
+    eor w11, w11, #1
+    .endif
+    ARITH_BOOL_FINISH 2
+Lrefeq_equal_miss\@:
 .endm
 
 /* Read two integers without modifying the operand stack on a miss. */
@@ -441,6 +492,7 @@ Larith_cmp_result_strict_eq:
     sub x21, x21, #16
     NEXT
 Larith_slow_strict_eq:
+    REFERENCE_EQUAL 0, 1
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     ldp x1, x2, [x21, #-32]
@@ -468,6 +520,7 @@ Larith_cmp_result_strict_neq:
     sub x21, x21, #16
     NEXT
 Larith_slow_strict_neq:
+    REFERENCE_EQUAL 1, 1
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x0, [x19, #JS_ASM_CTX]
     ldp x1, x2, [x21, #-32]
@@ -600,6 +653,7 @@ Larith_typeof_make_string:
 .purgem ARITH_INT_RESULT
 .purgem ARITH_NUMBERS
 .purgem ARITH_BOOL_FINISH
+.purgem REFERENCE_EQUAL
 
 /* Local indexes are decoded and the PC committed solely in assembly.
  * w1 survives each fast-path test and supplies the fixed semantic fallback.
