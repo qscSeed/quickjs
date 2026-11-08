@@ -1,0 +1,285 @@
+{
+  "method": "difference of medians; resample whole round blocks jointly, 10000 percentile bootstrap repetitions; exploratory interval, not a hardware cost decomposition; no cross-phase time subtraction",
+  "workloads": {
+    "richards": {
+      "median_ns": {
+        "base": 1745077.0,
+        "both": 1727547.5,
+        "c": 1647249.0,
+        "entry": 1764533.0,
+        "lean": 1751719.0,
+        "property": 1740249.0
+      },
+      "frames_per_iteration": 40487,
+      "field_reads_per_iteration": 201871,
+      "property": {
+        "delta_ns": 4828.0,
+        "paired_round_bootstrap95_ns": [
+          167.5,
+          10742.5
+        ],
+        "positive_rounds": 8,
+        "rounds": 12,
+        "gap_ns": 97828.0,
+        "share_of_gap_percent": 4.935192378460155,
+        "bootstrap95_share_percent": [
+          0.1692261062840978,
+          10.626477244695852
+        ]
+      },
+      "state_matched": {
+        "delta_ns": 12814.0,
+        "paired_round_bootstrap95_ns": [
+          5115.162500000001,
+          35653.5
+        ],
+        "positive_rounds": 11,
+        "rounds": 12,
+        "gap_ns": 97828.0,
+        "share_of_gap_percent": 13.098499407122704,
+        "bootstrap95_share_percent": [
+          5.287115986175006,
+          37.34504375697205
+        ]
+      },
+      "state_net": {
+        "delta_ns": -6642.0,
+        "paired_round_bootstrap95_ns": [
+          -11413.0,
+          -398.0
+        ],
+        "positive_rounds": 2,
+        "rounds": 12,
+        "gap_ns": 97828.0,
+        "share_of_gap_percent": -6.789467228196426,
+        "bootstrap95_share_percent": [
+          -12.000935643767717,
+          -0.3856850755380695
+        ]
+      },
+      "combined": {
+        "delta_ns": 17529.5,
+        "paired_round_bootstrap95_ns": [
+          12249.5,
+          22587.0
+        ],
+        "positive_rounds": 11,
+        "rounds": 12,
+        "gap_ns": 97828.0,
+        "share_of_gap_percent": 17.91869403442777,
+        "bootstrap95_share_percent": [
+          13.07449061474939,
+          22.0581557166923
+        ]
+      },
+      "entry_only": {
+        "delta_ns": -19456.0,
+        "paired_round_bootstrap95_ns": [
+          -41423.0,
+          -13231.475000000002
+        ],
+        "positive_rounds": 0,
+        "rounds": 12,
+        "gap_ns": 97828.0,
+        "share_of_gap_percent": -19.88796663531913,
+        "bootstrap95_share_percent": [
+          -43.6963000079116,
+          -13.532450529846958
+        ]
+      },
+      "state_aligned": {
+        "delta_ns": 2363.0,
+        "paired_round_bootstrap95_ns": [
+          -4842.5,
+          10228.0
+        ],
+        "positive_rounds": 5,
+        "rounds": 12
+      },
+      "required_ns_per_frame": 2.416281769456863,
+      "required_ns_per_read": 0.4846065061351061,
+      "hypothetical_minimal_callee_transfer_share_percent": {
+        "void": 46.000429836038776,
+        "one": 63.072114323097686
+      }
+    },
+    "typescript": {
+      "median_ns": {
+        "base": 834519500.0,
+        "both": 826631750.0020001,
+        "c": 796315250.0014999,
+        "entry": 838323750.002,
+        "lean": 830815500.0044999,
+        "property": 831571750.0009999
+      },
+      "frames_per_iteration": 10775512,
+      "field_reads_per_iteration": 69345168,
+      "property": {
+        "delta_ns": 2947749.9990000725,
+        "paired_round_bootstrap95_ns": [
+          1033499.9970000982,
+          5223250.001999974
+        ],
+        "positive_rounds": 10,
+        "rounds": 12,
+        "gap_ns": 38204249.99850011,
+        "share_of_gap_percent": 7.715764605026405,
+        "bootstrap95_share_percent": [
+          2.849840368949103,
+          13.112807961513207
+        ]
+      },
+      "state_matched": {
+        "delta_ns": 7508249.997500062,
+        "paired_round_bootstrap95_ns": [
+          5638499.99849987,
+          10137500.00150001
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "gap_ns": 38204249.99850011,
+        "share_of_gap_percent": 19.652918190501932,
+        "bootstrap95_share_percent": [
+          14.828521673045909,
+          27.192575404086963
+        ]
+      },
+      "state_net": {
+        "delta_ns": 3703999.9955000877,
+        "paired_round_bootstrap95_ns": [
+          1036500.0050001144,
+          6360999.991999984
+        ],
+        "positive_rounds": 10,
+        "rounds": 12,
+        "gap_ns": 38204249.99850011,
+        "share_of_gap_percent": 9.695256406408989,
+        "bootstrap95_share_percent": [
+          2.8127882990042576,
+          16.0963181255993
+        ]
+      },
+      "combined": {
+        "delta_ns": 7887749.997999907,
+        "paired_round_bootstrap95_ns": [
+          5752499.994000077,
+          10397000.006000042
+        ],
+        "positive_rounds": 11,
+        "rounds": 12,
+        "gap_ns": 38204249.99850011,
+        "share_of_gap_percent": 20.646263173101364,
+        "bootstrap95_share_percent": [
+          15.11058131389482,
+          26.88578796462616
+        ]
+      },
+      "entry_only": {
+        "delta_ns": -3804250.0019999743,
+        "paired_round_bootstrap95_ns": [
+          -6412999.9960000515,
+          -1390250.0069999695
+        ],
+        "positive_rounds": 2,
+        "rounds": 12,
+        "gap_ns": 38204249.99850011,
+        "share_of_gap_percent": -9.957661784092943,
+        "bootstrap95_share_percent": [
+          -17.785529873345403,
+          -3.5555721752871485
+        ]
+      },
+      "state_aligned": {
+        "delta_ns": -8063000.0009999275,
+        "paired_round_bootstrap95_ns": [
+          -14238249.998000026,
+          4772000.007500052
+        ],
+        "positive_rounds": 6,
+        "rounds": 12
+      },
+      "required_ns_per_frame": 3.5454695794037545,
+      "required_ns_per_read": 0.5509287972090587,
+      "hypothetical_minimal_callee_transfer_share_percent": {
+        "void": 31.349867065758957,
+        "one": 42.98443311580445
+      }
+    }
+  },
+  "minimal_call": {
+    "void": {
+      "median_ns": {
+        "base": 7.7245,
+        "both": 7.522,
+        "c": 6.6129999999999995,
+        "entry": 7.756,
+        "lean": 7.563,
+        "property": 7.725
+      },
+      "asm_minus_C": {
+        "delta_ns": 1.1115000000000004,
+        "paired_round_bootstrap95_ns": [
+          1.0659999999999998,
+          1.1419999999999995
+        ],
+        "positive_rounds": 12,
+        "rounds": 12
+      },
+      "six_field_saving": {
+        "delta_ns": 0.1930000000000005,
+        "paired_round_bootstrap95_ns": [
+          0.1404999999999994,
+          0.2485124999999998
+        ],
+        "positive_rounds": 12,
+        "rounds": 12
+      },
+      "property_no_execution_control": {
+        "delta_ns": -0.0004999999999997229,
+        "paired_round_bootstrap95_ns": [
+          -0.052499999999999325,
+          0.028499999999999304
+        ],
+        "positive_rounds": 6,
+        "rounds": 12
+      }
+    },
+    "one": {
+      "median_ns": {
+        "base": 8.3795,
+        "both": 8.2635,
+        "c": 6.8555,
+        "entry": 8.4295,
+        "lean": 8.3465,
+        "property": 8.372499999999999
+      },
+      "asm_minus_C": {
+        "delta_ns": 1.524,
+        "paired_round_bootstrap95_ns": [
+          1.4760000000000009,
+          1.5765000000000002
+        ],
+        "positive_rounds": 12,
+        "rounds": 12
+      },
+      "six_field_saving": {
+        "delta_ns": 0.08300000000000018,
+        "paired_round_bootstrap95_ns": [
+          -0.013999999999999346,
+          0.1509999999999998
+        ],
+        "positive_rounds": 9,
+        "rounds": 12
+      },
+      "property_no_execution_control": {
+        "delta_ns": 0.0070000000000014495,
+        "paired_round_bootstrap95_ns": [
+          -0.04750000000000121,
+          0.06799999999999962
+        ],
+        "positive_rounds": 6,
+        "rounds": 12
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "source_commit": "dabf2fd14ae9f4528a8d7bcd2f056a18dbb0311e",
+  "base_archive_sha256": "d18d7ce360fc8c1eed5d6209194e143ea66e17a85d5c745ff78e3cc40c7ffd5f",
+  "flags": [
+    "-O2",
+    "-g",
+    "-funsigned-char",
+    "-fwrapv",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL",
+    "-DCONFIG_ASM_AARCH64"
+  ],
+  "variants": {
+    "base": {
+      "derived_entry": false,
+      "partial_state_init": false,
+      "property_pair": false,
+      "core_sha256": "0eeae8ca615a12697f2059ccd5c9f977391ba7ca96504f44439f7935e4698be9",
+      "asm_sha256": "f92a1eec18ce9c40c5d8c55bbd3fc9ca8a6db840c2a18884456ce32e181f5e1c",
+      "binary_sha256": "f03c635b688e6596ea7cae2358e103f4639a1b5c5b7e6c3df57fc3857f5b4aa6"
+    },
+    "property": {
+      "derived_entry": false,
+      "partial_state_init": false,
+      "property_pair": true,
+      "core_sha256": "0eeae8ca615a12697f2059ccd5c9f977391ba7ca96504f44439f7935e4698be9",
+      "asm_sha256": "703e1864a9cd1813bab270bdded5d67581b6aca1b6d2084d5791fc5aabb4885c",
+      "binary_sha256": "828b8a3a2280f5935045ca42bf8fa0f22b17683f0b040cf7a565acde3a60e05c"
+    },
+    "entry": {
+      "derived_entry": true,
+      "partial_state_init": false,
+      "property_pair": false,
+      "core_sha256": "e60c5dd33593610592e124f756963ab957a6db83a52ff2341795a79dbb66c9d3",
+      "asm_sha256": "46ae2c08c7681e05ac4077e0cc02007736bd40cf97d31d7cc9304a7d1dd66d48",
+      "binary_sha256": "9a5d0fa5274cd1c75bd9c6cbe3046c5b5556228d8c39aadc6411d5a3c69feedb"
+    },
+    "lean": {
+      "derived_entry": true,
+      "partial_state_init": true,
+      "property_pair": false,
+      "core_sha256": "a8d5ee773d0e1da2003b7b991aab1020721f70dc78073775047da88ce35bb904",
+      "asm_sha256": "46ae2c08c7681e05ac4077e0cc02007736bd40cf97d31d7cc9304a7d1dd66d48",
+      "binary_sha256": "7cdc0bec0a9f0902c7427bae704fee29cee2e2c2d9cdb8218f70a52a6cfd656b"
+    },
+    "both": {
+      "derived_entry": true,
+      "partial_state_init": true,
+      "property_pair": true,
+      "core_sha256": "a8d5ee773d0e1da2003b7b991aab1020721f70dc78073775047da88ce35bb904",
+      "asm_sha256": "b47d5616b9df9b9e77e98a0e551ed0e6a245001343f8602fd8451c001c274d62",
+      "binary_sha256": "f364dbff529705babbb994589645a226194e37846e9c7b81caf4d55dc4488697"
+    }
+  }
+}

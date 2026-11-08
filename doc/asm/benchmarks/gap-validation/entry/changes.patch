@@ -1,0 +1,79 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -18226 +18226 @@
+-        action = js_asm_run(&state, action);
++        action = js_asm_run_derived(&state, action, b, sf);
+--- a/quickjs-asm.h
++++ b/quickjs-asm.h
+@@ -65,0 +66 @@
++int js_asm_run_derived(JSAsmState *s, int action, JSFunctionBytecode *b, JSStackFrame *sf);
+--- a/quickjs-asm-aarch64.S
++++ b/quickjs-asm-aarch64.S
+@@ -155,0 +156,12 @@
++    ldr x2, [x0, #120]
++    ldr x3, [x0, #128]
++    b Lderived_enter
++.global C_SYMBOL(js_asm_run_derived)
++HIDDEN js_asm_run_derived
++#ifdef __APPLE__
++.alt_entry C_SYMBOL(js_asm_run_derived)
++#else
++.type js_asm_run_derived, %function
++#endif
++C_SYMBOL(js_asm_run_derived):
++Lderived_enter:
+@@ -179 +191 @@
+-    ldr x24, [x19, #JS_ASM_BYTE_CODE]
++    ldr x24, [x2, #24]
+@@ -189,3 +201,4 @@
+-    ldp x25, x26, [x19, #JS_ASM_VAR_BUF]
+-    ldr x27, [x19, #JS_ASM_CPOOL]
+-    ldr x28, [x19, #JS_ASM_INTERRUPT]
++    ldp x26, x25, [x3, #24]
++    ldr x27, [x2, #80]
++    ldr x28, [x19, #JS_ASM_CTX]
++    add x28, x28, #552
+@@ -218 +231,2 @@
+-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
++    ldr x12, [x19, #120]
++    ldr x12, [x12, #24]
+--- a/quickjs-asm-base.S.inc
++++ b/quickjs-asm-base.S.inc
+@@ -400 +400,2 @@
+-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
++    ldr x12, [x19, #120]
++    ldr x12, [x12, #24]
+@@ -414 +415,2 @@
+-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
++    ldr x12, [x19, #120]
++    ldr x12, [x12, #24]
+@@ -428 +430,2 @@
+-    ldr x10, [x19, #JS_ASM_BYTE_CODE_LEN]
++    ldr x10, [x19, #120]
++    ldrsw x10, [x10, #32]
+@@ -433 +436,2 @@
+-    ldr x12, [x19, #JS_ASM_BYTE_CODE]
++    ldr x12, [x19, #120]
++    ldr x12, [x12, #24]
+--- a/quickjs-asm-control-runtime.inc
++++ b/quickjs-asm-control-runtime.inc
+@@ -6 +6 @@
+-                         (unsigned)(s->pc - s->byte_code - 1), opcode);
++                         (unsigned)(s->pc - s->b->byte_code_buf - 1), opcode);
+--- a/quickjs-asm-layout.inc
++++ b/quickjs-asm-layout.inc
+@@ -55,0 +56,10 @@
++
++/* Diagnostic derived-entry layout checks. */
++_Static_assert(sizeof(JSAsmState)==216, "same state storage size");
++_Static_assert(offsetof(JSAsmState,b)==120 && offsetof(JSAsmState,sf)==128, "state b/sf");
++_Static_assert(offsetof(JSFunctionBytecode,byte_code_buf)==24, "bytecode buffer");
++_Static_assert(offsetof(JSFunctionBytecode,byte_code_len)==32, "bytecode length");
++_Static_assert(offsetof(JSFunctionBytecode,cpool)==80, "constant pool");
++_Static_assert(offsetof(JSStackFrame,arg_buf)==24 && offsetof(JSStackFrame,var_buf)==32, "frame slots");
++_Static_assert(offsetof(JSContext,interrupt_counter)==552, "interrupt field");
++_Static_assert(offsetof(JSAsmState,argc)==192 && offsetof(JSAsmState,argv)==200, "argc padding");
+--- a/tests/test_asm_raw.c
++++ b/tests/test_asm_raw.c
+@@ -28,0 +29 @@
++    sf.arg_buf=args; sf.var_buf=locals;

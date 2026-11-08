@@ -1,0 +1,53 @@
+   1f064:      	mov	x23, x20
+   1f068:      	mov	x20, x5
+   1f06c:      	bl	0x1f06c <_JS_CallInternal+0x184>
+		000000000001f06c:  ARM64_RELOC_BRANCH26	_bzero
+   1f070:      	mov	x5, x20
+   1f074:      	mov	x20, x23
+   1f078:      	mov	x6, x21
+   1f07c:      	mov	x0, x26
+   1f080:      	mov	x3, x22
+   1f084:      	mov	x4, x28
+   1f088:      	ldr	x1, [x25, #0x18]
+   1f08c:      	ldr	x8, [x20, #0x4f0]
+   1f090:      	stur	x8, [x29, #-0xa8]
+   1f094:      	sub	x26, x29, #0xa8
+   1f098:      	str	x26, [x20, #0x4f0]
+   1f09c:      	ldr	x28, [x25, #0x48]
+   1f0a0:      	mov	w8, #0x1                ; =1
+   1f0a4:      	mov	x9, x24
+   1f0a8:      	ldr	w23, [x19, #0x1c]
+   1f0ac:      	ldp	x10, x21, [x19, #0x8]
+   1f0b0:      	mov	w2, #0x0                ; =0
+   1f0b4:      	stp	x1, x24, [x19, #0x30]
+   1f0b8:      	str	x28, [x19, #0x40]
+   1f0bc:      	stp	xzr, xzr, [x19, #0x70]
+   1f0c0:      	str	xzr, [x19, #0x80]
+   1f0c4:      	stp	xzr, x0, [x19, #0x90]
+   1f0c8:      	stp	x20, x25, [x19, #0xa0]
+   1f0cc:      	stp	x26, x10, [x19, #0xb0]
+   1f0d0:      	ldp	x11, x10, [x19, #0x20]
+   1f0d4:      	stp	x11, x10, [x19, #0xc0]
+   1f0d8:      	stp	x3, x4, [x19, #0xd0]
+   1f0dc:      	stp	x5, x6, [x19, #0xe0]
+   1f0e0:      	stp	x21, x9, [x19, #0xf8]
+   1f0e4:      	stp	w23, wzr, [x19, #0xf0]
+   1f0e8:      	tbnz	w8, #0x0, 0x1f0f8 <_JS_CallInternal+0x210>
+   1f0ec:      	add	x0, x19, #0x30
+   1f0f0:      	bl	0x1f0f0 <_JS_CallInternal+0x208>
+		000000000001f0f0:  ARM64_RELOC_BRANCH26	_js_asm_exception
+   1f0f4:      	mov	x2, x0
+   1f0f8:      	add	x0, x19, #0x30
+   1f0fc:      	mov	x1, x2
+   1f100:      	mov	x2, x25
+   1f104:      	mov	x3, x26
+   1f108:      	bl	0x1f108 <_JS_CallInternal+0x220>
+		000000000001f108:  ARM64_RELOC_BRANCH26	_js_asm_run_derived
+   1f10c:      	ldr	x23, [x19, #0x38]
+   1f110:      	ldp	x21, x22, [x19, #0x78]
+   1f114:      	cmp	w0, #0x2
+   1f118:      	b.ne	0x1f170 <_JS_CallInternal+0x288>
+   1f11c:      	ldr	x8, [x19, #0x30]
+   1f120:      	str	x8, [x26, #0x30]
+   1f124:      	str	x23, [x26, #0x40]
+   1f128:      	ldr	x8, [x26]

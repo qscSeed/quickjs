@@ -194,3 +194,12 @@ Evidence:
 The checkout is restored to the ordinary release ASM build; the cache stays
 opt-in. Historical cache measurements predate direct ordinary conditional
 handlers and should not be treated as an estimate of cache benefit now.
+
+## Follow-up: controlled gap verification
+
+[Gap verification](GAP_VALIDATION.md) adds 12-round property/state counterfactuals,
+a code-layout control, tiny JS/native call probes and actual call-shape counts.
+The call-path probes show a 1.90–2.13 ns relative JS-call excess; transferring
+that cost to real workloads remains a conditional model. The six-field state
+saving does not survive the layout control as a reliable effect, so the earlier
+sample budget must not be treated as recoverable attribution.

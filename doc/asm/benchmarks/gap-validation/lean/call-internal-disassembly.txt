@@ -1,0 +1,396 @@
+
+../quickjs-ic-bench/arm64-gap-validation-20261108/lean/quickjs.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+000000000001eee8 <_JS_CallInternal>:
+   1eee8:      	stp	x28, x27, [sp, #-0x60]!
+   1eeec:      	stp	x26, x25, [sp, #0x10]
+   1eef0:      	stp	x24, x23, [sp, #0x20]
+   1eef4:      	stp	x22, x21, [sp, #0x30]
+   1eef8:      	stp	x20, x19, [sp, #0x40]
+   1eefc:      	stp	x29, x30, [sp, #0x50]
+   1ef00:      	add	x29, sp, #0x50
+   1ef04:      	sub	sp, sp, #0x160
+   1ef08:      	mov	x19, sp
+   1ef0c:      	mov	x23, x7
+   1ef10:      	adrp	x8, 0x1e000 <_js_closure+0x168>
+		000000000001ef10:  ARM64_RELOC_GOT_LOAD_PAGE21	___stack_chk_guard
+   1ef14:      	ldr	x8, [x8]
+		000000000001ef14:  ARM64_RELOC_GOT_LOAD_PAGEOFF12	___stack_chk_guard
+   1ef18:      	ldr	x8, [x8]
+   1ef1c:      	stur	x8, [x29, #-0x60]
+   1ef20:      	ldr	x20, [x0, #0x10]
+   1ef24:      	ldr	w8, [x0, #0x228]
+   1ef28:      	sub	w8, w8, #0x1
+   1ef2c:      	str	w8, [x0, #0x228]
+   1ef30:      	cmp	w8, #0x0
+   1ef34:      	b.le	0x1f1c8 <_JS_CallInternal+0x2e0>
+   1ef38:      	ldr	w7, [x29, #0x18]
+   1ef3c:      	ldr	x21, [x29, #0x10]
+   1ef40:      	cmn	w2, #0x1
+   1ef44:      	b.ne	0x1f210 <_JS_CallInternal+0x328>
+   1ef48:      	ldrh	w8, [x1, #0x12]
+   1ef4c:      	cmp	x8, #0xd
+   1ef50:      	b.ne	0x1f260 <_JS_CallInternal+0x378>
+   1ef54:      	ldr	x25, [x1, #0x28]
+   1ef58:      	ldrh	w12, [x25, #0x38]
+   1ef5c:      	cmp	w23, w12
+   1ef60:      	ubfx	w8, w7, #1, #1
+   1ef64:      	csinc	w8, w8, wzr, ge
+   1ef68:      	cmp	w8, #0x0
+   1ef6c:      	csel	w8, w12, wzr, ne
+   1ef70:      	ldrh	w13, [x25, #0x3a]
+   1ef74:      	ldrh	w9, [x25, #0x3e]
+   1ef78:      	add	w9, w9, w13
+   1ef7c:      	add	w9, w9, w8
+   1ef80:      	lsl	w9, w9, #4
+   1ef84:      	ldrh	w10, [x25, #0x40]
+   1ef88:      	add	x9, x9, x10, lsl #3
+   1ef8c:      	ldr	x10, [x20, #0x4d0]
+   1ef90:      	sub	x11, x29, x9
+   1ef94:      	cmp	x11, x10
+   1ef98:      	b.hs	0x1efb4 <_JS_CallInternal+0xcc>
+   1ef9c:      	adrp	x1, 0x1e000 <_js_closure+0x168>
+		000000000001ef9c:  ARM64_RELOC_PAGE21	l_.str.246
+   1efa0:      	add	x1, x1, #0x0
+		000000000001efa0:  ARM64_RELOC_PAGEOFF12	l_.str.246
+   1efa4:      	bl	0x1efa4 <_JS_CallInternal+0xbc>
+		000000000001efa4:  ARM64_RELOC_BRANCH26	_JS_ThrowInternalError
+   1efa8:      	mov	x21, #0x0               ; =0
+   1efac:      	mov	w22, #0x6               ; =6
+   1efb0:      	b	0x1f130 <_JS_CallInternal+0x248>
+   1efb4:      	ldrb	w10, [x25, #0x10]
+   1efb8:      	stp	w23, w10, [x29, #-0x70]
+   1efbc:      	stp	x1, x2, [x29, #-0xa0]
+   1efc0:      	str	x2, [x19, #0x28]
+   1efc4:      	ldr	x10, [x1, #0x30]
+   1efc8:      	str	x10, [x19, #0x8]
+   1efcc:      	add	w10, w9, #0xf
+   1efd0:      	and	x14, x10, #0xfffff0
+   1efd4:      	adrp	x16, 0x1e000 <_js_closure+0x168>
+		000000000001efd4:  ARM64_RELOC_GOT_LOAD_PAGE21	___chkstk_darwin
+   1efd8:      	ldr	x16, [x16]
+		000000000001efd8:  ARM64_RELOC_GOT_LOAD_PAGEOFF12	___chkstk_darwin
+   1efdc:      	blr	x16
+   1efe0:      	mov	x9, sp
+   1efe4:      	sub	x27, x9, x14
+   1efe8:      	mov	sp, x27
+   1efec:      	mov	x9, x21
+   1eff0:      	cbnz	w8, 0x1f29c <_JS_CallInternal+0x3b4>
+   1eff4:      	add	x8, x27, w8, uxtw #4
+   1eff8:      	stp	x9, x8, [x29, #-0x90]
+   1effc:      	str	w23, [x19, #0x1c]
+   1f000:      	str	x1, [x19, #0x20]
+   1f004:      	str	x21, [x19, #0x10]
+   1f008:      	cbz	w13, 0x1f030 <_JS_CallInternal+0x148>
+   1f00c:      	mov	x9, #0x0                ; =0
+   1f010:      	adrp	x10, 0x1f000 <_JS_CallInternal+0x118>
+		000000000001f010:  ARM64_RELOC_PAGE21	lCPI392_0
+   1f014:      	ldr	q0, [x10]
+		000000000001f014:  ARM64_RELOC_PAGEOFF12	lCPI392_0
+   1f018:      	str	q0, [x8, x9, lsl #4]
+   1f01c:      	add	x9, x9, #0x1
+   1f020:      	ldrh	w10, [x25, #0x3a]
+   1f024:      	cmp	x9, x10
+   1f028:      	b.lo	0x1f018 <_JS_CallInternal+0x130>
+   1f02c:      	b	0x1f034 <_JS_CallInternal+0x14c>
+   1f030:      	mov	x10, #0x0               ; =0
+   1f034:      	add	x24, x8, x10, lsl #4
+   1f038:      	ldrh	w8, [x25, #0x3e]
+   1f03c:      	add	x8, x24, x8, lsl #4
+   1f040:      	stur	x8, [x29, #-0x80]
+   1f044:      	ldrh	w9, [x25, #0x40]
+   1f048:      	cbz	x9, 0x1f088 <_JS_CallInternal+0x1a0>
+   1f04c:      	lsl	x1, x9, #3
+   1f050:      	mov	x26, x0
+   1f054:      	mov	x0, x8
+   1f058:      	mov	x28, x4
+   1f05c:      	mov	x22, x3
+   1f060:      	mov	x21, x6
+   1f064:      	mov	x23, x20
+   1f068:      	mov	x20, x5
+   1f06c:      	bl	0x1f06c <_JS_CallInternal+0x184>
+		000000000001f06c:  ARM64_RELOC_BRANCH26	_bzero
+   1f070:      	mov	x5, x20
+   1f074:      	mov	x20, x23
+   1f078:      	mov	x6, x21
+   1f07c:      	mov	x0, x26
+   1f080:      	mov	x3, x22
+   1f084:      	mov	x4, x28
+   1f088:      	ldr	x1, [x25, #0x18]
+   1f08c:      	ldr	x8, [x20, #0x4f0]
+   1f090:      	stur	x8, [x29, #-0xa8]
+   1f094:      	sub	x26, x29, #0xa8
+   1f098:      	str	x26, [x20, #0x4f0]
+   1f09c:      	ldr	x28, [x25, #0x48]
+   1f0a0:      	mov	w8, #0x1                ; =1
+   1f0a4:      	mov	x9, x24
+   1f0a8:      	ldr	w23, [x19, #0x1c]
+   1f0ac:      	ldp	x10, x21, [x19, #0x8]
+   1f0b0:      	mov	w2, #0x0                ; =0
+   1f0b4:      	stp	x1, x24, [x19, #0x30]
+   1f0b8:      	str	x28, [x19, #0x40]
+   1f0bc:      	stp	xzr, xzr, [x19, #0x70]
+   1f0c0:      	str	xzr, [x19, #0x80]
+   1f0c4:      	stp	xzr, x0, [x19, #0x90]
+   1f0c8:      	stp	x20, x25, [x19, #0xa0]
+   1f0cc:      	stp	x26, x10, [x19, #0xb0]
+   1f0d0:      	ldp	x11, x10, [x19, #0x20]
+   1f0d4:      	stp	x11, x10, [x19, #0xc0]
+   1f0d8:      	stp	x3, x4, [x19, #0xd0]
+   1f0dc:      	stp	x5, x6, [x19, #0xe0]
+   1f0e0:      	stp	x21, x9, [x19, #0xf8]
+   1f0e4:      	stp	w23, wzr, [x19, #0xf0]
+   1f0e8:      	tbnz	w8, #0x0, 0x1f0f8 <_JS_CallInternal+0x210>
+   1f0ec:      	add	x0, x19, #0x30
+   1f0f0:      	bl	0x1f0f0 <_JS_CallInternal+0x208>
+		000000000001f0f0:  ARM64_RELOC_BRANCH26	_js_asm_exception
+   1f0f4:      	mov	x2, x0
+   1f0f8:      	add	x0, x19, #0x30
+   1f0fc:      	mov	x1, x2
+   1f100:      	mov	x2, x25
+   1f104:      	mov	x3, x26
+   1f108:      	bl	0x1f108 <_JS_CallInternal+0x220>
+		000000000001f108:  ARM64_RELOC_BRANCH26	_js_asm_run_derived
+   1f10c:      	ldr	x23, [x19, #0x38]
+   1f110:      	ldp	x21, x22, [x19, #0x78]
+   1f114:      	cmp	w0, #0x2
+   1f118:      	b.ne	0x1f170 <_JS_CallInternal+0x288>
+   1f11c:      	ldr	x8, [x19, #0x30]
+   1f120:      	str	x8, [x26, #0x30]
+   1f124:      	str	x23, [x26, #0x40]
+   1f128:      	ldr	x8, [x26]
+   1f12c:      	str	x8, [x20, #0x4f0]
+   1f130:      	ldur	x8, [x29, #-0x60]
+   1f134:      	adrp	x9, 0x1f000 <_JS_CallInternal+0x118>
+		000000000001f134:  ARM64_RELOC_GOT_LOAD_PAGE21	___stack_chk_guard
+   1f138:      	ldr	x9, [x9]
+		000000000001f138:  ARM64_RELOC_GOT_LOAD_PAGEOFF12	___stack_chk_guard
+   1f13c:      	ldr	x9, [x9]
+   1f140:      	cmp	x9, x8
+   1f144:      	b.ne	0x1f4a0 <_JS_CallInternal+0x5b8>
+   1f148:      	mov	x0, x21
+   1f14c:      	mov	x1, x22
+   1f150:      	sub	sp, x29, #0x50
+   1f154:      	ldp	x29, x30, [sp, #0x50]
+   1f158:      	ldp	x20, x19, [sp, #0x40]
+   1f15c:      	ldp	x22, x21, [sp, #0x30]
+   1f160:      	ldp	x24, x23, [sp, #0x20]
+   1f164:      	ldp	x26, x25, [sp, #0x10]
+   1f168:      	ldp	x28, x27, [sp], #0x60
+   1f16c:      	ret
+   1f170:      	ldrh	w8, [x25, #0x40]
+   1f174:      	cbz	w8, 0x1f190 <_JS_CallInternal+0x2a8>
+   1f178:      	mov	x0, x20
+   1f17c:      	mov	x1, x25
+   1f180:      	mov	x2, x26
+   1f184:      	bl	0x1f184 <_JS_CallInternal+0x29c>
+		000000000001f184:  ARM64_RELOC_BRANCH26	_close_var_refs
+   1f188:      	b	0x1f190 <_JS_CallInternal+0x2a8>
+   1f18c:      	add	x27, x27, #0x10
+   1f190:      	cmp	x27, x23
+   1f194:      	b.hs	0x1f128 <_JS_CallInternal+0x240>
+   1f198:      	ldr	x2, [x27, #0x8]
+   1f19c:      	cmn	w2, #0x9
+   1f1a0:      	b.lo	0x1f18c <_JS_CallInternal+0x2a4>
+   1f1a4:      	ldr	x1, [x27]
+   1f1a8:      	ldur	w8, [x1, #-0x4]
+   1f1ac:      	sub	w8, w8, #0x1
+   1f1b0:      	stur	w8, [x1, #-0x4]
+   1f1b4:      	cmp	w8, #0x0
+   1f1b8:      	b.gt	0x1f18c <_JS_CallInternal+0x2a4>
+   1f1bc:      	ldr	x0, [x28, #0x10]
+   1f1c0:      	bl	0x1f1c0 <_JS_CallInternal+0x2d8>
+		000000000001f1c0:  ARM64_RELOC_BRANCH26	___JS_FreeValueRT
+   1f1c4:      	b	0x1f18c <_JS_CallInternal+0x2a4>
+   1f1c8:      	mov	x24, x0
+   1f1cc:      	mov	x25, x4
+   1f1d0:      	mov	x21, x3
+   1f1d4:      	mov	x26, x6
+   1f1d8:      	mov	x22, x5
+   1f1dc:      	mov	x27, x2
+   1f1e0:      	mov	x28, x1
+   1f1e4:      	bl	0x1f1e4 <_JS_CallInternal+0x2fc>
+		000000000001f1e4:  ARM64_RELOC_BRANCH26	___js_poll_interrupts
+   1f1e8:      	mov	x1, x28
+   1f1ec:      	mov	x2, x27
+   1f1f0:      	mov	x5, x22
+   1f1f4:      	mov	x6, x26
+   1f1f8:      	mov	x3, x21
+   1f1fc:      	mov	x4, x25
+   1f200:      	mov	x8, x0
+   1f204:      	mov	x0, x24
+   1f208:      	cbnz	w8, 0x1efa8 <_JS_CallInternal+0xc0>
+   1f20c:      	b	0x1ef38 <_JS_CallInternal+0x50>
+   1f210:      	cmp	w7, #0x4
+   1f214:      	b.lo	0x1f28c <_JS_CallInternal+0x3a4>
+   1f218:      	stp	x1, x2, [x19, #0x20]
+   1f21c:      	ldr	x8, [x1, #0x58]
+   1f220:      	ldp	x25, x10, [x8, #0x28]
+   1f224:      	ldr	x8, [x20, #0x4f0]
+   1f228:      	mov	x26, x1
+   1f22c:      	str	x8, [x26, #0x50]!
+   1f230:      	ldr	x28, [x25, #0x48]
+   1f234:      	ldp	x27, x8, [x26, #0x18]
+   1f238:      	ldrh	w9, [x25, #0x3a]
+   1f23c:      	add	x9, x8, x9, lsl #4
+   1f240:      	ldr	x24, [x26, #0x40]
+   1f244:      	str	xzr, [x26, #0x40]
+   1f248:      	ldr	x1, [x26, #0x30]
+   1f24c:      	str	x26, [x20, #0x4f0]
+   1f250:      	ldur	w8, [x26, #-0x2c]
+   1f254:      	cmp	w8, #0x0
+   1f258:      	cset	w8, eq
+   1f25c:      	b	0x1f0b0 <_JS_CallInternal+0x1c8>
+   1f260:      	ldr	x9, [x20, #0x458]
+   1f264:      	mov	w10, #0x28              ; =40
+   1f268:      	umaddl	x8, w8, w10, x9
+   1f26c:      	ldr	x8, [x8, #0x18]
+   1f270:      	cbz	x8, 0x1f28c <_JS_CallInternal+0x3a4>
+   1f274:      	mov	x5, x23
+   1f278:      	mov	x6, x21
+   1f27c:      	blr	x8
+   1f280:      	mov	x21, x0
+   1f284:      	mov	x22, x1
+   1f288:      	b	0x1f130 <_JS_CallInternal+0x248>
+   1f28c:      	adrp	x1, 0x1f000 <_JS_CallInternal+0x118>
+		000000000001f28c:  ARM64_RELOC_PAGE21	l_.str.278
+   1f290:      	add	x1, x1, #0x0
+		000000000001f290:  ARM64_RELOC_PAGEOFF12	l_.str.278
+   1f294:      	bl	0x1f294 <_JS_CallInternal+0x3ac>
+		000000000001f294:  ARM64_RELOC_BRANCH26	_JS_ThrowTypeError
+   1f298:      	b	0x1efa8 <_JS_CallInternal+0xc0>
+   1f29c:      	cmp	w23, w12
+   1f2a0:      	csel	w9, w23, w12, lt
+   1f2a4:      	cmp	w9, #0x1
+   1f2a8:      	b.lt	0x1f2c0 <_JS_CallInternal+0x3d8>
+   1f2ac:      	and	x10, x9, #0x7
+   1f2b0:      	cmp	w9, #0x8
+   1f2b4:      	b.hs	0x1f2c8 <_JS_CallInternal+0x3e0>
+   1f2b8:      	mov	x11, #0x0               ; =0
+   1f2bc:      	b	0x1f41c <_JS_CallInternal+0x534>
+   1f2c0:      	mov	w9, #0x0                ; =0
+   1f2c4:      	b	0x1f468 <_JS_CallInternal+0x580>
+   1f2c8:      	mov	x11, #0x0               ; =0
+   1f2cc:      	and	x12, x9, #0x7ffffff8
+   1f2d0:      	neg	x12, x12
+   1f2d4:      	add	x13, x21, #0x40
+   1f2d8:      	add	x14, x27, #0x40
+   1f2dc:      	b	0x1f2f8 <_JS_CallInternal+0x410>
+   1f2e0:      	str	q0, [x14, #0x30]
+   1f2e4:      	sub	x11, x11, #0x8
+   1f2e8:      	add	x13, x13, #0x80
+   1f2ec:      	add	x14, x14, #0x80
+   1f2f0:      	cmp	x12, x11
+   1f2f4:      	b.eq	0x1f418 <_JS_CallInternal+0x530>
+   1f2f8:      	ldur	w15, [x13, #-0x38]
+   1f2fc:      	ldur	q0, [x13, #-0x40]
+   1f300:      	cmn	w15, #0x9
+   1f304:      	b.lo	0x1f318 <_JS_CallInternal+0x430>
+   1f308:      	ldur	x15, [x13, #-0x40]
+   1f30c:      	ldur	w16, [x15, #-0x4]
+   1f310:      	add	w16, w16, #0x1
+   1f314:      	stur	w16, [x15, #-0x4]
+   1f318:      	stur	q0, [x14, #-0x40]
+   1f31c:      	ldur	w15, [x13, #-0x28]
+   1f320:      	ldur	q0, [x13, #-0x30]
+   1f324:      	cmn	w15, #0x9
+   1f328:      	b.lo	0x1f33c <_JS_CallInternal+0x454>
+   1f32c:      	ldur	x15, [x13, #-0x30]
+   1f330:      	ldur	w16, [x15, #-0x4]
+   1f334:      	add	w16, w16, #0x1
+   1f338:      	stur	w16, [x15, #-0x4]
+   1f33c:      	stur	q0, [x14, #-0x30]
+   1f340:      	ldur	w15, [x13, #-0x18]
+   1f344:      	ldur	q0, [x13, #-0x20]
+   1f348:      	cmn	w15, #0x9
+   1f34c:      	b.lo	0x1f360 <_JS_CallInternal+0x478>
+   1f350:      	ldur	x15, [x13, #-0x20]
+   1f354:      	ldur	w16, [x15, #-0x4]
+   1f358:      	add	w16, w16, #0x1
+   1f35c:      	stur	w16, [x15, #-0x4]
+   1f360:      	stur	q0, [x14, #-0x20]
+   1f364:      	ldur	w15, [x13, #-0x8]
+   1f368:      	ldur	q0, [x13, #-0x10]
+   1f36c:      	cmn	w15, #0x9
+   1f370:      	b.lo	0x1f384 <_JS_CallInternal+0x49c>
+   1f374:      	ldur	x15, [x13, #-0x10]
+   1f378:      	ldur	w16, [x15, #-0x4]
+   1f37c:      	add	w16, w16, #0x1
+   1f380:      	stur	w16, [x15, #-0x4]
+   1f384:      	stur	q0, [x14, #-0x10]
+   1f388:      	ldr	w15, [x13, #0x8]
+   1f38c:      	ldr	q0, [x13]
+   1f390:      	cmn	w15, #0x9
+   1f394:      	b.lo	0x1f3a8 <_JS_CallInternal+0x4c0>
+   1f398:      	ldr	x15, [x13]
+   1f39c:      	ldur	w16, [x15, #-0x4]
+   1f3a0:      	add	w16, w16, #0x1
+   1f3a4:      	stur	w16, [x15, #-0x4]
+   1f3a8:      	str	q0, [x14]
+   1f3ac:      	ldr	w15, [x13, #0x18]
+   1f3b0:      	ldr	q0, [x13, #0x10]
+   1f3b4:      	cmn	w15, #0x9
+   1f3b8:      	b.lo	0x1f3cc <_JS_CallInternal+0x4e4>
+   1f3bc:      	ldr	x15, [x13, #0x10]
+   1f3c0:      	ldur	w16, [x15, #-0x4]
+   1f3c4:      	add	w16, w16, #0x1
+   1f3c8:      	stur	w16, [x15, #-0x4]
+   1f3cc:      	str	q0, [x14, #0x10]
+   1f3d0:      	ldr	w15, [x13, #0x28]
+   1f3d4:      	ldr	q0, [x13, #0x20]
+   1f3d8:      	cmn	w15, #0x9
+   1f3dc:      	b.lo	0x1f3f0 <_JS_CallInternal+0x508>
+   1f3e0:      	ldr	x15, [x13, #0x20]
+   1f3e4:      	ldur	w16, [x15, #-0x4]
+   1f3e8:      	add	w16, w16, #0x1
+   1f3ec:      	stur	w16, [x15, #-0x4]
+   1f3f0:      	str	q0, [x14, #0x20]
+   1f3f4:      	ldr	w15, [x13, #0x38]
+   1f3f8:      	ldr	q0, [x13, #0x30]
+   1f3fc:      	cmn	w15, #0x9
+   1f400:      	b.lo	0x1f2e0 <_JS_CallInternal+0x3f8>
+   1f404:      	ldr	x15, [x13, #0x30]
+   1f408:      	ldur	w16, [x15, #-0x4]
+   1f40c:      	add	w16, w16, #0x1
+   1f410:      	stur	w16, [x15, #-0x4]
+   1f414:      	b	0x1f2e0 <_JS_CallInternal+0x3f8>
+   1f418:      	neg	x11, x11
+   1f41c:      	cbz	x10, 0x1f464 <_JS_CallInternal+0x57c>
+   1f420:      	lsl	x12, x11, #4
+   1f424:      	add	x11, x21, x12
+   1f428:      	add	x12, x27, x12
+   1f42c:      	b	0x1f440 <_JS_CallInternal+0x558>
+   1f430:      	str	q0, [x12], #0x10
+   1f434:      	add	x11, x11, #0x10
+   1f438:      	subs	x10, x10, #0x1
+   1f43c:      	b.eq	0x1f464 <_JS_CallInternal+0x57c>
+   1f440:      	ldr	w13, [x11, #0x8]
+   1f444:      	ldr	q0, [x11]
+   1f448:      	cmn	w13, #0x9
+   1f44c:      	b.lo	0x1f430 <_JS_CallInternal+0x548>
+   1f450:      	ldr	x13, [x11]
+   1f454:      	ldur	w14, [x13, #-0x4]
+   1f458:      	add	w14, w14, #0x1
+   1f45c:      	stur	w14, [x13, #-0x4]
+   1f460:      	b	0x1f430 <_JS_CallInternal+0x548>
+   1f464:      	ldrh	w12, [x25, #0x38]
+   1f468:      	cmp	w9, w12
+   1f46c:      	b.hs	0x1f490 <_JS_CallInternal+0x5a8>
+   1f470:      	mov	w9, w9
+   1f474:      	adrp	x10, 0x1f000 <_JS_CallInternal+0x118>
+		000000000001f474:  ARM64_RELOC_PAGE21	lCPI392_0
+   1f478:      	ldr	q0, [x10]
+		000000000001f478:  ARM64_RELOC_PAGEOFF12	lCPI392_0
+   1f47c:      	str	q0, [x27, x9, lsl #4]
+   1f480:      	add	x9, x9, #0x1
+   1f484:      	ldrh	w12, [x25, #0x38]
+   1f488:      	cmp	x9, x12
+   1f48c:      	b.lo	0x1f47c <_JS_CallInternal+0x594>
+   1f490:      	stur	w12, [x29, #-0x70]
+   1f494:      	ldrh	w13, [x25, #0x3a]
+   1f498:      	mov	x9, x27
+   1f49c:      	b	0x1eff4 <_JS_CallInternal+0x10c>
+   1f4a0:      	bl	0x1f4a0 <_JS_CallInternal+0x5b8>
+		000000000001f4a0:  ARM64_RELOC_BRANCH26	___stack_chk_fail

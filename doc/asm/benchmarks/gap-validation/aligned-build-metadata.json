@@ -1,0 +1,32 @@
+{
+  "source_commit": "dabf2fd14ae9f4528a8d7bcd2f056a18dbb0311e",
+  "base_archive_sha256": "d18d7ce360fc8c1eed5d6209194e143ea66e17a85d5c745ff78e3cc40c7ffd5f",
+  "flags": [
+    "-O2",
+    "-g",
+    "-funsigned-char",
+    "-fwrapv",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL",
+    "-DCONFIG_ASM_AARCH64"
+  ],
+  "variants": {
+    "alignedentry": {
+      "derived_entry": true,
+      "partial_state_init": false,
+      "property_pair": false,
+      "core_sha256": "f28a8727991e8dc33da17ef8cd4c93b8e5e9e154ff042b51263065fa7dcae9b0",
+      "asm_sha256": "1b0be4e4121d0562e3b70c16040920e4d750b23bbd758599594a5cc171637e8c",
+      "binary_sha256": "4ff566963581702efe48242cce119e4f59f79d1782669734323274f124cd1aa3"
+    },
+    "alignedlean": {
+      "derived_entry": true,
+      "partial_state_init": true,
+      "property_pair": false,
+      "core_sha256": "d4b8a3567c6006a710c7db0774d3c7630c5518a52d30006bf06f776b1645392c",
+      "asm_sha256": "1b0be4e4121d0562e3b70c16040920e4d750b23bbd758599594a5cc171637e8c",
+      "binary_sha256": "1c29acf1e0f3fdca6a4a8a4a25e62530eef33a77c5d1be75473d03aaa6316023"
+    }
+  }
+}

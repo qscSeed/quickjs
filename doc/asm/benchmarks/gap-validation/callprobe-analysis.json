@@ -1,0 +1,154 @@
+{
+  "estimand": "backend x callee-kind interaction: (ASM JS - ASM native) - (C JS - C native); synthetic caller, same bytecode across target modes; transfer percentages are conditional estimates, not workload causal shares",
+  "results": {
+    "direct": {
+      "base": {
+        "difference_in_differences_ns": 2.133400000000001,
+        "paired_round_bootstrap95_ns": [
+          2.0520975000000004,
+          2.1823500000000022
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 88.29268287197944,
+          "typescript": 60.17256536040502
+        }
+      },
+      "property": {
+        "difference_in_differences_ns": 2.127250000000001,
+        "paired_round_bootstrap95_ns": [
+          2.0445949999999993,
+          2.1978500000000016
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 88.03815957599055,
+          "typescript": 59.99910455747707
+        }
+      },
+      "entry": {
+        "difference_in_differences_ns": 2.020200000000001,
+        "paired_round_bootstrap95_ns": [
+          1.9466000000000028,
+          2.102400000000001
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 83.60779878971259,
+          "typescript": 56.979758386186475
+        }
+      },
+      "lean": {
+        "difference_in_differences_ns": 1.6814500000000017,
+        "paired_round_bootstrap95_ns": [
+          1.6102487500000005,
+          1.7338524999999994
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 69.58832455943092,
+          "typescript": 47.425311720846096
+        }
+      },
+      "both": {
+        "difference_in_differences_ns": 1.7738500000000021,
+        "paired_round_bootstrap95_ns": [
+          1.673147499999998,
+          1.8100000000000014
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 73.41238188453212,
+          "typescript": 50.03145451605631
+        }
+      }
+    },
+    "method0": {
+      "base": {
+        "difference_in_differences_ns": 1.9599999999999973,
+        "paired_round_bootstrap95_ns": [
+          1.886094999999999,
+          2.0115999999999996
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 81.11636750214652,
+          "typescript": 55.28181686809488
+        }
+      },
+      "entry": {
+        "difference_in_differences_ns": 1.8709000000000007,
+        "paired_round_bootstrap95_ns": [
+          1.7995000000000037,
+          1.9063512500000017
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 77.42888365294192,
+          "typescript": 52.768750601285156
+        }
+      },
+      "lean": {
+        "difference_in_differences_ns": 1.40775,
+        "paired_round_bootstrap95_ns": [
+          1.347900000000001,
+          1.4682000000000013
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 58.26100324038108,
+          "typescript": 39.70560086533708
+        }
+      }
+    },
+    "method1": {
+      "base": {
+        "difference_in_differences_ns": 1.9030000000000005,
+        "paired_round_bootstrap95_ns": [
+          1.81249625,
+          1.9711499999999962
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 78.7573711002985,
+          "typescript": 53.67413137754323
+        }
+      },
+      "entry": {
+        "difference_in_differences_ns": 1.7966499999999979,
+        "paired_round_bootstrap95_ns": [
+          1.7131474999999987,
+          1.8569524999999993
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 74.35598044527121,
+          "typescript": 50.67452871227688
+        }
+      },
+      "lean": {
+        "difference_in_differences_ns": 1.4879999999999995,
+        "paired_round_bootstrap95_ns": [
+          1.3799500000000025,
+          1.539201250000001
+        ],
+        "positive_rounds": 12,
+        "rounds": 12,
+        "hypothetical_transfer_share_percent": {
+          "richards": 61.58222185877252,
+          "typescript": 41.96905280598228
+        }
+      }
+    }
+  }
+}
