@@ -185,3 +185,8 @@ Early three-round diagnostics show comparison changes +4.0% Richards / +0.6%
 Typescript, then binding/receiver changes +1.2% / approximately unchanged.
 These are fixed-work results; final profiles and complete-suite measurements
 are recorded separately.
+
+Final reprofiled results and all controlled measurements are in
+[REPROFILE_OPTIMIZATION.md](REPROFILE_OPTIMIZATION.md). The complete bytecode
+suite improves 10.2% over frozen pre-branch ASM in the same three-round
+experiment, while a stable win over C is not established.

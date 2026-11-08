@@ -1,0 +1,102 @@
+[
+  {
+    "suite": "richards",
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "20000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/richards-c.ready"
+    ],
+    "sample_command": [
+      "sample",
+      "29053",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/richards-c-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "run_returncode": -15,
+    "excluded_from_timing": true,
+    "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+  },
+  {
+    "suite": "richards",
+    "variant": "asm",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/bin/focus-asm",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "richards",
+      "20000",
+      "30",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/richards-asm.ready"
+    ],
+    "sample_command": [
+      "sample",
+      "29055",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/richards-asm-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "run_returncode": -15,
+    "excluded_from_timing": true,
+    "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+  },
+  {
+    "suite": "typescript",
+    "variant": "c",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/bin/focus-c",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "100",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/typescript-c.ready"
+    ],
+    "sample_command": [
+      "sample",
+      "29058",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/typescript-c-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "run_returncode": -15,
+    "excluded_from_timing": true,
+    "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+  },
+  {
+    "suite": "typescript",
+    "variant": "asm",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/bin/focus-asm",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "typescript",
+      "100",
+      "1",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/typescript-asm.ready"
+    ],
+    "sample_command": [
+      "sample",
+      "29066",
+      "12",
+      "1",
+      "-fullPaths",
+      "-file",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-reprofile-post-20261108/profiles/typescript-asm-sample.txt"
+    ],
+    "sample_returncode": 0,
+    "run_returncode": -15,
+    "excluded_from_timing": true,
+    "scope": "12-second fixed-work diagnostic window after warmup; process intentionally terminated"
+  }
+]

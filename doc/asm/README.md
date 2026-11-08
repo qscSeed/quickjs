@@ -17,11 +17,15 @@ runs, but the assembly backend's median total score was 15.9% lower than C.
 A later [pristine-C follow-up and cause analysis](PERFORMANCE_CAUSES.md)
 reproduced a 15.3% score regression with no IC changes.
 The subsequent [optimization stages](OPTIMIZATION.md) restore ordinary-property
-and dense-array fast paths, inline non-final reference releases and closure
-reads, and reduce dispatch/addressing/spill work. A single-value stack-cache
-experiment is available separately and remains opt-in. The final three-round
-bytecode medians are C 7382, optimized ASM 6738 (-8.7%), and cache 7011
-(-5.0% versus C; +4.1% versus ASM, with higher variation).
+and dense-array fast paths, inline reference releases and closure reads, and
+reduce dispatch/addressing/spill work. The latest
+[reprofiled optimization](REPROFILE_OPTIMIZATION.md) adopts direct conditionals
+and native comparison/binding paths. In three fresh rounds, median total
+scores are pristine C 7342, earlier ASM 6788 and final ASM 7482 (+10.2% over
+earlier ASM; +1.9% over C, insufficient to establish a stable C-relative win).
+Richards/Typescript retain -6.3%/-5.1% C-relative gaps. The single-value stack
+cache remains a separate opt-in experiment; its old measurements predate
+these changes.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 

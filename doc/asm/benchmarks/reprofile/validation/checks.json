@@ -1,0 +1,20 @@
+{
+  "engine_commit": "ac6974e",
+  "upstream_suites": 10,
+  "property_guards": 57,
+  "numeric_transition_checks": 1738,
+  "equality_checks": 3153,
+  "binding_receiver_checks": 45,
+  "raw_checks": 161,
+  "ownership_checks": 223,
+  "interrupt_reentry_checks": 34,
+  "configs": [
+    "release ordinary ASM",
+    "ASan+UBSan ordinary ASM, detect_leaks=0",
+    "release ASM with opt-in TOS cache"
+  ],
+  "c_control": "new equality and binding JS suites run on pristine qjs; C fixture default-C control agrees",
+  "unwind_validation": "Mach-O audit and Linux AArch64 cross-assembly pass",
+  "known_baseline_failure": "for-await async close ordering, first 14 integration groups pass; unchanged from pristine C",
+  "stack_cache_default": false
+}

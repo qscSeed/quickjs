@@ -1,5 +1,9 @@
 # Richards / Typescript regression diagnosis — 2026-11-08
 
+This is the historical diagnostic checkpoint `ae577db`. The direct branches
+and follow-up hot paths have since been adopted; current measurements are in
+[REPROFILE_OPTIMIZATION.md](REPROFILE_OPTIMIZATION.md).
+
 The strongest controlled result is a problem in the ordinary conditional
 branch handlers. Rewriting only `if_true`, `if_false`, `if_true8`, and
 `if_false8` to use direct conditional branches improves isolated Richards

@@ -1,0 +1,17 @@
+ok test_branches
+ok test_loops_and_switch
+ok test_exception_completion
+ok test_with_and_unscopables
+ok test_closures
+ok test_recursion_and_native_callbacks
+ok test_classes_and_proxies
+ok test_destructuring_and_spread
+ok test_generator_next_throw_return
+ok test_generator_delegation
+ok test_iterator_close_and_nested_exceptions
+ok test_bigint
+ok test_async_await
+ok test_async_generator_throw_return
+Error: assertion: got next,close-start,after, expected next,close-start,close-end,after
+    at assert (tests/test_asm_interpreter.js:16:20)
+    at test_for_await (tests/test_asm_interpreter.js:568:11)
