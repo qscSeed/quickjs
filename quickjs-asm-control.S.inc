@@ -270,18 +270,64 @@ Ljs_slow_tail_call_method:
     b Ljs_resume_tail_call_method
 
 
+HIDDEN js_asm_prepare_base_constructor
 Lcontrol_call_constructor:
     ldrh w1, [x20], #2
     sub x2, x21, x1, lsl #4
     stp x1, x2, [x19, #JS_ASM_SCRATCH]
     mov x6, x2
     mov w5, w1
-    // Stack order: constructor, new.target, arguments.
     ldp x1, x2, [x6, #-32]
     ldp x3, x4, [x6, #-16]
+    cmn x2, #1
+    b.ne Lconstructor_generic
+    ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
+    cmp w9, #JS_ASM_CLASS_BYTECODE
+    b.ne Lconstructor_generic
+    stp x20, x21, [x19, #JS_ASM_PC]
+    mov x0, x19
+    CALL_C js_asm_prepare_base_constructor
+    cmp x1, #6
+    b.eq Lexception
+    cmp x1, #4
+    b.eq Lconstructor_reload_generic
+    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    mov x3, x0
+    mov x4, x1
+    ldp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-32]
+    ldr x7, [x6, #-16]
+    adr x16, Lconstructor_abandon_prepared
+    bl Ljs_constructor_enter
+Lconstructor_resume:
+    cmn x1, #1
+    b.eq Lconstructor_keep_return
+    cmp x1, #6
+    b.eq Lconstructor_keep_return
+    // A primitive return selects the separately owned receiver.
+    mov x2, x1
+    mov x1, x0
+    RELEASE_VALUE
+    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]
+    b Lconstructor_finished
+Lconstructor_keep_return:
+    stp x0, x1, [sp, #-16]!
+    ldp x1, x2, [x19, #(JS_ASM_SCRATCH + 16)]
+    RELEASE_VALUE
+    ldp x0, x1, [sp], #16
+    b Lconstructor_finished
+Lconstructor_abandon_prepared:
+    ldp x1, x2, [x19, #(JS_ASM_SCRATCH + 16)]
+    RELEASE_VALUE
+Lconstructor_reload_generic:
+    ldp x5, x6, [x19, #JS_ASM_SCRATCH]
+    ldp x1, x2, [x6, #-32]
+    ldp x3, x4, [x6, #-16]
+Lconstructor_generic:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
     CALL_C js_asm_control_call_constructor
+Lconstructor_finished:
     cmp x1, #6
     b.eq Lexception
     stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]

@@ -73,6 +73,14 @@ static JSValue native_arm_interrupt(JSContext *ctx, JSValueConst receiver,
     ctx->interrupt_counter = 1;
     return JS_UNDEFINED;
 }
+static JSValue native_arm_constructor(JSContext *ctx, JSValueConst receiver,
+                                      int argc, JSValueConst *argv)
+{
+    int count;
+    CHECK(JS_ToInt32(ctx, &count, argv[0]) == 0);
+    ctx->interrupt_counter = count;
+    return JS_UNDEFINED;
+}
 static void test_tail(JSContext *ctx, const char *source, int method, int expected)
 {
     JSValue fn = JS_Eval(ctx, source, strlen(source), "<direct-tail>", JS_EVAL_TYPE_GLOBAL);
@@ -129,6 +137,19 @@ int main(void)
     CHECK(polls > 0);
     eval_int(ctx, "var total=0; for(var i=0;i<30000;i++) total+=f0(); total", 210000);
     JS_SetInterruptHandler(rt, NULL, NULL);
+    // Base constructors enter an assembly-owned child and retain new.target.
+    unsigned constructor_entries = js_asm_test_base_constructor_entries;
+    eval_int(ctx, "function AsmCtor(a,b){this.x=a;this.target=new.target;this.n=arguments.length}"
+        "var asmObject=new AsmCtor(17);"
+        "(asmObject.x===17 && asmObject.target===AsmCtor && asmObject.n===1)", 1);
+    CHECK(js_asm_test_base_constructor_entries > constructor_entries);
+    CHECK(js_asm_test_c_base_constructors == 0);
+    eval_int(ctx, "function CtorFail(){throw Error('ctor')}; var ctorCaught=0;"
+        "try{new CtorFail()}catch(e){ctorCaught=e.message==='ctor'} ctorCaught", 1);
+    eval_int(ctx, "function CtorRecurse(n){this.next=n?new CtorRecurse(n-1):null}"
+        "var ctorOverflow=0;try{new CtorRecurse(100000)}catch(e){ctorOverflow=e instanceof InternalError}"
+        "ctorOverflow", 1);
+    eval_int(ctx, "new AsmCtor(19).x", 19);
     // Cross-realm globals/this and caller frame restoration.
     JSContext *other = JS_NewContext(rt);
     JSValue fn = JS_Eval(other, "globalThis.realmNumber=31; (function(){return this.realmNumber})",
@@ -139,6 +160,16 @@ int main(void)
     CHECK(JS_SetPropertyStr(ctx, global, "foreignFunction", fn) > 0);
     JS_FreeValue(ctx, global);
     eval_int(ctx, "foreignFunction()", 31);
+    fn = JS_Eval(other, "(function ForeignCtor(a){this.answer=a+realmNumber;this.target=new.target})",
+                 strlen("(function ForeignCtor(a){this.answer=a+realmNumber;this.target=new.target})"),
+                 "<foreign-constructor>", JS_EVAL_TYPE_GLOBAL);
+    CHECK(!JS_IsException(fn));
+    global = JS_GetGlobalObject(ctx);
+    CHECK(JS_SetPropertyStr(ctx, global, "ForeignCtor", fn) > 0);
+    JS_FreeValue(ctx, global);
+    eval_int(ctx, "var foreignObject=new ForeignCtor(5);"
+             "foreignObject.answer===36 && foreignObject.target===ForeignCtor && "
+             "Object.getPrototypeOf(foreignObject)===ForeignCtor.prototype", 1);
     // An overflowing child must unwind through catches and restore current_frame.
     JS_SetMaxStackSize(rt, 256 * 1024);
     eval_int(ctx, "var overflowCaught=0; try{rec(100000)}catch(e){"
@@ -153,6 +184,7 @@ int main(void)
     JS_SetPropertyStr(ctx, global, "nativeProbe", JS_NewCFunction(ctx, native_probe, "nativeProbe", 3));
     JS_SetPropertyStr(ctx, global, "nativeReenter", JS_NewCFunction(ctx, native_reenter, "nativeReenter", 1));
     JS_SetPropertyStr(ctx, global, "nativeArmInterrupt", JS_NewCFunction(ctx, native_arm_interrupt, "nativeArmInterrupt", 0));
+    JS_SetPropertyStr(ctx, global, "nativeArmConstructor", JS_NewCFunction(ctx, native_arm_constructor, "nativeArmConstructor", 1));
     JS_SetPropertyStr(ctx, global, "foreignNative", JS_NewCFunction(other, native_probe, "foreignNative", 3));
     JSValue data = JS_NewInt32(ctx, 11);
     JS_SetPropertyStr(ctx, global, "foreignData", JS_NewCFunctionData(other, native_data, 2, 7, 1, &data));
@@ -180,10 +212,44 @@ int main(void)
     JS_FreeValue(ctx, JS_GetException(ctx));
     CHECK(rt->current_stack_frame == NULL);
     JS_SetInterruptHandler(rt, NULL, NULL);
+    // Both constructor polls must abort before the body; the second happens
+    // after allocating the separately owned receiver, which must be released.
+    for (int count = 1; count <= 2; count++) {
+        char source[256];
+        snprintf(source, sizeof(source), "var ctorBody=0; function ArmedCtor(){ctorBody++}"
+                 "nativeArmConstructor(%d); new ArmedCtor()", count);
+        ctx->interrupt_counter = 10000;
+        JS_SetInterruptHandler(rt, abort_interrupt, NULL);
+        unsigned old_polls = polls;
+        JSValue result = JS_Eval(ctx, source, strlen(source), "<ctor-interrupt>", JS_EVAL_TYPE_GLOBAL);
+        CHECK(JS_IsException(result) && polls == old_polls + 1);
+        JS_FreeValue(ctx, JS_GetException(ctx));
+        CHECK(rt->current_stack_frame == NULL);
+        JS_SetInterruptHandler(rt, NULL, NULL);
+        eval_int(ctx, "ctorBody", 0);
+        eval_int(ctx, "new AsmCtor(23).x", 23);
+    }
+    // A user prototype getter may reenter JS while preparing a base receiver.
+    ctx->interrupt_counter = 10000;
+    JS_SetInterruptHandler(rt, abort_interrupt, NULL);
+    const char *getter_source = "ctorBody=0; class ArmedDerived extends ArmedCtor {}"
+        "var armedTarget=new Proxy(ArmedDerived,{get(t,k,r){var v=Reflect.get(t,k,r);"
+        "if(k==='prototype')nativeArmConstructor(1);return v}});new armedTarget()";
+    unsigned old_polls = polls;
+    interrupted = JS_Eval(ctx, getter_source, strlen(getter_source),
+                          "<ctor-getter-interrupt>", JS_EVAL_TYPE_GLOBAL);
+    CHECK(JS_IsException(interrupted) && polls == old_polls + 1);
+    JS_FreeValue(ctx, JS_GetException(ctx));
+    CHECK(rt->current_stack_frame == NULL);
+    JS_SetInterruptHandler(rt, NULL, NULL);
+    eval_int(ctx, "ctorBody", 0);
+    CHECK(js_asm_test_c_base_constructors == 0);
     JS_FreeContext(other);
     JS_FreeContext(ctx);
     JS_FreeRuntime(rt);
-    printf("asm JS calls: %u checks, C ordinary-bytecode fallbacks=%u, polls=%u\n",
-           checks, js_asm_test_c_bytecode_calls, polls);
+    printf("asm JS calls: %u checks, C ordinary-bytecode fallbacks=%u, polls=%u, "
+           "base constructors=%u, C base-constructor fallbacks=%u\n",
+           checks, js_asm_test_c_bytecode_calls, polls,
+           js_asm_test_base_constructor_entries, js_asm_test_c_base_constructors);
     return 0;
 }

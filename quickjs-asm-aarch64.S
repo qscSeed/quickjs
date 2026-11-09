@@ -251,6 +251,12 @@ Lbad_ret:
 #include "quickjs-asm-tos.S.inc"
 #endif
 
+/* The constructor entry shares the frame algorithm but has no per-call mode
+ * branch on the ordinary JS hot path. Keep its body after normal handlers. */
+Ljs_constructor_enter:
+    JS_FRAME_ENTER 1
+.purgem JS_FRAME_ENTER
+
 Lexit:
     ldr x9, [x19, #JS_ASM_PARENT]
     cbnz x9, Ljs_call_return
@@ -263,6 +269,8 @@ Lexit:
     ldp x29, x30, [sp], #128
     .cfi_def_cfa sp, 0
     ret
+    .cfi_def_cfa x29, 128
+#include "quickjs-asm-truthy.S.inc"
     .cfi_endproc
 #ifndef __APPLE__
 .size js_asm_run, .-js_asm_run

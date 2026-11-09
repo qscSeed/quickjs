@@ -214,6 +214,204 @@ static void native_value_tests(JSContext *ctx)
     }
 }
 
+static void check_numeric_value(JSValue actual, JSValue expected)
+{
+    CHECK(JS_VALUE_GET_TAG(actual) == JS_VALUE_GET_TAG(expected));
+    if (JS_VALUE_GET_TAG(expected) == JS_TAG_INT) {
+        CHECK(JS_VALUE_GET_INT(actual) == JS_VALUE_GET_INT(expected));
+    } else {
+        union { double d; uint64_t u; } a, b;
+        a.d = JS_VALUE_GET_FLOAT64(actual);
+        b.d = JS_VALUE_GET_FLOAT64(expected);
+        CHECK((isnan(a.d) && isnan(b.d)) || a.u == b.u);
+    }
+}
+
+/* Compare both materialized and register-top entry against the unchanged C
+ * semantic helpers. Explicit float tags also check representation, not just
+ * JavaScript equality, at zero/int32 boundaries and for mixed operands. */
+static void numeric_path_tests(JSContext *ctx)
+{
+    JSValue values[] = {
+        JS_NewInt32(ctx, 0), JS_NewInt32(ctx, 1), JS_NewInt32(ctx, -1),
+        JS_NewInt32(ctx, 2), JS_NewInt32(ctx, 3), JS_NewInt32(ctx, INT32_MIN),
+        JS_NewInt32(ctx, INT32_MAX), __JS_NewFloat64(ctx, 0.0),
+        __JS_NewFloat64(ctx, -0.0), __JS_NewFloat64(ctx, 1.0),
+        __JS_NewFloat64(ctx, 0.5), __JS_NewFloat64(ctx, 1.5),
+        __JS_NewFloat64(ctx, -1.5), __JS_NewFloat64(ctx, INFINITY),
+        __JS_NewFloat64(ctx, -INFINITY), __JS_NewFloat64(ctx, NAN),
+        __JS_NewFloat64(ctx, 2147483648.0), __JS_NewFloat64(ctx, -2147483649.0),
+        __JS_NewFloat64(ctx, 0x1p-1074), __JS_NewFloat64(ctx, 0x1p1023),
+        JS_TRUE, JS_FALSE, JS_NULL, JS_UNDEFINED,
+    };
+    JSValue stack[8], args[2], expected[2];
+    JSAsmState state;
+    for (unsigned i = 0; i < countof(values); i++) {
+        for (unsigned j = 0; j < countof(values); j++) {
+            expected[0] = values[i]; expected[1] = values[j];
+            CHECK(js_binary_arith_slow(ctx, expected + 2, OP_div) == 0);
+            for (int cached = 0; cached < 2; cached++) {
+                uint8_t plain[] = {OP_div, OP_return};
+                uint8_t regs[] = {OP_get_arg0, OP_get_arg1, OP_div, OP_return};
+                stack[0] = args[0] = values[i]; stack[1] = args[1] = values[j];
+                CHECK(run_raw(ctx, cached ? regs : plain,
+                    cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 2,
+                    NULL, NULL, args, &state) == JS_ASM_DONE);
+                check_numeric_value(state.result, expected[0]);
+            }
+        }
+        expected[0] = values[i];
+        CHECK(js_unary_arith_slow(ctx, expected + 1, OP_neg) == 0);
+        for (int cached = 0; cached < 2; cached++) {
+            uint8_t plain[] = {OP_neg, OP_return};
+            uint8_t regs[] = {OP_get_arg0, OP_neg, OP_return};
+            stack[0] = args[0] = values[i];
+            CHECK(run_raw(ctx, cached ? regs : plain,
+                cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 1,
+                NULL, NULL, args, &state) == JS_ASM_DONE);
+            check_numeric_value(state.result, expected[0]);
+        }
+    }
+}
+
+/* Compare all three indexed opcodes and both entry modes with the unchanged
+ * property service, including view offsets, signed/float representation and
+ * detached-buffer fallback. Remaining receiver/key operands must stay owned. */
+static void indexed_path_tests(JSContext *ctx)
+{
+    const char *sources[] = {
+        "new Uint8ClampedArray([0,127,128,255,256])",
+        "new Int8Array([-128,-1,0,1,127])",
+        "new Uint8Array([0,127,128,254,255]).subarray(1)",
+        "new Int16Array([-32768,-1,0,1,32767])",
+        "new Uint16Array([0,32767,32768,65534,65535])",
+        "new Int32Array([-2147483648,-1,0,1,2147483647])",
+        "new Uint32Array([0,2147483647,2147483648,4294967294,4294967295])",
+        "new Float32Array([-0,1.5,NaN,Infinity,-Infinity])",
+        "new Float64Array([-0,Number.MIN_VALUE,NaN,Infinity,-Infinity])",
+    };
+    JSValue keys[] = { JS_NewInt32(ctx, -1), JS_NewInt32(ctx, 0),
+        JS_NewInt32(ctx, 1), JS_NewInt32(ctx, 2), JS_NewInt32(ctx, 3),
+        JS_NewInt32(ctx, 4), JS_NewInt32(ctx, 5), JS_NewInt32(ctx, INT32_MIN),
+        __JS_NewFloat64(ctx, -0.0), JS_NewString(ctx, "1") };
+    int ops[] = { OP_get_array_el, OP_get_array_el2, OP_get_array_el3 };
+    for (unsigned i = 0; i < countof(sources); i++) {
+        JSValue object = JS_Eval(ctx, sources[i], strlen(sources[i]),
+                                 "<indexed-path>", JS_EVAL_TYPE_GLOBAL);
+        CHECK(JS_IsObject(object));
+        for (int detached = 0; detached < 2; detached++) {
+            if (detached) {
+                JSValue buffer = JS_GetPropertyStr(ctx, object, "buffer");
+                CHECK(JS_IsObject(buffer));
+                JS_DetachArrayBuffer(ctx, buffer);
+                JS_FreeValue(ctx, buffer);
+            }
+            for (unsigned k = 0; k < countof(keys); k++) {
+                JSValue expected = JS_GetPropertyValue(ctx, object, JS_DupValue(ctx, keys[k]));
+                CHECK(!JS_IsException(expected));
+                for (unsigned op = 0; op < countof(ops); op++) for (int cached = 0; cached < 2; cached++) {
+                    JSValue stack[8], args[] = {object, keys[k]};
+                    JSAsmState state;
+                    uint8_t plain[] = {ops[op], OP_return};
+                    uint8_t regs[] = {OP_get_arg0, OP_get_arg1, ops[op], OP_return};
+                    if (!cached) {
+                        stack[0] = JS_DupValue(ctx, object);
+                        stack[1] = JS_DupValue(ctx, keys[k]);
+                    }
+                    CHECK(run_raw(ctx, cached ? regs : plain,
+                        cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 2,
+                        NULL, NULL, args, &state) == JS_ASM_DONE);
+                    if (JS_IsUndefined(expected)) CHECK(JS_IsUndefined(state.result));
+                    else check_numeric_value(state.result, expected);
+                    CHECK(state.sp == stack + op);
+                    for (unsigned remaining = 0; remaining < op; remaining++)
+                        JS_FreeValue(ctx, stack[remaining]);
+                    JS_FreeValue(ctx, state.result);
+                }
+                JS_FreeValue(ctx, expected);
+            }
+        }
+        JS_FreeValue(ctx, object);
+    }
+    for (unsigned k = 0; k < countof(keys); k++) JS_FreeValue(ctx, keys[k]);
+}
+
+static void truthy_path_tests(JSContext *ctx)
+{
+    JSValue values[] = { JS_FALSE, JS_TRUE, JS_NULL, JS_UNDEFINED,
+        JS_NewInt32(ctx, 0), JS_NewInt32(ctx, -1),
+        __JS_NewFloat64(ctx, 0.0), __JS_NewFloat64(ctx, -0.0),
+        __JS_NewFloat64(ctx, NAN), __JS_NewFloat64(ctx, INFINITY),
+        __JS_NewFloat64(ctx, -INFINITY), __JS_NewFloat64(ctx, 0x1p-1074),
+        JS_NewString(ctx, ""), JS_NewString(ctx, "abc"),
+        JS_NewString(ctx, "\xe4\xb8\xad\xe6\x96\x87"), JS_NewObject(ctx), JS_NewObject(ctx),
+        JS_NewBigInt64(ctx, 0), JS_NewBigInt64(ctx, -1),
+    };
+    JS_VALUE_GET_OBJ(values[16])->is_HTMLDDA = 1;
+    const char *extra[] = { "Symbol('truthy')", "1n << 100n", "-(1n << 100n)" };
+    JSValue objects[countof(values) + countof(extra) + 1];
+    memcpy(objects, values, sizeof(values));
+    for (unsigned i = 0; i < countof(extra); i++) {
+        objects[countof(values) + i] = JS_Eval(ctx, extra[i], strlen(extra[i]),
+                                             "<truthy-path>", JS_EVAL_TYPE_GLOBAL);
+        CHECK(!JS_IsException(objects[countof(values) + i]));
+    }
+    objects[countof(objects) - 1] = js_new_string_rope(ctx,
+                                      JS_NewString(ctx, "a"), JS_NewString(ctx, "b"));
+    CHECK(JS_VALUE_GET_TAG(objects[countof(objects) - 1]) == JS_TAG_STRING_ROPE);
+    for (int cached = 0; cached < 2; cached++) for (int field = 0; field < 3; field++) {
+        int ops[] = {OP_get_length, OP_get_field, OP_get_field2};
+        uint8_t code[16] = {0}; int pc = 0;
+        if (cached) code[pc++] = OP_get_arg0;
+        code[pc++] = ops[field];
+        if (field) {
+            uint32_t atom = JS_ATOM_length;
+            for (int byte = 0; byte < 4; byte++) code[pc++] = atom >> (byte * 8);
+        }
+        code[pc++] = OP_return;
+        JSValue stack[8], args[] = {objects[countof(objects) - 1]};
+        JSAsmState state;
+        if (!cached) stack[0] = JS_DupValue(ctx, args[0]);
+        CHECK(run_raw(ctx, code, pc, stack, cached ? 0 : 1,
+                      NULL, NULL, args, &state) == JS_ASM_DONE);
+        CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_INT && JS_VALUE_GET_INT(state.result) == 2);
+        CHECK(state.sp == stack + (field == 2));
+        if (field == 2) JS_FreeValue(ctx, stack[0]);
+    }
+    for (unsigned i = 0; i < countof(objects); i++) {
+        int truth = JS_ToBool(ctx, objects[i]);
+        JSValue args[] = {objects[i]};
+        for (int cached = 0; cached < 2; cached++) {
+            for (int wide = 0; wide < 2; wide++) for (int invert = 0; invert < 2; invert++) {
+                uint8_t code[16] = {0};
+                int pc = 0, width = wide ? 4 : 1;
+                if (cached) code[pc++] = OP_get_arg0;
+                code[pc++] = wide ? (invert ? OP_if_false : OP_if_true)
+                                  : (invert ? OP_if_false8 : OP_if_true8);
+                code[pc] = width + 2; pc += width;
+                code[pc++] = OP_push_0; code[pc++] = OP_return;
+                code[pc++] = OP_push_1; code[pc++] = OP_return;
+                JSValue stack[8]; JSAsmState state;
+                if (!cached) stack[0] = JS_DupValue(ctx, objects[i]);
+                CHECK(run_raw(ctx, code, pc, stack, cached ? 0 : 1,
+                              NULL, NULL, args, &state) == JS_ASM_DONE);
+                CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_INT &&
+                      JS_VALUE_GET_INT(state.result) == (invert ? !truth : truth));
+                CHECK(state.sp == stack);
+            }
+            uint8_t plain[] = {OP_lnot, OP_return};
+            uint8_t regs[] = {OP_get_arg0, OP_lnot, OP_return};
+            JSValue stack[8]; JSAsmState state;
+            if (!cached) stack[0] = JS_DupValue(ctx, objects[i]);
+            CHECK(run_raw(ctx, cached ? regs : plain,
+                          cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 1,
+                          NULL, NULL, args, &state) == JS_ASM_DONE);
+            CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_BOOL && JS_VALUE_GET_BOOL(state.result) == !truth);
+        }
+        JS_FreeValue(ctx, objects[i]);
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -221,6 +419,9 @@ int main(void)
     CHECK(rt && ctx);
     branch_tests(ctx);
     native_value_tests(ctx);
+    numeric_path_tests(ctx);
+    indexed_path_tests(ctx);
+    truthy_path_tests(ctx);
     JS_FreeContext(ctx);
     JS_FreeRuntime(rt);
     printf("raw bytecode: %d checks passed (%s)\n", raw_checks,

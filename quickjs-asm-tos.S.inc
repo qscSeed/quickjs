@@ -88,6 +88,71 @@ CACHE_ARITH add
 CACHE_ARITH sub
 CACHE_ARITH mul
 
+/* Numeric division consumes the cached divisor. Coercion/BigInt misses
+ * leave both original operands available to the existing slow path. */
+Lcache_div:
+    ldur x9, [x21, #-24]
+    orr x10, x9, x1
+    cbnz x10, Lcache_div_numbers
+    ldur w11, [x21, #-32]
+    mov w12, w0
+    cbz w12, Lcache_div_int_fp
+    mov w13, #0x80000000
+    cmp w11, w13
+    b.ne Lcache_div_zero_check
+    cmn w12, #1
+    b.eq Lcache_div_int_fp
+Lcache_div_zero_check:
+    cbnz w11, Lcache_div_nonzero
+    tbnz w12, #31, Lcache_div_int_fp
+Lcache_div_nonzero:
+    sdiv w13, w11, w12
+    msub w14, w13, w12, w11
+    cbnz w14, Lcache_div_int_fp
+    mov w0, w13
+    mov x1, #0
+    sub x21, x21, #16
+    NEXT_CACHED
+Lcache_div_int_fp:
+    scvtf d0, w11
+    scvtf d1, w12
+    b Lcache_div_compute
+Lcache_div_numbers:
+    CACHE_NUMBER div
+Lcache_div_compute:
+    fdiv d0, d0, d1
+    fmov x0, d0
+    mov x1, #8
+    sub x21, x21, #16
+    NEXT_CACHED
+    CACHE_MISS div
+
+Lcache_neg:
+    cmp x1, #8
+    b.eq Lcache_neg_float
+    cmp x1, #2
+    b.hi Lcache_miss_neg
+    cbz w0, Lcache_neg_zero
+    negs w0, w0
+    b.vs Lcache_neg_overflow
+    mov x1, #0
+    NEXT_CACHED
+Lcache_neg_float:
+    fmov d0, x0
+    b Lcache_neg_fp_flip
+Lcache_neg_overflow:
+    scvtf d0, w0
+Lcache_neg_fp_flip:
+    fneg d0, d0
+    fmov x0, d0
+    mov x1, #8
+    NEXT_CACHED
+Lcache_neg_zero:
+    mov x0, #0x8000000000000000
+    mov x1, #8
+    NEXT_CACHED
+    CACHE_MISS neg
+
 .macro CACHE_BIT name, instruction
 Lcache_\name:
     cbnz x1, Lcache_miss_\name
@@ -141,7 +206,7 @@ CACHE_COMPARE strict_neq, ne, ne
 .macro CACHE_BRANCH name, width, invert
 Lcache_\name:
     cmp x1, #3
-    b.hi Lcache_miss_\name
+    b.hi Ltruthy_cached_\name
     .if \width == 1
     ldrsb x9, [x20]
     .else
@@ -220,7 +285,7 @@ Lcache_\name:
     ldr w3, [x20], #4
     .endif
     cmn x1, #1
-    b.ne Lcache_field_slow\@
+    b.ne Lcache_field_primitive\@
     mov x9, x0
 Lcache_field_proto\@:
     FIND_OWN_PROPERTY Lcache_field_missing\@
@@ -266,6 +331,18 @@ Lcache_field_result\@:
     .endif
 Lcache_field_done\@:
     NEXT_CACHED
+Lcache_field_primitive\@:
+    cmn x1, #-JS_ASM_TAG_STRING
+    b.eq Lcache_field_string\@
+    cmn x1, #-JS_ASM_TAG_STRING_ROPE
+    b.ne Lcache_field_slow\@
+Lcache_field_string\@:
+    cmp w3, #JS_ATOM_length
+    b.ne Lcache_field_slow\@
+    ldr w0, [x4]
+    and w0, w0, #0x7fffffff
+    mov x1, #0
+    b Lcache_field_result\@
 .endm
 CACHE_FIELD_GET get_field
 CACHE_FIELD_GET get_field2, 1
@@ -281,7 +358,8 @@ Lcache_\name:
     .if !\keep
     mov x5, x1
     .endif
-    DENSE_ARRAY_GET Lcache_array_miss\@
+    DENSE_ARRAY_GET Lcache_array_miss\@, Lcache_array_typed\@
+Lcache_array_result\@:
     .if !\keep
     // The successful guard proves an object receiver and integer key.
     ldur w9, [x5, #-4]
@@ -300,6 +378,10 @@ Lcache_array_done\@:
     sub x21, x21, #16
     .endif
     NEXT_CACHED
+Lcache_array_typed\@:
+    adr x16, Lcache_array_miss\@
+    adr x17, Lcache_array_result\@
+    b Ltyped_array_get
 Lcache_array_miss\@:
     stp x3, x4, [x21, #-16]
     b Lprop_array_slow_\name
@@ -383,6 +465,10 @@ CACHE_ARRAY_GET get_array_el2, 1
     .quad Lcache_get_array_el2
     .elseif OP_\name == OP_add
     .quad Lcache_add
+    .elseif OP_\name == OP_div
+    .quad Lcache_div
+    .elseif OP_\name == OP_neg
+    .quad Lcache_neg
     .elseif OP_\name == OP_sub
     .quad Lcache_sub
     .elseif OP_\name == OP_mul

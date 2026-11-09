@@ -1,0 +1,97 @@
+/* Common noninteger ToBoolean paths, without a C call or borrowed RC pair.
+ * Appended after the old exit so every earlier handler keeps its position.
+ * Inputs remain unchanged until the caller consumes its owned operand. */
+.macro TRUTHY_INLINE payload, tag, result, miss
+    cmp \tag, #8
+    b.eq Ltruthy_float\@
+    cmn \tag, #1
+    b.eq Ltruthy_object\@
+    cmn \tag, #-JS_ASM_TAG_STRING
+    b.eq Ltruthy_string\@
+    cmn \tag, #-JS_ASM_TAG_STRING_ROPE
+    b.eq Ltruthy_string\@
+    cmp \tag, #7
+    b.eq Ltruthy_short_bigint\@
+    cmn \tag, #-JS_ASM_TAG_SYMBOL
+    b.ne \miss
+    mov \result, #1
+    b Ltruthy_done\@
+Ltruthy_float\@:
+    fmov d0, \payload
+    fcmp d0, #0.0
+    cset \result, ne
+    csel \result, wzr, \result, vs
+    b Ltruthy_done\@
+Ltruthy_object\@:
+    ldrb \result, [\payload, #JS_ASM_OBJECT_HTMLDDA]
+    and \result, \result, #1
+    eor \result, \result, #1
+    b Ltruthy_done\@
+Ltruthy_string\@:
+    ldr \result, [\payload]
+    and \result, \result, #0x7fffffff
+    cmp \result, #0
+    cset \result, ne
+    b Ltruthy_done\@
+Ltruthy_short_bigint\@:
+    cmp \payload, #0
+    cset \result, ne
+Ltruthy_done\@:
+.endm
+
+.macro TRUTHY_BRANCH name
+Ltruthy_branch_\name:
+    TRUTHY_INLINE x10, x11, w12, Lbranch_truth_slow_\name
+    mov w10, w12
+    ldp x1, x2, [x21, #-16]!
+    RELEASE_VALUE 1
+    b Lbranch_truth_ready_\name
+.endm
+TRUTHY_BRANCH if_true
+TRUTHY_BRANCH if_false
+TRUTHY_BRANCH if_true8
+TRUTHY_BRANCH if_false8
+.purgem TRUTHY_BRANCH
+
+Ltruthy_lnot:
+    ldp x10, x11, [x21, #-16]
+    TRUTHY_INLINE x10, x11, w12, Larith_slow_lnot
+    eor w11, w12, #1
+    ldp x1, x2, [x21, #-16]
+    RELEASE_VALUE 1
+    mov x9, #1
+    stp x11, x9, [x21, #-16]
+    NEXT
+
+#ifdef JS_ASM_TOS_CACHE
+.macro TRUTHY_CACHED_BRANCH name, width, invert
+Ltruthy_cached_\name:
+    TRUTHY_INLINE x0, x1, w10, Lcache_miss_\name
+    mov x2, x1
+    mov x1, x0
+    sub x21, x21, #16
+    RELEASE_VALUE 1
+    .if \width == 1
+    ldrsb x9, [x20]
+    .else
+    ldrsw x9, [x20]
+    .endif
+    .if \invert
+    cbnz w10, Ltruthy_cached_not_taken\@
+    .else
+    cbz w10, Ltruthy_cached_not_taken\@
+    .endif
+    add x20, x20, x9
+    b Ltruthy_cached_branch_done\@
+Ltruthy_cached_not_taken\@:
+    add x20, x20, #\width
+Ltruthy_cached_branch_done\@:
+    POLL_NEXT
+.endm
+TRUTHY_CACHED_BRANCH if_true, 4, 0
+TRUTHY_CACHED_BRANCH if_false, 4, 1
+TRUTHY_CACHED_BRANCH if_true8, 1, 0
+TRUTHY_CACHED_BRANCH if_false8, 1, 1
+.purgem TRUTHY_CACHED_BRANCH
+#endif
+.purgem TRUTHY_INLINE

@@ -42,6 +42,8 @@ JSValue js_asm_control_rest(JSAsmState *s, unsigned count, JSValue *values)
 }
 #ifdef CONFIG_ASM_CALL_TEST
 static unsigned js_asm_test_c_bytecode_calls;
+static unsigned js_asm_test_base_constructor_entries;
+static unsigned js_asm_test_c_base_constructors;
 static void js_asm_test_call(JSValue func)
 {
     if (JS_IsObject(func)) {
@@ -69,9 +71,51 @@ JSValue js_asm_control_call_method(JSAsmState *s, JSValue func, JSValue receiver
     s->sf->cur_pc = s->pc;
     return JS_CallInternal(s->b->realm, func, receiver, JS_UNDEFINED, argc, argv, 0);
 }
+/* Preparation performs exactly the first constructor poll and the existing
+ * allocation/prototype algorithm. UNINITIALIZED means use the generic entry,
+ * with no poll or other observable operation performed by this service. */
+JSValue js_asm_prepare_base_constructor(JSAsmState *s, JSValue func, JSValue target)
+{
+    JSObject *p;
+    JSFunctionBytecode *b;
+    JSContext *ctx = s->b->realm;
+    if (!JS_IsObject(func) || !JS_IsObject(target)) return JS_UNINITIALIZED;
+    p = JS_VALUE_GET_OBJ(func);
+    if (p->class_id != JS_CLASS_BYTECODE_FUNCTION || !p->is_constructor)
+        return JS_UNINITIALIZED;
+    b = p->u.func.function_bytecode;
+    if (b->func_kind != JS_FUNC_NORMAL || b->is_derived_class_constructor)
+        return JS_UNINITIALIZED;
+#ifdef CONFIG_ASM_CALL_TEST
+    js_asm_test_base_constructor_entries++;
+#endif
+    s->sf->cur_pc = s->pc;
+    if (js_poll_interrupts(ctx)) return JS_EXCEPTION;
+    // An interrupt callback may change the public constructor bit.
+    if (!p->is_constructor) return JS_ThrowTypeErrorNotAConstructor(ctx, func);
+    return JS_CreateFromConstructor(ctx, target, JS_CLASS_OBJECT);
+}
+int js_asm_constructor_poll(JSAsmState *s)
+{
+    // The receiver must be released before the caller unwinds its operands.
+    return __js_poll_interrupts(s->b->realm);
+}
+JSValue js_asm_constructor_overflow(JSAsmState *s)
+{
+    return JS_ThrowStackOverflow(s->b->realm);
+}
 JSValue js_asm_control_call_constructor(JSAsmState *s, JSValue func, JSValue new_target,
                                         unsigned argc, JSValue *argv)
 {
+#ifdef CONFIG_ASM_CALL_TEST
+    if (JS_IsObject(func)) {
+        JSObject *p = JS_VALUE_GET_OBJ(func);
+        if (p->class_id == JS_CLASS_BYTECODE_FUNCTION && p->is_constructor &&
+            p->u.func.function_bytecode->func_kind == JS_FUNC_NORMAL &&
+            !p->u.func.function_bytecode->is_derived_class_constructor)
+            js_asm_test_c_base_constructors++;
+    }
+#endif
     s->sf->cur_pc = s->pc;
     return JS_CallConstructorInternal(s->b->realm, func, new_target, argc, argv, 0);
 }

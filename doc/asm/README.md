@@ -18,19 +18,23 @@ A later [pristine-C follow-up and cause analysis](PERFORMANCE_CAUSES.md)
 reproduced a 15.3% score regression with no IC changes.
 The subsequent [optimization stages](OPTIMIZATION.md) restore ordinary-property
 and dense-array fast paths, inline reference releases and closure reads, and
-reduce dispatch/addressing/spill work. The latest
+reduce dispatch/addressing/spill work. A later
 [reprofiled optimization](REPROFILE_OPTIMIZATION.md) adopts direct conditionals
 and native comparison/binding paths. In three fresh rounds, median total
 scores are pristine C 7342, earlier ASM 6788 and final ASM 7482 (+10.2% over
 earlier ASM; +1.9% over C, insufficient to establish a stable C-relative win).
-Richards/Typescript retain -6.3%/-5.1% C-relative gaps. The single-value stack
-cache remains a separate opt-in experiment; its old measurements predate
-these changes.
+Richards/Typescript retain -6.3%/-5.1% C-relative gaps at that historical
+checkpoint. Those results predate the current default single-value stack cache.
 The subsequent [JS call ABI](JS_CALL_ABI.md) keeps ordinary bytecode-function
 call/return in one assembly invocation and removes duplicated frame state.
 Its measurements are separate from the historical scores above. A subsequent
 [call-path audit](CALL_PATH_AUDIT.md) removes redundant state publication and
 parent-frame reads; the remaining regression is not fully attributed.
+The [cached-consumer checkpoint](CACHE_CONSUMERS.md) subsequently exceeds both
+baselines in total score, while leaving several components below C. Current
+[numeric, constructor and indexed-path work](NUMERIC_INDEXED_PATHS.md) pursues
+the stricter requirement that every component exceed both baselines; that
+requirement is not yet established.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 

@@ -1,0 +1,35 @@
+{
+  "rounds": 5,
+  "mode": "fixed original serialized workloads, diagnostic elapsed times only",
+  "cases": [
+    [
+      "raytrace",
+      100,
+      5
+    ],
+    [
+      "regexp",
+      20,
+      2
+    ],
+    [
+      "box2d",
+      60,
+      5
+    ],
+    [
+      "navier-stokes",
+      60,
+      5
+    ]
+  ],
+  "binaries": {
+    "c": "dba95db88e8419f61264a030bcca75980688e4d30ee18abce2c538b73226c5b5",
+    "before": "193f8aa0f4f7d52d2d9d3478de8887b96e50d119306172c02c47b1cc36189d8c",
+    "previous": "bd4b2fdb9f79ce4952c24a7cf581b25b05c5a2f9ae1eb3616aee9e19ff5fe00c",
+    "off": "f47c8e6ded25d0c340c711231ef831e73104b8787e5577b9e824ebe1ab84e4b7",
+    "on": "a14551e3be8ae8fac1a85b31daef112621e01454083d7ef6ae60e3444ce14529"
+  },
+  "production_asm_text_matches_on": true,
+  "started": "2026-11-09T11:25:27+0800"
+}

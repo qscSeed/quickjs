@@ -104,13 +104,13 @@ Lown_found\@:
 
 /* Borrowed object/key, same dense-array fast path as GET_ARRAY_EL_INLINE.
  * Result is owned in x0/x1; failure leaves x1-x4 unchanged. */
-.macro DENSE_ARRAY_GET miss
+.macro DENSE_ARRAY_GET miss, other
     cmn x2, #1
     b.ne \miss
     cbnz x4, \miss
     ldrh w9, [x1, #JS_ASM_OBJECT_CLASS]
     cmp w9, #JS_ASM_CLASS_ARRAY
-    b.ne \miss
+    b.ne \other
     ldr w9, [x1, #JS_ASM_ARRAY_COUNT]
     cmp w3, w9
     b.hs \miss
@@ -370,9 +370,14 @@ Lprop_define_class_computed:
 Lprop_get_array_el3:
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
-    DENSE_ARRAY_GET Lprop_get_array_el3_slow
+    DENSE_ARRAY_GET Lprop_get_array_el3_slow, Lprop_get_array_el3_typed
+Lprop_get_array_el3_result:
     stp x0, x1, [x21], #16
     NEXT
+Lprop_get_array_el3_typed:
+    adr x16, Lprop_get_array_el3_slow
+    adr x17, Lprop_get_array_el3_result
+    b Ltyped_array_get
 Lprop_get_array_el3_slow:
     ldur x9, [x21, #-8]
     cbz x9, Lprop_get_array_el3_read
@@ -815,7 +820,7 @@ Lprop_\name:
     ldr w3, [x20], #4
     .endif
     cmn x2, #1
-    b.ne Lfield_slow\@
+    b.ne Lfield_primitive\@
     mov x9, x1
 Lfield_proto\@:
     FIND_OWN_PROPERTY Lfield_missing\@
@@ -849,6 +854,18 @@ Lfield_result\@:
     stp x0, x1, [x21, #-16]
     .endif
     NEXT
+Lfield_primitive\@:
+    cmn x2, #-JS_ASM_TAG_STRING
+    b.eq Lfield_string\@
+    cmn x2, #-JS_ASM_TAG_STRING_ROPE
+    b.ne Lfield_slow\@
+Lfield_string\@:
+    cmp w3, #JS_ATOM_length
+    b.ne Lfield_slow\@
+    ldr w0, [x1]
+    and w0, w0, #0x7fffffff
+    mov x1, #0
+    b Lfield_result\@
 .endm
 NATIVE_FIELD_GET get_field
 NATIVE_FIELD_GET get_field2, 1
@@ -858,7 +875,7 @@ NATIVE_FIELD_GET get_length, 0, 1
 Lprop_\name:
     ldp x1, x2, [x21, #-32]
     ldp x3, x4, [x21, #-16]
-    DENSE_ARRAY_GET Larray_slow\@
+    DENSE_ARRAY_GET Larray_slow\@, Larray_typed\@
     b Larray_result\@
 Larray_slow\@:
 Lprop_array_slow_\name:
@@ -874,6 +891,10 @@ Larray_result\@:
     sub x21, x21, #16
     .endif
     NEXT
+Larray_typed\@:
+    adr x16, Larray_slow\@
+    adr x17, Larray_result\@
+    b Ltyped_array_get
 Larray_error\@:
     .if \keep
     mov x9, #3
@@ -885,6 +906,70 @@ Larray_error\@:
 .endm
 NATIVE_ARRAY_GET get_array_el
 NATIVE_ARRAY_GET get_array_el2, 1
+
+/* Borrowed receiver/key have passed the object + integer guards. Numeric
+ * typed-array loads mirror JS_GetPropertyValue; BigInt/Float16 and misses
+ * retain that C service. x16/x17 are miss/success continuations. */
+Ltyped_array_get:
+    sub w9, w9, #JS_ASM_CLASS_UINT8C_ARRAY
+    cmp w9, #(JS_ASM_CLASS_FLOAT64_ARRAY - JS_ASM_CLASS_UINT8C_ARRAY)
+    b.hi Ltyped_array_miss
+    ldr w10, [x1, #JS_ASM_ARRAY_COUNT]
+    cmp w3, w10
+    b.hs Ltyped_array_miss
+    ldr x12, [x1, #JS_ASM_ARRAY_VALUES]
+    adr x10, Ltyped_array_table
+    ldrsw x11, [x10, w9, uxtw #2]
+    add x10, x10, x11
+    br x10
+Ltyped_array_miss:
+    br x16
+Ltyped_array_uint8:
+    ldrb w0, [x12, w3, uxtw]
+    b Ltyped_array_integer
+Ltyped_array_int8:
+    ldrsb w0, [x12, w3, uxtw]
+    b Ltyped_array_integer
+Ltyped_array_int16:
+    ldrsh w0, [x12, w3, uxtw #1]
+    b Ltyped_array_integer
+Ltyped_array_uint16:
+    ldrh w0, [x12, w3, uxtw #1]
+    b Ltyped_array_integer
+Ltyped_array_int32:
+    ldr w0, [x12, w3, uxtw #2]
+Ltyped_array_integer:
+    mov x1, #0
+    br x17
+Ltyped_array_uint32:
+    ldr w0, [x12, w3, uxtw #2]
+    tbz w0, #31, Ltyped_array_integer
+    ucvtf d0, w0
+    b Ltyped_array_float
+Ltyped_array_float32:
+    ldr s0, [x12, w3, uxtw #2]
+    fcvt d0, s0
+    b Ltyped_array_float
+Ltyped_array_float64:
+    ldr d0, [x12, w3, uxtw #3]
+Ltyped_array_float:
+    fmov x0, d0
+    mov x1, #8
+    br x17
+.p2align 2
+Ltyped_array_table:
+    .word Ltyped_array_uint8 - Ltyped_array_table
+    .word Ltyped_array_int8 - Ltyped_array_table
+    .word Ltyped_array_uint8 - Ltyped_array_table
+    .word Ltyped_array_int16 - Ltyped_array_table
+    .word Ltyped_array_uint16 - Ltyped_array_table
+    .word Ltyped_array_int32 - Ltyped_array_table
+    .word Ltyped_array_uint32 - Ltyped_array_table
+    .word Ltyped_array_miss - Ltyped_array_table
+    .word Ltyped_array_miss - Ltyped_array_table
+    .word Ltyped_array_miss - Ltyped_array_table
+    .word Ltyped_array_float32 - Ltyped_array_table
+    .word Ltyped_array_float64 - Ltyped_array_table
 
 Lprop_push_atom_value:
     ldr w1, [x20], #4

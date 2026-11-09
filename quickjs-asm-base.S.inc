@@ -327,7 +327,7 @@ Lbase_goto8:
 Lbase_if_true:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi Lbranch_truth_slow_if_true
+    b.hi Ltruthy_branch_if_true
     sub x21, x21, #16
 Lbranch_truth_ready_if_true:
     ldrsw x9, [x20]
@@ -354,7 +354,7 @@ Lbranch_truth_slow_if_true:
 Lbase_if_false:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi Lbranch_truth_slow_if_false
+    b.hi Ltruthy_branch_if_false
     sub x21, x21, #16
 Lbranch_truth_ready_if_false:
     ldrsw x9, [x20]
@@ -381,7 +381,7 @@ Lbranch_truth_slow_if_false:
 Lbase_if_true8:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi Lbranch_truth_slow_if_true8
+    b.hi Ltruthy_branch_if_true8
     sub x21, x21, #16
 Lbranch_truth_ready_if_true8:
     ldrsb x9, [x20]
@@ -408,7 +408,7 @@ Lbranch_truth_slow_if_true8:
 Lbase_if_false8:
     ldp x10, x11, [x21, #-16]
     cmp x11, #3
-    b.hi Lbranch_truth_slow_if_false8
+    b.hi Ltruthy_branch_if_false8
     sub x21, x21, #16
 Lbranch_truth_ready_if_false8:
     ldrsb x9, [x20]

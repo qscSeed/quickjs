@@ -1,0 +1,162 @@
+{
+  "mode": "three-round exploratory complete-suite screen, not final all-component acceptance",
+  "rounds": 3,
+  "sources": {
+    "quickjs-asm-native.h": "1d0f1a11e8af0267d3d257d9677e65f248ddfa9cf3532b154dfde9da0e01420b",
+    "quickjs-asm-dispatch.h": "8df46a1df65771dd2daa92b665ff6866531785c669e89f72997b4048b1ff44f2",
+    "quickjs-asm-iterators.h": "5b1001cba1aec8027259faa5bb4b7d00a46345312895138ad091b1db21cee12c",
+    "quickjs.c": "8309204eef4b5558c147d8adbfbdafc7ea440048d624c444b9ab49979d45e75b",
+    "quickjs-asm-bindings.h": "e8b83fd753c97636f0a4fcd184ae8f743deaddfd9be33cc583a8fe5516d3d20c",
+    "quickjs-libc.c": "8c6c42619ab4edf1548b051c73bb2bee670003415b1de30d2910d71917859bce",
+    "quickjs-asm-control.h": "435dd3b135dd22cf7bd9dafd50254cfbe81468c3561cc86553dbebfc6b0b213a",
+    "quickjs-opcode.h": "a67d4798afe0a35a61c91c87e978b703791d6a7803afe610e4660c10a142140e",
+    "quickjs-asm-layout.h": "2430145778d6026634fe91c95be5d8b77f80caeaa93850b4e67e9b7158d6bd7c",
+    "quickjs-atom.h": "6439f1fda6702a44d14f1debb75b3eec679a01a4c29483f61e5ba760a35e3c88",
+    "quickjs-asm-values.h": "114cdfb5c1f488af554e2b5cfa36edb283df7705a184934f08ea915e717ce604",
+    "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+    "quickjs-asm-properties.h": "97ec23621754c5eb609337df7bc10ed0a1621a1301c2c206990f138873a3dbfb",
+    "quickjs-asm-arithmetic.h": "0194f2f43f3f9c747adf07a2dfaab910127f09e7f11a746e71f486560c4759a6",
+    "quickjs-libc.h": "cfb4a6ab9533461a8abf8083f7d9f9a84d6bb26c92a7dd718984a7a1ddd754eb",
+    "quickjs-asm.h": "6db42abea6f2b75f4352e028765c5c528d64b6917433d7919d0ac9d9e8b669e4",
+    "quickjs-interpreter.inc": "676afc219eb2c2d29343b2ad26cea141b8c6ea7db1305dc86f7b6be807d3a42f",
+    "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+    "quickjs-asm-properties.S.inc": "ee8f2fa5eb8b59aed55c108a3655f4fdc0c40e40e369fa237f0fbb1d6cdb1944",
+    "quickjs-asm-arithmetic.S.inc": "6ac3eff9452b730de46a158778980050180ff35b6af9d75eb14159673dc5b322",
+    "quickjs-asm-calls.S.inc": "e69060d9c190e4df8be7fdc1fa8afe244ceac3b5a77bc2d5ae842534def7eaf9",
+    "quickjs-asm-base.S.inc": "cb903c6201802bd05ec208d51ca160f6aa87d4887f5155017ca9e742c1ec9887",
+    "quickjs-asm-properties-runtime.inc": "6ce70d2f41305148f60c8591340f5c3463b3e70e1d6ca24bc0fd8feda9d90bae",
+    "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+    "quickjs-asm-layout.inc": "5dd1869b65e50b434bbd76f1df39bdf34b4a3c7eafbf1ea11c5b8e76dc69109a",
+    "quickjs-asm-bindings.S.inc": "d8716c255c4284f8d5fbd50d6ff017d3e6a9b71d930961b832e51b1477ed85fd",
+    "quickjs-asm-iterators.S.inc": "4c7134e3dcb16ebc7b55533051c5d888b317341770fbfe4a09405ac4dbb1214a",
+    "quickjs-asm-bridge.inc": "caaacffdc132326121ea498af5fdbb4a23f8ea3ce2f4009dd96a73a7c5128324",
+    "quickjs-asm-control.S.inc": "2eeacae48c77f204187ffbbf5bc68a68649627738ded5897c995ade166bb32e6",
+    "quickjs-asm-control-runtime.inc": "6ed98956096a38e85663dbcca37c7d92ac39219abc03451ee81584f4b1528b62",
+    "quickjs-asm-values.S.inc": "bae47179ba15afea4de32817da4cde4e3c456499e74c7c2e0af0b9dcf49f0886",
+    "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac",
+    "quickjs-asm-tos.S.inc": "2ccb169ea34f4f6b3be8c17976f0f840583f1ba39ebd784e6c7d3268675bba3f",
+    "quickjs-asm-aarch64.S": "e8eee96f22593a52cea5403471402acc89f05ebf12443f17420c8bb68fc87099",
+    "Makefile": "dc9efd2cd012e95aa63ec8417c2df55cb4fa7fe1df13d3c0bd1fb781782da998",
+    "tests/test_asm_raw.c": "bd353e937e18fa217b6bfa0de7427e56b8ef48d26e577fbc5164f1f3f2975b16",
+    "tests/test_asm_js_calls.c": "a0d6931f2f3237e875fa5e701fd808fa4b88687d7cc529491df6bd4c9e489807",
+    "tests/test_asm_constructors.js": "12715506c25d0866087e1c850d4034865c9456fbb4a509603c226689ce026ae1",
+    "tests/test_asm_numeric_paths.js": "f9514927bb7b61c6e1401b18fe20b55ca993081438d4ac332a4b932dcafef722",
+    "tests/test_asm_indexed_paths.js": "6799addd75fddceade012436a2d78e0c3be3c5da71035e8589a863ad35a9a859",
+    "tools/octane-suite.c": "ec7c8d0c7893fc1e69a66b302864ca507a5eae1b0664a4347512d7a97989409b"
+  },
+  "binaries": {
+    "c": "e4e8a5479c5013c6dbb7e1341ccbcaab531a1949d15b90148ca6e0cd922e8bd7",
+    "before": "40e016b77e99a7c97fdfc41957beb0a57ba63da371fb372c0824380c4d6f82ba",
+    "asm": "33268928ae421b6b0aeba742749dcf1c834bd6820011a12a460b11b8dba5be4b"
+  },
+  "bytecode_manifest": {
+    "base.js.qbc": {
+      "bytes": 16394,
+      "sha256": "3fc9b67addc47ed2901e805f8297b0f98e5bb5d376d1d164a033c2afc7ef472f",
+      "source_sha256": "216612c2e7096a02b3e52b57e9cf9351bbaf180d60938d5c60b85fd756232733"
+    },
+    "box2d.js.qbc": {
+      "bytes": 690366,
+      "sha256": "a0d5733fc3a66fc9abb24e99dbe18076c04fe889175d5151774b6ac7fd66eb61",
+      "source_sha256": "83b10c280f004e7b156a9e04d09ce4109892ea92788f7c6c963f7fadf29c7bd4"
+    },
+    "code-load.js.qbc": {
+      "bytes": 109011,
+      "sha256": "dc3cb6574627b144a8aa95fbb098bd28b3bf8441c513c6d8163a740b07beedae",
+      "source_sha256": "32fd38d49bb8794b40e947c70c0c51276bfc2588833a8451a25b1b2bfccad96c"
+    },
+    "crypto.js.qbc": {
+      "bytes": 70607,
+      "sha256": "518de9e1333309937868a6ca52a61eb46afb80c4460c74a8943f9c9aed514f6c",
+      "source_sha256": "b01b6b3fe534327fdef05131162927bc5508f100a3208e185d0c5a4efb200a39"
+    },
+    "deltablue.js.qbc": {
+      "bytes": 23939,
+      "sha256": "8729a821c69ae3fcd1c3002fef22d5b24c3a3198f17e32473d9c516af6afc389",
+      "source_sha256": "6c4784e82f3e8f5c18306d289653d08b17b38838f1bac16b38611d7318fa5a36"
+    },
+    "earley-boyer.js.qbc": {
+      "bytes": 323233,
+      "sha256": "206728f3d9ec9226284cc47210eb15d6d611fdfc87748290688a2e0c263a2e1f",
+      "source_sha256": "8dd28a505f7e705642f86816232b012fd3c770ec8afc9f719ce89ce772dab347"
+    },
+    "gbemu-part1.js.qbc": {
+      "bytes": 73850,
+      "sha256": "3afb86f0d1178b6dc32a5ff2ce88985f215db0a5dd2c8df6408f30f8b31cd0de",
+      "source_sha256": "67ae8c639b7acc5ebbcf0995c8b68821251a629f72c604e74cae8526c8e85965"
+    },
+    "gbemu-part2.js.qbc": {
+      "bytes": 660355,
+      "sha256": "914e96235a2f924d5ba596546e3b01acd29a03f62df10654d785049de9c3ca48",
+      "source_sha256": "acd923e085cf70fce8a15b1420d1fa489bd8315e4a8c066775aeaa7104e609d3"
+    },
+    "mandreel.js.qbc": {
+      "bytes": 8582432,
+      "sha256": "bcd363b8fbc7fafa94fb365d6683a245bd73290ce23866024f3c3122845af70d",
+      "source_sha256": "fc4a9516e8899bb33df63a69db30797959a138d33233e9fb1ccc57cb91dcd164"
+    },
+    "navier-stokes.js.qbc": {
+      "bytes": 29605,
+      "sha256": "e526a11f598b170d4da3f1207eb6f2de7449f47222d60be2b8dca75386422a69",
+      "source_sha256": "27926de809451c60b0c49a4185c08f97081310d0db166a30c1d202fb656556a2"
+    },
+    "pdfjs.js.qbc": {
+      "bytes": 3827196,
+      "sha256": "27b06c8e7616ae8aba4ac14d5f8673e34cb3a709f18bb463ddb6e7694a1812ad",
+      "source_sha256": "ced89e66a178a4b63a69ea33fc6f47d405bf9bd379817be25f060a4b2dcce351"
+    },
+    "raytrace.js.qbc": {
+      "bytes": 37604,
+      "sha256": "dd292960127e453e7462cb82502598d5110e473c4bcf75b3ba0b0fc3996b90dd",
+      "source_sha256": "64b8ff90969966dd69659100e28754976dfc3e9a4f8ee55b9232f974c66ed08c"
+    },
+    "regexp.js.qbc": {
+      "bytes": 322043,
+      "sha256": "c739a1bf8e9dbfdf6aa94248cf79435c53d5d78b487f482ed6b5b3ff58ac8f06",
+      "source_sha256": "a292d6047900c5296ea9e2628453832cc3bfe397e49fddade8aff7b5876c8263"
+    },
+    "richards.js.qbc": {
+      "bytes": 13246,
+      "sha256": "2e7978efabc2e092cdbbf80cdcf7895982a02644a960850505370895755026a6",
+      "source_sha256": "1246a64a24b931158bf01c24640343259fa74b0226e73bad630bd1f686aa0fa7"
+    },
+    "run.js.qbc": {
+      "bytes": 1635,
+      "sha256": "9adba4fbda528ce8d9e7f8d7cd456191fc5868f8d812899f3070dea44cd8d4ef",
+      "source_sha256": "b4b10b05e3ccefd6f49d57763ec67ef746c3e7c093ed0fdd602c7f126af5c12f"
+    },
+    "splay.js.qbc": {
+      "bytes": 10757,
+      "sha256": "e7ccd94268d39aa7ed360e6699830e136af0ddd783975e496e8bc28e6a9a0c42",
+      "source_sha256": "f9a6a60d8f205908f5542ad1180abc1902dcdab3dcb4278017c5ce179ee123f7"
+    },
+    "typescript-compiler.js.qbc": {
+      "bytes": 3921417,
+      "sha256": "5b97012de8768fce979ae4e84280de77ce57c26a4a78cba9e2144e2478ea2fb1",
+      "source_sha256": "9e99fe0ddfe48a2462eca622ade1e1ddd13bf49f8e461a6c53463bbbc1d5363a"
+    },
+    "typescript-input.js.qbc": {
+      "bytes": 1243675,
+      "sha256": "9ba5c1767f888763b620bc1eea0158c7c46edd5c299be5940f767a292c357773",
+      "source_sha256": "e23d2fe7b3df9dc069c720ab3fb112006c235d0eb416556ecde7c3a2766a0396"
+    },
+    "typescript.js.qbc": {
+      "bytes": 4333,
+      "sha256": "076b91a3928e3aea8d2e8d2123f64bfe7c1fb49cb4f88b6350c20b849dea154c",
+      "source_sha256": "fbc5ec16d9c60b1bdcca7e7b9f66fba2fe46c0e04da64088203052e47922ff21"
+    },
+    "zlib-data.js.qbc": {
+      "bytes": 375191,
+      "sha256": "0798a9744ece26be9ff63f53af8661c9ad3d0ad555f3c284cf5795151defbd7a",
+      "source_sha256": "b8d093321289574f36116e933e2b3b211bb98df9fe3e761ffb1be550d0e82aed"
+    },
+    "zlib.js.qbc": {
+      "bytes": 4941,
+      "sha256": "7a9910de1881bc9cc72b3cf5b8bba08c0129074ca5caada41dafcca678e0ed89",
+      "source_sha256": "d8c4bca32e84b38f573d3ee50a38b194afc9fb4e2f79754d952524bff01a898c"
+    }
+  },
+  "gc_stack_warmup": "unchanged original GC, 8 MiB stack, original warmup, no source-script loading, intrinsic eval/new Function unchanged",
+  "started": "2026-11-09T11:04:28+0800",
+  "finished": "2026-11-09T11:13:36+0800"
+}

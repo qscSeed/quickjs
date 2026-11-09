@@ -38,6 +38,21 @@ _Static_assert(sizeof(JSAsmState) == 176 && sizeof(JSStackFrame) == 72,
                "assembly child frame sizes");
 _Static_assert(JS_CLASS_BYTECODE_FUNCTION == JS_ASM_CLASS_BYTECODE && JS_FUNC_NORMAL == 0,
                "assembly callable classes");
+#define ASM_CLASS(name) _Static_assert(JS_CLASS_ ## name == JS_ASM_CLASS_ ## name, "assembly class " #name)
+ASM_CLASS(UINT8C_ARRAY);
+ASM_CLASS(INT8_ARRAY);
+ASM_CLASS(UINT8_ARRAY);
+ASM_CLASS(INT16_ARRAY);
+ASM_CLASS(UINT16_ARRAY);
+ASM_CLASS(INT32_ARRAY);
+ASM_CLASS(UINT32_ARRAY);
+ASM_CLASS(BIG_INT64_ARRAY);
+ASM_CLASS(BIG_UINT64_ARRAY);
+ASM_CLASS(FLOAT16_ARRAY);
+ASM_CLASS(FLOAT32_ARRAY);
+ASM_CLASS(FLOAT64_ARRAY);
+#undef ASM_CLASS
+ASM_OFFSET(JSStringRope, len, 0);
 ASM_OFFSET(JSStackFrame, cur_func, 8);
 ASM_OFFSET(JSStackFrame, arg_buf, 24);
 ASM_OFFSET(JSStackFrame, var_buf, 32);
@@ -64,6 +79,9 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     JSShapeProperty property = {0};
     uint32_t bits;
     JSFunctionBytecode bytecode = {0};
+    JSString string = { .len = 13, .is_wide_char = 1 };
+    memcpy(&bits, &string, sizeof(bits));
+    if (bits != 0x8000000d) abort();
     bytecode.func_kind = 3;
     if (((uint8_t *)&bytecode)[JS_ASM_B_FLAGS] != 0x30) abort();
     object.is_std_array_prototype = 1;

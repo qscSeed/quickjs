@@ -11,18 +11,20 @@
  * never JS_CallInternal. */
 HIDDEN js_asm_call_close_refs
 HIDDEN js_asm_call_stack_overflow
-Ljs_call_enter:
+HIDDEN js_asm_constructor_poll
+HIDDEN js_asm_constructor_overflow
+.macro JS_FRAME_ENTER ctor=0
     ldr x9, [x1, #JS_ASM_OBJECT_B]
     ldrb w10, [x9, #JS_ASM_B_FLAGS]
     tst w10, #0x30
-    b.ne Ljs_call_slow
+    b.ne Lframe_call_slow\@
     // The original entry polls the caller context, before changing realms.
     ldr w10, [x28, #JS_ASM_CTX_INTERRUPT]
     cmp w10, #1
-    b.le Ljs_call_poll
+    b.le Lframe_call_poll\@
     sub w10, w10, #1
     str w10, [x28, #JS_ASM_CTX_INTERRUPT]
-Ljs_call_checked:
+Lframe_call_checked\@:
     ldrh w10, [x9, #JS_ASM_B_ARG_COUNT]
     cmp w5, w10
     csel w10, w10, wzr, lo
@@ -40,7 +42,7 @@ Ljs_call_checked:
     mov x11, x24
     ldr x11, [x11, #JS_ASM_RT_STACK_LIMIT]
     cmp x15, x11
-    b.lo Ljs_call_overflow
+    b.lo Lframe_call_overflow\@
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x11, [x19, #JS_ASM_STATE_SF]
     str x20, [x11, #48]
@@ -57,61 +59,65 @@ Ljs_call_checked:
     str x11, [x15] // direct JS caller is the previous runtime frame
     stp x1, x2, [x15, #8]
     stp x3, x4, [x19, #JS_ASM_THIS_OBJECT]
+    .if \ctor
+    stp x7, x2, [x19, #JS_ASM_NEW_TARGET]
+    .else
     mov x0, #3
     stp xzr, x0, [x19, #JS_ASM_NEW_TARGET]
+    .endif
     stp x5, x6, [x19, #JS_ASM_ARGC]
     nop
     ldr x0, [x1, #JS_ASM_OBJECT_VAR_REFS]
     stp x15, x0, [x19, #JS_ASM_STATE_SF]
     add x12, sp, #JS_ASM_CHILD_HEADER
     mov x26, x6
-    cbz w10, Ljs_args_ready
+    cbz w10, Lframe_args_ready\@
     mov x26, x12
     mov w0, #0
-Ljs_copy_args:
+Lframe_copy_args\@:
     cmp w0, w5
-    b.hs Ljs_fill_args
+    b.hs Lframe_fill_args\@
     ldp x1, x2, [x6]
     add x6, x6, #16
     stp x1, x2, [x12], #16
-    tbz x2, #63, Ljs_copy_next
+    tbz x2, #63, Lframe_copy_next\@
     ldur w11, [x1, #-4]
     add w11, w11, #1
     stur w11, [x1, #-4]
-Ljs_copy_next:
+Lframe_copy_next\@:
     add w0, w0, #1
-    b Ljs_copy_args
-Ljs_fill_args:
+    b Lframe_copy_args\@
+Lframe_fill_args\@:
     mov x2, #3
     subs w0, w10, w0
-    b.eq Ljs_args_ready
-Ljs_fill_arg_loop:
+    b.eq Lframe_args_ready\@
+Lframe_fill_arg_loop\@:
     stp xzr, x2, [x12], #16
     subs w0, w0, #1
-    b.ne Ljs_fill_arg_loop
-Ljs_args_ready:
+    b.ne Lframe_fill_arg_loop\@
+Lframe_args_ready\@:
     // x12 is the end of the optional copied argument area.
     mov x25, x12
     ldrh w11, [x9, #JS_ASM_B_VAR_COUNT]
     mov x2, #3
-    cbz w11, Ljs_vars_ready
-Ljs_init_vars:
+    cbz w11, Lframe_vars_ready\@
+Lframe_init_vars\@:
     stp xzr, x2, [x12], #16
     subs w11, w11, #1
-    b.ne Ljs_init_vars
-Ljs_vars_ready:
+    b.ne Lframe_init_vars\@
+Lframe_vars_ready\@:
     mov x21, x12
     str x21, [x19, #JS_ASM_STATE_STACK_BUF]
     ldrh w11, [x9, #JS_ASM_B_STACK_SIZE]
     add x12, x12, x11, lsl #4
     mov x13, x12
     ldrh w11, [x9, #JS_ASM_B_REF_COUNT]
-    cbz w11, Ljs_refs_ready
-Ljs_init_refs:
+    cbz w11, Lframe_refs_ready\@
+Lframe_init_refs\@:
     str xzr, [x12], #8
     subs w11, w11, #1
-    b.ne Ljs_init_refs
-Ljs_refs_ready:
+    b.ne Lframe_init_refs\@
+Lframe_refs_ready\@:
     // x15 still holds the child frame; its state pointer was paired with var_refs.
     nop
     nop
@@ -130,9 +136,9 @@ Ljs_refs_ready:
     // Child PC/SP stay in registers until a runtime boundary observes them.
     nop // preserve the measured handler layout
     NEXT
-Ljs_call_slow:
+Lframe_call_slow\@:
     ret x16 // pop this internal BL before the rare nonordinary C entry
-Ljs_call_poll:
+Lframe_call_poll\@:
     stp x20, x21, [x19, #JS_ASM_PC]
     ldr x10, [x19, #JS_ASM_STATE_SF]
     str x20, [x10, #48]
@@ -141,25 +147,52 @@ Ljs_call_poll:
     stp x5, x6, [sp, #32]
     stp x16, x30, [sp, #48]
     str x9, [sp, #64]
+    .if \ctor
+    str x7, [sp, #72]
+    .endif
     mov x0, x19
+    .if \ctor
+    CALL_C js_asm_constructor_poll
+    .else
     CALL_C js_asm_poll
+    .endif
     ldp x1, x2, [sp]
     ldp x3, x4, [sp, #16]
     ldp x5, x6, [sp, #32]
     ldp x16, x30, [sp, #48]
     ldr x9, [sp, #64]
+    .if \ctor
+    ldr x7, [sp, #72]
+    .endif
     add sp, sp, #80
     ldr x21, [x19, #JS_ASM_SP]
-    cbnz w0, Ljs_call_abort
-    b Ljs_call_checked
-Ljs_call_overflow:
+    cbnz w0, Lframe_call_abort\@
+    b Lframe_call_checked\@
+Lframe_call_overflow\@:
     stp x20, x21, [x19, #JS_ASM_PC]
     mov x0, x19
+    .if \ctor
+    stp x16, x30, [sp, #-16]!
+    CALL_C js_asm_constructor_overflow
+    ldp x16, x30, [sp], #16
+    .else
     CALL_C js_asm_call_stack_overflow
     ldr x21, [x19, #JS_ASM_SP]
-Ljs_call_abort:
+    .endif
+Lframe_call_abort\@:
+    .if \ctor
+    // Return the pending exception to the constructor finisher first, so its
+    // owned receiver is freed before the parent operand range is unwound.
+    mov x0, #0
+    mov x1, #6
+    ret
+    .else
     adr x16, Laction
     ret x16 // no child exists; balance the pending internal BL on error
+    .endif
+.endm
+Ljs_call_enter:
+    JS_FRAME_ENTER 0
 
 /* All exits from an assembly-owned ordinary child converge here, including
  * uncaught exceptions. Captured slots close before locals are released. */

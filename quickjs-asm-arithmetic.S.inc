@@ -200,21 +200,51 @@ Larith_fp_mul:
     sub x21, x21, #16
     NEXT
     ARITH_SLOW mul, -16
+/* Numbers never require coercion or ownership changes. Integer division
+ * keeps JS_NewFloat64's integer/negative-zero representation; mixed/float
+ * division keeps the slow arithmetic helper's FLOAT64 representation. */
 Larith_div:
-    ARITH_INTS div
-    cbz w12, Larith_slow_div
-    /* Reject overflow and negative zero; remaining exact quotients are INT. */
+    ldur x9, [x21, #-24]
+    ldur x10, [x21, #-8]
+    orr x9, x9, x10
+    cbnz x9, Larith_div_numbers
+    ldur w11, [x21, #-32]
+    ldur w12, [x21, #-16]
+    cbz w12, Larith_div_int_fp
     mov w13, #0x80000000
     cmp w11, w13
-    b.eq Larith_slow_div
+    b.ne Larith_div_zero_check
+    cmn w12, #1
+    b.eq Larith_div_int_fp
+Larith_div_zero_check:
     cbnz w11, Larith_div_nonzero
-    tbnz w12, #31, Larith_slow_div
+    tbnz w12, #31, Larith_div_int_fp
 Larith_div_nonzero:
     sdiv w13, w11, w12
     msub w14, w13, w12, w11
-    cbnz w14, Larith_slow_div
+    cbnz w14, Larith_div_int_fp
     mov w11, w13
     ARITH_INT_RESULT
+Larith_div_int_fp:
+    scvtf d0, w11
+    scvtf d1, w12
+    b Larith_div_compute
+Larith_div_numbers:
+    ARITH_NUMBERS div
+Larith_div_compute:
+    fdiv d0, d0, d1
+#ifdef JS_ASM_TOS_CACHE
+    fmov x0, d0
+    mov x1, #8
+    sub x21, x21, #16
+    NEXT_CACHED
+#else
+    stur d0, [x21, #-32]
+    mov x9, #8
+    stur x9, [x21, #-24]
+    sub x21, x21, #16
+    NEXT
+#endif
     ARITH_SLOW div, -16
 Larith_mod:
     ARITH_INTS mod
@@ -271,13 +301,45 @@ Larith_xor:
     ARITH_SLOW xor, -16
 Larith_neg:
     ldur x9, [x21, #-8]
-    cbnz x9, Larith_slow_neg
+    cmp x9, #8
+    b.eq Larith_neg_float
+    cmp x9, #2
+    b.hi Larith_slow_neg
     ldur w11, [x21, #-16]
-    cbz w11, Larith_slow_neg
+    cbz w11, Larith_neg_zero
     negs w11, w11
-    b.vs Larith_slow_neg
-    stur x11, [x21, #-16]
+    b.vs Larith_neg_overflow
+#ifdef JS_ASM_TOS_CACHE
+    mov w0, w11
+    mov x1, #0
+    NEXT_CACHED
+#else
+    stp x11, xzr, [x21, #-16]
     NEXT
+#endif
+Larith_neg_float:
+    ldur d0, [x21, #-16]
+    b Larith_neg_fp_flip
+Larith_neg_overflow:
+    // Wrapped INT32_MIN is unchanged; negating its exact double gives 2**31.
+    scvtf d0, w11
+Larith_neg_fp_flip:
+    fneg d0, d0
+    b Larith_neg_fp_result
+Larith_neg_zero:
+    mov x9, #0x8000000000000000
+    fmov d0, x9
+Larith_neg_fp_result:
+#ifdef JS_ASM_TOS_CACHE
+    fmov x0, d0
+    mov x1, #8
+    NEXT_CACHED
+#else
+    stur d0, [x21, #-16]
+    mov x9, #8
+    stur x9, [x21, #-8]
+    NEXT
+#endif
     ARITH_SLOW neg
 Larith_not:
     ldur x9, [x21, #-8]
@@ -337,7 +399,7 @@ Larith_plus_done:
 Larith_lnot:
     ldur x9, [x21, #-8]
     cmp x9, #3
-    b.hi Larith_slow_lnot
+    b.hi Ltruthy_lnot
     ldur w11, [x21, #-16]
     cmp w11, #0
     cset w11, eq

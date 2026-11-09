@@ -1,0 +1,37 @@
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_closure.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_language.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', '--std', 'tests/test_builtin.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_loop.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_bigint.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_cyclic_import.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_worker.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_std.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_rw_handler.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', '--experimental', 'tests/test_intl.js']
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_compare.js']
+asm comparisons: 3153 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_bindings.js']
+asm bindings: 45 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_fast_paths.js']
+asm fast paths: 57 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_tos.js']
+asm top cache: 1738 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_cached_properties.js']
+asm cached properties: 78 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_numeric_paths.js']
+asm numeric paths: 40 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_constructors.js']
+asm constructors: 40 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/qjs', 'tests/test_asm_indexed_paths.js']
+asm indexed paths: 119 checks passed
+['/Users/wangyimin/workspace/meituan/quickjs/.obj-arm64/test_asm_js_calls']
+asm JS calls: 181 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0
+['/Users/wangyimin/workspace/meituan/quickjs/.obj-arm64/test_asm_raw']
+raw bytecode: 8185 checks passed (AArch64 backend)
+['/Users/wangyimin/workspace/meituan/quickjs/.obj-arm64/test_asm_refcount']
+asm ownership: 223 checks passed (aarch64-asm-tos)
+['/Users/wangyimin/workspace/meituan/quickjs/.obj-arm64/test_asm_interrupt']
+ok interrupt and context reuse
+ok nested native eval and interrupt propagation
+ok JavaScript and native reentry stack limits
+asm interrupt integration: 34 checks passed
