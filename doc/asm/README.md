@@ -154,7 +154,7 @@ make -j4 OBJDIR=.obj-aarch64 CONFIG_ASM_AARCH64=y \
 make -j4 OBJDIR=.obj-aarch64 CONFIG_ASM_AARCH64=y \
   CROSS_PREFIX=aarch64-linux-gnu- \
   .obj-aarch64/test_asm_raw .obj-aarch64/test_asm_interrupt
-python3 tools/asm-coverage.py \
+python3 tools/asm-coverage.py --generated-dir .obj-aarch64/generated \
   --object .obj-aarch64/quickjs-asm-aarch64.o \
   --native-object .obj-aarch64/quickjs.o --json
 ```

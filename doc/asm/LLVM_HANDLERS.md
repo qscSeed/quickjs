@@ -188,3 +188,10 @@ shuffles in float-heavy code. That version is excluded from acceptance results.
 Guarded loads/conversions and the direct VM operand interface remove this extra
 work. [LLVM's calling-convention reference](https://llvm.org/docs/LangRef.html#calling-conventions)
 describes the compiler container convention; it is not a runtime ABI addition.
+
+Final three-round full Octane comparison (12/12 successful processes): ordinary
+total-score median 7840 vs 7628 (+2.78%), cached 7975 vs 8040 (-0.81%).
+Component regressions remain, particularly NavierStokes; the detailed
+[validation and performance report](benchmarks/llvm-handlers/README.md) includes
+all component medians, variation, raw runs and hashes. No general speedup or
+regression-free migration is claimed.

@@ -85,7 +85,7 @@ make -j6 OBJDIR=.obj-arm64-trace CONFIG_ASM_AARCH64=y CONFIG_ASM_TRACE=y \
   qjs .obj-arm64-trace/test_asm_raw .obj-arm64-trace/test_asm_interrupt
 # Set an absolute trace path, then run the suites above with the trace build:
 QJS_ASM_TRACE_FILE="$PWD/.obj-arm64-trace/opcodes.trace" ./qjs tests/test_language.js
-python3 tools/asm-coverage.py \
+python3 tools/asm-coverage.py --generated-dir .obj-arm64-trace/generated \
   --object .obj-arm64-trace/quickjs-asm-aarch64.o \
   --native-object .obj-arm64-trace/quickjs.o \
   --objdump "$(xcrun --find llvm-objdump)" \

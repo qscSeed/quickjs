@@ -1,0 +1,108 @@
+{
+  "source_commit": "6ef1927",
+  "backend_modes": {
+    "cached": {
+      "differential_cases": 16399,
+      "differential_checksum": 3225258874,
+      "raw_bytecode_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "directed_tests_before_known_integration_failure": "pass",
+      "test_asm_exit": 2,
+      "log_sha256": "950a46ec99a956c0b773eca4cc2c7f67ad719539883229431c5236d6aa0fe727",
+      "object_audit": {
+        "sha256": "5871fa69eecb53bcd3a25e4658f12c9fb477c2ebdfcf2a76c76708c5ff902f7b",
+        "target": "AArch64 little-endian Mach-O",
+        "distinct_handler_addresses": 250,
+        "generic_opcode_fallback_relocations": 0,
+        "normal_handlers_with_private_dispatch_site": 237,
+        "terminal_handlers_without_normal_dispatch": [
+          "async_yield_star",
+          "await",
+          "initial_yield",
+          "invalid",
+          "return",
+          "return_async",
+          "return_undef",
+          "tail_call",
+          "tail_call_method",
+          "throw",
+          "throw_error",
+          "yield",
+          "yield_star"
+        ],
+        "indirect_dispatch_sites_including_entry_and_rebase": 394
+      },
+      "upstream_suites_passed": 10
+    },
+    "ordinary": {
+      "differential_cases": 16399,
+      "differential_checksum": 3225258874,
+      "raw_bytecode_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "directed_tests_before_known_integration_failure": "pass",
+      "test_asm_exit": 2,
+      "log_sha256": "29771912dffaa20f2dca9c80718a697344e1eac4b97a94334de7148260fdb137",
+      "object_audit": {
+        "sha256": "e60ca4e6db813214af3fc3bb03702e9163e86d1cf7e05e2b27b2b1b528aefcf2",
+        "target": "AArch64 little-endian Mach-O",
+        "distinct_handler_addresses": 250,
+        "generic_opcode_fallback_relocations": 0,
+        "normal_handlers_with_private_dispatch_site": 237,
+        "terminal_handlers_without_normal_dispatch": [
+          "async_yield_star",
+          "await",
+          "initial_yield",
+          "invalid",
+          "return",
+          "return_async",
+          "return_undef",
+          "tail_call",
+          "tail_call_method",
+          "throw",
+          "throw_error",
+          "yield",
+          "yield_star"
+        ],
+        "indirect_dispatch_sites_including_entry_and_rebase": 316
+      },
+      "upstream_suites_passed": 10
+    },
+    "asan_ubsan_cached": {
+      "differential_cases": 16399,
+      "differential_checksum": 3225258874,
+      "raw_bytecode_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "directed_tests_before_known_integration_failure": "pass",
+      "test_asm_exit": 2,
+      "log_sha256": "c8c35baf595d684396cf0e293bae67d378fb91abb90d909eef79314cf1735952"
+    }
+  },
+  "known_integration_failure": {
+    "test": "test_for_await",
+    "actual": "next,close-start,after",
+    "expected": "next,close-start,close-end,after",
+    "also_reproduced_on_default_c": true
+  },
+  "sanitizer_limit": "ASan/UBSan instruments C runtime, not machine-code memory accesses; leak detection disabled",
+  "linux": "AArch64 ELF assembly compilation only; no Linux runtime execution",
+  "asm_build_variants": [
+    "normal",
+    "PIC",
+    "debug",
+    "non-LTO",
+    "fuzz"
+  ],
+  "default_c": {
+    "upstream_suites_passed": 10,
+    "differential_cases": 16399,
+    "differential_checksum": 3225258874
+  },
+  "cpu": "Apple M5",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)"
+}
