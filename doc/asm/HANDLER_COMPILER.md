@@ -196,11 +196,37 @@ runners work too, e.g. `train --binary RUNNER --output FILE -- --run BYTECODE_DI
 For production tuning, train on representative bytecode workloads. Test-only
 training establishes correctness of the toolchain, not a performance benefit.
 
-The Make options instrument/use profiles for the generated handlers. Remaining
-handwritten assembly receives no LLVM branch-profile optimization. Ordinary C
-PGO may be enabled separately with the C compiler's standard flags and profiles;
-the formats and merge tools are the same. PGO still cannot optimize across the
-inline dispatch assembly or the C slow-path boundary.
+`ASM_PGO_GENERATE` / `ASM_PGO_USE` instrument/use profiles for generated
+handlers only. `PGO_GENERATE` / `PGO_USE` apply standard LLVM PGO to all target
+C translation units and automatically include generated handlers when ASM is
+enabled. Do not combine the two interfaces. Use matching Clang/LLVM tools.
+Remaining handwritten assembly receives no LLVM branch-profile optimization.
+PGO does not optimize across the inline dispatch assembly boundary. This
+interface does not enable LTO or change the private register ABI.
+
+For example, a whole-program training build and profile-use build are:
+
+```sh
+LLVM_PROFILE_FILE="$PWD/.obj-program-train/build-%p-%m.profraw" \
+  make -j6 OBJDIR=.obj-program-train CONFIG_ASM_AARCH64=y PGO_GENERATE=y qjs
+python3 tools/handlerc.py train --binary ./qjs \
+  --manifest .obj-program-train/generated/manifest.json \
+  --output .obj-program-profiles/workload.profdata \
+  --workload tests/test_asm_codegen.js
+make -j6 OBJDIR=.obj-program-use CONFIG_ASM_AARCH64=y \
+  PGO_USE="$PWD/.obj-program-profiles/workload.profdata" qjs
+```
+
+Choose representative workloads for performance tuning. The experiment also
+collects the compiler/test executable profiles separately, then merges them
+with the Octane profile using standard `llvm-profdata`. A single qjs workload
+alone need not exercise qjsc's command-line code. Unprofiled C functions retain
+standard compiler fallback behavior; mismatched CFG diagnostics are fatal.
+Updating a profile file at the same path changes the build configuration hash
+and rebuilds the C objects. Handwritten `.S` files and cross-build host tools
+are not C-profile-instrumented. Instrumented qjsc propagates the profile-runtime
+link flag when generating a standalone executable against its instrumented
+static runtime.
 
 ## Migration procedure
 

@@ -205,6 +205,33 @@ ifdef CONFIG_ASM_TRACE
 DEFINES+=-DCONFIG_ASM_TRACE
 endif
 CFLAGS+=$(DEFINES)
+
+# Standard LLVM PGO for all C translation units and, when enabled, native
+# bytecode handlers. ASM_PGO_* remains the handler-only experiment interface.
+ifneq ($(strip $(PGO_GENERATE)$(PGO_USE)),)
+ifndef CONFIG_CLANG
+$(error PGO_GENERATE/PGO_USE require CONFIG_CLANG=y and LLVM Clang)
+endif
+ifdef PGO_GENERATE
+ifdef PGO_USE
+$(error PGO_GENERATE and PGO_USE are mutually exclusive)
+endif
+endif
+ifneq ($(strip $(ASM_PGO_GENERATE)$(ASM_PGO_USE)),)
+$(error PGO_* cannot be combined with ASM_PGO_*; PGO_* already includes handlers)
+endif
+ifdef CONFIG_ASM_AARCH64
+ASM_PGO_GENERATE:=$(PGO_GENERATE)
+ASM_PGO_USE:=$(PGO_USE)
+endif
+ifdef PGO_GENERATE
+PGO_CFLAGS=-fprofile-generate
+LDFLAGS+=-fprofile-generate
+else
+PGO_CFLAGS=-fprofile-use=$(abspath $(PGO_USE)) -Werror=profile-instr-out-of-date
+endif
+CFLAGS+=$(PGO_CFLAGS)
+endif
 CFLAGS_DEBUG=$(CFLAGS) -O0
 CFLAGS_SMALL=$(CFLAGS) -Os
 CFLAGS_OPT=$(CFLAGS) -O2
@@ -336,13 +363,16 @@ ifneq ($(CROSS_PREFIX),)
 
 $(QJSC): $(OBJDIR)/qjsc.host.o \
     $(patsubst %.o, %.host.o, $(filter-out $(OBJDIR)/quickjs-asm-aarch64.o $(OBJDIR)/generated/handlers.o,$(QJS_LIB_OBJS)))
-	$(HOST_CC) $(LDFLAGS) -o $@ $^ $(HOST_LIBS)
+	$(HOST_CC) $(filter-out -fprofile-generate,$(LDFLAGS)) -o $@ $^ $(HOST_LIBS)
 
 endif #CROSS_PREFIX
 
 QJSC_DEFINES:=-DCONFIG_CC=\"$(QJSC_CC)\" -DCONFIG_PREFIX=\"$(PREFIX)\"
 ifdef CONFIG_LTO
 QJSC_DEFINES+=-DCONFIG_LTO
+endif
+ifneq ($(strip $(PGO_GENERATE)$(ASM_PGO_GENERATE)),)
+QJSC_DEFINES+=-DCONFIG_PGO_GENERATE
 endif
 QJSC_HOST_DEFINES:=-DCONFIG_CC=\"$(HOST_CC)\" -DCONFIG_PREFIX=\"$(PREFIX)\"
 
@@ -386,26 +416,29 @@ run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_
 # Builds with different configurations in one checkout must be sequential.
 .PHONY: force-build-config
 force-build-config:
-.quickjs-build-config: force-build-config
-	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' > $@.tmp
+.quickjs-build-config: force-build-config $(PGO_USE)
+	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' '$(PGO_GENERATE)' '$(PGO_USE)' > $@.tmp
+ifdef PGO_USE
+	@python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$(PGO_USE)" >> $@.tmp
+endif
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 # object suffix order: nolto
 
 $(OBJDIR)/%.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(filter-out $(PGO_CFLAGS),$(CFLAGS_OPT)) -c -o $@ $<
 
 $(OBJDIR)/%.pic.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -fPIC -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(filter-out $(PGO_CFLAGS),$(CFLAGS_OPT)) -fPIC -c -o $@ $<
 
 $(OBJDIR)/%.debug.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) -I$(OBJDIR)/generated $(CFLAGS_DEBUG) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(filter-out $(PGO_CFLAGS),$(CFLAGS_DEBUG)) -c -o $@ $<
 
 $(OBJDIR)/%.nolto.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) -I$(OBJDIR)/generated $(CFLAGS_NOLTO) -MMD -MF $(OBJDIR)/$(@F).d -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(filter-out $(PGO_CFLAGS),$(CFLAGS_NOLTO)) -MMD -MF $(OBJDIR)/$(@F).d -c -o $@ $<
 
 $(OBJDIR)/%.fuzz.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(filter-out $(PGO_CFLAGS),$(CFLAGS_OPT)) -c -o $@ $<
 
 $(OBJDIR)/%.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -o $@ $<
@@ -414,7 +447,7 @@ $(OBJDIR)/fuzz_%.o: fuzz/fuzz_%.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -I. -o $@ $<
 
 $(OBJDIR)/%.host.o: %.c .quickjs-build-config | $(OBJDIR)
-	$(HOST_CC) $(filter-out -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_ASM_TRACE -DCONFIG_ASM_TOS_CACHE,$(CFLAGS_OPT)) -c -o $@ $<
+	$(HOST_CC) $(filter-out $(PGO_CFLAGS) -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_INTERPRETER_TEST -DCONFIG_ASM_TRACE -DCONFIG_ASM_TOS_CACHE,$(CFLAGS_OPT)) -c -o $@ $<
 
 $(OBJDIR)/%.pic.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -fPIC -DJS_SHARED_LIBRARY -c -o $@ $<
@@ -671,7 +704,9 @@ ASMGEN_INCLUDE=$(OBJDIR)/generated/quickjs-asm-generated.S.inc
 ASMGEN_STAMP=$(OBJDIR)/generated/.stamp
 ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
 ifdef ASM_PGO_GENERATE
+ifndef PGO_GENERATE
 LDFLAGS+=-fprofile-generate
+endif
 endif
 $(ASMGEN_STAMP): $(ASMGEN_SOURCES) quickjs-opcode.h quickjs-atom.h quickjs-asm-layout.h $(ASM_PGO_USE) .quickjs-build-config | $(OBJDIR)
 	python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --target "$(shell $(CC) -dumpmachine)" $(ASMGEN_FLAGS) --output-dir $(OBJDIR)/generated

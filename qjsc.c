@@ -487,6 +487,10 @@ static int output_executable(const char *out_filename, const char *cfilename,
     arg = argv;
     *arg++ = CONFIG_CC;
     *arg++ = "-O2";
+#ifdef CONFIG_PGO_GENERATE
+    /* The selected static runtime contains standard LLVM profile counters. */
+    *arg++ = "-fprofile-generate";
+#endif
 #ifdef CONFIG_LTO
     if (use_lto) {
         *arg++ = "-flto";
