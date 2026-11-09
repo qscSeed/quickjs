@@ -92,51 +92,6 @@ Lrefeq_equal_done\@:
 Lrefeq_equal_miss\@:
 .endm
 
-/* Read two integers without modifying the operand stack on a miss. */
-.macro ARITH_INTS name
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_slow_\name
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-.endm
-.macro ARITH_INT_RESULT
-#ifdef JS_ASM_TOS_CACHE
-    mov w0, w11
-    mov x1, #0
-    sub x21, x21, #16
-    NEXT_CACHED
-#else
-    stur x11, [x21, #-32]
-    stur xzr, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
-#endif
-.endm
-/* Numeric mixed INT/FLOAT64 operands. No coercion or reference changes. */
-.macro ARITH_NUMBERS name
-    ldur x9, [x21, #-24]
-    cbz x9, Lnum_int1\@
-    cmp x9, #8
-    b.ne Larith_slow_\name
-    ldur d0, [x21, #-32]
-    b Lnum_second\@
-Lnum_int1\@:
-    ldur w11, [x21, #-32]
-    scvtf d0, w11
-Lnum_second\@:
-    ldur x9, [x21, #-8]
-    cbz x9, Lnum_int2\@
-    cmp x9, #8
-    b.ne Larith_slow_\name
-    ldur d1, [x21, #-16]
-    b Lnum_done\@
-Lnum_int2\@:
-    ldur w12, [x21, #-16]
-    scvtf d1, w12
-Lnum_done\@:
-.endm
 LLVM_plain_add
     ARITH_SLOW add, -16
 LLVM_plain_sub
@@ -145,126 +100,29 @@ LLVM_plain_mul
     ARITH_SLOW mul, -16
 LLVM_plain_div
     ARITH_SLOW div, -16
-Larith_mod:
-    ARITH_INTS mod
-    tbnz w11, #31, Larith_slow_mod
-    cmp w12, #0
-    b.le Larith_slow_mod
-    sdiv w13, w11, w12
-    msub w11, w13, w12, w11
-    ARITH_INT_RESULT
+LLVM_plain_mod
     ARITH_SLOW mod, -16
-Larith_pow:
-    ARITH_INTS pow
-    cbnz w12, Larith_slow_pow
-    mov w11, #1
-    ARITH_INT_RESULT
+LLVM_plain_pow
     ARITH_SLOW pow, -16
-Larith_shl:
-    ARITH_INTS shl
-    lslv w11, w11, w12
-    ARITH_INT_RESULT
+LLVM_plain_shl
     ARITH_SLOW shl, -16
-Larith_sar:
-    ARITH_INTS sar
-    asrv w11, w11, w12
-    ARITH_INT_RESULT
+LLVM_plain_sar
     ARITH_SLOW sar, -16
-Larith_shr:
-    ARITH_INTS shr
-    lsrv w11, w11, w12
-    tbz w11, #31, Larith_shr_int
-    ucvtf d0, w11
-    stur d0, [x21, #-32]
-    mov x9, #8
-    stur x9, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
-Larith_shr_int:
-    ARITH_INT_RESULT
+LLVM_plain_shr
     ARITH_SLOW shr, -16
-Larith_and:
-    ARITH_INTS and
-    and w11, w11, w12
-    ARITH_INT_RESULT
+LLVM_plain_and
     ARITH_SLOW and, -16
-Larith_or:
-    ARITH_INTS or
-    orr w11, w11, w12
-    ARITH_INT_RESULT
+LLVM_plain_or
     ARITH_SLOW or, -16
-Larith_xor:
-    ARITH_INTS xor
-    eor w11, w11, w12
-    ARITH_INT_RESULT
+LLVM_plain_xor
     ARITH_SLOW xor, -16
-Larith_neg:
-    ldur x9, [x21, #-8]
-    cmp x9, #8
-    b.eq Larith_neg_float
-    cmp x9, #2
-    b.hi Larith_slow_neg
-    ldur w11, [x21, #-16]
-    cbz w11, Larith_neg_zero
-    negs w11, w11
-    b.vs Larith_neg_overflow
-#ifdef JS_ASM_TOS_CACHE
-    mov w0, w11
-    mov x1, #0
-    NEXT_CACHED
-#else
-    stp x11, xzr, [x21, #-16]
-    NEXT
-#endif
-Larith_neg_float:
-    ldur d0, [x21, #-16]
-    b Larith_neg_fp_flip
-Larith_neg_overflow:
-    // Wrapped INT32_MIN is unchanged; negating its exact double gives 2**31.
-    scvtf d0, w11
-Larith_neg_fp_flip:
-    fneg d0, d0
-    b Larith_neg_fp_result
-Larith_neg_zero:
-    mov x9, #0x8000000000000000
-    fmov d0, x9
-Larith_neg_fp_result:
-#ifdef JS_ASM_TOS_CACHE
-    fmov x0, d0
-    mov x1, #8
-    NEXT_CACHED
-#else
-    stur d0, [x21, #-16]
-    mov x9, #8
-    stur x9, [x21, #-8]
-    NEXT
-#endif
+LLVM_plain_neg
     ARITH_SLOW neg
-Larith_not:
-    ldur x9, [x21, #-8]
-    cbnz x9, Larith_slow_not
-    ldur w11, [x21, #-16]
-    mvn w11, w11
-    stur x11, [x21, #-16]
-    NEXT
+LLVM_plain_not
     ARITH_SLOW not
-Larith_inc:
-    ldur x9, [x21, #-8]
-    cbnz x9, Larith_slow_inc
-    ldur w11, [x21, #-16]
-    adds w11, w11, #1
-    b.vs Larith_slow_inc
-    stur x11, [x21, #-16]
-    NEXT
+LLVM_plain_inc
     ARITH_SLOW inc
-Larith_dec:
-    ldur x9, [x21, #-8]
-    cbnz x9, Larith_slow_dec
-    ldur w11, [x21, #-16]
-    subs w11, w11, #1
-    b.vs Larith_slow_dec
-    stur x11, [x21, #-16]
-    NEXT
+LLVM_plain_dec
     ARITH_SLOW dec
 Larith_post_inc:
     ldur x9, [x21, #-8]
@@ -284,16 +142,7 @@ Larith_post_dec:
     stp x11, xzr, [x21], #16
     NEXT
     ARITH_SLOW post_dec, 16
-Larith_plus:
-    ldur x9, [x21, #-8]
-    cbz x9, Larith_plus_done
-    cmp x9, #8
-    b.eq Larith_plus_done
-    cmp x9, #2
-    b.hi Larith_slow_plus
-    stur xzr, [x21, #-8]
-Larith_plus_done:
-    NEXT
+LLVM_plain_plus
     ARITH_SLOW plus
 Larith_lnot:
     ldur x9, [x21, #-8]
@@ -313,145 +162,19 @@ Larith_slow_lnot:
     CALL_C js_asm_truthy
     eor w11, w0, #1
     ARITH_BOOL_FINISH 1
-Larith_lt:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_lt
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, lt
-    b Larith_cmp_result_lt
-Larith_cmp_fp_lt:
-    ARITH_NUMBERS lt
-    fcmp d0, d1
-    cset w11, mi
-Larith_cmp_result_lt:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_lt
     ARITH_SLOW lt, -16
-Larith_lte:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_lte
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, le
-    b Larith_cmp_result_lte
-Larith_cmp_fp_lte:
-    ARITH_NUMBERS lte
-    fcmp d0, d1
-    cset w11, ls
-Larith_cmp_result_lte:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_lte
     ARITH_SLOW lte, -16
-Larith_gt:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_gt
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, gt
-    b Larith_cmp_result_gt
-Larith_cmp_fp_gt:
-    ARITH_NUMBERS gt
-    fcmp d0, d1
-    cset w11, gt
-Larith_cmp_result_gt:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_gt
     ARITH_SLOW gt, -16
-Larith_gte:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_gte
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, ge
-    b Larith_cmp_result_gte
-Larith_cmp_fp_gte:
-    ARITH_NUMBERS gte
-    fcmp d0, d1
-    cset w11, ge
-Larith_cmp_result_gte:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_gte
     ARITH_SLOW gte, -16
-Larith_eq:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_eq
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, eq
-    b Larith_cmp_result_eq
-Larith_cmp_fp_eq:
-    ARITH_NUMBERS eq
-    fcmp d0, d1
-    cset w11, eq
-Larith_cmp_result_eq:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_eq
     ARITH_SLOW eq, -16
-Larith_neq:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_neq
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, ne
-    b Larith_cmp_result_neq
-Larith_cmp_fp_neq:
-    ARITH_NUMBERS neq
-    fcmp d0, d1
-    cset w11, ne
-Larith_cmp_result_neq:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_neq
     ARITH_SLOW neq, -16
-Larith_strict_eq:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_strict_eq
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, eq
-    b Larith_cmp_result_strict_eq
-Larith_cmp_fp_strict_eq:
-    ARITH_NUMBERS strict_eq
-    fcmp d0, d1
-    cset w11, eq
-Larith_cmp_result_strict_eq:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_strict_eq
 Larith_slow_strict_eq:
     REFERENCE_EQUAL 0, 1
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -461,25 +184,7 @@ Larith_slow_strict_eq:
     CALL_C js_asm_strict_compare
     mov w11, w0
     ARITH_BOOL_FINISH 2
-Larith_strict_neq:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_cmp_fp_strict_neq
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cmp w11, w12
-    cset w11, ne
-    b Larith_cmp_result_strict_neq
-Larith_cmp_fp_strict_neq:
-    ARITH_NUMBERS strict_neq
-    fcmp d0, d1
-    cset w11, ne
-Larith_cmp_result_strict_neq:
-    mov x9, #1
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_strict_neq
 Larith_slow_strict_neq:
     REFERENCE_EQUAL 1, 1
     stp x20, x21, [x19, #JS_ASM_PC]
@@ -608,9 +313,6 @@ Larith_typeof_make_string:
     stp x0, x1, [x21, #-16]
     NEXT
 .purgem ARITH_SLOW
-.purgem ARITH_INTS
-.purgem ARITH_INT_RESULT
-.purgem ARITH_NUMBERS
 .purgem ARITH_BOOL_FINISH
 .purgem REFERENCE_EQUAL
 

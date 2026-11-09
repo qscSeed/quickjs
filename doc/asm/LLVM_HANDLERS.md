@@ -81,3 +81,30 @@ checks, and 210 JS-call checks. The cached object audit finds all 250 distinct
 handlers, 237 normal handlers with private dispatch, and no C opcode oracle.
 The full `test-asm` target still exits nonzero at the pre-existing `for await`
 assertion; it is not reported as a passing complete suite.
+
+Stage 3 extends the shared descriptions to 25 numeric operations (integer and
+floating arithmetic, shifts/bit operations, comparisons, negation, complement,
+increment/decrement and unary plus), plus the three field reads: 28 opcodes,
+56 entry fragments across the two stack modes. Cache-table overrides are now
+generated from this operation list and stack effects are checked against
+`quickjs-opcode.h`. Other handlers and complex slow semantic services remain
+explicitly handwritten; this is a staged migration, not full replacement.
+
+The differential transcript runs 16,399 cases covering overflow, negative zero,
+NaN, shifts beyond 31, coercions, errors, BigInt, shape collisions, prototypes,
+accessors, proxies and method receivers. Frozen ordinary/cached ASM and generated
+ordinary/cached binaries produce checksum `3225258874`. This checksum is asserted
+by `tests/test_asm_codegen.js`; raw opcode, ownership and upstream tests remain
+separate checks.
+
+The first seven migrated opcodes have a serial three-round fixed-work comparison
+under [benchmarks/llvm-handlers/stage2-serial](benchmarks/llvm-handlers/stage2-serial).
+Median time changes against the matching frozen baseline are Richards -0.09%
+ordinary/-0.56% cached and Typescript -0.66% ordinary/-1.08% cached. These small
+local differences do not establish a general speedup. Initial exploratory runs
+that overlapped compilation are excluded from the checked-in comparison.
+
+Register safety uses supported compiler reservation features plus mandatory
+instruction auditing. LLVM does not expose `reserve-x19`, `reserve-x29` or
+`reserve-x30`; any occurrence of these registers in a fragment is rejected.
+No compiler frame or callee-save sequence is removed to make a fragment pass.

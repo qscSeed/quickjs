@@ -22,105 +22,32 @@ Lcache_miss_\name:
     stp x0, x1, [x21, #-16]
     b handler_\name
 .endm
-.macro CACHE_NUMBER name
-    cmp x1, #8
-    b.eq Lcache_top_fp\@
-    cbnz x1, Lcache_miss_\name
-    scvtf d1, w0
-    b Lcache_lower\@
-Lcache_top_fp\@:
-    fmov d1, x0
-Lcache_lower\@:
-    cbz x9, Lcache_lower_int\@
-    cmp x9, #8
-    b.ne Lcache_miss_\name
-    ldur d0, [x21, #-32]
-    b Lcache_numbers_done\@
-Lcache_lower_int\@:
-    ldur w11, [x21, #-32]
-    scvtf d0, w11
-Lcache_numbers_done\@:
-.endm
 LLVM_cache_add
 LLVM_cache_sub
 LLVM_cache_mul
 LLVM_cache_div
 
-Lcache_neg:
-    cmp x1, #8
-    b.eq Lcache_neg_float
-    cmp x1, #2
-    b.hi Lcache_miss_neg
-    cbz w0, Lcache_neg_zero
-    negs w0, w0
-    b.vs Lcache_neg_overflow
-    mov x1, #0
-    NEXT_CACHED
-Lcache_neg_float:
-    fmov d0, x0
-    b Lcache_neg_fp_flip
-Lcache_neg_overflow:
-    scvtf d0, w0
-Lcache_neg_fp_flip:
-    fneg d0, d0
-    fmov x0, d0
-    mov x1, #8
-    NEXT_CACHED
-Lcache_neg_zero:
-    mov x0, #0x8000000000000000
-    mov x1, #8
-    NEXT_CACHED
-    CACHE_MISS neg
-
-.macro CACHE_BIT name, instruction
-Lcache_\name:
-    cbnz x1, Lcache_miss_\name
-    ldur x9, [x21, #-24]
-    cbnz x9, Lcache_miss_\name
-    ldur w11, [x21, #-32]
-    \instruction w12, w11, w0
-    .ifc \name,shr
-    tbnz w12, #31, Lcache_miss_\name
-    .endif
-    mov w0, w12
-    sub x21, x21, #16
-    NEXT_CACHED
-    CACHE_MISS \name
-.endm
-CACHE_BIT and, and
-CACHE_BIT or, orr
-CACHE_BIT xor, eor
-CACHE_BIT shl, lsl
-CACHE_BIT sar, asr
-CACHE_BIT shr, lsr
-
-.macro CACHE_COMPARE name, condition, fp_condition
-Lcache_\name:
-    ldur x9, [x21, #-24]
-    orr x10, x9, x1
-    cbnz x10, Lcache_cmp_numeric\@
-    ldur w11, [x21, #-32]
-    cmp w11, w0
-    cset w0, \condition
-    b Lcache_cmp_done\@
-Lcache_cmp_numeric\@:
-    CACHE_NUMBER \name
-    fcmp d0, d1
-    cset w0, \fp_condition
-Lcache_cmp_done\@:
-    mov x1, #1
-    sub x21, x21, #16
-    NEXT_CACHED
-    CACHE_MISS \name
-.endm
-CACHE_COMPARE lt, lt, mi
-CACHE_COMPARE lte, le, ls
-CACHE_COMPARE gt, gt, gt
-CACHE_COMPARE gte, ge, ge
-CACHE_COMPARE eq, eq, eq
-CACHE_COMPARE neq, ne, ne
-CACHE_COMPARE strict_eq, eq, eq
-CACHE_COMPARE strict_neq, ne, ne
+LLVM_cache_mod
+LLVM_cache_pow
+LLVM_cache_and
+LLVM_cache_or
+LLVM_cache_xor
+LLVM_cache_shl
+LLVM_cache_sar
+LLVM_cache_shr
+LLVM_cache_lt
+LLVM_cache_lte
+LLVM_cache_gt
+LLVM_cache_gte
+LLVM_cache_eq
+LLVM_cache_neq
+LLVM_cache_strict_eq
+LLVM_cache_strict_neq
+LLVM_cache_neg
+LLVM_cache_not
+LLVM_cache_inc
+LLVM_cache_dec
+LLVM_cache_plus
 
 .macro CACHE_BRANCH name, width, invert
 Lcache_\name:
@@ -238,7 +165,7 @@ CACHE_ARRAY_GET get_array_el
 CACHE_ARRAY_GET get_array_el2, 1
 
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
-.macro CACHE_TABLE_ENTRY name
+.macro LEGACY_CACHE_TABLE_ENTRY name
     .if OP_\name == OP_push_i32
     .quad Lcache_load_push_i32
     .elseif OP_\name == OP_push_i8
@@ -301,12 +228,6 @@ CACHE_ARRAY_GET get_array_el2, 1
     .quad Lcache_load_get_arg3
     .elseif OP_\name == OP_dup
     .quad Lcache_load_dup
-    .elseif OP_\name == OP_get_field
-    .quad Lcache_get_field
-    .elseif OP_\name == OP_get_field2
-    .quad Lcache_get_field2
-    .elseif OP_\name == OP_get_length
-    .quad Lcache_get_length
     .elseif OP_\name == OP_get_array_el
     .quad Lcache_get_array_el
     .elseif OP_\name == OP_get_array_el2
@@ -315,44 +236,6 @@ CACHE_ARRAY_GET get_array_el2, 1
     .quad Lcache_put_array_el
     .elseif OP_\name == OP_lnot
     .quad Lcache_lnot
-    .elseif OP_\name == OP_add
-    .quad Lcache_add
-    .elseif OP_\name == OP_div
-    .quad Lcache_div
-    .elseif OP_\name == OP_neg
-    .quad Lcache_neg
-    .elseif OP_\name == OP_sub
-    .quad Lcache_sub
-    .elseif OP_\name == OP_mul
-    .quad Lcache_mul
-    .elseif OP_\name == OP_and
-    .quad Lcache_and
-    .elseif OP_\name == OP_or
-    .quad Lcache_or
-    .elseif OP_\name == OP_xor
-    .quad Lcache_xor
-    .elseif OP_\name == OP_shl
-    .quad Lcache_shl
-    .elseif OP_\name == OP_sar
-    .quad Lcache_sar
-    .elseif OP_\name == OP_shr
-    .quad Lcache_shr
-    .elseif OP_\name == OP_lt
-    .quad Lcache_lt
-    .elseif OP_\name == OP_lte
-    .quad Lcache_lte
-    .elseif OP_\name == OP_gt
-    .quad Lcache_gt
-    .elseif OP_\name == OP_gte
-    .quad Lcache_gte
-    .elseif OP_\name == OP_eq
-    .quad Lcache_eq
-    .elseif OP_\name == OP_neq
-    .quad Lcache_neq
-    .elseif OP_\name == OP_strict_eq
-    .quad Lcache_strict_eq
-    .elseif OP_\name == OP_strict_neq
-    .quad Lcache_strict_neq
     .elseif OP_\name == OP_if_true
     .quad Lcache_if_true
     .elseif OP_\name == OP_if_false

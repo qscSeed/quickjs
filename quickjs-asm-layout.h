@@ -84,4 +84,10 @@
 #define JS_ASM_TAG_SYMBOL                -8
 #define JS_ASM_TAG_STRING                -7
 #define JS_ASM_TAG_STRING_ROPE           -6
+#define JS_ASM_VALUE_TAG                 8
+#define JS_ASM_SHAPE_PROP_SIZE           8
+#define JS_ASM_SHAPE_PROP_ATOM           4
+#define JS_ASM_SHAPE_PROP_NEXT_MASK      67108863
+#define JS_ASM_SHAPE_PROP_FLAGS_SHIFT    26
+#define JS_ASM_OBJECT_EXOTIC             8
 #endif

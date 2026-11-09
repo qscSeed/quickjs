@@ -641,6 +641,7 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
 	$(WINE) ./qjs$(EXE) tests/test_asm_cached_properties.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_numeric_paths.js
+	$(WINE) ./qjs$(EXE) tests/test_asm_codegen.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_constructors.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_indexed_paths.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_truthy_paths.js
@@ -669,3 +670,7 @@ regen-asm-layout:
 	python3 tools/asmgen/generate.py --layout-only
 check-asm-layout:
 	python3 tools/asmgen/generate.py --layout-only --check
+
+.PHONY: test-asm-codegen
+test-asm-codegen: check-asm-layout
+	python3 -m unittest discover -s tools/asmgen -p 'test_*.py'

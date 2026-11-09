@@ -61,7 +61,8 @@ def extract(assembly, name, finish, exits, preserved=()):
 
 def finish(op, cached):
     if op.family == 'numeric':
-        return '''    sub x21, x21, #16
+        adjustment = '    sub x21, x21, #16\n' if op.pop == 2 else ''
+        return adjustment + '''
 #ifdef JS_ASM_TOS_CACHE
     NEXT_CACHED
 #else
@@ -93,7 +94,17 @@ Lgen_release_done\@:
 
 def compile_fragments(clang, output, ops, contract):
     modules, entries = [], []
-    constants = contract['constants']
+    constants = dict(contract['constants'])
+    special = constants['JS_ASM_PROP_TMASK'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+    constants['JS_ASM_SHAPE_PROP_SPECIAL_MASK'] = special - (1 << 32) if special & (1 << 31) else special
+    # Validate the semantic descriptions against QuickJS's actual stack effects.
+    registry = {m[0]:(int(m[1]), int(m[2])) for m in re.findall(
+        r'^DEF\(\s*(\w+),\s*\d+,\s*(\d+),\s*(\d+),', (ROOT/'quickjs-opcode.h').read_text(), re.M)}
+    if len({o.name for o in ops}) != len(ops):
+        raise ValueError('duplicate generated operation')
+    for op in ops:
+        if registry.get(op.name) != (op.pop, 1 + int(op.keep)):
+            raise ValueError(f'operation stack effect differs from bytecode registry: {op.name}')
     atoms = re.findall(r'^DEF\((\w+),', (ROOT/'quickjs-atom.h').read_text(), re.M)
     atom_length = atoms.index('length')+1
     for op in ops:
@@ -105,7 +116,9 @@ def compile_fragments(clang, output, ops, contract):
                 body = numeric_ir(op, miss)
                 reserve = contract['fragment']['preserved']
                 signature = 'i64 %b, i64 %bt, i64 %a, i64 %at'
-                entry = (f'Lcache_{op.name}:\n    ldp x2, x3, [x21, #-32]\n' if cached else f'Larith_{op.name}:\n    ldp x2, x3, [x21, #-32]\n    ldp x0, x1, [x21, #-16]\n')
+                entry = f'Lcache_{op.name}:\n' if cached else f'Larith_{op.name}:\n    ldp x0, x1, [x21, #-16]\n'
+                if op.pop == 2:
+                    entry += '    ldp x2, x3, [x21, #-32]\n'
                 slow = f'{target}:\n'
                 if cached:
                     slow += '    stp x0, x1, [x21, #-16]\n'
@@ -127,6 +140,9 @@ def compile_fragments(clang, output, ops, contract):
                     slow += '    ldp x4, x5, [x21, #-16]\n'
                 # Use same finish for slow and fast paths (unique assembly labels).
                 slow += f'LLVM_finish_{name}\n'
+            body = re.sub(r'\bJS_ASM_[A-Z0-9_]+\b', lambda m: str(constants[m[0]]), body)
+            # AArch64 exposes reserve-x18/x20-x28, but not x19/x29/x30.
+            # All preserved registers are additionally enforced by audit().
             features = ','.join(f'+reserve-x{i}' for i in sorted(reserve) if i not in (19,29,30))
             modules.append(f'define {{i64, i64}} @{name}({signature}) #'+str(len(entries))+' {\nentry:\n'+body+'}\n')
             entries.append((op,cached,name,entry,slow,target,features))
@@ -148,10 +164,15 @@ def compile_fragments(clang, output, ops, contract):
         result += [f'.macro LLVM_finish_{name}\n', finish(op,cached), '\n.endm\n']
         # Each fragment is a macro: ownership continuations use unique GAS labels.
         result += [f'.macro LLVM_{name}\n',entry,code,slow,'.endm\n']
+    result.append('.macro CACHE_TABLE_ENTRY name\n')
+    for i,op in enumerate(ops):
+        result.append(f'    {".if" if i == 0 else ".elseif"} OP_\\name == OP_{op.name}\n    .quad Lcache_{op.name}\n')
+    result.append('    .else\n    LEGACY_CACHE_TABLE_ENTRY \\name\n    .endif\n.endm\n')
     (output/'quickjs-asm-generated.S.inc').write_text(''.join(result))
     metadata = {'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
                 'target':'aarch64-unknown-linux-gnu (format-neutral audited fragments)',
                 'ir_sha256':hashlib.sha256(ir.encode()).hexdigest(),
                 'operations':[dict(name=o.name,family=o.family,ownership=o.ownership) for o in ops],
-                'fragments':len(entries),'extra_runtime_calls':0}
+                'fragments':len(entries),'generated_runtime_handlers':len(ops),
+                'remaining_runtime_handlers':len(registry)-len(ops),'extra_runtime_calls':0}
     (output/'manifest.json').write_text(json.dumps(metadata,indent=2)+'\n')
