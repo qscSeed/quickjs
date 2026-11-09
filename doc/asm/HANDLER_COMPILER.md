@@ -227,6 +227,8 @@ and rebuilds the C objects. Handwritten `.S` files and cross-build host tools
 are not C-profile-instrumented. Instrumented qjsc propagates the profile-runtime
 link flag when generating a standalone executable against its instrumented
 static runtime.
+The [whole-program PGO experiment](WHOLE_PROGRAM_PGO.md) compares the C+handler
+scope with handler-only PGO using the same profile and identical handler objects.
 
 ## Migration procedure
 

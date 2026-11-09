@@ -1,0 +1,143 @@
+{
+  "source_commit": "d0c47ef",
+  "compiler_tests": 42,
+  "optimization": "O2; no LTO; generated static hints disabled",
+  "profile_training": "21 offline Octane bytecode files plus qjs/qjsc and directed C-test auxiliary profiles",
+  "groups": {
+    "baseline": {
+      "c_text_bytes": 717244,
+      "c_text_sha256": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc",
+      "handler_object_sha256": "dc2025fd2c3ba52f0427f750dbd72d95823ec43f2f02800502139c85655c8561",
+      "profile_sha256": null,
+      "native_audit": {
+        "format": "macho",
+        "handlers": 56,
+        "dispatch_sites": 99,
+        "normal_calls": 0,
+        "returns": 0,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 56,
+        "entry_pc_advances_removed": 2
+      },
+      "binary_sha256": "84c3af977b79bf83c272b21c45833f441e70ab22aaf4a5a25b0255d8b47b4ce7",
+      "profile_counters_in_binary": false
+    },
+    "handler_only": {
+      "c_text_bytes": 717244,
+      "c_text_sha256": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc",
+      "handler_object_sha256": "9cad9bef31acaf189d6d22f55de08a19b2ab1348fb52702c0097ac6bd2e51937",
+      "profile_sha256": "1638b3d5492f6f7c6ae0e667b9b68b61de004a9cada3b8c77922385c1a73d8b9",
+      "native_audit": {
+        "format": "macho",
+        "handlers": 56,
+        "dispatch_sites": 98,
+        "normal_calls": 0,
+        "returns": 0,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 56,
+        "entry_pc_advances_removed": 2
+      },
+      "binary_sha256": "447bde359ba4b5f9d3f76f15bcaa628a3532227e9b0f60d16ef657c7ac4758c4",
+      "profile_counters_in_binary": false,
+      "directed_regression": "passed; integration retains known C-baseline for-await failure",
+      "differential_cases": 16399,
+      "checksum": 3225258874,
+      "raw_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "upstream_suites": 10
+    },
+    "full_program": {
+      "c_text_bytes": 664560,
+      "c_text_sha256": "30e1ea53ab71a71cbe29d197acc5909ca3f7c80b056c87b2751fa4e8d9b9034b",
+      "handler_object_sha256": "9cad9bef31acaf189d6d22f55de08a19b2ab1348fb52702c0097ac6bd2e51937",
+      "profile_sha256": "1638b3d5492f6f7c6ae0e667b9b68b61de004a9cada3b8c77922385c1a73d8b9",
+      "native_audit": {
+        "format": "macho",
+        "handlers": 56,
+        "dispatch_sites": 98,
+        "normal_calls": 0,
+        "returns": 0,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 56,
+        "entry_pc_advances_removed": 2
+      },
+      "binary_sha256": "86bbd418935fad887d555fd9fa5bda0f1140f2f45d2e4a39c14e9f6f47db7db4",
+      "profile_counters_in_binary": false,
+      "directed_regression": "passed; integration retains known C-baseline for-await failure",
+      "differential_cases": 16399,
+      "checksum": 3225258874,
+      "raw_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "upstream_suites": 10
+    }
+  },
+  "performance": {
+    "valid_runs": 9,
+    "rounds": 3,
+    "all_cached": true,
+    "scores": {
+      "baseline": {
+        "median": 7981.0,
+        "values": [
+          7981.0,
+          7932.0,
+          7997.0
+        ],
+        "ratio": {
+          "baseline": 1.0,
+          "handler_only": 0.9929086837521771,
+          "full_program": 0.9457281668444129
+        },
+        "cv_percent": 0.42493586504080544
+      },
+      "handler_only": {
+        "median": 8038.0,
+        "values": [
+          8038.0,
+          8005.0,
+          8073.0
+        ],
+        "ratio": {
+          "baseline": 1.0071419621601303,
+          "handler_only": 1.0,
+          "full_program": 0.9524825216257851
+        },
+        "cv_percent": 0.4230166894277373
+      },
+      "full_program": {
+        "median": 8439.0,
+        "values": [
+          8412.0,
+          8459.0,
+          8439.0
+        ],
+        "ratio": {
+          "baseline": 1.0573862924445558,
+          "handler_only": 1.0498880318487185,
+          "full_program": 1.0
+        },
+        "cv_percent": 0.27957391656000774
+      }
+    },
+    "same_handler_object_for_pgo_groups": true,
+    "full_vs_baseline_percent": 5.738629244455584,
+    "full_vs_handler_only_percent": 4.988803184871848
+  },
+  "profile_rebuild_probe": {
+    "same_profile_no_rebuild": true,
+    "same_path_changed_profile_rebuild": true,
+    "profile_was_valid_for_both_builds": true,
+    "make_version": "GNU Make 3.81; second-resolution timestamps",
+    "wait_between_profile_replacements_seconds": 1.1
+  }
+}
