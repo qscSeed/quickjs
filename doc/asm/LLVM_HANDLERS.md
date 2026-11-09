@@ -1,4 +1,10 @@
-# LLVM handler migration
+# LLVM handler migration (historical checkpoint)
+
+This document records the earlier string-built IR and extracted-fragment
+implementation. It is superseded by the [typed handler compiler](HANDLER_COMPILER.md),
+which links native LLVM objects and supports standard instrumentation PGO.
+The implementation details and benchmark numbers below refer to that earlier
+checkpoint, not to the current compiler.
 
 Worktree branch: `refactor/aarch64-llvm-handlers`, baseline `21542da`.
 The original working tree's uncommitted changes are outside this branch.

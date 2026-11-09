@@ -5,6 +5,15 @@ Patch base: [qscSeed/quickjs](https://github.com/qscSeed/quickjs), commit
 Applied here to `7d1c13c5d8f8c6b32893786ed35cdcebd88194d2`, preserving that
 checkout's value tags and compiler/runtime baseline.
 
+## Handler compiler
+
+The [small handler compiler](HANDLER_COMPILER.md) now compiles typed operation
+semantics to native LLVM objects, sharing ordinary and cached implementations.
+It verifies CFG/types/SSA/tag guards/ownership, audits machine code and supports
+standard LLVM instrumentation PGO. It currently owns 28 runtime slots; 222
+remain handwritten. The earlier [fragment migration](LLVM_HANDLERS.md) is a
+historical checkpoint, superseded by this compiler.
+
 ## Current scope and status
 
 This is an opt-in bytecode interpreter, not a JIT. It now builds and runs
@@ -72,13 +81,14 @@ class/iterator runtime routines may consume or rewrite operand cells. See
 
 ## LLVM code generation migration
 
-The [LLVM handler migration](LLVM_HANDLERS.md) centralizes the private layout,
-register ABI and ownership contracts and generates 28 numeric/field-read handlers
-from shared ordinary/cached descriptions. LLVM fragments are audited and embedded
-inside `js_asm_run`; there is no additional per-bytecode function call. The
-remaining handlers are still handwritten and are migrated in separate stages.
-AArch64 builds require Python 3 and LLVM Clang (`LLVM_CLANG`, tested with Apple
-Clang 21). The default C backend retains its usual compiler requirements.
+The [handler compiler](HANDLER_COMPILER.md) centralizes layout, register ABI,
+root frame and ownership contracts and generates 28 numeric/field-read handlers
+from shared ordinary/cached semantics. LLVM objects are audited and linked
+directly; normal dispatch branches straight to their native symbols without an
+additional per-bytecode call. Remaining handlers migrate in separate stages.
+AArch64 builds require Python 3.10+, LLVM Clang (`LLVM_CLANG`, tested with Apple
+Clang 21) and `llvm-objdump`. The default C backend retains its usual compiler
+requirements.
 
 ## Control ownership
 
@@ -103,8 +113,8 @@ No writable executable memory is used.
 
 Little-endian AArch64 ELF and Darwin/Mach-O with 16-byte JSValue are supported.
 Windows, big-endian AArch64 and NaN-boxed layouts are rejected. Darwin calls
-use underscore-prefixed C symbols; handlers are alternate entries within one
-unwind region. The original C interpreter is the default. This is a private
+use underscore-prefixed C symbols. Handwritten handlers are alternate entries
+within the root unwind region; generated functions inherit its root frame rules. The original C interpreter is the default. This is a private
 ABI, not a stable embedder API.
 
 | Register | Meaning |
@@ -156,6 +166,7 @@ make -j4 OBJDIR=.obj-aarch64 CONFIG_ASM_AARCH64=y \
   .obj-aarch64/test_asm_raw .obj-aarch64/test_asm_interrupt
 python3 tools/asm-coverage.py --generated-dir .obj-aarch64/generated \
   --object .obj-aarch64/quickjs-asm-aarch64.o \
+  --handler-object .obj-aarch64/generated/handlers.o \
   --native-object .obj-aarch64/quickjs.o --json
 ```
 

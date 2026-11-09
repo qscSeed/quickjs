@@ -1,0 +1,205 @@
+# Bytecode handler compiler
+
+`tools/handlerc.py` is a small compiler for the existing threaded AArch64 VM.
+Its source language is a typed Python embedded DSL. Authors describe values,
+branches, loops, layout fields and ownership; they do not write LLVM strings,
+SSA names, physical registers or separate cache-mode algorithms.
+
+The first migrated set is unchanged: 25 numeric operations and
+`get_field`, `get_field2`, `get_length`, producing 28 plain entries or 56 entries
+when the single-value cache is enabled. Another 222 runtime slots, including
+`invalid`, remain handwritten. This compiler replaces the previous fragment
+extractor; it does not complete the migration of those other families.
+
+## Pipeline and files
+
+```text
+operations.py + contract.json + opcode/atom registries
+    -> typed handler IR
+    -> CFG / type / SSA / tag / ownership verification
+    -> plain and cached LLVM lowering
+    -> standard Clang -> handlers.o
+    -> inherited-frame CFI normalization and machine-code audit
+    -> link with existing dispatch / frame / C bridge assembly
+```
+
+| Source | Responsibility |
+| --- | --- |
+| `tools/asmgen/operations.py` | Shared operation semantics and stack effects |
+| `tools/asmgen/ir.py` | Typed builder, CFG, layout schema and verifier |
+| `tools/asmgen/contract.json` | Private layout, tags, registers, root frame and ownership contract |
+| `tools/asmgen/backend.py` | Storage-mode lowering, dispatch exits, LLVM/debug metadata |
+| `tools/asmgen/bridges.py` | Explicit cold C/VM boundary assembly and entry aliases |
+| `tools/asmgen/objectfile.py` | ELF64/Mach-O section/symbol view and DWARF normalization |
+| `tools/asmgen/audit.py` | Actual machine instructions, operand accesses and relocations |
+| `tools/asmgen/compiler.py` | Driver, registry checks, caching and artifact publication |
+| `tools/handlerc.py` | Verify, inspect, compile and standard PGO training commands |
+
+The root frame definition now feeds both the assembly entry's save/restore/CFI
+and the generated handlers' inherited CFI. C static assertions continue checking
+the private object/state layouts. A root frame change must preserve the calling
+protocol, rather than merely changing a generated constant.
+
+For example, numeric addition is authored with guarded typed operands and
+checked arithmetic:
+
+```python
+condition = both_integers(g, a, b)
+g.branch(condition, integer, floating)
+g.at(integer)
+av, bv = g.read(a, 'int'), g.read(b, 'int')
+value, overflow = g.checked('add', av, bv)
+g.guard(g.compare('eq', overflow, c(False, I1)), floating)
+g.finish(value)
+```
+
+The actual shared implementation handles other arithmetic operators as well.
+Property lookup uses typed object/shape/property pointers, checked block merges
+for prototype/hash-chain loops, and `load_value(..., receiver)` followed by
+`retain`. Terminal lowering performs receiver release after retaining the
+result. A final destructor runs through the existing assembly/C boundary.
+
+## What verification establishes
+
+The compiler rejects malformed CFGs, unterminated or unreachable blocks,
+foreign SSA values, uses without dominance, incorrectly typed operations,
+incomplete merge inputs, invalid layout base types and typed operand reads
+without dominating tag guards. It tracks exact live owner sets across CFG
+joins. Borrowed property results need a retain before commit; extra owned
+temporaries cannot leak, a retain token cannot be assigned a different value,
+and a slow exit must still own exactly the original operands.
+
+This is a compiler for trusted handler descriptions and valid QuickJS-produced
+bytecode. It is not a memory-safety proof: raw address calculations and the C
+semantic services remain trusted. Current owner transitions cover retained
+property results and terminal input cleanup, not arbitrary mid-handler C calls,
+allocation or all future opcode families. A new kind of effect needs explicit
+IR/verifier/lowering support and runtime tests.
+
+The normal path is reached by the existing dispatch table's branch directly
+to the native symbol. There is no new entry trampoline, `BL`, `RET`, per-opcode
+C wrapper or general opcode fallback. Explicit exits inline the next dispatch
+or branch to an existing cold semantic boundary. Native object auditing rejects
+machine-stack accesses, calls/returns, protected-register use, undeclared VM
+stores and escaping branches/relocations. Register exhaustion fails the build
+rather than accepting spills or a compiler prologue.
+
+Clang's machine outliner is disabled with the standard
+`-mllvm -enable-machine-outliner=never` option: it can otherwise introduce calls
+after LLVM IR optimization, including in a profile-use build. The object audit
+checks the resulting machine code independently of that option.
+
+The backend emits ordinary LLVM functions with explicit jump exits and
+`unreachable`, not artificial returns. Cached input is represented by ordinary
+x0/x1 function parameters, so profiling instrumentation preserves its liveness.
+VM SP is obtained with standard `llvm.read_register`. The linked object keeps
+LLVM's profiling, debug and unwind sections. No compiler assembly is parsed;
+no return or machine instruction is rewritten. No LLVM fork is needed.
+
+Each generated handler inherits the root x29-based unwind rules. LLVM may move
+instructions before the inline CFI directives. The object pass verifies the
+complete expected root rule sequence and replaces only preceding DWARF PC
+advances with same-size NOPs. It changes no instruction, section offset or
+relocation. Runtime unwinder execution is still outside the validated scope.
+
+## Build and inspect
+
+Python 3.10+, an AArch64 LLVM Clang and `llvm-objdump` are required for ASM
+builds. Apple Clang 21 is tested. `llvm-profdata` is needed for training.
+The ordinary C backend does not invoke this compiler. ELF cross-compilation
+is tested; native runtime validation is on Apple Silicon/macOS.
+
+```sh
+python3 tools/handlerc.py verify
+python3 tools/handlerc.py show add get_field
+python3 tools/handlerc.py compile add get_field --mode tos \
+  --output-dir .obj-inspect/generated
+python3 tools/handlerc.py compile add --mode plain \
+  --target aarch64-unknown-linux-gnu --output-dir .obj-inspect-elf/generated
+
+make test-asm-codegen
+make -j6 OBJDIR=.obj-hc CONFIG_ASM_AARCH64=y qjs
+TZ=UTC make OBJDIR=.obj-hc CONFIG_ASM_AARCH64=y test
+TZ=UTC make OBJDIR=.obj-hc CONFIG_ASM_AARCH64=y test-asm
+# Select the ordinary stack implementation; build configurations sequentially.
+make -j6 OBJDIR=.obj-hc-plain CONFIG_ASM_AARCH64=y CONFIG_ASM_TOS_CACHE= qjs
+```
+
+Generated files are `handlers.ll`, linkable `handlers.o`, bridge-only
+`quickjs-asm-generated.S.inc`, `source-map.json` and `manifest.json`.
+The native DWARF line table maps back to the operation descriptions; the JSON
+map preserves IR instruction/source associations. The manifest records input
+hashes, stack/ownership effects, exits, compiler command and machine/CFI audits.
+A per-output-directory lock serializes compiler invocations. Compilation and
+validation happen in staging; the manifest is published last. Failed
+compilation leaves accepted files intact. Missing/corrupted artifacts are
+rebuilt when the compiler driver is invoked. Make tracks source/config/profile
+changes and recreates deleted native objects/includes.
+
+Audit the complete linked symbol registry, or its two components:
+
+```sh
+python3 tools/asm-coverage.py --generated-dir .obj-hc/generated \
+  --object qjs --native-object .obj-hc/quickjs.o --json
+python3 tools/asm-coverage.py --generated-dir .obj-hc/generated \
+  --object .obj-hc/quickjs-asm-aarch64.o \
+  --handler-object .obj-hc/generated/handlers.o \
+  --objdump "$(xcrun --find llvm-objdump)" --json
+```
+
+`CONFIG_ASM_TRACE=y` keeps its existing instrumentation and selects plain
+storage. PIC/debug/non-LTO/fuzz variants link the same audited native object.
+The generated handlers themselves are optimized at O2 in these variants.
+The C side retains its selected debug/sanitizer flags; generated handler loads
+are currently not sanitizer-instrumented.
+
+## Standard PGO
+
+The handler object uses LLVM's standard instrumentation profiles. Training
+builds contain counter sections; profile-use/release builds do not. The
+compiler makes stale/missing profile diagnostics fatal. Reuse requires matching
+function identities and CFG hashes, just as for ordinary LLVM code. An old C
+interpreter profile or an arbitrary earlier handler profile is not automatically
+compatible. This is normal profile compatibility, not a custom format.
+
+Build configurations share the top-level executable/library names; copy a
+training executable if it must survive the next build. Keep builds sequential.
+
+```sh
+LLVM_PROFILE_FILE="$PWD/.obj-hc-train/build-%p.profraw" \
+  make -j6 OBJDIR=.obj-hc-train CONFIG_ASM_AARCH64=y ASM_PGO_GENERATE=y qjs
+python3 tools/handlerc.py train --binary ./qjs \
+  --manifest .obj-hc-train/generated/manifest.json \
+  --output .obj-hc-profiles/workload.profdata \
+  --workload tests/test_asm_codegen.js \
+  --workload tests/test_asm_cached_properties.js
+make -j6 OBJDIR=.obj-hc-use CONFIG_ASM_AARCH64=y \
+  ASM_PGO_USE="$PWD/.obj-hc-profiles/workload.profdata" qjs
+```
+
+`train` creates a fresh raw-profile directory, runs workloads, merges with
+standard `llvm-profdata`, requires nonzero generated-handler counts and saves
+commands/logs/checksums/counts next to the profile. Arbitrary instrumented
+runners work too, e.g. `train --binary RUNNER --output FILE -- --run BYTECODE_DIR`.
+For production tuning, train on representative bytecode workloads. Test-only
+training establishes correctness of the toolchain, not a performance benefit.
+
+The Make options instrument/use profiles for the generated handlers. Remaining
+handwritten assembly receives no LLVM branch-profile optimization. Ordinary C
+PGO may be enabled separately with the C compiler's standard flags and profiles;
+the formats and merge tools are the same. PGO still cannot optimize across the
+inline dispatch assembly or the C slow-path boundary.
+
+## Migration procedure
+
+Add typed semantic/effect support first, then describe a family once and lower
+both storage modes. Validate generated object ABI, raw bytecode behavior,
+ownership, exceptions/reentry and existing JS tests. Compare the same serialized
+benchmark inputs before enabling the family, and commit each stage separately.
+Retain dispatch, JS frame protocols and semantic C services at their explicit
+boundaries. Compiler/source checks alone do not establish behavioral coverage.
+
+The compiler's runtime and benchmark validation is recorded in
+[HANDLER_COMPILER_VALIDATION.md](HANDLER_COMPILER_VALIDATION.md).
+The prior string-generator/extracted-fragment design and its old measurements
+remain in [LLVM_HANDLERS.md](LLVM_HANDLERS.md) as historical evidence.
