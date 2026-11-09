@@ -69,6 +69,7 @@ TEST262_SINCE?=2025-09-01
 # CONFIG_ASM_AARCH64=y: little-endian AArch64 ELF or Darwin target.
 # CONFIG_ASM_INTERPRETER_TEST=y: host-only continuation protocol model.
 OBJDIR?=.obj
+LLVM_CLANG?=clang
 
 ifdef CONFIG_ASAN
 OBJDIR:=$(OBJDIR)/asan
@@ -376,25 +377,25 @@ run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_
 .PHONY: force-build-config
 force-build-config:
 .quickjs-build-config: force-build-config
-	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' > $@.tmp
+	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' > $@.tmp
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 # object suffix order: nolto
 
 $(OBJDIR)/%.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) $(CFLAGS_OPT) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -c -o $@ $<
 
 $(OBJDIR)/%.pic.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) $(CFLAGS_OPT) -fPIC -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -fPIC -c -o $@ $<
 
 $(OBJDIR)/%.debug.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) $(CFLAGS_DEBUG) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(CFLAGS_DEBUG) -c -o $@ $<
 
 $(OBJDIR)/%.nolto.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) $(CFLAGS_NOLTO) -MMD -MF $(OBJDIR)/$(@F).d -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(CFLAGS_NOLTO) -MMD -MF $(OBJDIR)/$(@F).d -c -o $@ $<
 
 $(OBJDIR)/%.fuzz.o: %.S .quickjs-build-config | $(OBJDIR)
-	$(CC) $(CFLAGS_OPT) -c -o $@ $<
+	$(CC) -I$(OBJDIR)/generated $(CFLAGS_OPT) -c -o $@ $<
 
 $(OBJDIR)/%.o: %.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -o $@ $<
@@ -650,5 +651,21 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
 	$(WINE) $(OBJDIR)/test_asm_raw
 	$(WINE) $(OBJDIR)/test_asm_interrupt
 	$(WINE) $(OBJDIR)/test_asm_refcount
-	python3 tools/asm-coverage.py
+	python3 tools/asm-coverage.py --generated-dir $(OBJDIR)/generated
 	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
+
+# LLVM is a build-time compiler only; fragments are inlined into js_asm_run.
+ASMGEN_SOURCES=$(wildcard tools/asmgen/*.py) tools/asmgen/contract.json
+ASMGEN_INCLUDE=$(OBJDIR)/generated/quickjs-asm-generated.S.inc
+$(ASMGEN_INCLUDE): $(ASMGEN_SOURCES) quickjs-opcode.h quickjs-atom.h quickjs-asm-layout.h .quickjs-build-config | $(OBJDIR)
+	python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --output-dir $(OBJDIR)/generated
+
+ifdef CONFIG_ASM_AARCH64
+$(addprefix $(OBJDIR)/quickjs-asm-aarch64.,o pic.o debug.o nolto.o fuzz.o): $(ASMGEN_INCLUDE)
+endif
+
+.PHONY: regen-asm-layout check-asm-layout
+regen-asm-layout:
+	python3 tools/asmgen/generate.py --layout-only
+check-asm-layout:
+	python3 tools/asmgen/generate.py --layout-only --check

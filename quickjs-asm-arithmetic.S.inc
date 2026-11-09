@@ -137,114 +137,13 @@ Lnum_int2\@:
     scvtf d1, w12
 Lnum_done\@:
 .endm
-Larith_add:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_fp_add
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    adds w11, w11, w12
-    b.vs Larith_fp_add
-    ARITH_INT_RESULT
-Larith_fp_add:
-    ARITH_NUMBERS add
-    fadd d0, d0, d1
-    stur d0, [x21, #-32]
-    mov x9, #8
-    stur x9, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_add
     ARITH_SLOW add, -16
-Larith_sub:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_fp_sub
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    subs w11, w11, w12
-    b.vs Larith_fp_sub
-    ARITH_INT_RESULT
-Larith_fp_sub:
-    ARITH_NUMBERS sub
-    fsub d0, d0, d1
-    stur d0, [x21, #-32]
-    mov x9, #8
-    stur x9, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_sub
     ARITH_SLOW sub, -16
-Larith_mul:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_fp_mul
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    smull x13, w11, w12
-    cmp x13, w13, sxtw
-    b.ne Larith_fp_mul
-    cbnz w13, Larith_mul_nonzero
-    orr w14, w11, w12
-    tbnz w14, #31, Larith_fp_mul
-Larith_mul_nonzero:
-    mov w11, w13
-    ARITH_INT_RESULT
-Larith_fp_mul:
-    ARITH_NUMBERS mul
-    fmul d0, d0, d1
-    stur d0, [x21, #-32]
-    mov x9, #8
-    stur x9, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
+LLVM_plain_mul
     ARITH_SLOW mul, -16
-/* Numbers never require coercion or ownership changes. Integer division
- * keeps JS_NewFloat64's integer/negative-zero representation; mixed/float
- * division keeps the slow arithmetic helper's FLOAT64 representation. */
-Larith_div:
-    ldur x9, [x21, #-24]
-    ldur x10, [x21, #-8]
-    orr x9, x9, x10
-    cbnz x9, Larith_div_numbers
-    ldur w11, [x21, #-32]
-    ldur w12, [x21, #-16]
-    cbz w12, Larith_div_int_fp
-    mov w13, #0x80000000
-    cmp w11, w13
-    b.ne Larith_div_zero_check
-    cmn w12, #1
-    b.eq Larith_div_int_fp
-Larith_div_zero_check:
-    cbnz w11, Larith_div_nonzero
-    tbnz w12, #31, Larith_div_int_fp
-Larith_div_nonzero:
-    sdiv w13, w11, w12
-    msub w14, w13, w12, w11
-    cbnz w14, Larith_div_int_fp
-    mov w11, w13
-    ARITH_INT_RESULT
-Larith_div_int_fp:
-    scvtf d0, w11
-    scvtf d1, w12
-    b Larith_div_compute
-Larith_div_numbers:
-    ARITH_NUMBERS div
-Larith_div_compute:
-    fdiv d0, d0, d1
-#ifdef JS_ASM_TOS_CACHE
-    fmov x0, d0
-    mov x1, #8
-    sub x21, x21, #16
-    NEXT_CACHED
-#else
-    stur d0, [x21, #-32]
-    mov x9, #8
-    stur x9, [x21, #-24]
-    sub x21, x21, #16
-    NEXT
-#endif
+LLVM_plain_div
     ARITH_SLOW div, -16
 Larith_mod:
     ARITH_INTS mod

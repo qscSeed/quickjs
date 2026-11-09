@@ -10,6 +10,7 @@ import subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--generated-dir', type=pathlib.Path, help='LLVM generated include directory (required for source audit)')
 p.add_argument('--trace', nargs='*', default=[])
 p.add_argument('--json', action='store_true')
 p.add_argument('--check-cases', action='store_true', help='compatibility alias: checks assembly source, NOT the C oracle')
@@ -20,6 +21,12 @@ a = p.parse_args()
 opcodes = re.findall(r'^DEF\(\s*(\w+),\s*(\d+),', (root / 'quickjs-opcode.h').read_text(), re.M)
 
 def expand(path):
+    if path.name == 'quickjs-asm-generated.S.inc':
+        if not a.generated_dir or not (a.generated_dir / path.name).exists():
+            if a.object:
+                p.error('--generated-dir is required for LLVM object/source audit')
+            return '/* LLVM fragment source not supplied for this registry-only audit. */'
+        path = a.generated_dir / path.name
     text = path.read_text()
     return re.sub(r'^#include "(quickjs-asm-[^\"]+)"\s*$',
                   lambda m: expand(root / m[1]), text, flags=re.M)
@@ -111,6 +118,7 @@ for path in a.trace:
         assert name == (opcodes[number][0] if number < len(opcodes) else 'out_of_range')
         hits[backend][name] += count
 report = {
+    'llvm_fragment_source_audited': bool(a.generated_dir and (a.generated_dir/'quickjs-asm-generated.S.inc').exists()),
     'runtime_slots_including_invalid': len(opcodes),
     'valid_runtime_opcodes': len(opcodes) - 1,
     'compiler_only_opcodes_excluded': len(re.findall(r'^def\(', (root/'quickjs-opcode.h').read_text(), re.M)),

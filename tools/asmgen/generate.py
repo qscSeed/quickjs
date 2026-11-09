@@ -3,9 +3,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
-import subprocess
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACT = json.loads((Path(__file__).with_name('contract.json')).read_text())

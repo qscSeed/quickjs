@@ -1,6 +1,12 @@
 /* Fail closed when a C layout or bitfield changes. No hot-path checks. */
 #define ASM_OFFSET(type, field, offset) \
     _Static_assert(offsetof(type, field) == offset, "assembly layout " #type "." #field)
+_Static_assert((int)offsetof(JSMallocBlockHeader, ref_count) -
+               (int)offsetof(JSMallocBlockHeader, user_data) == JS_ASM_REFCOUNT,
+               "assembly allocation-header refcount");
+_Static_assert(JS_TAG_OBJECT == JS_ASM_TAG_OBJECT &&
+               JS_TAG_FLOAT64 == JS_ASM_TAG_FLOAT64 &&
+               JS_TAG_EXCEPTION == JS_ASM_TAG_EXCEPTION, "generated fragment tags");
 ASM_OFFSET(JSObject, class_id, JS_ASM_OBJECT_CLASS);
 ASM_OFFSET(JSObject, weakref_count, JS_ASM_OBJECT_FLAGS + 4);
 ASM_OFFSET(JSObject, shape, JS_ASM_OBJECT_SHAPE);

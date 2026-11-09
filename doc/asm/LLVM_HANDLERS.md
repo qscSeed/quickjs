@@ -48,3 +48,36 @@ follows from compiling a handler.
 
 LLVM references: [IR and inline assembly](https://llvm.org/docs/LangRef.html),
 [AArch64 register reservation](https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/AArch64/AArch64Features.td).
+
+## Build and inspect
+
+AArch64 builds now require Python 3 and an LLVM Clang supporting AArch64
+`reserve-xN` features. Apple Clang 21 is the tested compiler. The C backend
+still uses the ordinary C toolchain without running the handler generator.
+Compiler diagnostics or unknown fragment instructions fail generation.
+
+```sh
+make check-asm-layout
+make -j6 OBJDIR=.obj-llvm CONFIG_ASM_AARCH64=y test-asm
+# Separate ordinary-stack configuration (build sequentially):
+make -j6 OBJDIR=.obj-llvm-plain CONFIG_ASM_AARCH64=y CONFIG_ASM_TOS_CACHE= test-asm
+python3 -m unittest discover -s tools/asmgen -p 'test_*.py'
+python3 tools/asm-coverage.py --generated-dir .obj-llvm/generated \
+  --object .obj-llvm/quickjs-asm-aarch64.o --native-object .obj-llvm/quickjs.o \
+  --objdump "$(xcrun --find llvm-objdump)" --json
+```
+
+Set `LLVM_CLANG=/path/to/clang` to choose the build-time LLVM compiler.
+`OBJDIR/generated/handlers.ll`, `handlers.s`, and `manifest.json` retain the
+IR, raw compiler assembly and compiler/operation metadata for inspection.
+The audited include uses format-neutral instructions; the enclosing assembler
+still selects ELF or Mach-O symbols, relocations and unwind metadata.
+`make regen-asm-layout` updates the checked-in contract header after edits.
+
+Stage 2 validation: both ordinary and cached modes pass the ten upstream
+suites and all directed ASM suites preceding the known async iterator-close
+failure. Each passes 9,101 raw-bytecode checks, 244 ownership checks, 34 interrupt
+checks, and 210 JS-call checks. The cached object audit finds all 250 distinct
+handlers, 237 normal handlers with private dispatch, and no C opcode oracle.
+The full `test-asm` target still exits nonzero at the pre-existing `for await`
+assertion; it is not reported as a passing complete suite.

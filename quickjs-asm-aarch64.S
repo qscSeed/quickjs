@@ -239,6 +239,7 @@ Lbad_ret:
     ldr x21, [x19, #JS_ASM_SP]
     b Laction
 
+#include "quickjs-asm-generated.S.inc"
 #include "quickjs-asm-calls.S.inc"
 #include "quickjs-asm-base.S.inc"
 #include "quickjs-asm-values.S.inc"

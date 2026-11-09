@@ -1,4 +1,4 @@
-/* QuickJS assembly interpreter internal ABI, version 2. MIT license. */
+/* QuickJS assembly interpreter internal ABI, contract version 3. MIT license. */
 #ifndef QUICKJS_ASM_H
 #define QUICKJS_ASM_H
 #include "quickjs-asm-layout.h"

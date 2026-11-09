@@ -41,91 +41,10 @@ Lcache_lower_int\@:
     scvtf d0, w11
 Lcache_numbers_done\@:
 .endm
-.macro CACHE_ARITH name
-Lcache_\name:
-    ldur x9, [x21, #-24]
-    orr x10, x9, x1
-    cbnz x10, Lcache_numeric_\name
-    ldur w11, [x21, #-32]
-    .ifc \name,add
-    adds w12, w11, w0
-    b.vs Lcache_numeric_\name
-    .else
-    .ifc \name,sub
-    subs w12, w11, w0
-    b.vs Lcache_numeric_\name
-    .else
-    smull x12, w11, w0
-    cmp x12, w12, sxtw
-    b.ne Lcache_numeric_\name
-    cbnz x12, Lcache_mul_ok\@
-    orr w13, w11, w0
-    tbnz w13, #31, Lcache_numeric_\name
-Lcache_mul_ok\@:
-    .endif
-    .endif
-    mov w0, w12
-    sub x21, x21, #16
-    NEXT_CACHED
-Lcache_numeric_\name:
-    CACHE_NUMBER \name
-    .ifc \name,add
-    fadd d0, d0, d1
-    .else
-    .ifc \name,sub
-    fsub d0, d0, d1
-    .else
-    fmul d0, d0, d1
-    .endif
-    .endif
-    fmov x0, d0
-    mov x1, #8
-    sub x21, x21, #16
-    NEXT_CACHED
-    CACHE_MISS \name
-.endm
-CACHE_ARITH add
-CACHE_ARITH sub
-CACHE_ARITH mul
-
-/* Numeric division consumes the cached divisor. Coercion/BigInt misses
- * leave both original operands available to the existing slow path. */
-Lcache_div:
-    ldur x9, [x21, #-24]
-    orr x10, x9, x1
-    cbnz x10, Lcache_div_numbers
-    ldur w11, [x21, #-32]
-    mov w12, w0
-    cbz w12, Lcache_div_int_fp
-    mov w13, #0x80000000
-    cmp w11, w13
-    b.ne Lcache_div_zero_check
-    cmn w12, #1
-    b.eq Lcache_div_int_fp
-Lcache_div_zero_check:
-    cbnz w11, Lcache_div_nonzero
-    tbnz w12, #31, Lcache_div_int_fp
-Lcache_div_nonzero:
-    sdiv w13, w11, w12
-    msub w14, w13, w12, w11
-    cbnz w14, Lcache_div_int_fp
-    mov w0, w13
-    mov x1, #0
-    sub x21, x21, #16
-    NEXT_CACHED
-Lcache_div_int_fp:
-    scvtf d0, w11
-    scvtf d1, w12
-    b Lcache_div_compute
-Lcache_div_numbers:
-    CACHE_NUMBER div
-Lcache_div_compute:
-    fdiv d0, d0, d1
-    fmov x0, d0
-    mov x1, #8
-    sub x21, x21, #16
-    NEXT_CACHED
-    CACHE_MISS div
+LLVM_cache_add
+LLVM_cache_sub
+LLVM_cache_mul
+LLVM_cache_div
 
 Lcache_neg:
     cmp x1, #8
@@ -273,80 +192,9 @@ CACHE_PUT put_arg1, x26, 2, 1
 CACHE_PUT put_arg2, x26, 2, 2
 CACHE_PUT put_arg3, x26, 2, 3
 
-/* Consume an owned register top directly. x4/x5 retain its receiver through
- * ordinary/prototype lookup; all C boundaries first materialize that value. */
-.macro CACHE_FIELD_GET name, keep=0, length=0
-Lcache_\name:
-    mov x4, x0
-    mov x5, x1
-    .if \length
-    mov w3, #JS_ATOM_length
-    .else
-    ldr w3, [x20], #4
-    .endif
-    cmn x1, #1
-    b.ne Lcache_field_primitive\@
-    mov x9, x0
-Lcache_field_proto\@:
-    FIND_OWN_PROPERTY Lcache_field_missing\@
-    tst w11, #JS_ASM_PROP_TMASK
-    b.ne Lcache_field_slow\@
-    ldp x0, x1, [x10]
-    PROPS_DUP x0, x1
-    b Lcache_field_result\@
-Lcache_field_missing\@:
-    ldrb w10, [x9, #JS_ASM_OBJECT_FLAGS]
-    tbnz w10, #3, Lcache_field_slow\@
-    ldr x9, [x12, #JS_ASM_SHAPE_PROTO]
-    cbnz x9, Lcache_field_proto\@
-    mov x0, #0
-    mov x1, #3
-    b Lcache_field_result\@
-Lcache_field_slow\@:
-    stp x4, x5, [x21, #-16]
-    mov x1, x4
-    mov x2, x5
-    PROPS_CALL js_asm_rt_get
-    cmp x1, #6
-    b.eq Lexception
-    ldp x4, x5, [x21, #-16]
-Lcache_field_result\@:
-    .if \keep
-    stp x4, x5, [x21, #-16]
-    add x21, x21, #16
-    .else
-    tbz x5, #63, Lcache_field_done\@
-    ldur w9, [x4, #-4]
-    subs w9, w9, #1
-    stur w9, [x4, #-4]
-    b.gt Lcache_field_done\@
-    stp x4, x5, [x21, #-16]
-    stp x0, x1, [sp, #-16]!
-    mov x1, x4
-    mov x2, x5
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
-    CALL_C js_asm_destroy_value
-    ldp x0, x1, [sp], #16
-    .endif
-Lcache_field_done\@:
-    NEXT_CACHED
-Lcache_field_primitive\@:
-    cmn x1, #-JS_ASM_TAG_STRING
-    b.eq Lcache_field_string\@
-    cmn x1, #-JS_ASM_TAG_STRING_ROPE
-    b.ne Lcache_field_slow\@
-Lcache_field_string\@:
-    cmp w3, #JS_ATOM_length
-    b.ne Lcache_field_slow\@
-    ldr w0, [x4]
-    and w0, w0, #0x7fffffff
-    mov x1, #0
-    b Lcache_field_result\@
-.endm
-CACHE_FIELD_GET get_field
-CACHE_FIELD_GET get_field2, 1
-CACHE_FIELD_GET get_length, 0, 1
+LLVM_cache_get_field
+LLVM_cache_get_field2
+LLVM_cache_get_length
 
 /* A dense indexed read consumes the cached integer key without spilling it.
  * Generic property/key semantics remain in the unchanged normal handler. */

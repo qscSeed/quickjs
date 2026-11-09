@@ -813,65 +813,9 @@ Lprop_to_propkey_done:
     NEXT
 
 
-.macro NATIVE_FIELD_GET name, keep=0, length=0
-Lprop_\name:
-    ldp x1, x2, [x21, #-16]
-    .if \length
-    mov w3, #JS_ATOM_length
-    .else
-    ldr w3, [x20], #4
-    .endif
-    cmn x2, #1
-    b.ne Lfield_primitive\@
-    mov x9, x1
-Lfield_proto\@:
-    FIND_OWN_PROPERTY Lfield_missing\@
-    tst w11, #JS_ASM_PROP_TMASK
-    b.ne Lfield_slow\@
-    ldp x0, x1, [x10]
-    PROPS_DUP x0, x1
-    b Lfield_result\@
-Lfield_missing\@:
-    ldrb w10, [x9, #JS_ASM_OBJECT_FLAGS]
-    tbnz w10, #3, Lfield_exotic\@
-    ldr x9, [x12, #JS_ASM_SHAPE_PROTO]
-    cbnz x9, Lfield_proto\@
-    mov x0, #0
-    mov x1, #3
-    b Lfield_result\@
-Lfield_exotic\@:
-    // Resume the generic lookup at the exotic prototype, retaining receiver.
-    mov x1, x9
-    mov x2, #-1
-Lfield_slow\@:
-    ldp x4, x5, [x21, #-16]
-    PROPS_CALL js_asm_rt_get
-    cmp x1, #6
-    b.eq Lexception
-Lfield_result\@:
-    .if \keep
-    stp x0, x1, [x21], #16
-    .else
-    PROPS_KEEP_RESULT_FREE -16
-    stp x0, x1, [x21, #-16]
-    .endif
-    NEXT
-Lfield_primitive\@:
-    cmn x2, #-JS_ASM_TAG_STRING
-    b.eq Lfield_string\@
-    cmn x2, #-JS_ASM_TAG_STRING_ROPE
-    b.ne Lfield_slow\@
-Lfield_string\@:
-    cmp w3, #JS_ATOM_length
-    b.ne Lfield_slow\@
-    ldr w0, [x1]
-    and w0, w0, #0x7fffffff
-    mov x1, #0
-    b Lfield_result\@
-.endm
-NATIVE_FIELD_GET get_field
-NATIVE_FIELD_GET get_field2, 1
-NATIVE_FIELD_GET get_length, 0, 1
+LLVM_plain_get_field
+LLVM_plain_get_field2
+LLVM_plain_get_length
 
 .macro NATIVE_ARRAY_GET name, keep=0
 Lprop_\name:
