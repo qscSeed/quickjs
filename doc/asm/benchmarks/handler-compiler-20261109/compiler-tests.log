@@ -1,0 +1,7 @@
+python3 tools/asmgen/generate.py --layout-only --check
+python3 -m unittest discover -s tools/asmgen -p 'test_*.py'
+...................................
+----------------------------------------------------------------------
+Ran 35 tests in 0.582s
+
+OK

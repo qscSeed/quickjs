@@ -1,0 +1,50 @@
+handler add: pop=2, push=1
+input effects: discard_proven_number, discard_proven_number
+b0:entry:
+  %0:i1 = tag_in operand[1] tags={0}
+  %1:i1 = tag_in operand[0] tags={0}
+  %2:i1 = and i1 %0, i1 %1
+  branch i1 %2, b1:integers, b2:numbers
+b1:integers:
+  %3:i32 = operand operand[1] kind='int'
+  %4:i32 = operand operand[0] kind='int'
+  %5:{i32, i1} = checked i32 %3, i32 %4 instruction='add'
+  %6:i32 = extract {i32, i1} %5 index=0
+  %7:i1 = extract {i32, i1} %5 index=1
+  %8:i1 = compare i1 %7, i1 False predicate='eq'
+  branch i1 %8, b4:guard_ok, b2:numbers
+b2:numbers:
+  %9:i1 = tag_in operand[1] tags={0}
+  branch i1 %9, b5:integer_number, b6:check_float
+b3:slow:
+  slow
+b4:guard_ok:
+  finish i32 %6
+b5:integer_number:
+  %10:i32 = operand operand[1] kind='int'
+  %11:double = sitofp i32 %10
+  jump b8:number_ready
+b6:check_float:
+  %12:i1 = tag_in operand[1] tags={8}
+  branch i1 %12, b7:floating_number, b3:slow
+b7:floating_number:
+  %13:double = operand operand[1] kind='float'
+  jump b8:number_ready
+b8:number_ready:
+  %14:double = phi  incoming=[[double %11, b5:integer_number], [double %13, b7:floating_number]]
+  %15:i1 = tag_in operand[0] tags={0}
+  branch i1 %15, b9:integer_number, b10:check_float
+b9:integer_number:
+  %16:i32 = operand operand[0] kind='int'
+  %17:double = sitofp i32 %16
+  jump b12:number_ready
+b10:check_float:
+  %18:i1 = tag_in operand[0] tags={8}
+  branch i1 %18, b11:floating_number, b3:slow
+b11:floating_number:
+  %19:double = operand operand[0] kind='float'
+  jump b12:number_ready
+b12:number_ready:
+  %20:double = phi  incoming=[[double %17, b9:integer_number], [double %19, b11:floating_number]]
+  %21:double = fadd double %14, double %20
+  finish double %21
