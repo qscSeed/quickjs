@@ -7,6 +7,7 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 from operations import Operation,operations,describe
@@ -115,6 +116,15 @@ class TypedSemantics(unittest.TestCase):
         b=self.field();owned=b.retain(JSValue(c(0),c(0),'borrowed'))
         b.finish(JSValue(c(123),c(-1),'owned',owned.token))
         with self.assertRaisesRegex(CompileError,'retain token'):b.build()
+
+    def test_cli_ir_dump_is_stable_and_uses_value_block_names(self):
+        command=[sys.executable,str(ROOT/'tools/handlerc.py'),'show','add','get_field']
+        first=subprocess.check_output(command,text=True)
+        self.assertEqual(first,subprocess.check_output(command,text=True))
+        self.assertNotIn('scope=',first)
+        self.assertNotIn('Block(',first)
+        self.assertRegex(first,r'%[0-9]+:double = phi.*b[0-9]+:')
+
 
 
 class NativeObjects(unittest.TestCase):
@@ -228,6 +238,15 @@ class NativeObjects(unittest.TestCase):
         self.assertEqual(result['handlers'],4)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
+
+    def test_cli_training_rejects_uninstrumented_object_before_execution(self):
+        result=subprocess.run([sys.executable,str(ROOT/'tools/handlerc.py'),'train',
+                               '--binary',str(self.root/'release/handlers.o'),
+                               '--output',str(self.root/'invalid-training.profdata'),
+                               '--workload',str(ROOT/'tests/test_asm_codegen.js')],capture_output=True,text=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('no instrumentation counters',result.stderr)
+        self.assertFalse((self.root/'invalid-training.profdata').exists())
 
     def test_registry_mismatch_is_rejected_before_compiling(self):
         with self.assertRaisesRegex(CompileError,'stack effect differs'):

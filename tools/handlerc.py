@@ -37,15 +37,19 @@ def inspect_program(p):
         if isinstance(arg,Operand):return f'operand[{arg.slot}]'
         if isinstance(arg,Block):return f'b{arg.id}:{arg.name}'
         if isinstance(arg,JSValue):return f'JSValue({show(arg.payload)}, {show(arg.tag)}, {arg.ownership}:{arg.token})'
+        if isinstance(arg,(set,frozenset)):
+            return '{'+', '.join(show(x) for x in sorted(arg))+'}'
+        if isinstance(arg,(list,tuple)):
+            return '['+', '.join(show(x) for x in arg)+']'
         return repr(arg)
     print(f'handler {p.spec.name}: pop={p.spec.pop}, push={1+int(p.spec.keep)}')
     print('input effects: '+', '.join(e.value for e in p.spec.input_effects))
     for b in p.blocks:
         print(f'b{b.id}:{b.name}:')
         for i in b.instructions:
-            attrs=' '.join(f'{k}={v}' for k,v in i.attrs.items())
-            print(f'  %{i.result.id}:{i.result.type.value} = {i.op} '+', '.join(show(x) for x in i.args)+' '+attrs)
-        print('  '+b.terminator.op+' '+', '.join(show(x) for x in b.terminator.args))
+            attrs=' '.join(f'{k}={show(v)}' for k,v in i.attrs.items())
+            print((f'  %{i.result.id}:{i.result.type.value} = {i.op} '+', '.join(show(x) for x in i.args)+' '+attrs).rstrip())
+        print(('  '+b.terminator.op+' '+', '.join(show(x) for x in b.terminator.args)).rstrip())
 
 
 def train(args):
