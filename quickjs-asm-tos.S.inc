@@ -1,15 +1,15 @@
-/* Experimental one-value cache. x0/x1 own [SP-16]; x23 is its dispatch table.
+/* Experimental one-value cache. x0/x1 own [SP-16]; JS_ASM_REG_CACHE_DISPATCH is its dispatch table.
  * Every unsupported consumer spills before entering its ordinary handler.
  * Numeric misses likewise materialize the unmodified input before fallback.
  */
 Lcache_flush:
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     b Lcontrol_invalid
     nop // retain the original three-word cold entry
 
 .macro CACHE_SPILL_ENTRY name
 Lcache_spill_\name:
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     b handler_\name
 .endm
 #define DEF(id, size, pop, push, f) CACHE_SPILL_ENTRY id
@@ -19,7 +19,7 @@ Lcache_spill_\name:
 /* A fixed miss target avoids an additional polymorphic indirect dispatch. */
 .macro CACHE_MISS name
 Lcache_miss_\name:
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     b handler_\name
 .endm
 LLVM_cache_add
@@ -54,21 +54,21 @@ Lcache_\name:
     cmp x1, #3
     b.hi Ltruthy_cached_\name
     .if \width == 1
-    ldrsb x9, [x20]
+    ldrsb x9, [JS_ASM_REG_PC]
     .else
-    ldrsw x9, [x20]
+    ldrsw x9, [JS_ASM_REG_PC]
     .endif
     .if \invert
     cbnz w0, Lcache_not_taken\@
     .else
     cbz w0, Lcache_not_taken\@
     .endif
-    add x20, x20, x9
+    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
     b Lcache_branch_done\@
 Lcache_not_taken\@:
-    add x20, x20, #\width
+    add JS_ASM_REG_PC, JS_ASM_REG_PC, #\width
 Lcache_branch_done\@:
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     POLL_NEXT
     CACHE_MISS \name
 .endm
@@ -81,9 +81,9 @@ CACHE_BRANCH if_false8, 1, 1
 Lcache_\name:
     .if \index < 0
     .if \width == 1
-    ldrb w9, [x20], #1
+    ldrb w9, [JS_ASM_REG_PC], #1
     .else
-    ldrh w9, [x20], #2
+    ldrh w9, [JS_ASM_REG_PC], #2
     .endif
     add x10, \base, x9, lsl #4
     .else
@@ -97,27 +97,27 @@ Lcache_\name:
     stur w9, [x5, #-4]
     b.gt Lcache_put_done\@
     // Materialize the transferred operand before a possible C finalizer.
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     mov x1, x5
     mov x2, x6
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_destroy_value
 Lcache_put_done\@:
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 .endm
-CACHE_PUT put_loc, x25
-CACHE_PUT put_loc8, x25, 1
-CACHE_PUT put_loc0, x25, 2, 0
-CACHE_PUT put_loc1, x25, 2, 1
-CACHE_PUT put_loc2, x25, 2, 2
-CACHE_PUT put_loc3, x25, 2, 3
-CACHE_PUT put_arg, x26
-CACHE_PUT put_arg0, x26, 2, 0
-CACHE_PUT put_arg1, x26, 2, 1
-CACHE_PUT put_arg2, x26, 2, 2
-CACHE_PUT put_arg3, x26, 2, 3
+CACHE_PUT put_loc, JS_ASM_REG_LOCALS
+CACHE_PUT put_loc8, JS_ASM_REG_LOCALS, 1
+CACHE_PUT put_loc0, JS_ASM_REG_LOCALS, 2, 0
+CACHE_PUT put_loc1, JS_ASM_REG_LOCALS, 2, 1
+CACHE_PUT put_loc2, JS_ASM_REG_LOCALS, 2, 2
+CACHE_PUT put_loc3, JS_ASM_REG_LOCALS, 2, 3
+CACHE_PUT put_arg, JS_ASM_REG_ARGS
+CACHE_PUT put_arg0, JS_ASM_REG_ARGS, 2, 0
+CACHE_PUT put_arg1, JS_ASM_REG_ARGS, 2, 1
+CACHE_PUT put_arg2, JS_ASM_REG_ARGS, 2, 2
+CACHE_PUT put_arg3, JS_ASM_REG_ARGS, 2, 3
 
 LLVM_cache_get_field
 LLVM_cache_get_field2
@@ -129,7 +129,7 @@ LLVM_cache_get_length
 Lcache_\name:
     mov x3, x0
     mov x4, x1
-    ldp x1, x2, [x21, #-32]
+    ldp x1, x2, [JS_ASM_REG_SP, #-32]
     .if !\keep
     mov x5, x1
     .endif
@@ -141,16 +141,16 @@ Lcache_array_result\@:
     subs w9, w9, #1
     stur w9, [x5, #-4]
     b.gt Lcache_array_done\@
-    stp x3, x4, [x21, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
     stp x0, x1, [sp, #-16]!
     mov x1, x5
     mov x2, #-1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_destroy_value
     ldp x0, x1, [sp], #16
 Lcache_array_done\@:
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     .endif
     NEXT_CACHED
 Lcache_array_typed\@:
@@ -158,7 +158,7 @@ Lcache_array_typed\@:
     adr x17, Lcache_array_result\@
     b Ltyped_array_get
 Lcache_array_miss\@:
-    stp x3, x4, [x21, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
     b Lprop_array_slow_\name
 .endm
 CACHE_ARRAY_GET get_array_el

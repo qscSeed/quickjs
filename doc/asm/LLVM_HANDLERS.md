@@ -108,3 +108,16 @@ Register safety uses supported compiler reservation features plus mandatory
 instruction auditing. LLVM does not expose `reserve-x19`, `reserve-x29` or
 `reserve-x30`; any occurrence of these registers in a fragment is rejected.
 No compiler frame or callee-save sequence is removed to make a fragment pass.
+
+Stage 4 applies the same generated register aliases to all handwritten families,
+including dispatch, call frames and C bridges. The ordinary and cached `__text`
+sections are byte-identical before/after this mechanical change. Remaining
+handwritten handlers now consume the shared register/layout ABI while their
+semantic migration remains staged.
+
+ASan+UBSan runs pass the directed suites (including the 16,399-case transcript,
+9,101 raw-bytecode checks and 244 ownership checks) up to the same known async
+iterator-close failure, with no sanitizer diagnostics. Sanitizers instrument C
+runtime code, not the generated/handwritten machine-code memory accesses.
+The complete assembled backend also compiles for AArch64 Linux ELF; Linux
+runtime execution is not claimed.

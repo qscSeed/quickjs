@@ -19,11 +19,11 @@ HIDDEN js_asm_constructor_overflow
     tst w10, #0x30
     b.ne Lframe_call_slow\@
     // The original entry polls the caller context, before changing realms.
-    ldr w10, [x28, #JS_ASM_CTX_INTERRUPT]
+    ldr w10, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_INTERRUPT]
     cmp w10, #1
     b.le Lframe_call_poll\@
     sub w10, w10, #1
-    str w10, [x28, #JS_ASM_CTX_INTERRUPT]
+    str w10, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_INTERRUPT]
 Lframe_call_checked\@:
     ldrh w10, [x9, #JS_ASM_B_ARG_COUNT]
     cmp w5, w10
@@ -39,40 +39,40 @@ Lframe_call_checked\@:
     and x14, x14, #-16
     mov x15, sp
     sub x15, x15, x14
-    mov x11, x24
+    mov x11, JS_ASM_REG_RUNTIME
     ldr x11, [x11, #JS_ASM_RT_STACK_LIMIT]
     cmp x15, x11
     b.lo Lframe_call_overflow\@
-    stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x11, [x19, #JS_ASM_STATE_SF]
-    str x20, [x11, #48]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    ldr x11, [JS_ASM_REG_STATE, #JS_ASM_STATE_SF]
+    str JS_ASM_REG_PC, [x11, #48]
     mov x0, sp
     mov sp, x15
     stp x0, x30, [sp, #JS_ASM_CHILD_SAVED_SP]
     nop // retain the controlled entry layout
     mov x14, sp
-    str x19, [x14, #JS_ASM_PARENT]
-    stp x28, x9, [x14, #48]
-    mov x19, x14
+    str JS_ASM_REG_STATE, [x14, #JS_ASM_PARENT]
+    stp JS_ASM_REG_CONTEXT, x9, [x14, #48]
+    mov JS_ASM_REG_STATE, x14
     nop
     add x15, sp, #JS_ASM_CHILD_SF
     str x11, [x15] // direct JS caller is the previous runtime frame
     stp x1, x2, [x15, #8]
-    stp x3, x4, [x19, #JS_ASM_THIS_OBJECT]
+    stp x3, x4, [JS_ASM_REG_STATE, #JS_ASM_THIS_OBJECT]
     .if \ctor
-    stp x7, x2, [x19, #JS_ASM_NEW_TARGET]
+    stp x7, x2, [JS_ASM_REG_STATE, #JS_ASM_NEW_TARGET]
     .else
     mov x0, #3
-    stp xzr, x0, [x19, #JS_ASM_NEW_TARGET]
+    stp xzr, x0, [JS_ASM_REG_STATE, #JS_ASM_NEW_TARGET]
     .endif
-    stp x5, x6, [x19, #JS_ASM_ARGC]
+    stp x5, x6, [JS_ASM_REG_STATE, #JS_ASM_ARGC]
     nop
     ldr x0, [x1, #JS_ASM_OBJECT_VAR_REFS]
-    stp x15, x0, [x19, #JS_ASM_STATE_SF]
+    stp x15, x0, [JS_ASM_REG_STATE, #JS_ASM_STATE_SF]
     add x12, sp, #JS_ASM_CHILD_HEADER
-    mov x26, x6
+    mov JS_ASM_REG_ARGS, x6
     cbz w10, Lframe_args_ready\@
-    mov x26, x12
+    mov JS_ASM_REG_ARGS, x12
     mov w0, #0
 Lframe_copy_args\@:
     cmp w0, w5
@@ -97,7 +97,7 @@ Lframe_fill_arg_loop\@:
     b.ne Lframe_fill_arg_loop\@
 Lframe_args_ready\@:
     // x12 is the end of the optional copied argument area.
-    mov x25, x12
+    mov JS_ASM_REG_LOCALS, x12
     ldrh w11, [x9, #JS_ASM_B_VAR_COUNT]
     mov x2, #3
     cbz w11, Lframe_vars_ready\@
@@ -106,8 +106,8 @@ Lframe_init_vars\@:
     subs w11, w11, #1
     b.ne Lframe_init_vars\@
 Lframe_vars_ready\@:
-    mov x21, x12
-    str x21, [x19, #JS_ASM_STATE_STACK_BUF]
+    mov JS_ASM_REG_SP, x12
+    str JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_STATE_STACK_BUF]
     ldrh w11, [x9, #JS_ASM_B_STACK_SIZE]
     add x12, x12, x11, lsl #4
     mov x13, x12
@@ -121,17 +121,17 @@ Lframe_refs_ready\@:
     // x15 still holds the child frame; its state pointer was paired with var_refs.
     nop
     nop
-    mov x11, x24
-    stp x26, x25, [x15, #24]
+    mov x11, JS_ASM_REG_RUNTIME
+    stp JS_ASM_REG_ARGS, JS_ASM_REG_LOCALS, [x15, #24]
     str x13, [x15, #40]
-    ldr x20, [x9, #JS_ASM_B_CODE]
+    ldr JS_ASM_REG_PC, [x9, #JS_ASM_B_CODE]
     cmp w10, #0
     csel w5, w10, w5, ne
     nop
     ldrb w12, [x9, #JS_ASM_B_MODE]
     stp w5, w12, [x15, #56]
     str x15, [x11, #JS_ASM_RT_CURRENT_FRAME]
-    ldp x28, x27, [x9, #JS_ASM_B_REALM]
+    ldp JS_ASM_REG_CONTEXT, JS_ASM_REG_CONSTANTS, [x9, #JS_ASM_B_REALM]
     nop
     // Child PC/SP stay in registers until a runtime boundary observes them.
     nop // preserve the measured handler layout
@@ -139,9 +139,9 @@ Lframe_refs_ready\@:
 Lframe_call_slow\@:
     ret x16 // pop this internal BL before the rare nonordinary C entry
 Lframe_call_poll\@:
-    stp x20, x21, [x19, #JS_ASM_PC]
-    ldr x10, [x19, #JS_ASM_STATE_SF]
-    str x20, [x10, #48]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_SF]
+    str JS_ASM_REG_PC, [x10, #48]
     stp x1, x2, [sp, #-80]!
     stp x3, x4, [sp, #16]
     stp x5, x6, [sp, #32]
@@ -150,7 +150,7 @@ Lframe_call_poll\@:
     .if \ctor
     str x7, [sp, #72]
     .endif
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     .if \ctor
     CALL_C js_asm_constructor_poll
     .else
@@ -165,19 +165,19 @@ Lframe_call_poll\@:
     ldr x7, [sp, #72]
     .endif
     add sp, sp, #80
-    ldr x21, [x19, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
     cbnz w0, Lframe_call_abort\@
     b Lframe_call_checked\@
 Lframe_call_overflow\@:
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_STATE
     .if \ctor
     stp x16, x30, [sp, #-16]!
     CALL_C js_asm_constructor_overflow
     ldp x16, x30, [sp], #16
     .else
     CALL_C js_asm_call_stack_overflow
-    ldr x21, [x19, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
     .endif
 Lframe_call_abort\@:
     .if \ctor
@@ -199,10 +199,10 @@ Ljs_call_enter:
 Ljs_call_return:
     // Captured-slot closing does not read PC/SP; destruction publishes them.
     add x10, sp, #JS_ASM_CHILD_HEADER
-    ldr x9, [x19, #JS_ASM_STATE_B]
+    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
     ldrh w9, [x9, #JS_ASM_B_REF_COUNT]
     cbz w9, Ljs_clean_check
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_call_close_refs
 Ljs_release_locals:
     // C-style tag-first loop: integer slots avoid a payload load and extra jump.
@@ -211,7 +211,7 @@ Ljs_release_locals:
 Ljs_clean_next:
     add x10, x10, #16
 Ljs_clean_check:
-    cmp x10, x21
+    cmp x10, JS_ASM_REG_SP
     b.hs Ljs_locals_done
     ldr x2, [x10, #8]
     tbz x2, #63, Ljs_clean_next
@@ -221,8 +221,8 @@ Ljs_clean_check:
     stur w9, [x1, #-4]
     b.gt Ljs_clean_next
     stp x10, x11, [sp, #-16]!
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_destroy_value
     ldp x10, x11, [sp], #16
     b Ljs_clean_next
@@ -232,15 +232,15 @@ Ljs_locals_done:
     // Child state and inline JSStackFrame have fixed offsets from native SP.
     // Reuse the already loaded parent frame and saved caller context.
     ldr x9, [sp, #JS_ASM_CHILD_SF]
-    mov x10, x24
+    mov x10, JS_ASM_REG_RUNTIME
     str x9, [x10, #JS_ASM_RT_CURRENT_FRAME]
     ldp x0, x1, [sp, #JS_ASM_RESULT]
-    ldr x28, [sp, #48]
-    ldr x19, [sp, #JS_ASM_PARENT]
-    ldp x26, x25, [x9, #24]
-    ldp x20, x21, [x19, #JS_ASM_PC]
-    ldr x9, [x19, #JS_ASM_STATE_B]
-    ldr x27, [x9, #JS_ASM_B_CPOOL]
+    ldr JS_ASM_REG_CONTEXT, [sp, #48]
+    ldr JS_ASM_REG_STATE, [sp, #JS_ASM_PARENT]
+    ldp JS_ASM_REG_ARGS, JS_ASM_REG_LOCALS, [x9, #24]
+    ldp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
+    ldr JS_ASM_REG_CONSTANTS, [x9, #JS_ASM_B_CPOOL]
     ldr x16, [sp, #JS_ASM_CHILD_SAVED_SP]
     ldr x17, [sp, #JS_ASM_CHILD_CONTINUE]
     mov sp, x16

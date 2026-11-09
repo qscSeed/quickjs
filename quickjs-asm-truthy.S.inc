@@ -43,7 +43,7 @@ Ltruthy_done\@:
 Ltruthy_branch_\name:
     TRUTHY_INLINE x10, x11, w12, Lbranch_truth_slow_\name
     mov w10, w12
-    ldp x1, x2, [x21, #-16]!
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
     RELEASE_VALUE 1
     b Lbranch_truth_ready_\name
 .endm
@@ -54,13 +54,13 @@ TRUTHY_BRANCH if_false8
 .purgem TRUTHY_BRANCH
 
 Ltruthy_lnot:
-    ldp x10, x11, [x21, #-16]
+    ldp x10, x11, [JS_ASM_REG_SP, #-16]
     TRUTHY_INLINE x10, x11, w12, Larith_slow_lnot
     eor w11, w12, #1
-    ldp x1, x2, [x21, #-16]
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     RELEASE_VALUE 1
     mov x9, #1
-    stp x11, x9, [x21, #-16]
+    stp x11, x9, [JS_ASM_REG_SP, #-16]
     NEXT
 
 #ifdef JS_ASM_TOS_CACHE
@@ -69,22 +69,22 @@ Ltruthy_cached_\name:
     TRUTHY_INLINE x0, x1, w10, Lcache_miss_\name
     mov x2, x1
     mov x1, x0
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     RELEASE_VALUE 1
     .if \width == 1
-    ldrsb x9, [x20]
+    ldrsb x9, [JS_ASM_REG_PC]
     .else
-    ldrsw x9, [x20]
+    ldrsw x9, [JS_ASM_REG_PC]
     .endif
     .if \invert
     cbnz w10, Ltruthy_cached_not_taken\@
     .else
     cbz w10, Ltruthy_cached_not_taken\@
     .endif
-    add x20, x20, x9
+    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
     b Ltruthy_cached_branch_done\@
 Ltruthy_cached_not_taken\@:
-    add x20, x20, #\width
+    add JS_ASM_REG_PC, JS_ASM_REG_PC, #\width
 Ltruthy_cached_branch_done\@:
     POLL_NEXT
 .endm
@@ -107,7 +107,7 @@ Lcache_lnot_complex:
     TRUTHY_INLINE x0, x1, w10, Lcache_spill_lnot
     eor w10, w10, #1
     tbz x1, #63, Lcache_lnot_result
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     mov x2, x1
     mov x1, x0
     RELEASE_VALUE 1

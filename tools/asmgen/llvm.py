@@ -168,7 +168,11 @@ def compile_fragments(clang, output, ops, contract):
     for i,op in enumerate(ops):
         result.append(f'    {".if" if i == 0 else ".elseif"} OP_\\name == OP_{op.name}\n    .quad Lcache_{op.name}\n')
     result.append('    .else\n    LEGACY_CACHE_TABLE_ENTRY \\name\n    .endif\n.endm\n')
-    (output/'quickjs-asm-generated.S.inc').write_text(''.join(result))
+    rendered = ''.join(result)
+    aliases = {v:f'JS_ASM_REG_{k.upper()}' for k,v in contract['registers'].items()
+               if isinstance(v,str) and re.fullmatch(r'x(?:19|2[0-8])',v)}
+    rendered = re.sub(r'\bx(?:19|2[0-8])\b', lambda m: aliases[m[0]], rendered)
+    (output/'quickjs-asm-generated.S.inc').write_text(rendered)
     metadata = {'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
                 'target':'aarch64-unknown-linux-gnu (format-neutral audited fragments)',
                 'ir_sha256':hashlib.sha256(ir.encode()).hexdigest(),

@@ -70,6 +70,16 @@ are implemented in assembly.** In particular, pre-existing arithmetic and
 class/iterator runtime routines may consume or rewrite operand cells. See
 [RUNTIME_BOUNDARY.md](RUNTIME_BOUNDARY.md) for the explicit boundary.
 
+## LLVM code generation migration
+
+The [LLVM handler migration](LLVM_HANDLERS.md) centralizes the private layout,
+register ABI and ownership contracts and generates 28 numeric/field-read handlers
+from shared ordinary/cached descriptions. LLVM fragments are audited and embedded
+inside `js_asm_run`; there is no additional per-bytecode function call. The
+remaining handlers are still handwritten and are migrated in separate stages.
+AArch64 builds require Python 3 and LLVM Clang (`LLVM_CLANG`, tested with Apple
+Clang 21). The default C backend retains its usual compiler requirements.
+
 ## Control ownership
 
 `js_asm_run` owns the live PC in x20 and value SP in x21. Assembly decodes

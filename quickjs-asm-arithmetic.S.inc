@@ -10,15 +10,15 @@ Larith_slow_\name:
     .ifc \name,neq
     REFERENCE_EQUAL 1
     .endif
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x19
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_arith_\name
-    ldr x21, [x19, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
     cbnz w0, Laction
     .if \delta < 0
-    sub x21, x21, #(-\delta)
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #(-\delta)
     .elseif \delta > 0
-    add x21, x21, #\delta
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #\delta
     .endif
     NEXT
 .endm
@@ -26,27 +26,27 @@ Larith_slow_\name:
 /* Preserve the boolean across finalizers, release exactly the owned operands. */
 .macro ARITH_BOOL_FINISH count
     .if \count == 2
-    ldp x1, x2, [x21, #-32]
+    ldp x1, x2, [JS_ASM_REG_SP, #-32]
     RELEASE_VALUE 1
 Larith_bool_second\@:
     .endif
-    ldp x1, x2, [x21, #-16]
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     RELEASE_VALUE 1
 Larith_bool_store\@:
     mov x9, #1
     .if \count == 2
-    stp x11, x9, [x21, #-32]
-    sub x21, x21, #16
+    stp x11, x9, [JS_ASM_REG_SP, #-32]
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     .else
-    stp x11, x9, [x21, #-16]
+    stp x11, x9, [JS_ASM_REG_SP, #-16]
     .endif
     NEXT
 .endm
 
 /* Original object/null/undefined equality cases; other tags retain coercion. */
 .macro REFERENCE_EQUAL invert=0, strict=0
-    ldp x3, x4, [x21, #-32]
-    ldp x5, x6, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    ldp x5, x6, [JS_ASM_REG_SP, #-16]
     cmn x4, #1
     b.ne Lrefeq_null\@
     cmn x6, #1
@@ -125,40 +125,40 @@ LLVM_plain_inc
 LLVM_plain_dec
     ARITH_SLOW dec
 Larith_post_inc:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cbnz x9, Larith_slow_post_inc
-    ldur w11, [x21, #-16]
+    ldur w11, [JS_ASM_REG_SP, #-16]
     adds w11, w11, #1
     b.vs Larith_slow_post_inc
-    stp x11, xzr, [x21], #16
+    stp x11, xzr, [JS_ASM_REG_SP], #16
     NEXT
     ARITH_SLOW post_inc, 16
 Larith_post_dec:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cbnz x9, Larith_slow_post_dec
-    ldur w11, [x21, #-16]
+    ldur w11, [JS_ASM_REG_SP, #-16]
     subs w11, w11, #1
     b.vs Larith_slow_post_dec
-    stp x11, xzr, [x21], #16
+    stp x11, xzr, [JS_ASM_REG_SP], #16
     NEXT
     ARITH_SLOW post_dec, 16
 LLVM_plain_plus
     ARITH_SLOW plus
 Larith_lnot:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cmp x9, #3
     b.hi Ltruthy_lnot
-    ldur w11, [x21, #-16]
+    ldur w11, [JS_ASM_REG_SP, #-16]
     cmp w11, #0
     cset w11, eq
-    stur x11, [x21, #-16]
+    stur x11, [JS_ASM_REG_SP, #-16]
     mov x9, #1
-    stur x9, [x21, #-8]
+    stur x9, [JS_ASM_REG_SP, #-8]
     NEXT
 Larith_slow_lnot:
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_truthy
     eor w11, w0, #1
     ARITH_BOOL_FINISH 1
@@ -177,49 +177,49 @@ LLVM_plain_neq
 LLVM_plain_strict_eq
 Larith_slow_strict_eq:
     REFERENCE_EQUAL 0, 1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-32]
-    ldp x3, x4, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_strict_compare
     mov w11, w0
     ARITH_BOOL_FINISH 2
 LLVM_plain_strict_neq
 Larith_slow_strict_neq:
     REFERENCE_EQUAL 1, 1
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-32]
-    ldp x3, x4, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_strict_compare
     eor w11, w0, #1
     ARITH_BOOL_FINISH 2
 Larith_is_undefined_or_null:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     sub x10, x9, #2
     cmp x10, #1
     cset w11, ls
 Larith_finish_is_undefined_or_null:
     ARITH_BOOL_FINISH 1
 Larith_is_undefined:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cmp x9, #3
     cset w11, eq
 Larith_finish_is_undefined:
     ARITH_BOOL_FINISH 1
 Larith_is_null:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cmp x9, #2
     cset w11, eq
 Larith_finish_is_null:
     ARITH_BOOL_FINISH 1
 Larith_typeof_is_undefined:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cmn x9, #1
     b.ne Larith_primitive_typeof_is_undefined
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_typeof_object
     cmp w0, #JS_ATOM_undefined
     cset w11, eq
@@ -230,12 +230,12 @@ Larith_primitive_typeof_is_undefined:
 Larith_finish_typeof_is_undefined:
     ARITH_BOOL_FINISH 1
 Larith_typeof_is_function:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cmn x9, #1
     b.ne Larith_primitive_typeof_is_function
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_typeof_object
     cmp w0, #JS_ATOM_function
     cset w11, eq
@@ -247,7 +247,7 @@ Larith_finish_typeof_is_function:
 HIDDEN js_asm_typeof_object
 HIDDEN js_asm_typeof_string
 Larith_typeof:
-    ldur x9, [x21, #-8]
+    ldur x9, [JS_ASM_REG_SP, #-8]
     cbz x9, Larith_typeof_number
     cmp x9, #8
     b.eq Larith_typeof_number
@@ -293,24 +293,24 @@ Larith_typeof_string_atom:
     mov w3, #JS_ATOM_string
     b Larith_typeof_replace
 Larith_typeof_object_class:
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
-    ldp x1, x2, [x21, #-16]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     CALL_C js_asm_typeof_object
     mov w3, w0
 Larith_typeof_replace:
     /* Save the selected atom across reference release and possible finalizers. */
-    ldp x1, x2, [x21, #-16]
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     tbz x2, #63, Larith_typeof_make_string
     str x3, [sp, #-16]!
     RELEASE_VALUE
     ldr x3, [sp], #16
 Larith_typeof_make_string:
-    stp x20, x21, [x19, #JS_ASM_PC]
-    mov x0, x28
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    mov x0, JS_ASM_REG_CONTEXT
     mov w1, w3
     CALL_C js_asm_typeof_string
-    stp x0, x1, [x21, #-16]
+    stp x0, x1, [JS_ASM_REG_SP, #-16]
     NEXT
 .purgem ARITH_SLOW
 .purgem ARITH_BOOL_FINISH
@@ -325,7 +325,7 @@ Larith_typeof_make_string:
     str x15, [sp, #32]
     ldp x1, x2, [x15]
     stp x1, x2, [sp]
-    stp x20, x21, [x19, #JS_ASM_PC]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
 .endm
 .macro ARITH_LOCAL_DUP
     ldp x1, x2, [sp]
@@ -353,22 +353,22 @@ Larith_local_done_\name:
 Larith_local_error_\name:
     .cfi_restore_state
     add sp, sp, #48
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_raise_exception
-    ldr x21, [x19, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
     b Laction
 .endm
 Larith_add_loc:
-    ldrb w1, [x20], #1
-    add x15, x25, w1, uxtw #4
+    ldrb w1, [JS_ASM_REG_PC], #1
+    add x15, JS_ASM_REG_LOCALS, w1, uxtw #4
     ldp x11, x9, [x15]
-    ldp x12, x10, [x21, #-16]
+    ldp x12, x10, [JS_ASM_REG_SP, #-16]
     orr x13, x9, x10
     cbnz x13, Larith_add_loc_float
     adds w13, w11, w12
     b.vs Larith_add_loc_overflow
     stp x13, xzr, [x15]
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 Larith_add_loc_overflow:
     scvtf d0, w11
@@ -386,19 +386,19 @@ Larith_add_loc_float_result:
     str d0, [x15]
     mov x9, #8
     str x9, [x15, #8]
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 Larith_local_slow_add_loc:
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     ARITH_LOCAL_ENTER
-    ldp x3, x4, [x21]
+    ldp x3, x4, [JS_ASM_REG_SP]
     stp x3, x4, [sp, #16]
     cmn x2, #-JS_ASM_TAG_STRING
     b.ne Larith_local_add_coerce
     cmn x4, #-JS_ASM_TAG_STRING
     b.ne Larith_local_add_coerce
     /* Test in-place concatenation before duplicating the local string. */
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     ldp x2, x3, [sp, #16]
     CALL_C js_asm_local_concat_in_place
     cbz w0, Larith_local_add_concat
@@ -408,7 +408,7 @@ Larith_local_slow_add_loc:
 Larith_local_add_concat:
     ARITH_LOCAL_DUP
     ldp x3, x4, [sp, #16]
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_local_concat
     cmp x1, #6
     b.eq Larith_local_error_add_loc
@@ -416,7 +416,7 @@ Larith_local_add_concat:
     b Larith_local_add_commit
 Larith_local_add_coerce:
     ARITH_LOCAL_DUP
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     add x1, sp, #32
     CALL_C js_asm_local_add_cells
     cbnz w0, Larith_local_error_add_loc
@@ -426,8 +426,8 @@ Larith_local_add_commit:
 
 .macro ARITH_LOCAL_UPDATE name, instruction
 Larith_\name:
-    ldrb w1, [x20], #1
-    add x15, x25, w1, uxtw #4
+    ldrb w1, [JS_ASM_REG_PC], #1
+    add x15, JS_ASM_REG_LOCALS, w1, uxtw #4
     ldp x11, x9, [x15]
     cbnz x9, Larith_local_slow_\name
     \instruction w11, w11, #1
@@ -437,7 +437,7 @@ Larith_\name:
 Larith_local_slow_\name:
     ARITH_LOCAL_ENTER
     ARITH_LOCAL_DUP
-    mov x0, x19
+    mov x0, JS_ASM_REG_STATE
     add x1, sp, #16
     CALL_C js_asm_local_cells_\name
     cbnz w0, Larith_local_error_\name

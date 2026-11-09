@@ -1,6 +1,6 @@
 /* Native value movement and ownership handlers. Included inside js_asm_run.
  * Each opcode owns its dispatch tail. JSValue is { payload, tag }.
- * Calls use AAPCS64 (state=x0, JSValue=x1/x2), preserve x19-x28,
+ * Calls use AAPCS64 (state=x0, JSValue=x1/x2), preserve JS_ASM_REG_STATE-JS_ASM_REG_CONTEXT,
  * and never rely on volatile registers surviving a helper.
  */
 
@@ -19,203 +19,203 @@ Lvalues_dup_done\@:
 .endm
 
 Lvalues_drop:
-    ldp x1, x2, [x21, #-16]
+    ldp x1, x2, [JS_ASM_REG_SP, #-16]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_nip:
-    ldp x1, x2, [x21, #-32]
+    ldp x1, x2, [JS_ASM_REG_SP, #-32]
     VALUES_FREE
-    ldp x3, x4, [x21, #-16]
-    stp x3, x4, [x21, #-32]
-    sub x21, x21, #16
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_nip1:
-    ldp x1, x2, [x21, #-48]
+    ldp x1, x2, [JS_ASM_REG_SP, #-48]
     VALUES_FREE
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-48]
-    ldp x3, x4, [x21, #-16]
-    stp x3, x4, [x21, #-32]
-    sub x21, x21, #16
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_dup2:
-    ldp x3, x4, [x21, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
     VALUES_DUP
-    stp x3, x4, [x21, #0]
-    ldp x3, x4, [x21, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #0]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    stp x3, x4, [x21, #16]
-    add x21, x21, #32
+    stp x3, x4, [JS_ASM_REG_SP, #16]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
     NEXT
 
 Lvalues_dup3:
-    ldp x3, x4, [x21, #-48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
     VALUES_DUP
-    stp x3, x4, [x21, #0]
-    ldp x3, x4, [x21, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #0]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
     VALUES_DUP
-    stp x3, x4, [x21, #16]
-    ldp x3, x4, [x21, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    stp x3, x4, [x21, #32]
-    add x21, x21, #48
+    stp x3, x4, [JS_ASM_REG_SP, #32]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #48
     NEXT
 
 Lvalues_dup1:
-    ldp x3, x4, [x21, #-16]
-    stp x3, x4, [x21]
-    ldp x3, x4, [x21, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    stp x3, x4, [JS_ASM_REG_SP]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
     VALUES_DUP
-    stp x3, x4, [x21, #-16]
-    add x21, x21, #16
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_insert2:
-    ldp x5, x6, [x21, #-16]
-    stp x5, x6, [x21]
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-16]
+    ldp x5, x6, [JS_ASM_REG_SP, #-16]
+    stp x5, x6, [JS_ASM_REG_SP]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
     mov x3, x5
     mov x4, x6
     VALUES_DUP
-    stp x3, x4, [x21, #-32]
-    add x21, x21, #16
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_insert3:
-    ldp x5, x6, [x21, #-16]
-    stp x5, x6, [x21]
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-16]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-32]
+    ldp x5, x6, [JS_ASM_REG_SP, #-16]
+    stp x5, x6, [JS_ASM_REG_SP]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
     mov x3, x5
     mov x4, x6
     VALUES_DUP
-    stp x3, x4, [x21, #-48]
-    add x21, x21, #16
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_insert4:
-    ldp x5, x6, [x21, #-16]
-    stp x5, x6, [x21]
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-16]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-32]
-    ldp x3, x4, [x21, #-64]
-    stp x3, x4, [x21, #-48]
+    ldp x5, x6, [JS_ASM_REG_SP, #-16]
+    stp x5, x6, [JS_ASM_REG_SP]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-64]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
     mov x3, x5
     mov x4, x6
     VALUES_DUP
-    stp x3, x4, [x21, #-64]
-    add x21, x21, #16
+    stp x3, x4, [JS_ASM_REG_SP, #-64]
+    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_perm4:
-    ldp x5, x6, [x21, #-32]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-32]
-    ldp x3, x4, [x21, #-64]
-    stp x3, x4, [x21, #-48]
-    stp x5, x6, [x21, #-64]
+    ldp x5, x6, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-64]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x5, x6, [JS_ASM_REG_SP, #-64]
     NEXT
 
 Lvalues_rot4l:
-    ldp x5, x6, [x21, #-64]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-64]
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-48]
-    ldp x3, x4, [x21, #-16]
-    stp x3, x4, [x21, #-32]
-    stp x5, x6, [x21, #-16]
+    ldp x5, x6, [JS_ASM_REG_SP, #-64]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-64]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x5, x6, [JS_ASM_REG_SP, #-16]
     NEXT
 
 Lvalues_perm5:
-    ldp x5, x6, [x21, #-32]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-32]
-    ldp x3, x4, [x21, #-64]
-    stp x3, x4, [x21, #-48]
-    ldp x3, x4, [x21, #-80]
-    stp x3, x4, [x21, #-64]
-    stp x5, x6, [x21, #-80]
+    ldp x5, x6, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-64]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-80]
+    stp x3, x4, [JS_ASM_REG_SP, #-64]
+    stp x5, x6, [JS_ASM_REG_SP, #-80]
     NEXT
 
 Lvalues_rot5l:
-    ldp x5, x6, [x21, #-80]
-    ldp x3, x4, [x21, #-64]
-    stp x3, x4, [x21, #-80]
-    ldp x3, x4, [x21, #-48]
-    stp x3, x4, [x21, #-64]
-    ldp x3, x4, [x21, #-32]
-    stp x3, x4, [x21, #-48]
-    ldp x3, x4, [x21, #-16]
-    stp x3, x4, [x21, #-32]
-    stp x5, x6, [x21, #-16]
+    ldp x5, x6, [JS_ASM_REG_SP, #-80]
+    ldp x3, x4, [JS_ASM_REG_SP, #-64]
+    stp x3, x4, [JS_ASM_REG_SP, #-80]
+    ldp x3, x4, [JS_ASM_REG_SP, #-48]
+    stp x3, x4, [JS_ASM_REG_SP, #-64]
+    ldp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x3, x4, [JS_ASM_REG_SP, #-48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    stp x3, x4, [JS_ASM_REG_SP, #-32]
+    stp x5, x6, [JS_ASM_REG_SP, #-16]
     NEXT
 
 Lvalues_put_loc:
-    ldrh w1, [x20], #2
-    add x10, x25, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrh w1, [JS_ASM_REG_PC], #2
+    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_loc8:
-    ldrb w1, [x20], #1
-    add x10, x25, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrb w1, [JS_ASM_REG_PC], #1
+    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_loc0:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x25, #0]
-    stp x3, x4, [x25, #0]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #0]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #0]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_loc1:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x25, #16]
-    stp x3, x4, [x25, #16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #16]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #16]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_loc2:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x25, #32]
-    stp x3, x4, [x25, #32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #32]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #32]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_loc3:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x25, #48]
-    stp x3, x4, [x25, #48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #48]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #48]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_set_loc:
-    ldrh w1, [x20], #2
-    add x10, x25, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrh w1, [JS_ASM_REG_PC], #2
+    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -223,9 +223,9 @@ Lvalues_set_loc:
     NEXT
 
 Lvalues_set_loc8:
-    ldrb w1, [x20], #1
-    add x10, x25, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrb w1, [JS_ASM_REG_PC], #1
+    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -233,83 +233,83 @@ Lvalues_set_loc8:
     NEXT
 
 Lvalues_set_loc0:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x25, #0]
-    stp x3, x4, [x25, #0]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #0]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #0]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc1:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x25, #16]
-    stp x3, x4, [x25, #16]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #16]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #16]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc2:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x25, #32]
-    stp x3, x4, [x25, #32]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #32]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #32]
     VALUES_FREE
     NEXT
 
 Lvalues_set_loc3:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x25, #48]
-    stp x3, x4, [x25, #48]
+    ldp x1, x2, [JS_ASM_REG_LOCALS, #48]
+    stp x3, x4, [JS_ASM_REG_LOCALS, #48]
     VALUES_FREE
     NEXT
 
 Lvalues_put_arg:
-    ldrh w1, [x20], #2
-    add x10, x26, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrh w1, [JS_ASM_REG_PC], #2
+    add x10, JS_ASM_REG_ARGS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_arg0:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x26, #0]
-    stp x3, x4, [x26, #0]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #0]
+    stp x3, x4, [JS_ASM_REG_ARGS, #0]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_arg1:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x26, #16]
-    stp x3, x4, [x26, #16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #16]
+    stp x3, x4, [JS_ASM_REG_ARGS, #16]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_arg2:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x26, #32]
-    stp x3, x4, [x26, #32]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #32]
+    stp x3, x4, [JS_ASM_REG_ARGS, #32]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_arg3:
-    ldp x3, x4, [x21, #-16]
-    ldp x1, x2, [x26, #48]
-    stp x3, x4, [x26, #48]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #48]
+    stp x3, x4, [JS_ASM_REG_ARGS, #48]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_set_arg:
-    ldrh w1, [x20], #2
-    add x10, x26, x1, lsl #4
-    ldp x3, x4, [x21, #-16]
+    ldrh w1, [JS_ASM_REG_PC], #2
+    add x10, JS_ASM_REG_ARGS, x1, lsl #4
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -317,123 +317,123 @@ Lvalues_set_arg:
     NEXT
 
 Lvalues_set_arg0:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x26, #0]
-    stp x3, x4, [x26, #0]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #0]
+    stp x3, x4, [JS_ASM_REG_ARGS, #0]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg1:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x26, #16]
-    stp x3, x4, [x26, #16]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #16]
+    stp x3, x4, [JS_ASM_REG_ARGS, #16]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg2:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x26, #32]
-    stp x3, x4, [x26, #32]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #32]
+    stp x3, x4, [JS_ASM_REG_ARGS, #32]
     VALUES_FREE
     NEXT
 
 Lvalues_set_arg3:
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
-    ldp x1, x2, [x26, #48]
-    stp x3, x4, [x26, #48]
+    ldp x1, x2, [JS_ASM_REG_ARGS, #48]
+    stp x3, x4, [JS_ASM_REG_ARGS, #48]
     VALUES_FREE
     NEXT
 
 Lvalues_get_var_ref:
-    ldrh w1, [x20], #2
+    ldrh w1, [JS_ASM_REG_PC], #2
     LOAD_VAR_REF_SLOT
     ldp x3, x4, [x10]
     VALUES_DUP
-    stp x3, x4, [x21], #16
+    stp x3, x4, [JS_ASM_REG_SP], #16
     NEXT
 
 Lvalues_get_var_ref0:
     LOAD_VAR_REF_SLOT 0
     ldp x3, x4, [x10]
     VALUES_DUP
-    stp x3, x4, [x21], #16
+    stp x3, x4, [JS_ASM_REG_SP], #16
     NEXT
 
 Lvalues_get_var_ref1:
     LOAD_VAR_REF_SLOT 1
     ldp x3, x4, [x10]
     VALUES_DUP
-    stp x3, x4, [x21], #16
+    stp x3, x4, [JS_ASM_REG_SP], #16
     NEXT
 
 Lvalues_get_var_ref2:
     LOAD_VAR_REF_SLOT 2
     ldp x3, x4, [x10]
     VALUES_DUP
-    stp x3, x4, [x21], #16
+    stp x3, x4, [JS_ASM_REG_SP], #16
     NEXT
 
 Lvalues_get_var_ref3:
     LOAD_VAR_REF_SLOT 3
     ldp x3, x4, [x10]
     VALUES_DUP
-    stp x3, x4, [x21], #16
+    stp x3, x4, [JS_ASM_REG_SP], #16
     NEXT
 
 Lvalues_put_var_ref:
-    ldrh w1, [x20], #2
+    ldrh w1, [JS_ASM_REG_PC], #2
     LOAD_VAR_REF_SLOT
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_var_ref0:
     LOAD_VAR_REF_SLOT 0
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_var_ref1:
     LOAD_VAR_REF_SLOT 1
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_var_ref2:
     LOAD_VAR_REF_SLOT 2
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_put_var_ref3:
     LOAD_VAR_REF_SLOT 3
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
     VALUES_FREE
-    sub x21, x21, #16
+    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
 Lvalues_set_var_ref:
-    ldrh w1, [x20], #2
+    ldrh w1, [JS_ASM_REG_PC], #2
     LOAD_VAR_REF_SLOT
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -442,7 +442,7 @@ Lvalues_set_var_ref:
 
 Lvalues_set_var_ref0:
     LOAD_VAR_REF_SLOT 0
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -451,7 +451,7 @@ Lvalues_set_var_ref0:
 
 Lvalues_set_var_ref1:
     LOAD_VAR_REF_SLOT 1
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -460,7 +460,7 @@ Lvalues_set_var_ref1:
 
 Lvalues_set_var_ref2:
     LOAD_VAR_REF_SLOT 2
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -469,7 +469,7 @@ Lvalues_set_var_ref2:
 
 Lvalues_set_var_ref3:
     LOAD_VAR_REF_SLOT 3
-    ldp x3, x4, [x21, #-16]
+    ldp x3, x4, [JS_ASM_REG_SP, #-16]
     VALUES_DUP
     ldp x1, x2, [x10]
     stp x3, x4, [x10]
@@ -477,8 +477,8 @@ Lvalues_set_var_ref3:
     NEXT
 
 Lvalues_set_loc_uninitialized:
-    ldrh w1, [x20], #2
-    add x10, x25, x1, lsl #4
+    ldrh w1, [JS_ASM_REG_PC], #2
+    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
     ldp x1, x2, [x10]
     mov x3, #0
     mov x4, #4
