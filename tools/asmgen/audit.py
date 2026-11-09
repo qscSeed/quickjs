@@ -12,26 +12,30 @@ def normalize(s):
 
 def audit_object(path,manifest,objdump,profile=False):
     obj=ObjectFile(path.read_bytes())
-    section=obj.section('__text','.text')
     symbols=obj.symbols
     functions=[]
     apple=obj.format=='macho'
     for function in manifest:
         name=('_' if apple else '')+function['name']
-        if name not in symbols or symbols[name][1]!=section.name:
+        if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):
             raise ValueError('missing native handler '+name)
-        functions.append((symbols[name][0],function))
-    functions.sort(key=lambda x:x[0])
-    if len({a for a,_ in functions})!=len(functions):
+        address,section=symbols[name]
+        functions.append((section,address,function))
+    functions.sort(key=lambda x:(x[0],x[1]))
+    if len({(s,a) for s,a,_ in functions})!=len(functions):
         raise ValueError('aliased native handlers')
     output=subprocess.check_output([objdump,'-d','-r','--no-show-raw-insn',str(path)],text=True)
     instructions={}
     relocations={}
+    section=None
     for line in output.splitlines():
+        header=re.match(r'Disassembly of section (.+):$',line)
+        if header:
+            section=header[1].split(',')[-1];continue
         m=re.match(r'^\s*([0-9a-f]+):\s+(.+)$',line)
         if not m:
             continue
-        addr=int(m[1],16);text=m[2].strip()
+        addr=(section,int(m[1],16));text=m[2].strip()
         if 'RELOC_ADDEND' in text:
             continue
         if 'RELOC' in text or text.startswith('R_AARCH64_'):
@@ -40,16 +44,19 @@ def audit_object(path,manifest,objdump,profile=False):
             instructions[addr]=normalize(text)
     # Functions are independent symbol atoms. Module-generated profiling helper
     # functions follow the last handler and have their own standard C ABI.
-    all_functions=[(a,n) for n,(a,s) in symbols.items() if s==section.name and
+    all_functions=[(s,a) for n,(a,s) in symbols.items() if
                    (n.startswith(('_qjs_asm_handler_','_qjs_bc_cached_','qjs_asm_handler_','qjs_bc_cached_')) or
                     n.startswith(('___llvm_profile_runtime_user','__llvm_profile_runtime_user')))]
-    ends=sorted({a for a,_ in all_functions}|{section.address+section.size})
     private_dispatch=0
-    for start,function in functions:
+    for section,start,function in functions:
+        ends=sorted({a for s,a in all_functions if s==section}|
+                    {obj.sections[section].address+obj.sections[section].size})
         end=next(a for a in ends if a>start)
+        body={a:i for (s,a),i in instructions.items() if s==section and start<=a<end}
+        relocs={a:r for (s,a),r in relocations.items() if s==section and start<=a<end}
         tails={}
         for exit in function['exits']:
-            matches=[(a,n) for n,(a,s) in symbols.items() if n.startswith(exit['symbol']) and s==section.name and start<=a<end]
+            matches=[(a,n) for n,(a,s) in symbols.items() if n.startswith(exit['symbol']) and s==section and start<=a<end]
             if not matches:
                 # LLVM can prove a semantic exit unreachable; no code is needed.
                 continue
@@ -57,12 +64,12 @@ def audit_object(path,manifest,objdump,profile=False):
                 expected=exit['instructions']
                 for j,source in enumerate(expected):
                     pc=address+4*j
-                    actual=instructions.get(pc,'')
+                    actual=body.get(pc,'')
                     if source.startswith('b '):
                         target=source.split()[1]
-                        if target not in relocations.get(pc,[]):
+                        if target not in relocs.get(pc,[]):
                             raise ValueError(f'{symbol}: jump relocation does not target {target}')
-                        if actual.split()[0]!='b':
+                        if not actual or actual.split()[0]!='b':
                             raise ValueError(f'{symbol}: exit is not a direct jump')
                     elif normalize(source)!=actual:
                         raise ValueError(f'{symbol}: terminal mismatch: {actual} != {source}')
@@ -71,7 +78,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     private_dispatch+=1
         if not tails:
             raise ValueError('handler has no verified exit '+function['name'])
-        for pc,ins in instructions.items():
+        for pc,ins in body.items():
             if not start<=pc<end or pc in tails:
                 continue
             mnemonic=ins.split()[0]
@@ -102,7 +109,7 @@ def audit_object(path,manifest,objdump,profile=False):
             if mnemonic in ('svc','hvc','smc','msr','mrs','eret','sys','dc','ic','tlbi'):
                 raise ValueError('unexpected system instruction '+ins)
             if mnemonic in ('b','cbz','cbnz','tbz','tbnz') or mnemonic.startswith('b.'):
-                if pc in relocations:
+                if pc in relocs:
                     raise ValueError('undeclared external jump '+ins)
                 target=re.search(r'\b0x([0-9a-f]+)',ins)
                 if not target or not start<=int(target[1],16)<end:
@@ -114,10 +121,10 @@ def audit_object(path,manifest,objdump,profile=False):
         # A release build may contain only explicit bridge relocations. Profiling
         # data accesses are accepted only in a separately audited training build.
         declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if x.startswith('b ')}
-        for pc,targets in relocations.items():
+        for pc,targets in relocs.items():
             if start<=pc<end:
                 for target in targets:
-                    if target not in declared and not (profile and ('__profc_' in target or '__profd_' in target)):
+                    if target not in declared and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
                         raise ValueError('unexpected handler relocation '+target)
     return {'format':obj.format,'handlers':len(functions),'dispatch_sites':private_dispatch,
             'normal_calls':0,'returns':0,'profile_instrumentation':profile}

@@ -95,8 +95,9 @@ if a.object:
         extra=pathlib.Path(a.handler_object)
         native=ObjectFile(extra.read_bytes())
         prefix='_qjs_asm_handler_' if native.format=='macho' else 'qjs_asm_handler_'
-        rows += [(addr+(1<<64),name.removeprefix(prefix)) for name,(addr,section) in native.symbols.items()
-                 if name.startswith(prefix) and section in ('__text','.text')]
+        extra_bases={s:(1<<64)+i*(1<<48) for i,s in enumerate(native.sections) if s=='__text' or s.startswith('.text')}
+        rows += [(addr+extra_bases[section],name.removeprefix(prefix)) for name,(addr,section) in native.symbols.items()
+                 if name.startswith(prefix) and section in extra_bases]
         components.append(extra)
     names = {name for _, name in rows}
     assert names == expected, 'object handler symbol set differs from source'
@@ -111,8 +112,12 @@ if a.object:
         ins=[]
         for component_index,component in enumerate(components):
             dis = subprocess.check_output([a.objdump, '-d', *(['--no-show-raw-insn'] if llvm else []), str(component)], text=True)
-            ins += [(int(m[1], 16)+component_index*(1<<64), m[2]) for m in re.finditer(
-                r'^\s*([0-9a-f]+):\s+' + ('' if llvm else r'[0-9a-f]+\s+') + r'(.*)$', dis, re.M)]
+            groups=re.split(r'^Disassembly of section (.+):$',dis,flags=re.M)
+            for i in range(1,len(groups),2):
+                section=groups[i].split(',')[-1]
+                base=extra_bases.get(section,0) if component_index else 0
+                ins += [(int(m[1],16)+base,m[2]) for m in re.finditer(
+                    r'^\s*([0-9a-f]+):\s+' + ('' if llvm else r'[0-9a-f]+\s+') + r'(.*)$',groups[i+1],re.M)]
         handlers = sorted(rows)
         no_dispatch = []
         for i, (addr, name) in enumerate(handlers):

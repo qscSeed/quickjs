@@ -210,6 +210,25 @@ class NativeObjects(unittest.TestCase):
             compile_handlers(self.clang,out,[Operation('add','numeric',1)],CONTRACT,self.target,objdump=self.objdump)
         self.assertEqual(before,{p.name:p.read_bytes() for p in out.iterdir() if p.is_file() and p.name!='.compile.lock'})
 
+    def test_elf_training_object_keeps_standard_counter_relocations(self):
+        result=compile_handlers(self.clang,self.root/'elf-training',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
+        obj=ObjectFile((self.root/'elf-training/handlers.o').read_bytes())
+        self.assertIn('__llvm_prf_cnts',obj.sections)
+
+    def test_audit_handles_separate_elf_function_sections(self):
+        out=self.root/'sectioned.o'
+        source=self.root/'for-sections'
+        manifest=compile_handlers(self.clang,source,self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
+        subprocess.run([self.clang,'-target','aarch64-unknown-linux-gnu','-O2',
+                        '-Wno-override-module','-ffunction-sections',
+                        '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
+                        str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
+        result=audit_object(out,manifest['functions'],self.objdump)
+        self.assertEqual(result['handlers'],4)
+        sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
+        self.assertGreaterEqual(len(sections),4)
+
     def test_registry_mismatch_is_rejected_before_compiling(self):
         with self.assertRaisesRegex(CompileError,'stack effect differs'):
             compile_handlers(self.clang,self.root/'bad',[Operation('add','numeric',1)],CONTRACT,self.target,objdump=self.objdump)
