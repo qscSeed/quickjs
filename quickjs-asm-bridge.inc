@@ -12,7 +12,7 @@
 #error The assembly interpreter requires little-endian 64-bit JSValue layout
 #endif
 _Static_assert(sizeof(void *) == 8 && sizeof(JSValue) == JS_ASM_VALUE_SIZE, "assembly ABI layout");
-_Static_assert(offsetof(JSValue, tag) == 8, "assembly JSValue tag offset");
+_Static_assert(offsetof(JSValue, tag) == JS_ASM_VALUE_TAG, "assembly JSValue tag offset");
 #define CHECK_OFFSET(field, name) \
     _Static_assert(offsetof(JSAsmState, field) == JS_ASM_ ## name, "assembly state " #field)
 CHECK_OFFSET(pc, PC);

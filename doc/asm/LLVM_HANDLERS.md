@@ -22,8 +22,10 @@ receiver is released; cached ownership is materialized before callbacks,
 exceptions or destruction. No LLVM kernel calls C or publishes PC/SP.
 
 LLVM emits leaf fragments with VM/platform registers reserved. The generator
-checks every instruction before insertion: no machine-stack access, callee
-save use, calls, indirect control flow or unrecognized assembler directives.
+checks every instruction before insertion: no machine-stack access, writes to preserved registers, calls, indirect
+control flow or unrecognized assembler directives. Numeric fragments may only
+read the declared operand cells through the live VM SP; other uses of that
+register, pair loads exceeding an operand cell, stores and writeback are rejected.
 Only local branches and declared miss continuations are allowed. The compiler's
 `ret` is replaced with the operation's inline stack/dispatch continuation.
 The compiler-produced function is never linked as a separately called handler.
@@ -37,7 +39,9 @@ Unsupported code generation fails the build; it is never silently accepted.
    against baseline tests and identical serialized benchmark bytecode.
 3. Extend the same numeric descriptions to shifts, bit operations and numeric
    comparisons; leave reference equality/coercion in existing cold services.
-4. Migrate remaining ownership-sensitive handlers family by family (array
+4. Apply generated register names across the remaining handwritten families
+   and verify identical machine code.
+5. Migrate remaining ownership-sensitive handlers family by family (array
    stores, bindings, iterators, control), keeping call frames and C bridges in
    assembly. Each family needs raw bytecode, ownership, interrupt/reentry tests
    and performance evidence before enabling it.
@@ -121,3 +125,66 @@ iterator-close failure, with no sanitizer diagnostics. Sanitizers instrument C
 runtime code, not the generated/handwritten machine-code memory accesses.
 The complete assembled backend also compiles for AArch64 Linux ELF; Linux
 runtime execution is not claimed.
+
+## Extending the migration
+
+Add an `Operation` in `tools/asmgen/operations.py`, including its stack effect
+and ownership behavior, then implement its LLVM computation and explicit miss
+continuation. Invoke the ordinary/cache macros in the corresponding handler
+family. The cache-table entry is generated automatically. An operation's
+`pop`/`keep` declaration must match `quickjs-opcode.h`; mismatches fail generation.
+Keep C helper entry/exit and finalizer materialization in explicit assembly
+continuations. Do not bypass the instruction audit to accept a compiler spill.
+
+The remaining 222 opcode bodies are currently handwritten:
+
+| Family | Remaining |
+| --- | ---: |
+| Base values and control flow | 49 |
+| Stack, locals, arguments and references | 51 |
+| Arithmetic, comparisons and type operations | 12 |
+| Properties, classes and objects | 35 |
+| Bindings | 17 |
+| Iterators and with-environment operations | 17 |
+| Calls, exceptions, generators and disposal | 41 |
+
+The next semantic wave should start with indexed reads and ordinary property
+stores, then value movement and bindings. Preserve typed-array continuations,
+result duplication before receiver destruction, old-value-before-receiver
+release ordering, reentry and exception stack state when migrating them.
+
+For each wave, freeze the prior binary before rebuilding and run the same
+serialized bytecode on both binaries. The existing `tools/octane-bytecode.c`
+loader can be linked against each variant's `libquickjs.a`. The new comparison
+driver checks backend identity, all 21 bytecode file hashes, all benchmark
+results and loader counters, and rotates variant order across serial rounds:
+
+```sh
+python3 tools/bench-asm-codegen.py .obj-evidence/full-comparison \
+  --bytecode-dir /path/to/the/same/bytecode \
+  --plain base-plain=/path/to/frozen/plain-runner \
+  --plain llvm-plain=/path/to/generated/plain-runner \
+  --cached base-tos=/path/to/frozen/cached-runner \
+  --cached llvm-tos=/path/to/generated/cached-runner --rounds 3
+```
+
+Benchmark outputs retain binary/source/bytecode SHA-256, per-run results,
+medians, ratios and variation. Build and validate before starting serial
+measurements; do not overlap compilation with benchmark runs.
+
+Numeric fragments use `preserve_nonecc` only as a compiler container with no
+function parameters. Empty fixed-register inline-asm outputs describe the live
+cached top and VM SP without emitting moves. Operand loads stay inside guarded
+integer/float blocks, so LLVM can emit direct integer or FP loads from the VM
+stack. Results are explicitly pinned to x0/x1 with empty inline-asm inputs, independent
+of the container return convention. The container returns void, is never called,
+and its `ret` still becomes inline dispatch.
+VM/platform register reservation and read/write auditing remain mandatory.
+Branch-weight metadata is a layout hint for the numeric fallback after the
+integer fast path; it does not change guards or represent a measured PGO profile.
+
+A first full diagnostic exposed eager integer-to-double conversion and GPR/FP
+shuffles in float-heavy code. That version is excluded from acceptance results.
+Guarded loads/conversions and the direct VM operand interface remove this extra
+work. [LLVM's calling-convention reference](https://llvm.org/docs/LangRef.html#calling-conventions)
+describes the compiler container convention; it is not a runtime ABI addition.

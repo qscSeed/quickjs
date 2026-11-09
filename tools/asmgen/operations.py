@@ -39,8 +39,8 @@ def numeric_ir(op, miss):
     %ints = icmp eq i64 %tags, 0
     br i1 %ints, label %integer, label %numeric
 integer:
-    %ai = trunc i64 %a to i32
-    %bi = trunc i64 %b to i32
+    %ai = READ_LOWER_INT
+    %bi = READ_TOP_INT
 '''
     if n in ('add', 'sub', 'mul'):
         integer += f'''
@@ -95,22 +95,33 @@ int_result:
     ret {{i64, i64}} %ir2
 numeric:
     %aint = icmp eq i64 %at, JS_ASM_TAG_INT
-    %afp = icmp eq i64 %at, JS_ASM_TAG_FLOAT64
-    %anum = or i1 %aint, %afp
-    %bint = icmp eq i64 %bt, JS_ASM_TAG_INT
-    %bfp = icmp eq i64 %bt, JS_ASM_TAG_FLOAT64
-    %bnum = or i1 %bint, %bfp
-    %numbers = and i1 %anum, %bnum
-    br i1 %numbers, label %fp, label %miss
-fp:
-    %alow = trunc i64 %a to i32
-    %blow = trunc i64 %b to i32
+    br i1 %aint, label %a_integer, label %a_check_float, !prof !1
+a_integer:
+    %alow = READ_LOWER_INT
     %adouble = sitofp i32 %alow to double
+    br label %second
+a_check_float:
+    %afp = icmp eq i64 %at, JS_ASM_TAG_FLOAT64
+    br i1 %afp, label %a_float, label %miss, !prof !0
+a_float:
+    %abits = READ_LOWER_FLOAT
+    br label %second
+second:
+    %av = phi double [ %adouble, %a_integer ], [ %abits, %a_float ]
+    %bint = icmp eq i64 %bt, JS_ASM_TAG_INT
+    br i1 %bint, label %b_integer, label %b_check_float, !prof !1
+b_integer:
+    %blow = READ_TOP_INT
     %bdouble = sitofp i32 %blow to double
-    %abits = bitcast i64 %a to double
-    %bbits = bitcast i64 %b to double
-    %av = select i1 %aint, double %adouble, double %abits
-    %bv = select i1 %bint, double %bdouble, double %bbits
+    br label %compute
+b_check_float:
+    %bfp = icmp eq i64 %bt, JS_ASM_TAG_FLOAT64
+    br i1 %bfp, label %b_float, label %miss, !prof !0
+b_float:
+    %bbits = READ_TOP_FLOAT
+    br label %compute
+compute:
+    %bv = phi double [ %bdouble, %b_integer ], [ %bbits, %b_float ]
 {fp_compute}
     %fr = insertvalue {{i64, i64}} poison, i64 %bits, 0
     %fr2 = insertvalue {{i64, i64}} %fr, i64 {"JS_ASM_TAG_BOOL" if n in comparisons else "JS_ASM_TAG_FLOAT64"}, 1
@@ -171,10 +182,10 @@ value:
 '''
     s += load('values', 'obj', c['JS_ASM_OBJECT_PROP'], 'ptr')
     s += '''
-    %valueoff = shl i64 %idx64, 4
+    %valueoff = mul i64 %idx64, JS_ASM_VALUE_SIZE
     %slot = getelementptr i8, ptr %values, i64 %valueoff
     %payload = load i64, ptr %slot, align 8
-    %tagptr = getelementptr i8, ptr %slot, i64 8
+    %tagptr = getelementptr i8, ptr %slot, i64 JS_ASM_VALUE_TAG
     %tag = load i64, ptr %tagptr, align 8
     %ref = icmp slt i64 %tag, 0
     br i1 %ref, label %dup, label %result
@@ -234,8 +245,8 @@ def integer_ir(op, miss):
     %ints = icmp eq i64 %tags, 0
     br i1 %ints, label %integer, label %miss
 integer:
-    %ai = trunc i64 %a to i32
-    %bi = trunc i64 %b to i32
+    %ai = READ_LOWER_INT
+    %bi = READ_TOP_INT
 '''
     if n in ('and','or','xor'):
         body += f'    %iv = {n} i32 %ai, %bi\n'
@@ -291,7 +302,7 @@ small:
     %simple = icmp ule i64 %bt, JS_ASM_TAG_NULL
     br i1 %simple, label %integer, label %miss
 integer:
-    %i = trunc i64 %b to i32
+    %i = READ_TOP_INT
     %zero = icmp eq i32 %i, 0
     %min = icmp eq i32 %i, -2147483648
     %special = or i1 %zero, %min
@@ -306,7 +317,7 @@ float_integer:
     %converted = sitofp i32 %i to double
     br label %float_result
 float_input:
-    %input = bitcast i64 %b to double
+    %input = READ_TOP_FLOAT
     br label %float_result
 float_result:
     %number = phi double [ %converted, %float_integer ], [ %input, %float_input ]
@@ -336,7 +347,7 @@ miss:
     %int = icmp eq i64 %bt, JS_ASM_TAG_INT
     br i1 %int, label %integer, label %miss
 integer:
-    %i = trunc i64 %b to i32
+    %i = READ_TOP_INT
 '''
     if n == 'not':
         body += '    %iv = xor i32 %i, -1\n'

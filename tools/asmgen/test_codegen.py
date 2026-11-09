@@ -14,6 +14,18 @@ class FragmentSafety(unittest.TestCase):
             with self.subTest(ins=ins), self.assertRaises(ValueError):
                 audit(ins, [])
 
+    def test_only_declared_vm_operand_reads_are_allowed(self):
+        audit('ldur d0, [x21, #-32]', [], vm_reads=True)
+        audit('ldp x0, x1, [x21, #-16]', [], vm_reads=True)
+        with self.assertRaises(ValueError):
+            audit('ldur x0, [x21, #-16]', [])
+        for ins in ['ldr x21, [x21, #-8]', 'ldp x0, x21, [x21, #-16]',
+                    'ldp x0, x1, [x21, #-8]', 'ldur x0, [x21, #16]',
+                    'ldr x0, [x21, #-16]!', 'str x0, [x21, #-16]',
+                    'sub x21, x21, #16', 'mov x0, x21']:
+            with self.subTest(ins=ins), self.assertRaises(ValueError):
+                audit(ins, [], vm_reads=True)
+
     def test_replace_each_return_with_inline_continuation(self):
         source = 'plain_add:\n.cfi_startproc\n.LBB0_0:\n mov x0, x2\n ret\n.LBB0_1:\n ret\n.Lfunc_end0:\n'
         result = extract(source, 'plain_add', '    NEXT', [])
