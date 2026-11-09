@@ -463,6 +463,10 @@ CACHE_ARRAY_GET get_array_el2, 1
     .quad Lcache_get_array_el
     .elseif OP_\name == OP_get_array_el2
     .quad Lcache_get_array_el2
+    .elseif OP_\name == OP_put_array_el
+    .quad Lcache_put_array_el
+    .elseif OP_\name == OP_lnot
+    .quad Lcache_lnot
     .elseif OP_\name == OP_add
     .quad Lcache_add
     .elseif OP_\name == OP_div

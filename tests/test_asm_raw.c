@@ -412,6 +412,38 @@ static void truthy_path_tests(JSContext *ctx)
     }
 }
 
+static void cached_store_tests(JSContext *ctx)
+{
+    JSValue values[] = { JS_NewInt32(ctx, 17), __JS_NewFloat64(ctx, -0.0),
+        __JS_NewFloat64(ctx, NAN), JS_NewString(ctx, "store"), JS_NewObject(ctx) };
+    for (unsigned old = 0; old < countof(values); old++) {
+        for (unsigned next = 0; next < countof(values); next++) for (int cached = 0; cached < 2; cached++) {
+            JSValue array = JS_NewArray(ctx);
+            CHECK(JS_SetPropertyUint32(ctx, array, 0, JS_DupValue(ctx, values[old])) >= 0);
+            JSValue args[] = {array, JS_NewInt32(ctx, 0), values[next]}, stack[8];
+            JSAsmState state;
+            uint8_t plain[] = {OP_put_array_el, OP_return_undef};
+            uint8_t regs[] = {OP_get_arg0, OP_get_arg1, OP_get_arg2, OP_put_array_el, OP_return_undef};
+            if (!cached) {
+                stack[0] = JS_DupValue(ctx, array);
+                stack[1] = args[1]; stack[2] = JS_DupValue(ctx, args[2]);
+            }
+            CHECK(run_raw(ctx, cached ? regs : plain,
+                          cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 3,
+                          NULL, NULL, args, &state) == JS_ASM_DONE);
+            CHECK(state.sp == stack && JS_IsUndefined(state.result));
+            JSValue actual = JS_GetPropertyUint32(ctx, array, 0);
+            if (JS_VALUE_GET_TAG(values[next]) < 0) {
+                CHECK(JS_VALUE_GET_TAG(actual) == JS_VALUE_GET_TAG(values[next]));
+                CHECK(JS_VALUE_GET_PTR(actual) == JS_VALUE_GET_PTR(values[next]));
+            } else check_numeric_value(actual, values[next]);
+            JS_FreeValue(ctx, actual);
+            JS_FreeValue(ctx, array);
+        }
+    }
+    for (unsigned i = 0; i < countof(values); i++) JS_FreeValue(ctx, values[i]);
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -422,6 +454,7 @@ int main(void)
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
     truthy_path_tests(ctx);
+    cached_store_tests(ctx);
     JS_FreeContext(ctx);
     JS_FreeRuntime(rt);
     printf("raw bytecode: %d checks passed (%s)\n", raw_checks,

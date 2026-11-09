@@ -67,6 +67,21 @@ static JSValue native_reenter(JSContext *ctx, JSValueConst receiver,
     CHECK(ctx->rt->current_stack_frame == sf);
     return result;
 }
+static JSValue native_apply_probe(JSContext *ctx, JSValueConst receiver,
+                                  int argc, JSValueConst *argv)
+{
+    CHECK(ctx == native_realm && argc == 1);
+    CHECK(JS_IsUndefined(argv[1]) && JS_IsUndefined(argv[2]));
+    JSStackFrame *sf = ctx->rt->current_stack_frame;
+    CHECK(sf && sf->prev_frame && sf->prev_frame->prev_frame);
+    JSObject *apply = JS_VALUE_GET_OBJ(sf->prev_frame->cur_func);
+    CHECK(apply->class_id == JS_CLASS_C_FUNCTION &&
+          apply->u.cfunc.c_function.generic_magic == js_function_apply);
+    CHECK(JS_VALUE_GET_OBJ(sf->prev_frame->prev_frame->cur_func)->class_id == JS_CLASS_BYTECODE_FUNCTION);
+    int value;
+    CHECK(JS_ToInt32(ctx, &value, argv[0]) == 0);
+    return JS_NewInt32(ctx, value + argc);
+}
 static JSValue native_arm_interrupt(JSContext *ctx, JSValueConst receiver,
                                     int argc, JSValueConst *argv)
 {
@@ -183,6 +198,8 @@ int main(void)
     global = JS_GetGlobalObject(ctx);
     JS_SetPropertyStr(ctx, global, "nativeProbe", JS_NewCFunction(ctx, native_probe, "nativeProbe", 3));
     JS_SetPropertyStr(ctx, global, "nativeReenter", JS_NewCFunction(ctx, native_reenter, "nativeReenter", 1));
+    JS_SetPropertyStr(ctx, global, "nativeApplyProbe", JS_NewCFunction(ctx, native_apply_probe, "nativeApplyProbe", 3));
+    JS_SetPropertyStr(ctx, global, "foreignApplyProbe", JS_NewCFunction(other, native_apply_probe, "foreignApplyProbe", 3));
     JS_SetPropertyStr(ctx, global, "nativeArmInterrupt", JS_NewCFunction(ctx, native_arm_interrupt, "nativeArmInterrupt", 0));
     JS_SetPropertyStr(ctx, global, "nativeArmConstructor", JS_NewCFunction(ctx, native_arm_constructor, "nativeArmConstructor", 1));
     JS_SetPropertyStr(ctx, global, "foreignNative", JS_NewCFunction(other, native_probe, "foreignNative", 3));
@@ -192,6 +209,15 @@ int main(void)
     eval_int(ctx, "nativeProbe(4)", 5);
     eval_int(ctx, "({f:nativeProbe}).f(4,5,6)", 17);
     eval_int(ctx, "nativeReenter(function(){return holder.f(2,3)})", 8);
+    unsigned small_apply_calls = js_asm_test_small_apply_calls;
+    eval_int(ctx, "nativeApplyProbe.apply(null,[4])", 5);
+    eval_int(ctx, "nativeReenter.apply(null,[function(){return holder.f(2,3)}])", 8);
+    eval_int(ctx, "foreignFunction.apply(null,[])", 31);
+    eval_int(ctx, "Math.max.apply(null,[7,11])", 11);
+    CHECK(js_asm_test_small_apply_calls >= small_apply_calls + 4);
+    native_realm = other;
+    eval_int(ctx, "foreignApplyProbe.apply(null,[4])", 5);
+    native_realm = ctx;
     eval_int(ctx, "Math.sqrt(81)+Math.atan2(0,1)+parseInt('12',10)", 21);
     eval_int(ctx, "var nativeErrors=0;try{WeakMap()}catch(e){nativeErrors+=e instanceof TypeError}"
         "try{nativeReenter(function(){throw Error('callback')})}catch(e){nativeErrors+=e.message==='callback'}"

@@ -490,6 +490,7 @@ Lprop_put_array_el:
     cmp w3, w10
     b.lo Lprop_put_array_el_existing
     b.ne Lprop_put_array_el_slow
+Lprop_put_array_el_append:
     // Original in-capacity append guard, including prototype and length rules.
     ldrb w11, [x9, #JS_ASM_OBJECT_FLAGS]
     tbz w11, #4, Lprop_put_array_el_slow
@@ -539,6 +540,7 @@ Lprop_put_array_el_slow:
     ldp x1, x2, [x21, #-48]
     ldp x3, x4, [x21, #-32]
     ldp x5, x6, [x21, #-16]
+Lprop_put_array_el_call:
     PROPS_CALL js_asm_rt_set_key
     str w0, [sp, #-16]!
     PROPS_FREE -48

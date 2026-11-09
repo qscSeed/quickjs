@@ -51,4 +51,32 @@ Object.defineProperty(String.prototype, 'readReceiver', {
 check('abc'.readReceiver === 3 && receiver === 'abc');
 delete String.prototype.readReceiver;
 check(new String('abc').length === 3);
+function store(a, key, value) { a[key] = value; }
+for (var value of [0, -1, 1.5, -0, NaN, {}, Symbol('slot'), 1n << 100n]) {
+    var dense = [value];
+    store(dense, 0, value);
+    check(Object.is(dense[0], value));
+    store(dense, 0, 17);
+    check(dense[0] === 17);
+    store(dense, 0, value);
+    check(Object.is(dense[0], value));
+}
+var append = [];
+store(append, 0, 19);
+check(append.length === 1 && append[0] === 19);
+store(append, 2, 23);
+check(append.length === 3 && !(1 in append) && append[2] === 23);
+var writable = [1], stores = 0;
+Object.defineProperty(writable, '0', { set(value) { stores += value; } });
+store(writable, 0, 3);
+check(stores === 3);
+var immutable = Object.freeze([29]);
+try { (function() { 'use strict'; immutable[0] = 31; })(); check(false); }
+catch (e) { check(e instanceof TypeError && immutable[0] === 29); }
+var keyOrder = '';
+store(append, { toString() { keyOrder += 'key'; return '0'; } }, 37);
+check(keyOrder === 'key' && append[0] === 37);
+var receiver = new Proxy([0], { set(target, key, value) { stores++; target[key] = value; return true; } });
+store(receiver, 0, 41);
+check(receiver[0] === 41 && stores === 4);
 print('asm indexed paths: ' + checks + ' checks passed');

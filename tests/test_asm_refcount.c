@@ -5,11 +5,13 @@
 
 typedef struct Token {
     unsigned finalized;
+    unsigned order;
     JSValue *watched_slot;
     int expected;
 } Token;
 static Token tokens[128];
 static unsigned token_count, checks;
+static unsigned finalization_order;
 static JSClassID token_class;
 #define CHECK(c) do { checks++; if (!(c)) { \
     fprintf(stderr, "refcount check failed at %d: %s\n", __LINE__, #c); abort(); \
@@ -21,6 +23,7 @@ static void token_finalizer(JSRuntime *rt, JSValue value)
     (void)rt;
     CHECK(token && token->finalized == 0);
     token->finalized++;
+    token->order = ++finalization_order;
     if (token->watched_slot) {
         CHECK(JS_VALUE_GET_TAG(*token->watched_slot) == JS_TAG_INT);
         CHECK(JS_VALUE_GET_INT(*token->watched_slot) == token->expected);
@@ -50,6 +53,13 @@ static JSValue make_holder(JSContext *ctx, JSValueConst this_value,
     (void)this_value; (void)argc; (void)argv;
     return holder;
 }
+static JSValue count_finalized(JSContext *ctx, JSValueConst this_value,
+                               int argc, JSValueConst *argv)
+{
+    unsigned count = 0;
+    for (unsigned i = 0; i < token_count; i++) count += tokens[i].finalized;
+    return JS_NewInt32(ctx, count);
+}
 
 static JSValue evaluate(JSContext *ctx, const char *source)
 {
@@ -77,6 +87,7 @@ int main(void)
     CHECK(JS_NewClass(rt, token_class, &cls) == 0);
     CHECK(JS_SetPropertyStr(ctx, global, "makeToken", JS_NewCFunction(ctx, make_token, "makeToken", 0)) >= 0);
     CHECK(JS_SetPropertyStr(ctx, global, "makeHolder", JS_NewCFunction(ctx, make_holder, "makeHolder", 0)) >= 0);
+    CHECK(JS_SetPropertyStr(ctx, global, "countFinalized", JS_NewCFunction(ctx, count_finalized, "countFinalized", 0)) >= 0);
 
     object = JS_NewObject(ctx);
     CHECK(JS_SetPropertyStr(ctx, object, "field", make_token(ctx, JS_UNDEFINED, 0, NULL)) >= 0);
@@ -100,6 +111,38 @@ int main(void)
     JS_FreeValue(ctx, value);
     CHECK(tokens[1].finalized == 1);
     tokens[1].watched_slot = NULL;
+
+    // A cached getter result can be the only owner of its returned token.
+    // Exercise destruction of the old slot, the fresh receiver and the new
+    // slot in order, including C finalizers clobbering live scratch registers.
+    start = token_count;
+    value = evaluate(ctx, "(function(f){[makeToken()][0]=f.fresh})"
+                          "({get fresh(){return makeToken()}})");
+    JS_FreeValue(ctx, value);
+    CHECK(token_count == start + 2);
+    CHECK(tokens[start].finalized == 1 && tokens[start + 1].finalized == 1);
+    CHECK(tokens[start].order < tokens[start + 1].order);
+    start = token_count;
+    value = evaluate(ctx, "(function(f){[0][0]=f.fresh})"
+                          "({get fresh(){return makeToken()}})");
+    JS_FreeValue(ctx, value);
+    CHECK(token_count == start + 1 && tokens[start].finalized == 1);
+    start = token_count;
+    value = evaluate(ctx, "(function(f){return !f.fresh})"
+                          "({get fresh(){return makeToken()}})");
+    CHECK(JS_IsBool(value) && JS_VALUE_GET_BOOL(value) == 0);
+    CHECK(token_count == start + 1 && tokens[start].finalized == 1);
+    JS_FreeValue(ctx, value);
+
+    start = token_count;
+    value = evaluate(ctx, "var applyArgs=[makeToken(),makeToken()];"
+        "var finalizedBeforeApply=countFinalized();"
+        "(function(a,b){applyArgs.length=0;a=b=undefined;"
+        "if(countFinalized()!==finalizedBeforeApply)throw Error('early apply release')})"
+        ".apply(null,applyArgs);true");
+    JS_FreeValue(ctx, value);
+    CHECK(token_count == start + 2 && tokens[start].finalized == 1 && tokens[start + 1].finalized == 1);
+    CHECK(tokens[start].order < tokens[start + 1].order);
 
     start = token_count;
     value = evaluate(ctx, "makeHolder().field");

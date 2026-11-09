@@ -93,5 +93,27 @@ TRUTHY_CACHED_BRANCH if_false, 4, 1
 TRUTHY_CACHED_BRANCH if_true8, 1, 0
 TRUTHY_CACHED_BRANCH if_false8, 1, 1
 .purgem TRUTHY_CACHED_BRANCH
+
+/* Unary logical-not keeps the operand/result in registers. Reference inputs
+ * are materialized before a possible destructor observes the current frame. */
+Lcache_lnot:
+    cmp x1, #3
+    b.hi Lcache_lnot_complex
+    cmp w0, #0
+    cset w0, eq
+    mov x1, #1
+    NEXT_CACHED
+Lcache_lnot_complex:
+    TRUTHY_INLINE x0, x1, w10, Lcache_spill_lnot
+    eor w10, w10, #1
+    tbz x1, #63, Lcache_lnot_result
+    stp x0, x1, [x21, #-16]
+    mov x2, x1
+    mov x1, x0
+    RELEASE_VALUE 1
+Lcache_lnot_result:
+    mov w0, w10
+    mov x1, #1
+    NEXT_CACHED
 #endif
 .purgem TRUTHY_INLINE

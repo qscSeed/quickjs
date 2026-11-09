@@ -44,6 +44,7 @@ JSValue js_asm_control_rest(JSAsmState *s, unsigned count, JSValue *values)
 static unsigned js_asm_test_c_bytecode_calls;
 static unsigned js_asm_test_base_constructor_entries;
 static unsigned js_asm_test_c_base_constructors;
+static unsigned js_asm_test_small_apply_calls;
 static void js_asm_test_call(JSValue func)
 {
     if (JS_IsObject(func)) {
@@ -54,6 +55,43 @@ static void js_asm_test_call(JSValue func)
     }
 }
 #endif
+/* Keep the native apply frame and public call's COPY_ARGV behavior. A short
+ * immutable argument list needs no heap allocation; duplicates and releases
+ * occur in the same order as build_arg_list/free_arg_list. Guards perform no
+ * observable property access, so an ineligible list can use the original path.
+ * Caller checks object/fast_array/count <= 4. Kept out of line so small-list
+ * eligibility does not enlarge all call sites. */
+static __attribute__((noinline)) BOOL js_asm_try_small_apply(JSContext *ctx,
+    JSValueConst func, JSValueConst *argv, int magic, JSValue *result)
+{
+    JSObject *p = JS_VALUE_GET_OBJ(argv[1]);
+    JSProperty *pr;
+    JSShapeProperty *prs;
+    JSValue values[4];
+    uint32_t len = p->u.array.count;
+    if (p->class_id != JS_CLASS_ARRAY && p->class_id != JS_CLASS_ARGUMENTS &&
+        p->class_id != JS_CLASS_MAPPED_ARGUMENTS)
+        return FALSE;
+    prs = find_own_property(&pr, p, JS_ATOM_length);
+    if (!prs || (prs->flags & JS_PROP_TMASK) ||
+        JS_VALUE_GET_TAG(pr->u.value) != JS_TAG_INT ||
+        (uint32_t)JS_VALUE_GET_INT(pr->u.value) != len)
+        return FALSE;
+#ifdef CONFIG_ASM_CALL_TEST
+    js_asm_test_small_apply_calls++;
+#endif
+    for (uint32_t i = 0; i < len; i++) {
+        JSValueConst value = p->class_id == JS_CLASS_MAPPED_ARGUMENTS
+            ? *p->u.array.u.var_refs[i]->pvalue : p->u.array.u.values[i];
+        values[i] = JS_DupValue(ctx, value);
+    }
+    if (magic & 1)
+        *result = JS_CallConstructor2(ctx, func, argv[0], len, values);
+    else
+        *result = JS_Call(ctx, func, argv[0], len, values);
+    for (uint32_t i = 0; i < len; i++) JS_FreeValue(ctx, values[i]);
+    return TRUE;
+}
 JSValue js_asm_control_call(JSAsmState *s, JSValue func, unsigned argc, JSValue *argv)
 {
 #ifdef CONFIG_ASM_CALL_TEST

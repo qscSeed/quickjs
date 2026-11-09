@@ -39243,6 +39243,14 @@ static JSValue js_function_apply(JSContext *ctx, JSValueConst this_val,
          JS_VALUE_GET_TAG(array_arg) == JS_TAG_NULL) && magic != 2) {
         return JS_Call(ctx, this_val, this_arg, 0, NULL);
     }
+#ifdef JS_ASM_ENABLED
+    if (JS_IsObject(array_arg)) {
+        JSObject *p = JS_VALUE_GET_OBJ(array_arg);
+        if (p->fast_array && p->u.array.count <= 4 &&
+            js_asm_try_small_apply(ctx, this_val, argv, magic, &ret))
+            return ret;
+    }
+#endif
     tab = build_arg_list(ctx, &len, array_arg);
     if (!tab)
         return JS_EXCEPTION;

@@ -271,6 +271,7 @@ Lexit:
     ret
     .cfi_def_cfa x29, 128
 #include "quickjs-asm-truthy.S.inc"
+#include "quickjs-asm-cache-extra.S.inc"
     .cfi_endproc
 #ifndef __APPLE__
 .size js_asm_run, .-js_asm_run

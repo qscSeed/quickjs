@@ -35,6 +35,10 @@ baselines in total score, while leaving several components below C. Current
 [numeric, constructor and indexed-path work](NUMERIC_INDEXED_PATHS.md) pursues
 the stricter requirement that every component exceed both baselines; that
 requirement is not yet established.
+The [cached unary/store and short apply follow-up](CACHE_APPLY_PATHS.md)
+removes more stack traffic and temporary argument-list allocations. Its six
+full rounds still leave CodeLoad and NavierStokes gaps; the strict target
+remains active.
 No BOLT result is claimed. [VALIDATION.md](VALIDATION.md) is the older
 Linux compile-only record, not the current native runtime validation.
 
