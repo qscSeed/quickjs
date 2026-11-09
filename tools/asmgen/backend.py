@@ -324,12 +324,14 @@ class Function:
         if t.op=='jump':
             self.out(f'br label %{self.block(t.args[0])}')
         elif t.op=='branch':
-            annotation=''
-            if t.attrs.get('likely') is not None:
-                weights=(2000,1) if t.attrs['likely'] else (1,2000)
-                md=self.m.md(f'!{{!"branch_weights", i32 {weights[0]}, i32 {weights[1]}}}')
-                annotation=', !prof '+md
-            self.out(f'br i1 {self.v(t.args[0])}, label %{self.block(t.args[1])}, label %{self.block(t.args[2])}{annotation}')
+            # Disable the hand-written 2000:1 priors while measuring PGO.
+            # Keep the DSL's likely annotations for inspection, but emit no
+            # branch profile metadata. Only LLVM's profile-use pass supplies it.
+            # if t.attrs.get('likely') is not None:
+            #     weights=(2000,1) if t.attrs['likely'] else (1,2000)
+            #     md=self.m.md(f'!{{!"branch_weights", i32 {weights[0]}, i32 {weights[1]}}}')
+            #     annotation=', !prof '+md
+            self.out(f'br i1 {self.v(t.args[0])}, label %{self.block(t.args[1])}, label %{self.block(t.args[2])}')
         elif t.op=='slow':
             bindings=[]
             if self.cached:

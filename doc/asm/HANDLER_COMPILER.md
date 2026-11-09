@@ -153,6 +153,16 @@ The generated handlers themselves are optimized at O2 in these variants.
 The C side retains its selected debug/sanitizer flags; generated handler loads
 are currently not sanitizer-instrumented.
 
+## Static branch hints
+
+The backend currently comments out emission of hand-authored `2000:1` branch
+weights. DSL `likely` annotations remain available in the semantic IR, but
+uninstrumented generated LLVM input has no `!prof`/`branch_weights` metadata.
+Profile-use builds obtain measured weights from LLVM's standard PGO pass.
+LLVM's ordinary optimization heuristics remain enabled. The compiler manifest
+records `static_branch_hints: false` and a regression check verifies that the
+input IR contains no artificial profile metadata.
+
 ## Standard PGO
 
 The handler object uses LLVM's standard instrumentation profiles. Training

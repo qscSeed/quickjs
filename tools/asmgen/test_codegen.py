@@ -156,6 +156,12 @@ class NativeObjects(unittest.TestCase):
         self.assertNotIn('ret ',ir)
         self.assertIn('llvm.read_register',ir)
 
+    def test_input_ir_has_no_static_branch_profile_metadata(self):
+        ir=(self.root/'release/handlers.ll').read_text()
+        self.assertNotIn('!prof',ir)
+        self.assertNotIn('branch_weights',ir)
+        self.assertFalse(self.release['static_branch_hints'])
+
     def test_profile_sections_are_preserved_only_in_training(self):
         release=ObjectFile((self.root/'release/handlers.o').read_bytes())
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())

@@ -85,7 +85,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     (output/'quickjs-asm-generated.S.inc').write_text(bridge)
     (output/'source-map.json').write_text(json.dumps(module.source_map,indent=2)+'\n')
     manifest={'schema':2,'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
-              'target':target,'cached':module.cached,'trace':trace,
+              'target':target,'cached':module.cached,'trace':trace,'static_branch_hints':False,
               'profile':'generate' if profile_generate else 'use' if profile_use else 'off',
               'profile_sha256':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,
               'ir_sha256':hashlib.sha256(ir.encode()).hexdigest(),
