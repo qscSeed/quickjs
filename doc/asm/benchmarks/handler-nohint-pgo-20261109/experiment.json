@@ -1,0 +1,53 @@
+{
+  "baseline_commit": "375cb65",
+  "candidate_commit": "76de48f",
+  "static_weights_disabled": "all hand-authored branch_weights emission commented out in backend.py",
+  "optimization_scope": "28 generated opcode descriptions / 56 plain+cached entries; C and remaining assembly unchanged",
+  "profile_training": "fresh standard LLVM instrumentation profile on identical 21 offline Octane bytecode files",
+  "frozen_controls": {
+    "hinted-tos": {
+      "binary_sha256": "ed292407edaf8e8676756fd61d83867dded1d12c725b771501ef53bf61765d55",
+      "manifest": {
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "target": "arm64-apple-darwin27.2.0",
+        "cached": true,
+        "profile": "off",
+        "profile_sha256": null,
+        "object_sha256": "34f3ebe333dc7ee92fb1899a40f08466f86cb6b4417e63a2a00689e2b55cf26a",
+        "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+        "ir_sha256": "70add242d3e29f1b49a3e169377e6a70feb0a9de616a0e2eac2fb25454f79b8e",
+        "fingerprint": "b7d32df24d6eed2509b63606c38fcf4c1f8a9295a1b8fe325298459257c100fa",
+        "object_audit": {
+          "format": "macho",
+          "handlers": 56,
+          "dispatch_sites": 99,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        }
+      }
+    },
+    "hinted-pgo-tos": {
+      "binary_sha256": "69e08614ae31edde043a417c7b993b6ebebdc2685b578a61cc9aa03eadfd2189",
+      "manifest": {
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "target": "arm64-apple-darwin27.2.0",
+        "cached": true,
+        "profile": "use",
+        "profile_sha256": "7f9b2f62aa77d9043fa4c6af4f3d1d50871497aee70d7ea4ee93f7067f6ffecf",
+        "object_sha256": "36d45c77f5613b8ee91c5a0eac8dbd1cd8c23c7f3102dbb365d350a5fee29316",
+        "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+        "ir_sha256": "70add242d3e29f1b49a3e169377e6a70feb0a9de616a0e2eac2fb25454f79b8e",
+        "fingerprint": "7f56af0eb4a0ef0d4ddc6f7e1bdc20119824401d91697e6f010e7cde130828a2",
+        "object_audit": {
+          "format": "macho",
+          "handlers": 56,
+          "dispatch_sites": 98,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        }
+      }
+    }
+  }
+}

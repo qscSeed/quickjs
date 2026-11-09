@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-09",
+  "candidate_commit": "76de48f",
+  "control_commit": "375cb65",
+  "performance_mode": "aarch64-asm-tos for every comparison; plain correctness regression only",
+  "compiler_tests": {
+    "passed": 36
+  },
+  "configurations": {
+    "plain": {
+      "differential_cases": 16399,
+      "checksum": 3225258874,
+      "raw_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "upstream_suites": 10,
+      "integration_status": "known C-baseline for-await close-order failure",
+      "manifest": {
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "target": "arm64-apple-darwin27.2.0",
+        "cached": false,
+        "profile": "off",
+        "static_branch_hints": false,
+        "profile_sha256": null,
+        "object_sha256": "d94f0852b7691219eecad6f629dc8437f697c979c0bd8bcedfba78a303a0c5b5",
+        "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+        "object_audit": {
+          "format": "macho",
+          "handlers": 28,
+          "dispatch_sites": 49,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        },
+        "unwind_audit": {
+          "root_frame_fdes": 28,
+          "entry_pc_advances_removed": 0
+        },
+        "fingerprint": "558f3b9ca3d74082ac5c8c707fcdec6ac6849c5ac1a20111bd0799adad393109"
+      }
+    },
+    "cached": {
+      "differential_cases": 16399,
+      "checksum": 3225258874,
+      "raw_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "upstream_suites": 10,
+      "integration_status": "known C-baseline for-await close-order failure",
+      "manifest": {
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "target": "arm64-apple-darwin27.2.0",
+        "cached": true,
+        "profile": "off",
+        "static_branch_hints": false,
+        "profile_sha256": null,
+        "object_sha256": "dc2025fd2c3ba52f0427f750dbd72d95823ec43f2f02800502139c85655c8561",
+        "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+        "object_audit": {
+          "format": "macho",
+          "handlers": 56,
+          "dispatch_sites": 99,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        },
+        "unwind_audit": {
+          "root_frame_fdes": 56,
+          "entry_pc_advances_removed": 2
+        },
+        "fingerprint": "d98be0b92520876b849a0bb616e110693bcc60c6ea32ee0f96f8661b17cda9a6"
+      }
+    },
+    "cached_pgo": {
+      "differential_cases": 16399,
+      "checksum": 3225258874,
+      "raw_checks": 9101,
+      "ownership_checks": 244,
+      "interrupt_checks": 34,
+      "js_call_checks": 210,
+      "upstream_suites": 10,
+      "integration_status": "known C-baseline for-await close-order failure",
+      "manifest": {
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "target": "arm64-apple-darwin27.2.0",
+        "cached": true,
+        "profile": "use",
+        "static_branch_hints": false,
+        "profile_sha256": "ecc1722edc6ffe40eaa396879d7bfaed8783f32528e4236b88f56aa6ca0e5f5b",
+        "object_sha256": "1cfbace9297200e3f489b0c06cbcdfe9661841e217e6f7115e26da2be6744243",
+        "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+        "object_audit": {
+          "format": "macho",
+          "handlers": 56,
+          "dispatch_sites": 98,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        },
+        "unwind_audit": {
+          "root_frame_fdes": 56,
+          "entry_pc_advances_removed": 2
+        },
+        "fingerprint": "5868273a8b8efb19b2206ec20dd55bf45ce9c56674c2ab61b0acd0936eace2f1"
+      }
+    }
+  },
+  "performance": {
+    "valid_runs": 12,
+    "rounds": 3,
+    "all_cached": true,
+    "scores": {
+      "hinted": {
+        "median": 8070.0,
+        "values": [
+          7895.0,
+          8070.0,
+          8113.0
+        ],
+        "cv_percent": 1.438681914443446
+      },
+      "unhinted": {
+        "median": 7951.0,
+        "values": [
+          7794.0,
+          7957.0,
+          7951.0
+        ],
+        "cv_percent": 1.1698347501676527
+      },
+      "unhinted_pgo": {
+        "median": 8020.0,
+        "values": [
+          8020.0,
+          7954.0,
+          8268.0
+        ],
+        "cv_percent": 2.048811692967863
+      },
+      "hinted_pgo": {
+        "median": 8015.0,
+        "values": [
+          8015.0,
+          7914.0,
+          8110.0
+        ],
+        "cv_percent": 1.2232036057324704
+      }
+    },
+    "power_start": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=27394147)\t63%; discharging; 4:30 remaining present: true\n",
+    "power_end": "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=27394147)\t57%; discharging; 2:20 remaining present: true\n"
+  }
+}

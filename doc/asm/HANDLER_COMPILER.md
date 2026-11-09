@@ -162,6 +162,8 @@ Profile-use builds obtain measured weights from LLVM's standard PGO pass.
 LLVM's ordinary optimization heuristics remain enabled. The compiler manifest
 records `static_branch_hints: false` and a regression check verifies that the
 input IR contains no artificial profile metadata.
+The [four-way cached PGO experiment](HANDLER_STATIC_HINTS_PGO.md) records
+correctness, machine-code comparisons and measured score variation.
 
 ## Standard PGO
 
