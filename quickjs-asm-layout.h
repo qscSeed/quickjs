@@ -102,6 +102,19 @@
 #define JS_ASM_REG_CONSTANTS             x27
 #define JS_ASM_REG_CONTEXT               x28
 #define JS_ASM_REG_PLATFORM_RESERVED     x18
+#define JS_ASM_ROOT_FRAME_SIZE           128
+#define JS_ASM_ROOT_SAVE_X29             0
+#define JS_ASM_ROOT_SAVE_X30             8
+#define JS_ASM_ROOT_SAVE_X19             16
+#define JS_ASM_ROOT_SAVE_X20             24
+#define JS_ASM_ROOT_SAVE_X21             32
+#define JS_ASM_ROOT_SAVE_X22             40
+#define JS_ASM_ROOT_SAVE_X23             48
+#define JS_ASM_ROOT_SAVE_X24             56
+#define JS_ASM_ROOT_SAVE_X25             64
+#define JS_ASM_ROOT_SAVE_X26             72
+#define JS_ASM_ROOT_SAVE_X27             80
+#define JS_ASM_ROOT_SAVE_X28             88
 #define JS_ASM_REG_TOP_PAYLOAD           x0
 #define JS_ASM_REG_TOP_TAG               x1
 #endif

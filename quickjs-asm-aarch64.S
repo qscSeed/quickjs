@@ -157,27 +157,27 @@ HIDDEN js_asm_destroy_value
 #endif
 C_SYMBOL(js_asm_run):
     .cfi_startproc
-    stp x29, x30, [sp, #-128]!
-    .cfi_def_cfa_offset 128
-    .cfi_offset 29, -128
-    .cfi_offset 30, -120
-    stp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #16]
-    stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #32]
-    stp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #48]
-    stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #64]
-    stp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #80]
-    .cfi_offset 19, -112
-    .cfi_offset 20, -104
-    .cfi_offset 21, -96
-    .cfi_offset 22, -88
-    .cfi_offset 23, -80
-    .cfi_offset 24, -72
-    .cfi_offset 25, -64
-    .cfi_offset 26, -56
-    .cfi_offset 27, -48
-    .cfi_offset 28, -40
+    stp x29, x30, [sp, #-JS_ASM_ROOT_FRAME_SIZE]!
+    .cfi_def_cfa_offset JS_ASM_ROOT_FRAME_SIZE
+    .cfi_offset 29, (JS_ASM_ROOT_SAVE_X29 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 30, (JS_ASM_ROOT_SAVE_X30 - JS_ASM_ROOT_FRAME_SIZE)
+    stp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
+    stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
+    stp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
+    stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
+    stp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+    .cfi_offset 19, (JS_ASM_ROOT_SAVE_X19 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 20, (JS_ASM_ROOT_SAVE_X20 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 21, (JS_ASM_ROOT_SAVE_X21 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 22, (JS_ASM_ROOT_SAVE_X22 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 23, (JS_ASM_ROOT_SAVE_X23 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 24, (JS_ASM_ROOT_SAVE_X24 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 25, (JS_ASM_ROOT_SAVE_X25 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 26, (JS_ASM_ROOT_SAVE_X26 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 27, (JS_ASM_ROOT_SAVE_X27 - JS_ASM_ROOT_FRAME_SIZE)
+    .cfi_offset 28, (JS_ASM_ROOT_SAVE_X28 - JS_ASM_ROOT_FRAME_SIZE)
     mov x29, sp
-    .cfi_def_cfa x29, 128
+    .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE
     mov JS_ASM_REG_STATE, x0
     ldp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
     ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
@@ -262,15 +262,15 @@ Lexit:
     ldr x9, [JS_ASM_REG_STATE, #JS_ASM_PARENT]
     cbnz x9, Ljs_call_return
     stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    ldp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #16]
-    ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #32]
-    ldp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #48]
-    ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #64]
-    ldp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #80]
-    ldp x29, x30, [sp], #128
+    ldp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
+    ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
+    ldp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
+    ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
+    ldp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+    ldp x29, x30, [sp], #JS_ASM_ROOT_FRAME_SIZE
     .cfi_def_cfa sp, 0
     ret
-    .cfi_def_cfa x29, 128
+    .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE
 #include "quickjs-asm-truthy.S.inc"
 #include "quickjs-asm-cache-extra.S.inc"
     .cfi_endproc
@@ -280,6 +280,7 @@ Lexit:
 
 /* Stable, non-function symbols allow BOLT/source-layout correlation. */
 .macro PUBLIC_HANDLER name, target
+.ifndef HC_GENERATED_\name
 #ifdef __APPLE__
     .global _qjs_asm_handler_\name
     .private_extern _qjs_asm_handler_\name
@@ -290,6 +291,7 @@ Lexit:
     .hidden qjs_asm_handler_\name
     .set qjs_asm_handler_\name, \target
 #endif
+.endif
 .endm
 #define ASM_NATIVE(id, handler) PUBLIC_HANDLER id, L ## handler
 #include "quickjs-asm-dispatch.h"

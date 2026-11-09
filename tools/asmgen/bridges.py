@@ -1,0 +1,59 @@
+"""Emit only the explicit threaded-VM / C-runtime boundary assembly."""
+
+
+def generate(operations,apple,cached,trace=False):
+    prefix='_' if apple else ''
+    def symbol(name):return prefix+name
+    def export(name,target=None):
+        name=symbol(name)
+        lines=[f'.global {name}',f'.private_extern {name}' if apple else f'.hidden {name}']
+        if apple:lines.append(f'.alt_entry {name}')
+        lines.append(f'.set {name}, {target}' if target else name+':')
+        return '\n'.join(lines)+'\n'
+    def dispatch():return '    NEXT_CACHED\n' if cached else '    NEXT\n'
+    def commit(op,inbound):
+        if cached:
+            if op.keep:
+                text='    stp x4, x5, [x21, #-16]\n' if inbound else ''
+                return text+'    add x21, x21, #16\n'+dispatch()
+            return dispatch()
+        return ('    stp x0, x1, [x21], #16\n' if op.keep else '    stp x0, x1, [x21, #-16]\n')+dispatch()
+    def slow_finish(op,inbound):
+        if not op.keep:
+            return '    PROPS_KEEP_RESULT_FREE -16\n'+commit(op,inbound)
+        return commit(op,inbound)
+    text=['/* Generated handler entry aliases and explicit C bridges. */\n']
+    for op in operations:
+        text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
+        for inbound in ((False,True) if cached else (False,)):
+            mode='cached' if inbound else 'plain'
+            kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
+            local='Lcache_'+op.name if inbound else ('Larith_' if op.family=='numeric' else 'Lprop_')+op.name
+            text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
+            if op.family=='numeric':
+                if inbound:
+                    text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                    text.append('    stp x0, x1, [x21, #-16]\n    b Larith_slow_'+op.name+'\n')
+                else:
+                    text.append(export(f'qjs_bc_slow_{mode}_{op.name}','Larith_slow_'+op.name))
+            else:
+                text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append('    ldp x1, x2, [x21, #-16]\n    mov x4, x1\n    mov x5, x2\n')
+                text.append('    mov w3, #JS_ATOM_length\n' if op.length else '    ldur w3, [x20, #-4]\n')
+                text.append('    PROPS_CALL js_asm_rt_get\n    cmp x1, #6\n    b.eq Lexception\n')
+                if inbound and op.keep:text.append('    ldp x4, x5, [x21, #-16]\n')
+                text.append(slow_finish(op,inbound))
+                if not op.keep:
+                    text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                    if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
+                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                    text.append(commit(op,inbound))
+            if trace and not inbound:
+                text.append(export('qjs_bc_trace_'+op.name)+'    NEXT\n')
+            text.append('.endm\n')
+    text.append('.macro CACHE_TABLE_ENTRY name\n')
+    for index,op in enumerate(operations):
+        text.append(f'    {".if" if index==0 else ".elseif"} OP_\\name == OP_{op.name}\n    .quad Lcache_{op.name}\n')
+    text.append('    .else\n    LEGACY_CACHE_TABLE_ENTRY \\name\n    .endif\n.endm\n')
+    return ''.join(text)

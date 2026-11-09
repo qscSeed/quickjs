@@ -1,0 +1,375 @@
+"""Lower verified handler IR to native LLVM functions with explicit jump exits.
+
+The LLVM module is compiled and linked as an object, including profile/debug/
+unwind sections. No compiler assembly is parsed and no return is rewritten.
+"""
+import struct
+from pathlib import Path
+from ir import (Type,Pointer,TupleType,Value,JSValue,I1,I8,I32,I64,F64,verify)
+
+
+class LLVMModule:
+    def __init__(self, contract, target, cached, trace=False):
+        self.contract=contract
+        self.c=contract['constants']
+        self.target=target
+        self.cached=cached and not trace
+        self.trace=trace
+        self.apple='apple' in target or 'darwin' in target
+        self.metadata=[]
+        self.functions=[]
+        self.manifest=[]
+        self.source_map={}
+        self.files={}
+        self.debug_version=self.md('!{i32 2, !"Debug Info Version", i32 3}')
+        self.dwarf_version=self.md('!{i32 2, !"Dwarf Version", i32 4}')
+        file=self.debug_file(str(Path(__file__).with_name('operations.py')))
+        self.unit=self.md('distinct !DICompileUnit(language: DW_LANG_C99, file: '+file+', producer: "QuickJS handler compiler", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)')
+        empty=self.md('!{}')
+        self.subroutine=self.md('!DISubroutineType(types: '+empty+')')
+
+    def md(self, text):
+        index=len(self.metadata)
+        self.metadata.append(text)
+        return f'!{index}'
+
+    def debug_file(self,path):
+        if path not in self.files:
+            p=Path(path)
+            self.files[path]=self.md('!DIFile(filename: "'+p.name+'", directory: "'+str(p.parent)+'")')
+        return self.files[path]
+
+    def symbol(self, name):
+        return ('_' if self.apple else '')+name
+
+    def add(self, program, inbound_cached):
+        verify(program)
+        function=Function(self,program,inbound_cached)
+        self.functions.append(function.lower())
+        self.manifest.append(function.manifest())
+        self.source_map[function.name]=function.mapping()
+
+    def text(self):
+        declarations=['declare i64 @llvm.read_register.i64(metadata)']
+        for op in ('add','sub','mul'):
+            declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
+        features=','.join(f'+reserve-x{i}' for i in self.contract['handler_abi']['preserved'] if i not in (19,29,30))
+        attributes=f'attributes #0 = {{ nounwind noreturn noinline uwtable "frame-pointer"="none" "target-features"="{features}" }}'
+        return ('target triple = "'+self.target+'"\n'+'\n'.join(declarations)+'\n'+
+                '\n'.join(self.functions)+'\n'+attributes+'\n'+
+                '!llvm.dbg.cu = !{'+self.unit+'}\n!llvm.module.flags = !{'+self.debug_version+', '+self.dwarf_version+'}\n'+
+                '\n'.join(f'!{n} = {v}' for n,v in enumerate(self.metadata))+'\n')
+
+
+class Function:
+    def __init__(self,module,program,cached):
+        self.m=module
+        self.p=program
+        self.spec=program.spec
+        self.cached=cached
+        self.output_cached=module.cached
+        self.name=('qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
+        self.lines=[]
+        self.serial=0
+        self.exits=[]
+        self.body_sources=[]
+        self.location=None
+        self.locations={}
+        first=program.entry.instructions[0].source if program.entry.instructions else program.entry.terminator.source
+        self.source_file=first[0]
+        self.source_line=first[1]
+        file=module.debug_file(self.source_file)
+        self.subprogram=module.md('distinct !DISubprogram(name: "'+self.name+'", linkageName: "'+self.name+'", scope: '+file+', file: '+file+', line: '+str(self.source_line)+', type: '+module.subroutine+', scopeLine: '+str(self.source_line)+', spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: '+module.unit+')')
+        self.end_labels={b:self.block(b) for b in program.blocks}
+        for b in program.blocks:
+            for i in b.instructions:
+                if i.op=='retain':
+                    self.end_labels[b]=f'retain_done_{i.result.id}'
+        self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
+
+    def block(self,b):
+        return f'b{b.id}_{b.name}'
+
+    def out(self,line):
+        self.lines.append('    '+line+(', !dbg '+self.location if self.location else ''))
+
+    def locate(self,source):
+        if source not in self.locations:
+            self.locations[source]=self.m.md('!DILocation(line: '+str(source[1])+', column: 1, scope: '+self.subprogram+')')
+        self.location=self.locations[source]
+
+    def temp(self):
+        self.serial+=1
+        return f'%lowered{self.serial}'
+
+    def v(self,v):
+        if not v.constant:
+            return f'%v{v.id}'
+        if isinstance(v.type,Pointer):
+            return 'null'
+        if v.type==I1:
+            return 'true' if v.literal else 'false'
+        if v.type==F64:
+            return '0x'+struct.pack('>d',float(v.literal)).hex().upper()
+        return str(int(v.literal))
+
+    def typed(self,v):
+        return v.type.value+' '+self.v(v)
+
+    def assign(self,lhs,expression):
+        self.out(f'{lhs} = {expression}')
+        return lhs
+
+    def gep(self,base,offset):
+        return self.assign(self.temp(),f'getelementptr i8, ptr {base}, i64 {offset}')
+
+    def read(self,operand,kind,lhs=None):
+        lhs=lhs or self.temp()
+        if self.cached and operand.slot==0:
+            if kind=='tag':
+                value='%entry_tag'
+            elif kind=='bits':
+                value='%entry_payload'
+            else:
+                expression=('bitcast i64 %entry_payload to double' if kind=='float' else 'trunc i64 %entry_payload to i32')
+                return self.assign(lhs,expression)
+            return value
+        offset=-(operand.slot+1)*self.m.c['JS_ASM_VALUE_SIZE']
+        if kind=='tag':
+            offset+=self.m.c['JS_ASM_VALUE_TAG']
+        ptr=self.gep('%vmsp',offset)
+        ty='double' if kind=='float' else 'i32' if kind in ('int','small_int') else 'i64'
+        return self.assign(lhs,f'load {ty}, ptr {ptr}, align {4 if ty=="i32" else 8}')
+
+    def asm(self,instructions,inputs=(),constraints=()):
+        template='\\0A'.join(instructions).replace('"','\\22')
+        operands=', '.join(self.typed(v) for v in inputs)
+        constraints=','.join([*constraints,'~{memory}'])
+        self.out(f'call void asm sideeffect "{template}", "{constraints}"({operands})')
+
+    def root_cfi(self):
+        # Root entry saves the C caller's registers once. Generated handlers
+        # share that frame even when the native SP points at a child JS frame.
+        frame=self.m.contract['handler_abi']['root_frame']
+        rules=[f'.cfi_def_cfa x{frame["cfa_register"]}, {frame["size"]}']
+        rules += [f'.cfi_offset {reg}, {offset}' for reg,offset in frame['saved_registers'].items()]
+        self.asm(rules)
+
+    def lower(self):
+        self.lines.append(f'define hidden void @{self.name}(i64 %entry_payload, i64 %entry_tag) #0 !dbg {self.subprogram} {{')
+        for b in self.p.blocks:
+            self.lines.append(self.block(b)+':')
+            if b==self.p.entry:
+                self.root_cfi()
+                self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
+                self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
+            for i in b.instructions:
+                self.locate(i.source)
+                self.instruction(i)
+            self.locate(b.terminator.source)
+            self.terminator(b.terminator)
+        self.lines.append('}')
+        return '\n'.join(self.lines)
+
+    def instruction(self,i):
+        op,args,lhs=i.op,i.args,f'%v{i.result.id}'
+        self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
+        a=self.v(args[0]) if args and isinstance(args[0],Value) else None
+        if op=='operand':
+            value=self.read(args[0],i.attrs['kind'],lhs)
+            if value!=lhs:self.assign(lhs,f'add {i.result.type.value} {value}, 0')
+        elif op=='operand_pointer':
+            bits=self.read(args[0],'bits')
+            self.assign(lhs,f'inttoptr i64 {bits} to ptr')
+        elif op=='tag_in':
+            tag=self.read(args[0],'tag')
+            comparisons=[]
+            for n in sorted(i.attrs['tags']):
+                comparisons.append(self.assign(self.temp(),f'icmp eq i64 {tag}, {n}'))
+            if not comparisons:
+                self.assign(lhs,'or i1 false, false')
+            else:
+                result=comparisons[0]
+                for cmp in comparisons[1:]:
+                    result=self.assign(self.temp(),f'or i1 {result}, {cmp}')
+                self.assign(lhs,f'or i1 {result}, false')
+        elif op=='atom':
+            if self.spec.length:
+                self.assign(lhs,f'add i32 {self.m.length_atom}, 0')
+            else:
+                self.asm_atom(lhs)
+        elif op=='phi':
+            incoming=', '.join(f'[ {self.v(v)}, %{self.end_labels[p]} ]' for v,p in i.attrs['incoming'])
+            self.assign(lhs,f'phi {i.result.type.value} {incoming}')
+        elif op in ('add','sub','mul','and','or','xor','shl','ashr','lshr','sdiv','srem','fadd','fsub','fmul','fdiv'):
+            self.assign(lhs,f'{op} {args[0].type.value} {a}, {self.v(args[1])}')
+        elif op=='compare':
+            self.assign(lhs,f'{"fcmp" if args[0].type==F64 else "icmp"} {i.attrs["predicate"]} {args[0].type.value} {a}, {self.v(args[1])}')
+        elif op in ('zext','sext','trunc','sitofp','uitofp','inttoptr'):
+            self.assign(lhs,f'{op} {self.typed(args[0])} to {i.result.type.value}')
+        elif op=='fneg':
+            self.assign(lhs,f'fneg double {a}')
+        elif op=='select':
+            self.assign(lhs,f'select {self.typed(args[0])}, {self.typed(args[1])}, {self.typed(args[2])}')
+        elif op=='checked':
+            self.assign(lhs,f'call {{i32,i1}} @llvm.s{i.attrs["instruction"]}.with.overflow.i32({self.typed(args[0])}, {self.typed(args[1])})')
+        elif op=='extract':
+            self.assign(lhs,f'extractvalue {self.typed(args[0])}, {i.attrs["index"]}')
+        elif op=='address':
+            index=self.v(args[1])
+            if i.attrs['scale']!=1:
+                index=self.assign(self.temp(),f'mul i64 {index}, {i.attrs["scale"]}')
+            if i.attrs['offset']:
+                index=self.assign(self.temp(),f'add i64 {index}, {i.attrs["offset"]}')
+            self.assign(lhs,f'getelementptr i8, ptr {a}, i64 {index}')
+        elif op=='field':
+            field=self.p.fields[i.attrs['field']]
+            offset=self.m.c[field.offset] if isinstance(field.offset,str) else field.offset
+            pointer=self.gep(a,offset)
+            self.assign(lhs,f'load {i.result.type.value}, ptr {pointer}, align 1')
+        elif op in ('load','load_payload','load_tag'):
+            pointer=self.gep(a,self.m.c['JS_ASM_VALUE_TAG']) if op=='load_tag' else a
+            self.assign(lhs,f'load {i.result.type.value}, ptr {pointer}, align 1')
+        elif op=='retain':
+            js=args[0]
+            payload,tag=self.v(js.payload),self.v(js.tag)
+            ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
+            self.out(f'br i1 {ref}, label %retain_ref_{i.result.id}, label %retain_done_{i.result.id}')
+            self.lines.append(f'retain_ref_{i.result.id}:')
+            pointer=self.assign(self.temp(),f'inttoptr i64 {payload} to ptr')
+            counter=self.gep(pointer,self.m.c['JS_ASM_REFCOUNT'])
+            old=self.assign(self.temp(),f'load i32, ptr {counter}, align 1')
+            new=self.assign(self.temp(),f'add i32 {old}, 1')
+            self.out(f'store i32 {new}, ptr {counter}, align 1')
+            self.out(f'br label %retain_done_{i.result.id}')
+            self.lines.append(f'retain_done_{i.result.id}:')
+            self.assign(lhs,'or i1 true, false')
+        else:
+            raise ValueError('unlowered instruction '+op)
+
+    def asm_atom(self,lhs):
+        # Explicit PC operand decoder. It advances once, before any semantic
+        # branch, and has no C ABI clobber or function-call overhead.
+        self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()')
+
+    def parts(self,result):
+        if isinstance(result,JSValue):
+            return result.payload,result.tag
+        if result.type==F64:
+            bits=self.assign(self.temp(),f'bitcast double {self.v(result)} to i64')
+            return bits,8
+        bits=self.assign(self.temp(),f'zext {self.typed(result)} to i64')
+        return bits,1 if result.type==I1 else 0
+
+    def pack(self,result):
+        payload,tag=self.parts(result)
+        return (self.v(payload) if isinstance(payload,Value) else payload,
+                self.v(tag) if isinstance(tag,Value) else str(tag))
+
+    def terminal(self,kind,instructions,bindings=()):
+        label=self.m.symbol(f'qjs_bc_exit_{self.name}_{len(self.exits)}__')
+        emitted_label=label+'${:uid}'
+        directives=[f'.globl {emitted_label}',f'.private_extern {emitted_label}' if self.m.apple else f'.hidden {emitted_label}']
+        if self.m.apple:
+            directives.append(f'.alt_entry {emitted_label}')
+        directives.append(emitted_label+':')
+        # Bind result/scratch registers explicitly; function return conventions
+        # are irrelevant because every generated exit is a jump, never a ret.
+        args=', '.join('i64 '+v for _,v in bindings)
+        constraints=','.join(['{'+reg+'}' for reg,_ in bindings]+['~{memory}'])
+        template='\\0A'.join(directives+instructions)
+        self.out(f'call void asm sideeffect "{template}", "{constraints}"({args})')
+        self.out('unreachable')
+        self.exits.append({'symbol':label,'kind':kind,'instructions':instructions,'bindings':[r for r,_ in bindings]})
+
+    def next(self,result):
+        size=self.m.c['JS_ASM_VALUE_SIZE']
+        instructions=[]
+        bindings=[]
+        if self.output_cached:
+            payload,tag=self.pack(result)
+            bindings=[('x0',payload),('x1',tag)]
+            if self.spec.family=='field' and self.spec.keep and self.cached:
+                self.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
+        else:
+            # Plain mode may store FP results directly, without a forced GPR
+            # round trip through x0/x1.
+            offset=0 if self.spec.keep else -self.spec.pop*size
+            if isinstance(result,Value) and result.type==F64:
+                pointer=self.gep('%vmsp',offset)
+                self.out(f'store double {self.v(result)}, ptr {pointer}, align 8')
+                tagptr=self.gep('%vmsp',offset+self.m.c['JS_ASM_VALUE_TAG'])
+                self.out(f'store i64 {self.m.c["JS_ASM_TAG_FLOAT64"]}, ptr {tagptr}, align 8')
+            else:
+                self.store_value('%vmsp',offset,*self.pack(result))
+        delta=size if self.spec.keep else -(self.spec.pop-1)*size
+        if delta:
+            instructions.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
+        if self.m.trace:
+            target=self.m.symbol('qjs_bc_trace_'+self.spec.name)
+            instructions.append('b '+target)
+        else:
+            opcode='w9' if self.output_cached else 'w23'
+            table='x23' if self.output_cached else 'x22'
+            instructions += [f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
+        self.terminal('dispatch',instructions,bindings)
+
+    def store_value(self,base,offset,payload,tag):
+        p=self.gep(base,offset)
+        t=self.gep(base,offset+self.m.c['JS_ASM_VALUE_TAG'])
+        self.out(f'store i64 {payload}, ptr {p}, align 8')
+        self.out(f'store i64 {tag}, ptr {t}, align 8')
+
+    def terminator(self,t):
+        if t.op=='jump':
+            self.out(f'br label %{self.block(t.args[0])}')
+        elif t.op=='branch':
+            annotation=''
+            if t.attrs.get('likely') is not None:
+                weights=(2000,1) if t.attrs['likely'] else (1,2000)
+                md=self.m.md(f'!{{!"branch_weights", i32 {weights[0]}, i32 {weights[1]}}}')
+                annotation=', !prof '+md
+            self.out(f'br i1 {self.v(t.args[0])}, label %{self.block(t.args[1])}, label %{self.block(t.args[2])}{annotation}')
+        elif t.op=='slow':
+            bindings=[]
+            if self.cached:
+                bindings=[('x0','%entry_payload'),('x1','%entry_tag')]
+            self.terminal('slow',['b '+self.m.symbol(f'qjs_bc_slow_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
+        else:
+            result=t.args[0]
+            if self.spec.family=='field' and not self.spec.keep:
+                # Retain of the result has already occurred in the semantic IR.
+                # Release the original receiver. Actual destruction is a cold
+                # assembly/C bridge with a fully materialized VM stack.
+                payload=self.read(self.p.inputs[0],'bits')
+                tag=self.read(self.p.inputs[0],'tag')
+                ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
+                n=len(self.exits)
+                self.out(f'br i1 {ref}, label %release_{n}, label %commit_{n}')
+                self.lines.append(f'release_{n}:')
+                ptr=self.assign(self.temp(),f'inttoptr i64 {payload} to ptr')
+                counter=self.gep(ptr,self.m.c['JS_ASM_REFCOUNT'])
+                old=self.assign(self.temp(),f'load i32, ptr {counter}, align 1')
+                new=self.assign(self.temp(),f'sub i32 {old}, 1')
+                self.out(f'store i32 {new}, ptr {counter}, align 1')
+                dead=self.assign(self.temp(),f'icmp sle i32 {new}, 0')
+                self.out(f'br i1 {dead}, label %destroy_{n}, label %commit_{n}')
+                self.lines.append(f'destroy_{n}:')
+                rp,rt=self.pack(result)
+                self.terminal('destroy',['b '+self.m.symbol(f'qjs_bc_destroy_{"cached" if self.cached else "plain"}_{self.spec.name}')],
+                              [('x0',rp),('x1',rt),('x4',payload),('x5',tag)])
+                self.lines.append(f'commit_{n}:')
+            self.next(result)
+
+    def manifest(self):
+        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,
+                'output_cached':self.output_cached,'pop':self.spec.pop,'push':1+int(self.spec.keep),
+                'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family!='field' or self.spec.length else 4,
+                'value_size':self.m.c['JS_ASM_VALUE_SIZE'],
+                'vm_writes':[] if self.output_cached and not self.spec.keep else
+                    [-self.m.c['JS_ASM_VALUE_SIZE'],self.m.c['JS_ASM_VALUE_TAG']-self.m.c['JS_ASM_VALUE_SIZE']] if self.output_cached else [0,self.m.c['JS_ASM_VALUE_TAG']] if self.spec.keep else [-self.m.c['JS_ASM_VALUE_SIZE']*self.spec.pop,self.m.c['JS_ASM_VALUE_TAG']-self.m.c['JS_ASM_VALUE_SIZE']*self.spec.pop],
+                'exits':self.exits}
+
+    def mapping(self):
+        return {'opcode':self.spec.name,'instructions':self.body_sources,
+                'blocks':[{'id':b.id,'name':b.name,'exit':b.terminator.op} for b in self.p.blocks]}

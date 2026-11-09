@@ -1,0 +1,566 @@
+"""Typed handler IR and verifier, independent of LLVM and physical registers.
+
+Values have generated SSA identities. Authors use blocks, typed operations and
+VM operands; ownership and tag refinements are checked on every CFG edge.
+"""
+from dataclasses import dataclass, field
+from enum import Enum
+import inspect
+from pathlib import Path
+
+
+class CompileError(ValueError):
+    pass
+
+
+class InputEffect(Enum):
+    DISCARD_NUMBER = 'discard_proven_number'
+    RELEASE = 'release_owned_value'
+    KEEP = 'preserve_stack_owner'
+
+
+class Type(Enum):
+    BOOL = 'i1'
+    U8 = 'i8'
+    U16 = 'i16'
+    I32 = 'i32'
+    I64 = 'i64'
+    F64 = 'double'
+
+
+@dataclass(frozen=True)
+class Pointer:
+    kind: str
+
+    @property
+    def value(self):
+        return 'ptr'
+
+
+@dataclass(frozen=True)
+class TupleType:
+    fields: tuple
+
+    @property
+    def value(self):
+        return '{' + ', '.join(t.value for t in self.fields) + '}'
+
+
+I1, I8, I16, I32, I64, F64 = tuple(Type)
+OBJECT = Pointer('object')
+SHAPE = Pointer('shape')
+PROPERTY = Pointer('shape_property')
+SLOT = Pointer('value')
+BYTES = Pointer('bytes')
+HEAP = Pointer('heap')
+
+
+@dataclass(frozen=True)
+class Value:
+    type: object
+    id: int = -1
+    literal: object = None
+    scope: object = None
+
+    @property
+    def constant(self):
+        return self.id < 0
+
+
+@dataclass(frozen=True)
+class Operand:
+    slot: int  # zero is the top value; the physical storage is a lowering choice
+
+    @property
+    def owner(self):
+        return f'input.{self.slot}'
+
+
+@dataclass(frozen=True)
+class JSValue:
+    payload: Value
+    tag: Value
+    ownership: str
+    token: str = ''
+    dependencies: frozenset = frozenset()
+
+
+@dataclass
+class Instruction:
+    op: str
+    result: Value
+    args: tuple = ()
+    attrs: dict = field(default_factory=dict)
+    source: tuple = ()
+
+
+@dataclass
+class Terminator:
+    op: str
+    args: tuple = ()
+    attrs: dict = field(default_factory=dict)
+    source: tuple = ()
+
+
+@dataclass(eq=False)
+class Block:
+    id: int
+    name: str
+    instructions: list = field(default_factory=list)
+    terminator: Terminator | None = None
+
+    def __hash__(self):
+        return self.id
+
+
+@dataclass
+class Program:
+    spec: object
+    blocks: list
+    inputs: tuple
+    fields: dict
+
+    @property
+    def entry(self):
+        return self.blocks[0]
+
+
+@dataclass(frozen=True)
+class Field:
+    base: Pointer
+    type: object
+    offset: str | int
+
+
+FIELDS = {
+    'object.shape': Field(OBJECT, SHAPE, 'JS_ASM_OBJECT_SHAPE'),
+    'object.values': Field(OBJECT, SLOT, 'JS_ASM_OBJECT_PROP'),
+    'object.flags': Field(OBJECT, I8, 'JS_ASM_OBJECT_FLAGS'),
+    'shape.mask': Field(SHAPE, I32, 'JS_ASM_SHAPE_HASH_MASK'),
+    'shape.prototype': Field(SHAPE, OBJECT, 'JS_ASM_SHAPE_PROTO'),
+    'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
+    'property.flags': Field(PROPERTY, I32, 0),
+    'string.length': Field(BYTES, I32, 0),
+}
+
+
+def c(value, type=I64):
+    return Value(type, literal=value)
+
+
+def source():
+    # Record the authoring location, not the builder's implementation lines.
+    frame = inspect.currentframe().f_back
+    while frame and Path(frame.f_code.co_filename).name == 'ir.py':
+        frame = frame.f_back
+    return (frame.f_code.co_filename, frame.f_lineno) if frame else ('', 0)
+
+
+class Builder:
+    def __init__(self, spec, fields=None):
+        self.spec = spec
+        self.fields = fields or FIELDS
+        self.blocks = []
+        self.serial = 0
+        self.scope = object()
+        self.inputs = tuple(Operand(i) for i in range(spec.pop))
+        self.current = self.block('entry')
+
+    def block(self, name):
+        b = Block(len(self.blocks), name)
+        self.blocks.append(b)
+        return b
+
+    def at(self, block):
+        self.current = block
+        return self
+
+    def emit(self, op, type, *args, **attrs):
+        if self.current.terminator is not None:
+            raise CompileError(f'{self.spec.name}/{self.current.name}: instruction after terminator')
+        value = Value(type, self.serial, scope=self.scope)
+        self.serial += 1
+        self.current.instructions.append(Instruction(op, value, args, attrs, source()))
+        return value
+
+    def end(self, op, *args, **attrs):
+        if self.current.terminator:
+            raise CompileError(f'{self.spec.name}/{self.current.name}: duplicate terminator')
+        self.current.terminator = Terminator(op, args, attrs, source())
+
+    def jump(self, target):
+        self.end('jump', target)
+
+    def branch(self, condition, yes, no, likely=None):
+        self.end('branch', condition, yes, no, likely=likely)
+
+    def guard(self, condition, failure, likely=True):
+        success = self.block('guard_ok')
+        self.branch(condition, success, failure, likely)
+        self.at(success)
+
+    def merge(self, type, incoming):
+        # Block arguments are represented as checked phi nodes only in the IR
+        # layer. Neither author code nor lowering invents SSA variable names.
+        return self.emit('phi', type, **{'incoming': list(incoming)})
+
+    def add_incoming(self, value, incoming, predecessor):
+        instruction = next(i for b in self.blocks for i in b.instructions if i.result == value)
+        if instruction.op != 'phi':
+            raise CompileError('loop input must be a merge value')
+        instruction.attrs['incoming'].append((incoming, predecessor))
+
+    def read(self, operand, kind):
+        types = {'tag': I64, 'bits': I64, 'int': I32, 'small_int': I32, 'float': F64}
+        return self.emit('operand', types[kind], operand, kind=kind)
+
+    def tag_in(self, operand, tags):
+        return self.emit('tag_in', I1, operand, tags=frozenset(tags))
+
+    def binary(self, op, a, b):
+        return self.emit(op, a.type, a, b)
+
+    def compare(self, predicate, a, b):
+        return self.emit('compare', I1, a, b, predicate=predicate)
+
+    def cast(self, op, value, type):
+        return self.emit(op, type, value)
+
+    def choose(self, condition, yes, no):
+        return self.emit('select', yes.type, condition, yes, no)
+
+    def checked(self, op, a, b):
+        pair = self.emit('checked', TupleType((I32, I1)), a, b, instruction=op)
+        return self.emit('extract', I32, pair, index=0), self.emit('extract', I1, pair, index=1)
+
+    def pointer(self, operand, kind):
+        return self.emit('operand_pointer', kind, operand)
+
+    def load_field(self, field, base):
+        return self.emit('field', self.fields[field].type, base, field=field)
+
+    def address(self, base, index, scale=1, offset=0, kind=BYTES):
+        return self.emit('address', kind, base, index, scale=scale, offset=offset)
+
+    def load(self, pointer, type):
+        return self.emit('load', type, pointer)
+
+    def load_value(self, pointer, anchor):
+        payload = self.emit('load_payload', I64, pointer)
+        tag = self.emit('load_tag', I64, pointer)
+        return JSValue(payload, tag, 'borrowed', dependencies=frozenset([anchor.owner]))
+
+    def retain(self, value):
+        # A retain is a semantic operation, not an unchecked IR store. Lowering
+        # handles the immediate/refcounted split without changing this CFG.
+        token = self.emit('retain', I1, value)
+        return JSValue(value.payload, value.tag, 'owned', f'temp.{token.id}', value.dependencies)
+
+    def immediate(self, payload, tag):
+        if payload.type == I32:
+            payload = self.cast('zext', payload, I64)
+        return JSValue(payload, tag if isinstance(tag, Value) else c(tag), 'immediate')
+
+    def finish(self, result):
+        self.end('finish', result)
+
+    def slow(self):
+        self.end('slow')
+
+    def build(self):
+        result = Program(self.spec, self.blocks, self.inputs, self.fields)
+        verify(result)
+        return result
+
+
+# All valid tags in the supported 16-byte QuickJS layout. Unexpected/untrusted
+# bytecode is outside this interpreter's contract, as in the original backend.
+TAGS = frozenset([-9, -8, -7, -6, -3, -2, -1, *range(9)])
+NUMERIC = frozenset([0, 8])
+SMALL_INT = frozenset([0, 1, 2])
+INTEGER_BINARY = frozenset(['add','sub','mul','and','or','xor','shl','ashr','lshr','sdiv','srem'])
+FLOAT_BINARY = frozenset(['fadd','fsub','fmul','fdiv'])
+
+
+def successors(block):
+    t = block.terminator
+    return t.args if t and t.op == 'jump' else t.args[1:] if t and t.op == 'branch' else ()
+
+
+def value_uses(item):
+    for arg in item.args:
+        if isinstance(arg, Value):
+            yield arg
+        elif isinstance(arg, JSValue):
+            yield arg.payload
+            yield arg.tag
+
+
+def verify(program):
+    """Verify types/SSA first, then tag refinements and linear ownership."""
+    name = program.spec.name
+    def fail(block, message):
+        location=block.instructions[0].source if block.instructions else block.terminator.source if block.terminator else ()
+        prefix=f'{location[0]}:{location[1]}: ' if location else ''
+        raise CompileError(f'{prefix}{name}/{block.name}: {message}')
+    if len(program.spec.input_effects)!=len(program.inputs):
+        raise CompileError(f'{name}: input effects do not match operand count')
+    blocks = set(program.blocks)
+    if len({b.id for b in blocks}) != len(program.blocks):
+        raise CompileError(f'{name}: duplicate block identity')
+    predecessors = {b: set() for b in blocks}
+    for b in program.blocks:
+        if not b.terminator:
+            fail(b, 'unterminated block')
+        for target in successors(b):
+            if target not in blocks:
+                fail(b, 'branch to foreign block')
+            predecessors[target].add(b)
+    reachable, queue = set(), [program.entry]
+    while queue:
+        b = queue.pop()
+        if b not in reachable:
+            reachable.add(b)
+            queue.extend(successors(b))
+    if reachable != blocks:
+        fail(next(iter(blocks-reachable)), 'unreachable block')
+    dom = {b: ({b} if b == program.entry else set(blocks)) for b in blocks}
+    changed = True
+    while changed:
+        changed = False
+        for b in program.blocks[1:]:
+            new = {b} | set.intersection(*(dom[p] for p in predecessors[b]))
+            if new != dom[b]:
+                dom[b] = new
+                changed = True
+    definitions = {}
+    for b in program.blocks:
+        for pos,i in enumerate(b.instructions):
+            if i.result.id in definitions:
+                fail(b, 'duplicate SSA value')
+            definitions[i.result.id] = (b, pos, i)
+    def use(b, pos, v):
+        if v.constant:
+            if isinstance(v.type, Type) and v.type != F64:
+                width = int(v.type.value[1:])
+                if not isinstance(v.literal, (int,bool)) or not -(1 << (width-1)) <= v.literal < 1 << width:
+                    fail(b, f'invalid {v.type.value} constant {v.literal}')
+            if isinstance(v.type, Pointer) and v.literal != 0:
+                fail(b, 'only null pointer constants are supported')
+            return
+        if v.id not in definitions or definitions[v.id][2].result != v:
+            fail(b, 'unknown or mistyped SSA value')
+        db,dp,_ = definitions[v.id]
+        if db not in dom[b] or db == b and dp >= pos:
+            fail(b, f'value {v.id} does not dominate its use')
+    for b in program.blocks:
+        nonphi = False
+        for pos,i in enumerate(b.instructions):
+            if i.op == 'phi':
+                if nonphi:
+                    fail(b,'merge values must precede other instructions')
+                incoming = i.attrs['incoming']
+                if len(incoming) != len(predecessors[b]) or {p for _,p in incoming} != predecessors[b]:
+                    fail(b,'merge predecessors do not match CFG')
+                for v,p in incoming:
+                    if v.type != i.result.type:
+                        fail(b,'merge type mismatch')
+                    use(p,len(p.instructions)+1,v)
+            else:
+                nonphi = True
+                for v in value_uses(i):
+                    use(b,pos,v)
+            check_types(program,b,i,fail)
+        for v in value_uses(b.terminator):
+            use(b,len(b.instructions)+1,v)
+        t=b.terminator
+        if t.op == 'branch' and t.args[0].type != I1:
+            fail(b,'branch condition must be boolean')
+        if t.op not in ('branch','jump','finish','slow'):
+            fail(b,'unknown terminator')
+        if t.op == 'finish':
+            result=t.args[0]
+            if isinstance(result, JSValue):
+                if result.payload.type != I64 or result.tag.type != I64:
+                    fail(b,'JSValue must contain two i64 values')
+            elif not isinstance(result, Value) or result.type not in (I1,I32,F64):
+                fail(b,'unsupported result type')
+    verify_effects(program, definitions, fail)
+
+
+def check_types(program,b,i,fail):
+    args, t = i.args, i.result.type
+    if i.op in ('operand', 'tag_in', 'operand_pointer'):
+        if len(args)!=1 or args[0] not in program.inputs:
+            fail(b,'invalid operand slot')
+        if i.op=='operand':
+            types={'tag':I64,'bits':I64,'int':I32,'small_int':I32,'float':F64}
+            if i.attrs.get('kind') not in types or t!=types[i.attrs['kind']]:
+                fail(b,'operand read type mismatch')
+        elif i.op=='tag_in':
+            if t!=I1 or not i.attrs.get('tags',set()) <= TAGS:
+                fail(b,'invalid tag test')
+        elif not isinstance(t,Pointer):
+            fail(b,'operand pointer must have a pointer type')
+        return
+    if i.op == 'atom':
+        if program.spec.family != 'field' or t != I32:
+            fail(b,'atom input is only valid for a field handler')
+        return
+    if i.op == 'phi':
+        return
+    if i.op in INTEGER_BINARY | FLOAT_BINARY:
+        if len(args)!=2 or args[0].type != args[1].type or t!=args[0].type:
+            fail(b,'binary operation type mismatch')
+        if i.op in FLOAT_BINARY and t!=F64 or i.op in INTEGER_BINARY and t not in (I1,I8,I16,I32,I64):
+            fail(b,'invalid arithmetic type')
+    elif i.op == 'compare':
+        if t!=I1 or args[0].type != args[1].type:
+            fail(b,'comparison type mismatch')
+        pred=i.attrs['predicate']
+        valid={'oeq','une','olt','ole','ogt','oge'} if args[0].type==F64 else {'eq','ne','slt','sle','sgt','sge','ult','ule','ugt','uge'}
+        if pred not in valid:
+            fail(b,'invalid comparison predicate')
+    elif i.op == 'select':
+        if args[0].type!=I1 or args[1].type!=args[2].type or t!=args[1].type:
+            fail(b,'select type mismatch')
+    elif i.op == 'checked':
+        if len(args)!=2 or any(a.type!=I32 for a in args) or t!=TupleType((I32,I1)) or i.attrs['instruction'] not in ('add','sub','mul'):
+            fail(b,'checked arithmetic requires two i32 values')
+    elif i.op == 'extract':
+        if not isinstance(args[0].type,TupleType) or not 0<=i.attrs['index']<len(args[0].type.fields) or t!=args[0].type.fields[i.attrs['index']]:
+            fail(b,'invalid tuple extraction')
+    elif i.op in ('zext','sext','trunc'):
+        if args[0].type not in (I1,I8,I16,I32,I64) or t not in (I1,I8,I16,I32,I64):
+            fail(b,'integer conversion requires integer types')
+        src,dst=int(args[0].type.value[1:]),int(t.value[1:])
+        if i.op=='trunc' and dst>=src or i.op!='trunc' and dst<=src:
+            fail(b,'invalid integer conversion width')
+    elif i.op in ('sitofp','uitofp'):
+        if args[0].type not in (I32,I64) or t!=F64:
+            fail(b,'invalid floating conversion')
+    elif i.op=='fneg':
+        if args[0].type!=F64 or t!=F64:
+            fail(b,'fneg requires double')
+    elif i.op=='inttoptr':
+        if args[0].type!=I64 or not isinstance(t,Pointer):
+            fail(b,'invalid pointer conversion')
+    elif i.op=='field':
+        if args[0].type != program.fields[i.attrs['field']].base or t!=program.fields[i.attrs['field']].type:
+            fail(b,'layout field base/type mismatch')
+    elif i.op=='address':
+        if not isinstance(args[0].type,Pointer) or args[1].type!=I64 or not isinstance(t,Pointer):
+            fail(b,'address requires a pointer and i64 index')
+    elif i.op in ('load','load_payload','load_tag'):
+        if not isinstance(args[0].type,Pointer) or i.op in ('load_payload','load_tag') and args[0].type!=SLOT:
+            fail(b,'invalid load pointer')
+    elif i.op=='retain':
+        if t!=I1 or not isinstance(args[0],JSValue) or args[0].payload.type!=I64 or args[0].tag.type!=I64 or args[0].ownership not in ('borrowed','owned'):
+            fail(b,'retain requires a borrowed or owned JSValue')
+    else:
+        fail(b,f'unsupported operation {i.op}')
+
+
+def verify_effects(program, definitions, fail):
+    """Finite dataflow: path-sensitive tag proofs and exact live-owner sets.
+
+    Runtime bridges are explicit terminal boundaries. Their C bodies are trusted
+    contracts and still require runtime tests; this is not a proof of C code.
+    """
+    def refinement(v,truth):
+        if v.constant:
+            return {}
+        i=definitions[v.id][2]
+        if i.op=='tag_in':
+            return {i.args[0].slot: i.attrs['tags'] if truth else TAGS-i.attrs['tags']}
+        if i.op=='and' and truth or i.op=='or' and not truth:
+            result={}
+            for arg in i.args:
+                for slot,tags in refinement(arg,truth).items():
+                    result[slot]=result.get(slot,TAGS)&tags
+            return result
+        return {}
+    def const_tags(v):
+        if v.constant:
+            return {v.literal}
+        i=definitions[v.id][2]
+        if i.op=='select':
+            return const_tags(i.args[1]) | const_tags(i.args[2])
+        return set(TAGS)
+    retained={f'temp.{i.result.id}':i.args[0] for b in program.blocks for i in b.instructions if i.op=='retain'}
+    def check_owner(b,js):
+        if js.ownership not in ('borrowed','owned','immediate'):
+            fail(b,'unknown ownership kind')
+        if js.ownership=='owned':
+            origin=retained.get(js.token)
+            if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
+                fail(b,'owned result does not match a retain token')
+    inputs=frozenset(x.owner for x in program.inputs)
+    states={program.entry: (tuple(TAGS for _ in program.inputs),inputs)}
+    queue=[program.entry]
+    while queue:
+        b=queue.pop(0)
+        facts, owners=states[b]
+        live=set(owners)
+        for i in b.instructions:
+            if i.op=='operand':
+                operand=i.args[0]
+                if operand.owner not in live:
+                    fail(b,'read after ownership transfer')
+                kind=i.attrs['kind']
+                required={'int':{0},'small_int':SMALL_INT,'float':{8}}.get(kind)
+                if required is not None and not facts[operand.slot] <= required:
+                    fail(b,f'{kind} operand read lacks a tag guard')
+            if i.op=='operand_pointer':
+                required = {-1} if i.result.type == OBJECT else {-7,-6} if i.result.type == BYTES else set()
+                if not required or not facts[i.args[0].slot] <= required:
+                    fail(b,'pointer operand lacks an object/string tag guard')
+            if i.op=='retain':
+                js=i.args[0]
+                check_owner(b,js)
+                if not js.dependencies <= live or js.ownership=='owned' and js.token not in live:
+                    fail(b,'retain of a dead/escaped borrow')
+                token=f'temp.{i.result.id}'
+                if token in live:
+                    fail(b,'ownership accumulates around loop')
+                live.add(token)
+        t=b.terminator
+        if t.op=='finish':
+            result=t.args[0]
+            for operand,effect in zip(program.inputs,program.spec.input_effects):
+                if effect==InputEffect.DISCARD_NUMBER and not facts[operand.slot] <= SMALL_INT | {8}:
+                    fail(b,'numeric replacement could discard a reference')
+            if isinstance(result,JSValue):
+                check_owner(b,result)
+                if not result.dependencies <= live:
+                    fail(b,'result borrow is no longer alive')
+                if result.ownership=='borrowed':
+                    fail(b,'borrowed result must be retained before commit')
+                if result.ownership=='owned':
+                    if result.token not in live:
+                        fail(b,'result was already transferred')
+                    live.remove(result.token)
+                elif not const_tags(result.tag) <= {0,1,2,3,8}:
+                    fail(b,'immediate result may contain an owned reference')
+            # Commit releases/retains the input owners according to the opcode's
+            # stack effect. Only newly allocated temporaries may be transferred.
+            live -= inputs
+            if live:
+                fail(b,'owned temporary escapes without transfer/release')
+        elif t.op=='slow' and live!=set(inputs):
+            fail(b,'slow path must preserve exactly the original operand owners')
+        for target in successors(b):
+            nextfacts=list(facts)
+            if t.op=='branch':
+                for slot,tags in refinement(t.args[0],target==t.args[1]).items():
+                    nextfacts[slot] &= tags
+            candidate=(tuple(nextfacts),frozenset(live))
+            if target in states:
+                oldfacts,oldlive=states[target]
+                if candidate[1]!=oldlive:
+                    fail(target,'ownership differs across control-flow merge')
+                candidate=(tuple(x|y for x,y in zip(candidate[0],oldfacts)),oldlive)
+                if candidate==states[target]:
+                    continue
+            states[target]=candidate
+            queue.append(target)

@@ -70,6 +70,16 @@ TEST262_SINCE?=2025-09-01
 # CONFIG_ASM_INTERPRETER_TEST=y: host-only continuation protocol model.
 OBJDIR?=.obj
 LLVM_CLANG?=clang
+ifneq ($(strip $(ASM_PGO_GENERATE)$(ASM_PGO_USE)),)
+ifndef CONFIG_ASM_AARCH64
+$(error ASM_PGO_GENERATE/ASM_PGO_USE require CONFIG_ASM_AARCH64=y)
+endif
+ifdef ASM_PGO_GENERATE
+ifdef ASM_PGO_USE
+$(error ASM_PGO_GENERATE and ASM_PGO_USE are mutually exclusive)
+endif
+endif
+endif
 
 ifdef CONFIG_ASAN
 OBJDIR:=$(OBJDIR)/asan
@@ -287,7 +297,7 @@ QJS_LIB_OBJS+=$(addprefix $(OBJDIR)/temporal/, temporal.o instant.o duration.o p
 endif
 
 ifdef CONFIG_ASM_AARCH64
-QJS_LIB_OBJS+=$(OBJDIR)/quickjs-asm-aarch64.o
+QJS_LIB_OBJS+=$(OBJDIR)/quickjs-asm-aarch64.o $(OBJDIR)/generated/handlers.o
 endif
 
 QJS_OBJS=$(OBJDIR)/qjs.o $(OBJDIR)/repl.o $(QJS_LIB_OBJS)
@@ -325,7 +335,7 @@ libfuzzer: fuzz_eval fuzz_compile fuzz_regexp
 ifneq ($(CROSS_PREFIX),)
 
 $(QJSC): $(OBJDIR)/qjsc.host.o \
-    $(patsubst %.o, %.host.o, $(filter-out $(OBJDIR)/quickjs-asm-aarch64.o,$(QJS_LIB_OBJS)))
+    $(patsubst %.o, %.host.o, $(filter-out $(OBJDIR)/quickjs-asm-aarch64.o $(OBJDIR)/generated/handlers.o,$(QJS_LIB_OBJS)))
 	$(HOST_CC) $(LDFLAGS) -o $@ $^ $(HOST_LIBS)
 
 endif #CROSS_PREFIX
@@ -377,7 +387,7 @@ run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_
 .PHONY: force-build-config
 force-build-config:
 .quickjs-build-config: force-build-config
-	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' > $@.tmp
+	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' > $@.tmp
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
 
 # object suffix order: nolto
@@ -655,14 +665,23 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
 	python3 tools/asm-coverage.py --generated-dir $(OBJDIR)/generated
 	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
 
-# LLVM is a build-time compiler only; fragments are inlined into js_asm_run.
-ASMGEN_SOURCES=$(wildcard tools/asmgen/*.py) tools/asmgen/contract.json
+# LLVM is a build-time compiler only; native handler entries use jump exits.
+ASMGEN_SOURCES=$(filter-out tools/asmgen/test_%,$(wildcard tools/asmgen/*.py)) tools/asmgen/contract.json
 ASMGEN_INCLUDE=$(OBJDIR)/generated/quickjs-asm-generated.S.inc
-$(ASMGEN_INCLUDE): $(ASMGEN_SOURCES) quickjs-opcode.h quickjs-atom.h quickjs-asm-layout.h .quickjs-build-config | $(OBJDIR)
-	python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --output-dir $(OBJDIR)/generated
+ASMGEN_STAMP=$(OBJDIR)/generated/.stamp
+ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
+ifdef ASM_PGO_GENERATE
+LDFLAGS+=-fprofile-generate
+endif
+$(ASMGEN_STAMP): $(ASMGEN_SOURCES) quickjs-opcode.h quickjs-atom.h quickjs-asm-layout.h $(ASM_PGO_USE) .quickjs-build-config | $(OBJDIR)
+	python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --target "$(shell $(CC) -dumpmachine)" $(ASMGEN_FLAGS) --output-dir $(OBJDIR)/generated
+	touch $@
+
+$(ASMGEN_INCLUDE): $(ASMGEN_STAMP)
+	@test -f $@ || python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --target "$(shell $(CC) -dumpmachine)" $(ASMGEN_FLAGS) --output-dir $(OBJDIR)/generated
 
 ifdef CONFIG_ASM_AARCH64
-$(addprefix $(OBJDIR)/quickjs-asm-aarch64.,o pic.o debug.o nolto.o fuzz.o): $(ASMGEN_INCLUDE)
+$(addprefix $(OBJDIR)/quickjs-asm-aarch64.,o pic.o debug.o nolto.o fuzz.o): $(ASMGEN_INCLUDE) $(ASMGEN_STAMP)
 endif
 
 .PHONY: regen-asm-layout check-asm-layout
@@ -674,3 +693,11 @@ check-asm-layout:
 .PHONY: test-asm-codegen
 test-asm-codegen: check-asm-layout
 	python3 -m unittest discover -s tools/asmgen -p 'test_*.py'
+
+# Native LLVM output is linked directly; generated assembly contains only VM/C
+# bridges. Deleting the object forces regeneration even when the include exists.
+$(OBJDIR)/generated/handlers.o: $(ASMGEN_STAMP)
+	@test -f $@ || python3 tools/asmgen/generate.py --check --clang "$(LLVM_CLANG)" --target "$(shell $(CC) -dumpmachine)" $(ASMGEN_FLAGS) --output-dir $(OBJDIR)/generated
+
+$(addprefix $(OBJDIR)/generated/handlers.,pic.o debug.o nolto.o fuzz.o): $(OBJDIR)/generated/handlers.o
+	cp $< $@

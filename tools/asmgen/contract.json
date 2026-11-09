@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "constants": {
     "JS_ASM_OBJECT_FLAGS": 16,
     "JS_ASM_OBJECT_HTMLDDA": 17,
@@ -108,7 +108,7 @@
     ],
     "platform_reserved": "x18"
   },
-  "fragment": {
+  "handler_abi": {
     "result": [
       "x0",
       "x1"
@@ -132,7 +132,7 @@
       "arithmetic": "borrow operands; on success replace numeric operands (no references); on miss leave ownership unchanged",
       "field_get": "borrow receiver; duplicate result before releasing receiver; materialize owned cache before C or destruction"
     },
-    "numeric_live_inputs": {
+    "entry_inputs": {
       "plain": [
         "x21"
       ],
@@ -142,10 +142,23 @@
         "x21"
       ]
     },
-    "field_inputs": [
-      "x0",
-      "x1",
-      "x2"
-    ]
+    "root_frame": {
+      "cfa_register": 29,
+      "size": 128,
+      "saved_registers": {
+        "29": -128,
+        "30": -120,
+        "19": -112,
+        "20": -104,
+        "21": -96,
+        "22": -88,
+        "23": -80,
+        "24": -72,
+        "25": -64,
+        "26": -56,
+        "27": -48,
+        "28": -40
+      }
+    }
   }
 }

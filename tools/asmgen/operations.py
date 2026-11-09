@@ -1,5 +1,6 @@
-"""Mode-independent handler descriptions. LLVM owns value computation only."""
+"""Bytecode semantics: no LLVM text, SSA names, physical registers or cache mode."""
 from dataclasses import dataclass
+from ir import Builder, InputEffect, JSValue, I1, I8, I32, I64, F64, OBJECT, PROPERTY, SLOT, BYTES, c
 
 
 @dataclass(frozen=True)
@@ -11,360 +12,219 @@ class Operation:
     length: bool = False
 
     @property
+    def input_effects(self):
+        if self.family=='numeric':
+            return (InputEffect.DISCARD_NUMBER,)*self.pop
+        return (InputEffect.KEEP if self.keep else InputEffect.RELEASE,)
+
+    @property
     def ownership(self):
-        return 'duplicate_result_then_release_receiver' if self.family == 'field' else 'numeric_borrow_replace'
+        return 'retain_result_then_release_receiver' if self.family == 'field' else 'replace_guarded_numbers'
 
 
 def operations():
-    return [Operation(n, 'numeric') for n in ('add', 'sub', 'mul', 'div', 'mod', 'pow',
-        'and', 'or', 'xor', 'shl', 'sar', 'shr', 'lt', 'lte', 'gt', 'gte',
-        'eq', 'neq', 'strict_eq', 'strict_neq')] + [
-        Operation(n, 'numeric', 1) for n in ('neg', 'not', 'inc', 'dec', 'plus')] + [
-        Operation('get_field', 'field', 1),
-        Operation('get_field2', 'field', 1, keep=True),
-        Operation('get_length', 'field', 1, length=True)]
+    binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
+              'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
+    return [Operation(n,'numeric') for n in binary] + [
+        Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
+        Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
+        Operation('get_length','field',1,length=True)]
 
 
-def numeric_ir(op, miss):
-    n = op.name
-    if op.pop == 1:
-        return unary_ir(op, miss)
-    if n in ('mod','pow','and','or','xor','shl','sar','shr'):
-        return integer_ir(op, miss)
-    comparisons = {'lt':('slt','olt'), 'lte':('sle','ole'), 'gt':('sgt','ogt'),
-                   'gte':('sge','oge'), 'eq':('eq','oeq'), 'neq':('ne','une'),
-                   'strict_eq':('eq','oeq'), 'strict_neq':('ne','une')}
-    integer = '''
-    %tags = or i64 %at, %bt
-    %ints = icmp eq i64 %tags, 0
-    br i1 %ints, label %integer, label %numeric
-integer:
-    %ai = READ_LOWER_INT
-    %bi = READ_TOP_INT
-'''
-    if n in ('add', 'sub', 'mul'):
-        integer += f'''
-    %pair = call {{i32, i1}} @llvm.s{n}.with.overflow.i32(i32 %ai, i32 %bi)
-    %iv = extractvalue {{i32, i1}} %pair, 0
-    %ov = extractvalue {{i32, i1}} %pair, 1
-'''
-        if n == 'mul':
-            integer += '''
-    %zero = icmp eq i32 %iv, 0
-    %signs = or i32 %ai, %bi
-    %negative = icmp slt i32 %signs, 0
-    %nz = and i1 %zero, %negative
-    %bad = or i1 %ov, %nz
-'''
-        else:
-            integer += '    %bad = or i1 %ov, false\n'
-        integer += '    br i1 %bad, label %numeric, label %int_result\n'
-    elif n == 'div':
-        # Guard before sdiv/srem: LLVM division by zero/INT_MIN/-1 is poison.
-        integer += '''
-    %bz = icmp eq i32 %bi, 0
-    %amin = icmp eq i32 %ai, -2147483648
-    %bm1 = icmp eq i32 %bi, -1
-    %overflow = and i1 %amin, %bm1
-    %az = icmp eq i32 %ai, 0
-    %bn = icmp slt i32 %bi, 0
-    %nz = and i1 %az, %bn
-    %bad0 = or i1 %bz, %overflow
-    %bad = or i1 %bad0, %nz
-    br i1 %bad, label %numeric, label %divide
-divide:
-    %iv = sdiv i32 %ai, %bi
-    %rem = srem i32 %ai, %bi
-    %exact = icmp eq i32 %rem, 0
-    br i1 %exact, label %int_result, label %numeric
-'''
-    elif n in comparisons:
-        integer += f'''
-    %cmp = icmp {comparisons[n][0]} i32 %ai, %bi
-    %iv = zext i1 %cmp to i32
-    br label %int_result
-'''
-    fp_compute = f'    %fv = f{n} double %av, %bv\n    %bits = bitcast double %fv to i64'
-    if n in comparisons:
-        fp_compute = f'    %fcmp = fcmp {comparisons[n][1]} double %av, %bv\n    %bits = zext i1 %fcmp to i64'
-    return integer + f'''
-int_result:
-    %ip = zext i32 %iv to i64
-    %ir = insertvalue {{i64, i64}} poison, i64 %ip, 0
-    %ir2 = insertvalue {{i64, i64}} %ir, i64 {"JS_ASM_TAG_BOOL" if n in comparisons else "JS_ASM_TAG_INT"}, 1
-    ret {{i64, i64}} %ir2
-numeric:
-    %aint = icmp eq i64 %at, JS_ASM_TAG_INT
-    br i1 %aint, label %a_integer, label %a_check_float, !prof !1
-a_integer:
-    %alow = READ_LOWER_INT
-    %adouble = sitofp i32 %alow to double
-    br label %second
-a_check_float:
-    %afp = icmp eq i64 %at, JS_ASM_TAG_FLOAT64
-    br i1 %afp, label %a_float, label %miss, !prof !0
-a_float:
-    %abits = READ_LOWER_FLOAT
-    br label %second
-second:
-    %av = phi double [ %adouble, %a_integer ], [ %abits, %a_float ]
-    %bint = icmp eq i64 %bt, JS_ASM_TAG_INT
-    br i1 %bint, label %b_integer, label %b_check_float, !prof !1
-b_integer:
-    %blow = READ_TOP_INT
-    %bdouble = sitofp i32 %blow to double
-    br label %compute
-b_check_float:
-    %bfp = icmp eq i64 %bt, JS_ASM_TAG_FLOAT64
-    br i1 %bfp, label %b_float, label %miss, !prof !0
-b_float:
-    %bbits = READ_TOP_FLOAT
-    br label %compute
-compute:
-    %bv = phi double [ %bdouble, %b_integer ], [ %bbits, %b_float ]
-{fp_compute}
-    %fr = insertvalue {{i64, i64}} poison, i64 %bits, 0
-    %fr2 = insertvalue {{i64, i64}} %fr, i64 {"JS_ASM_TAG_BOOL" if n in comparisons else "JS_ASM_TAG_FLOAT64"}, 1
-    ret {{i64, i64}} %fr2
-miss:
-{miss}
-'''
+COMPARISONS = {'lt':('slt','olt'),'lte':('sle','ole'),'gt':('sgt','ogt'),
+               'gte':('sge','oge'),'eq':('eq','oeq'),'neq':('ne','une'),
+               'strict_eq':('eq','oeq'),'strict_neq':('ne','une')}
 
 
-def field_ir(op, miss, c, atom_length):
-    def load(name, base, offset, ty):
-        return f'    %{name}p = getelementptr i8, ptr %{base}, i64 {offset}\n    %{name} = load {ty}, ptr %{name}p, align 1\n'
-    # Inputs: receiver payload/tag, atom. All are borrowed. Refcount increment
-    # precedes the assembly continuation's possible last receiver release.
-    s = f'''
-    %isobject = icmp eq i64 %at, {c['JS_ASM_TAG_OBJECT']}
-    %receiver = inttoptr i64 %a to ptr
-    br i1 %isobject, label %object, label %primitive
-object:
-    %obj = phi ptr [ %receiver, %entry ], [ %proto, %prototype ]
-'''
-    s += load('shape', 'obj', c['JS_ASM_OBJECT_SHAPE'], 'ptr')
-    s += load('mask', 'shape', c['JS_ASM_SHAPE_HASH_MASK'], 'i32')
-    s += f'''
-    %atom = trunc i64 %b to i32
-    %bucket = and i32 %atom, %mask
-    %bucket64 = zext i32 %bucket to i64
-    %hashbase = getelementptr i8, ptr %shape, i64 {c['JS_ASM_SHAPE_HASH_TABLE']}
-    %hashp = getelementptr i32, ptr %hashbase, i64 %bucket64
-    %first = load i32, ptr %hashp, align 4
-    %mask64 = zext i32 %mask to i64
-    %hashcount = add i64 %mask64, 1
-    %props = getelementptr i32, ptr %hashbase, i64 %hashcount
-    br label %lookup
-lookup:
-    %index = phi i32 [ %first, %object ], [ %next, %collision ]
-    %empty = icmp eq i32 %index, 0
-    br i1 %empty, label %missing, label %candidate
-candidate:
-    %idx = sub i32 %index, 1
-    %idx64 = zext i32 %idx to i64
-    %offset = mul i64 %idx64, {c['JS_ASM_SHAPE_PROP_SIZE']}
-    %prop = getelementptr i8, ptr %props, i64 %offset
-'''
-    s += load('key','prop',c['JS_ASM_SHAPE_PROP_ATOM'],'i32')
-    s += '''
-    %match = icmp eq i32 %key, %atom
-    %flags = load i32, ptr %prop, align 4
-    br i1 %match, label %found, label %collision
-collision:
-    %next = and i32 %flags, JS_ASM_SHAPE_PROP_NEXT_MASK
-    br label %lookup
-found:
-    %special = and i32 %flags, JS_ASM_SHAPE_PROP_SPECIAL_MASK
-    %ordinary = icmp eq i32 %special, 0
-    br i1 %ordinary, label %value, label %miss
-value:
-'''
-    s += load('values', 'obj', c['JS_ASM_OBJECT_PROP'], 'ptr')
-    s += '''
-    %valueoff = mul i64 %idx64, JS_ASM_VALUE_SIZE
-    %slot = getelementptr i8, ptr %values, i64 %valueoff
-    %payload = load i64, ptr %slot, align 8
-    %tagptr = getelementptr i8, ptr %slot, i64 JS_ASM_VALUE_TAG
-    %tag = load i64, ptr %tagptr, align 8
-    %ref = icmp slt i64 %tag, 0
-    br i1 %ref, label %dup, label %result
-dup:
-    %refobj = inttoptr i64 %payload to ptr
-'''
-    s += load('count', 'refobj', c['JS_ASM_REFCOUNT'], 'i32')
-    s += '''
-    %increased = add i32 %count, 1
-    store i32 %increased, ptr %countp, align 1
-    br label %result
-result:
-    %r0 = insertvalue {i64, i64} poison, i64 %payload, 0
-    %r1 = insertvalue {i64, i64} %r0, i64 %tag, 1
-    ret {i64, i64} %r1
-missing:
-'''
-    s += load('flagsbyte', 'obj', c['JS_ASM_OBJECT_FLAGS'], 'i8')
-    s += '''
-    %exoticbit = and i8 %flagsbyte, JS_ASM_OBJECT_EXOTIC
-    %exotic = icmp ne i8 %exoticbit, 0
-    br i1 %exotic, label %miss, label %prototype
-prototype:
-'''
-    s += load('proto', 'shape', c['JS_ASM_SHAPE_PROTO'], 'ptr')
-    s += '''
-    %end = icmp eq ptr %proto, null
-    br i1 %end, label %undefined, label %object
-undefined:
-    ret {i64, i64} {i64 0, i64 JS_ASM_TAG_UNDEFINED}
-primitive:
-'''
-    s += f'''
-    %string = icmp eq i64 %at, {c['JS_ASM_TAG_STRING']}
-    %rope = icmp eq i64 %at, {c['JS_ASM_TAG_STRING_ROPE']}
-    %str = or i1 %string, %rope
-    %length = icmp eq i64 %b, {atom_length}
-    %strlen = and i1 %str, %length
-    br i1 %strlen, label %string_length, label %miss
-string_length:
-    %rawlen = load i32, ptr %receiver, align 4
-    %len = and i32 %rawlen, 2147483647
-    %len64 = zext i32 %len to i64
-    %lr = insertvalue {{i64, i64}} poison, i64 %len64, 0
-    %lr2 = insertvalue {{i64, i64}} %lr, i64 JS_ASM_TAG_INT, 1
-    ret {{i64, i64}} %lr2
-miss:
-{miss}
-'''
-    return s
+def both_integers(g,a,b):
+    return g.binary('and',g.tag_in(a,{0}),g.tag_in(b,{0}))
 
 
-def integer_ir(op, miss):
-    n = op.name
-    body = '''
-    %tags = or i64 %at, %bt
-    %ints = icmp eq i64 %tags, 0
-    br i1 %ints, label %integer, label %miss
-integer:
-    %ai = READ_LOWER_INT
-    %bi = READ_TOP_INT
-'''
-    if n in ('and','or','xor'):
-        body += f'    %iv = {n} i32 %ai, %bi\n'
-    elif n in ('shl','sar','shr'):
-        body += '    %shift = and i32 %bi, 31\n'
-        instruction = dict(shl='shl', sar='ashr', shr='lshr')[n]
-        body += f'    %iv = {instruction} i32 %ai, %shift\n'
-        if n == 'shr':
-            body += '''
-    %big = icmp slt i32 %iv, 0
-    br i1 %big, label %float_result, label %int_result
-float_result:
-    %fp = uitofp i32 %iv to double
-    %bits = bitcast double %fp to i64
-    %f0 = insertvalue {i64, i64} poison, i64 %bits, 0
-    %f1 = insertvalue {i64, i64} %f0, i64 JS_ASM_TAG_FLOAT64, 1
-    ret {i64, i64} %f1
-int_result:
-'''
-    elif n == 'mod':
-        body += '''
-    %apos = icmp sge i32 %ai, 0
-    %bpos = icmp sgt i32 %bi, 0
-    %safe = and i1 %apos, %bpos
-    br i1 %safe, label %remainder, label %miss
-remainder:
-    %iv = srem i32 %ai, %bi
-'''
-    elif n == 'pow':
-        body += '''
-    %zero = icmp eq i32 %bi, 0
-    br i1 %zero, label %power, label %miss
-power:
-    %iv = add i32 0, 1
-'''
-    return body + f'''
-    %bits64 = zext i32 %iv to i64
-    %r0 = insertvalue {{i64, i64}} poison, i64 %bits64, 0
-    %r1 = insertvalue {{i64, i64}} %r0, i64 JS_ASM_TAG_INT, 1
-    ret {{i64, i64}} %r1
-miss:
-{miss}
-'''
+def as_number(g,operand,slow):
+    """Structured conditional expression; creates its own checked merge value."""
+    integer, check_float, floating, done = [g.block(n) for n in
+        ('integer_number','check_float','floating_number','number_ready')]
+    g.branch(g.tag_in(operand,{0}),integer,check_float,likely=False)
+    g.at(integer)
+    iv=g.cast('sitofp',g.read(operand,'int'),F64)
+    g.jump(done)
+    g.at(check_float)
+    g.branch(g.tag_in(operand,{8}),floating,slow,likely=True)
+    g.at(floating)
+    fv=g.read(operand,'float')
+    g.jump(done)
+    g.at(done)
+    return g.merge(F64,[(iv,integer),(fv,floating)])
 
 
-def unary_ir(op, miss):
-    n = op.name
-    if n == 'neg':
-        return f'''
-    %fp = icmp eq i64 %bt, JS_ASM_TAG_FLOAT64
-    br i1 %fp, label %float_input, label %small
-small:
-    %simple = icmp ule i64 %bt, JS_ASM_TAG_NULL
-    br i1 %simple, label %integer, label %miss
-integer:
-    %i = READ_TOP_INT
-    %zero = icmp eq i32 %i, 0
-    %min = icmp eq i32 %i, -2147483648
-    %special = or i1 %zero, %min
-    br i1 %special, label %float_integer, label %integer_result
-integer_result:
-    %neg = sub i32 0, %i
-    %bits = zext i32 %neg to i64
-    %r0 = insertvalue {{i64, i64}} poison, i64 %bits, 0
-    %r1 = insertvalue {{i64, i64}} %r0, i64 JS_ASM_TAG_INT, 1
-    ret {{i64, i64}} %r1
-float_integer:
-    %converted = sitofp i32 %i to double
-    br label %float_result
-float_input:
-    %input = READ_TOP_FLOAT
-    br label %float_result
-float_result:
-    %number = phi double [ %converted, %float_integer ], [ %input, %float_input ]
-    %negative = fneg double %number
-    %fbits = bitcast double %negative to i64
-    %f0 = insertvalue {{i64, i64}} poison, i64 %fbits, 0
-    %f1 = insertvalue {{i64, i64}} %f0, i64 JS_ASM_TAG_FLOAT64, 1
-    ret {{i64, i64}} %f1
-miss:
-{miss}
-'''
-    if n == 'plus':
-        return f'''
-    %fp = icmp eq i64 %bt, JS_ASM_TAG_FLOAT64
-    %small = icmp ule i64 %bt, JS_ASM_TAG_NULL
-    %simple = or i1 %fp, %small
-    br i1 %simple, label %result, label %miss
-result:
-    %tag = select i1 %fp, i64 JS_ASM_TAG_FLOAT64, i64 JS_ASM_TAG_INT
-    %r0 = insertvalue {{i64, i64}} poison, i64 %b, 0
-    %r1 = insertvalue {{i64, i64}} %r0, i64 %tag, 1
-    ret {{i64, i64}} %r1
-miss:
-{miss}
-'''
-    body = '''
-    %int = icmp eq i64 %bt, JS_ASM_TAG_INT
-    br i1 %int, label %integer, label %miss
-integer:
-    %i = READ_TOP_INT
-'''
-    if n == 'not':
-        body += '    %iv = xor i32 %i, -1\n'
+def numeric(spec):
+    g=Builder(spec)
+    if spec.pop==1:
+        return unary(g)
+    if spec.name in ('mod','pow','and','or','xor','shl','sar','shr'):
+        return integers(g)
+    name=spec.name
+    b,a=g.inputs
+    integer, floating, slow = [g.block(n) for n in ('integers','numbers','slow')]
+    g.branch(both_integers(g,a,b),integer,floating)
+    g.at(integer)
+    av,bv=g.read(a,'int'),g.read(b,'int')
+    if name in ('add','sub','mul'):
+        value,overflow=g.checked(name,av,bv)
+        bad=overflow
+        if name=='mul':
+            zero=g.compare('eq',value,c(0,I32))
+            negative=g.compare('slt',g.binary('or',av,bv),c(0,I32))
+            bad=g.binary('or',overflow,g.binary('and',zero,negative))
+        g.guard(g.compare('eq',bad,c(False,I1)),floating)
+        g.finish(value)
+    elif name=='div':
+        # sdiv/srem are only emitted after guarding LLVM's poison cases.
+        zero_divisor=g.compare('eq',bv,c(0,I32))
+        overflow=g.binary('and',g.compare('eq',av,c(-2147483648,I32)),g.compare('eq',bv,c(-1,I32)))
+        negative_zero=g.binary('and',g.compare('eq',av,c(0,I32)),g.compare('slt',bv,c(0,I32)))
+        bad=g.binary('or',zero_divisor,g.binary('or',overflow,negative_zero))
+        g.guard(g.compare('eq',bad,c(False,I1)),floating)
+        quotient=g.binary('sdiv',av,bv)
+        remainder=g.binary('srem',av,bv)
+        g.guard(g.compare('eq',remainder,c(0,I32)),floating)
+        g.finish(quotient)
     else:
-        intrinsic = 'add' if n == 'inc' else 'sub'
-        body += f'''
-    %pair = call {{i32, i1}} @llvm.s{intrinsic}.with.overflow.i32(i32 %i, i32 1)
-    %iv = extractvalue {{i32, i1}} %pair, 0
-    %ov = extractvalue {{i32, i1}} %pair, 1
-    br i1 %ov, label %miss, label %result
-result:
-'''
-    return body + f'''
-    %bits = zext i32 %iv to i64
-    %r0 = insertvalue {{i64, i64}} poison, i64 %bits, 0
-    %r1 = insertvalue {{i64, i64}} %r0, i64 JS_ASM_TAG_INT, 1
-    ret {{i64, i64}} %r1
-miss:
-{miss}
-'''
+        g.finish(g.compare(COMPARISONS[name][0],av,bv))
+    g.at(floating)
+    af,bf=as_number(g,a,slow),as_number(g,b,slow)
+    g.finish(g.compare(COMPARISONS[name][1],af,bf) if name in COMPARISONS else g.binary('f'+name,af,bf))
+    g.at(slow).slow()
+    return g.build()
+
+
+def integers(g):
+    name=g.spec.name
+    b,a=g.inputs
+    slow=g.block('slow')
+    g.guard(both_integers(g,a,b),slow)
+    av,bv=g.read(a,'int'),g.read(b,'int')
+    if name in ('and','or','xor'):
+        g.finish(g.binary(name,av,bv))
+    elif name in ('shl','sar','shr'):
+        shift=g.binary('and',bv,c(31,I32))  # LLVM shifts must not receive >=32.
+        value=g.binary({'shl':'shl','sar':'ashr','shr':'lshr'}[name],av,shift)
+        if name=='shr':
+            unsigned, signed = g.block('unsigned_result'),g.block('integer_result')
+            g.branch(g.compare('slt',value,c(0,I32)),unsigned,signed)
+            g.at(unsigned).finish(g.cast('uitofp',value,F64))
+            g.at(signed).finish(value)
+        else:
+            g.finish(value)
+    elif name=='mod':
+        positive=g.binary('and',g.compare('sge',av,c(0,I32)),g.compare('sgt',bv,c(0,I32)))
+        g.guard(positive,slow)
+        g.finish(g.binary('srem',av,bv))
+    else:
+        g.guard(g.compare('eq',bv,c(0,I32)),slow)
+        g.finish(c(1,I32))
+    g.at(slow).slow()
+    return g.build()
+
+
+def unary(g):
+    name=g.spec.name
+    top=g.inputs[0]
+    slow=g.block('slow')
+    if name=='neg':
+        floating, small = g.block('float'),g.block('small_number')
+        g.branch(g.tag_in(top,{8}),floating,small)
+        g.at(floating).finish(g.cast('fneg',g.read(top,'float'),F64))
+        g.at(small)
+        g.guard(g.tag_in(top,{0,1,2}),slow)
+        iv=g.read(top,'small_int')
+        exceptional=g.binary('or',g.compare('eq',iv,c(0,I32)),g.compare('eq',iv,c(-2147483648,I32)))
+        as_float, as_int=g.block('negative_zero_or_overflow'),g.block('integer_result')
+        g.branch(exceptional,as_float,as_int)
+        g.at(as_float).finish(g.cast('fneg',g.cast('sitofp',iv,F64),F64))
+        g.at(as_int).finish(g.binary('sub',c(0,I32),iv))
+    elif name=='plus':
+        g.guard(g.tag_in(top,{0,1,2,8}),slow)
+        tag=g.choose(g.tag_in(top,{8}),c(8),c(0))
+        g.finish(g.immediate(g.read(top,'bits'),tag))
+    else:
+        g.guard(g.tag_in(top,{0}),slow)
+        iv=g.read(top,'int')
+        if name=='not':
+            g.finish(g.binary('xor',iv,c(-1,I32)))
+        else:
+            result,overflow=g.checked('add' if name=='inc' else 'sub',iv,c(1,I32))
+            g.guard(g.compare('eq',overflow,c(False,I1)),slow)
+            g.finish(result)
+    g.at(slow).slow()
+    return g.build()
+
+
+def field_read(spec, constants, length_atom):
+    g=Builder(spec)
+    receiver=g.inputs[0]
+    object_entry, primitive, slow = [g.block(n) for n in ('object_entry','primitive','slow')]
+    loop, lookup, candidate, collision, found, value = [g.block(n) for n in
+        ('prototype_loop','hash_chain','candidate','collision','found','value')]
+    missing, prototype, absent, string_length = [g.block(n) for n in
+        ('missing','prototype','absent','string_length')]
+    # The atom is an explicit input node, resolved from bytecode by the bridge.
+    atom=g.emit('atom',I32)
+    g.branch(g.tag_in(receiver,{-1}),object_entry,primitive)
+    g.at(object_entry)
+    first=g.pointer(receiver,OBJECT)
+    g.jump(loop)
+    g.at(loop)
+    obj=g.merge(OBJECT,[(first,object_entry)])
+    shape=g.load_field('object.shape',obj)
+    mask=g.load_field('shape.mask',shape)
+    bucket=g.cast('zext',g.binary('and',atom,mask),I64)
+    hashbase=g.address(shape,c(0),offset=constants['JS_ASM_SHAPE_HASH_TABLE'])
+    first_index=g.load(g.address(hashbase,bucket,scale=4),I32)
+    count=g.binary('add',g.cast('zext',mask,I64),c(1))
+    properties=g.address(hashbase,count,scale=4,kind=PROPERTY)
+    g.jump(lookup)
+    g.at(lookup)
+    index=g.merge(I32,[(first_index,loop)])
+    g.branch(g.compare('eq',index,c(0,I32)),missing,candidate)
+    g.at(candidate)
+    idx=g.cast('zext',g.binary('sub',index,c(1,I32)),I64)
+    prop=g.address(properties,idx,scale=constants['JS_ASM_SHAPE_PROP_SIZE'],kind=PROPERTY)
+    key=g.load_field('property.atom',prop)
+    flags=g.load_field('property.flags',prop)
+    g.branch(g.compare('eq',key,atom),found,collision)
+    g.at(collision)
+    next_index=g.binary('and',flags,c(constants['JS_ASM_SHAPE_PROP_NEXT_MASK'],I32))
+    g.jump(lookup)
+    g.add_incoming(index,next_index,collision)
+    g.at(found)
+    special=constants['JS_ASM_PROP_TMASK'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+    ordinary=g.compare('eq',g.binary('and',flags,c(special,I32)),c(0,I32))
+    g.branch(ordinary,value,slow)
+    g.at(value)
+    values=g.load_field('object.values',obj)
+    slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
+    result=g.load_value(slot,receiver)
+    g.finish(g.retain(result))  # Retain precedes the terminal receiver release.
+    g.at(missing)
+    exotic=g.binary('and',g.load_field('object.flags',obj),c(constants['JS_ASM_OBJECT_EXOTIC'],I8))
+    g.branch(g.compare('ne',exotic,c(0,I8)),slow,prototype)
+    g.at(prototype)
+    proto=g.load_field('shape.prototype',shape)
+    g.branch(g.compare('eq',proto,c(0,OBJECT)),absent,loop)
+    g.add_incoming(obj,proto,prototype)
+    g.at(absent).finish(g.immediate(c(0),3))
+    g.at(primitive)
+    string=g.tag_in(receiver,{-7,-6})
+    length=g.compare('eq',atom,c(length_atom,I32))
+    g.branch(g.binary('and',string,length),string_length,slow)
+    g.at(string_length)
+    ptr=g.pointer(receiver,BYTES)
+    raw=g.load_field('string.length',ptr)
+    g.finish(g.binary('and',raw,c(0x7fffffff,I32)))
+    g.at(slow).slow()
+    return g.build()
+
+
+def describe(spec, constants, length_atom):
+    return numeric(spec) if spec.family=='numeric' else field_read(spec,constants,length_atom)

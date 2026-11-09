@@ -1,38 +1,218 @@
-"""Safety tests for embedding compiler output in the VM's register ABI."""
+"""Compiler checks are exercised by deliberately malformed source programs and
+by mutation of real emitted machine code, not replicas of the implementation.
+"""
+import json
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
 import unittest
-from llvm import audit, extract
+from operations import Operation,operations,describe
+from ir import Builder,CompileError,JSValue,I1,I32,I64,F64,OBJECT,SHAPE,SLOT,c
+from compiler import compile_handlers,tool
+from audit import audit_object
+from objectfile import ObjectFile,fix_root_cfi
+
+ROOT=Path(__file__).resolve().parents[2]
+CONTRACT=json.loads((ROOT/'tools/asmgen/contract.json').read_text())
+ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
-class FragmentSafety(unittest.TestCase):
-    def test_accept_declared_exit_and_local_control(self):
-        audit('Lloop:\n adds w0, w0, w2\n b.vs Lmiss\n cbnz w0, Lloop\n ret\n', ['Lmiss'])
+class TypedSemantics(unittest.TestCase):
+    def numeric(self):return Builder(Operation('test','numeric',1))
+    def field(self):return Builder(Operation('test','field',1))
 
-    def test_reject_abi_violations(self):
-        for ins in ['stp x29, x30, [sp, #-16]!', 'mov x19, x0', 'ldr x0, [x18]',
-                    'fmov d8, x0', 'bl helper', 'blr x9', 'br x9', 'b unknown',
-                    '.quad 0', 'svc #0', 'paciasp', 'mov x4, sp']:
-            with self.subTest(ins=ins), self.assertRaises(ValueError):
-                audit(ins, [])
+    def test_all_production_programs_verify(self):
+        for spec in operations():
+            with self.subTest(op=spec.name):
+                describe(spec,CONTRACT['constants'],ATOMS.index('length')+1)
 
-    def test_only_declared_vm_operand_reads_are_allowed(self):
-        audit('ldur d0, [x21, #-32]', [], vm_reads=True)
-        audit('ldp x0, x1, [x21, #-16]', [], vm_reads=True)
-        with self.assertRaises(ValueError):
-            audit('ldur x0, [x21, #-16]', [])
-        for ins in ['ldr x21, [x21, #-8]', 'ldp x0, x21, [x21, #-16]',
-                    'ldp x0, x1, [x21, #-8]', 'ldur x0, [x21, #16]',
-                    'ldr x0, [x21, #-16]!', 'str x0, [x21, #-16]',
-                    'sub x21, x21, #16', 'mov x0, x21']:
-            with self.subTest(ins=ins), self.assertRaises(ValueError):
-                audit(ins, [], vm_reads=True)
+    def test_cannot_discard_an_unproven_reference(self):
+        b=self.numeric();b.finish(c(1,I32))
+        with self.assertRaisesRegex(CompileError,'discard a reference'):b.build()
 
-    def test_replace_each_return_with_inline_continuation(self):
-        source = 'plain_add:\n.cfi_startproc\n.LBB0_0:\n mov x0, x2\n ret\n.LBB0_1:\n ret\n.Lfunc_end0:\n'
-        result = extract(source, 'plain_add', '    NEXT', [])
-        self.assertEqual(result.count('NEXT'), 2)
-        self.assertNotIn('ret', result)
-        self.assertIn('Lgen_plain_add_BB0_0:', result)
+    def test_typed_read_requires_dominating_tag_guard(self):
+        b=self.numeric();value=b.read(b.inputs[0],'int');b.finish(value)
+        with self.assertRaisesRegex(CompileError,'lacks a tag guard'):b.build()
+
+    def test_guard_false_edge_does_not_refine_to_integer(self):
+        b=self.numeric();yes,no=b.block('yes'),b.block('no')
+        b.branch(b.tag_in(b.inputs[0],{0}),yes,no)
+        b.at(yes).finish(c(1,I32))
+        b.at(no).finish(b.read(b.inputs[0],'int'))
+        with self.assertRaisesRegex(CompileError,'lacks a tag guard'):b.build()
+
+    def test_binary_type_mismatch(self):
+        b=self.numeric();result=b.binary('add',c(1,I32),c(2,I64));b.finish(result)
+        with self.assertRaisesRegex(CompileError,'type mismatch'):b.build()
+
+    def test_missing_terminator(self):
+        with self.assertRaisesRegex(CompileError,'unterminated'):self.numeric().build()
+
+    def test_borrow_cannot_escape_as_owned_result(self):
+        b=self.field();b.finish(JSValue(c(0),c(0),'borrowed',dependencies=frozenset(['input.0'])))
+        with self.assertRaisesRegex(CompileError,'must be retained'):b.build()
+
+    def test_leaked_extra_retain(self):
+        b=self.field();borrow=JSValue(c(0),c(0),'borrowed',dependencies=frozenset(['input.0']))
+        first=b.retain(borrow);b.retain(borrow);b.finish(first)
+        with self.assertRaisesRegex(CompileError,'owned temporary escapes'):b.build()
+
+    def test_slow_path_cannot_leak_new_owner(self):
+        b=self.field();b.retain(JSValue(c(0),c(0),'borrowed'));b.slow()
+        with self.assertRaisesRegex(CompileError,'original operand owners'):b.build()
+
+    def test_branch_ownership_must_agree_at_merge(self):
+        b=self.field();yes,no,join=b.block('yes'),b.block('no'),b.block('join')
+        b.branch(b.tag_in(b.inputs[0],{0}),yes,no)
+        b.at(yes);b.retain(JSValue(c(0),c(0),'borrowed'));b.jump(join)
+        b.at(no).jump(join);b.at(join).slow()
+        with self.assertRaisesRegex(CompileError,'ownership differs|original operand owners'):b.build()
+
+    def test_immediate_cannot_forge_owned_reference(self):
+        b=self.field();b.finish(b.immediate(c(0),-1))
+        with self.assertRaisesRegex(CompileError,'may contain an owned reference'):b.build()
+
+    def test_merge_checks_predecessors_and_types(self):
+        b=self.field();entry=b.current;join=b.block('join');b.jump(join)
+        b.at(join);v=b.merge(I64,[(c(1,I32),entry)]);b.finish(b.immediate(v,0))
+        with self.assertRaisesRegex(CompileError,'merge type mismatch'):b.build()
+
+    def test_value_must_dominate_use(self):
+        b=self.field();yes,no=b.block('yes'),b.block('no');b.branch(b.tag_in(b.inputs[0],{0}),yes,no)
+        b.at(yes);v=b.binary('add',c(1,I64),c(2,I64));b.finish(b.immediate(v,0))
+        b.at(no).finish(b.immediate(v,0))
+        with self.assertRaisesRegex(CompileError,'does not dominate'):b.build()
+
+    def test_value_from_another_program_is_rejected(self):
+        first=self.field();foreign=first.binary('add',c(1,I64),c(2,I64))
+        second=self.field();second.binary('add',c(3,I64),c(4,I64));second.finish(second.immediate(foreign,0))
+        with self.assertRaisesRegex(CompileError,'unknown or mistyped'):second.build()
+
+    def test_layout_base_type_checked(self):
+        b=self.field();ptr=b.pointer(b.inputs[0],OBJECT);b.load_field('shape.mask',ptr);b.slow()
+        with self.assertRaisesRegex(CompileError,'layout field base'):b.build()
+
+    def test_object_pointer_requires_tag_guard(self):
+        b=self.field();b.pointer(b.inputs[0],OBJECT);b.slow()
+        with self.assertRaisesRegex(CompileError,'object/string tag guard'):b.build()
+
+    def test_instructions_after_terminator_rejected(self):
+        b=self.field();b.slow()
+        with self.assertRaisesRegex(CompileError,'after terminator'):b.read(b.inputs[0],'tag')
+
+    def test_operand_read_cannot_forge_a_type(self):
+        b=self.numeric();b.emit('operand',I64,b.inputs[0],kind='int');b.slow()
+        with self.assertRaisesRegex(CompileError,'operand read type mismatch'):b.build()
+
+    def test_owned_result_cannot_steal_an_input_token(self):
+        b=self.field();b.finish(JSValue(c(0),c(-1),'owned','input.0'))
+        with self.assertRaisesRegex(CompileError,'retain token'):b.build()
+
+    def test_owned_result_must_match_retained_value(self):
+        b=self.field();owned=b.retain(JSValue(c(0),c(0),'borrowed'))
+        b.finish(JSValue(c(123),c(-1),'owned',owned.token))
+        with self.assertRaisesRegex(CompileError,'retain token'):b.build()
 
 
-if __name__ == '__main__':
-    unittest.main()
+class NativeObjects(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.clang=shutil.which('clang')
+        if not cls.clang:raise unittest.SkipTest('LLVM Clang not available')
+        try:cls.objdump=tool('llvm-objdump',cls.clang)
+        except ValueError as e:raise unittest.SkipTest(str(e))
+        cls.temp=tempfile.TemporaryDirectory(prefix='qjs-handlerc-')
+        cls.root=Path(cls.temp.name)
+        cls.specs=[op for op in operations() if op.name in ('add','get_field')]
+        target=subprocess.check_output([cls.clang,'-dumpmachine'],text=True).strip()
+        if not target.startswith(('aarch64','arm64')):target='aarch64-unknown-linux-gnu'
+        cls.target=target
+        cls.release=compile_handlers(cls.clang,cls.root/'release',cls.specs,CONTRACT,target,cached=True,objdump=cls.objdump)
+        cls.training=compile_handlers(cls.clang,cls.root/'training',cls.specs,CONTRACT,target,cached=True,profile_generate=True,objdump=cls.objdump)
+
+    @classmethod
+    def tearDownClass(cls):cls.temp.cleanup()
+
+    def test_linkable_object_and_explicit_jump_exits(self):
+        a=self.release['object_audit']
+        self.assertEqual(a['handlers'],4)
+        self.assertEqual(a['normal_calls'],0)
+        self.assertEqual(a['returns'],0)
+        self.assertGreater(a['dispatch_sites'],0)
+        ir=(self.root/'release/handlers.ll').read_text()
+        self.assertNotIn('ret ',ir)
+        self.assertIn('llvm.read_register',ir)
+
+    def test_profile_sections_are_preserved_only_in_training(self):
+        release=ObjectFile((self.root/'release/handlers.o').read_bytes())
+        training=ObjectFile((self.root/'training/handlers.o').read_bytes())
+        self.assertFalse(any('prf_cnts' in n for n in release.sections))
+        self.assertTrue(any('prf_cnts' in n for n in training.sections))
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],4)
+
+    def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
+        obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
+        self.assertEqual(fix_root_cfi(obj,4,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(bytes(obj.data),before)
+
+    def mutate(self,word):
+        obj=ObjectFile((self.root/'release/handlers.o').read_bytes())
+        section=obj.section('__text','.text')
+        struct.pack_into('<I',obj.data,section.offset,word)
+        file=self.root/'mutated.o';file.write_bytes(obj.data)
+        return file
+
+    def test_actual_callee_saved_clobber_is_rejected(self):
+        file=self.mutate(0xaa0003f3)  # mov x19, x0
+        with self.assertRaisesRegex(ValueError,'protected register'):
+            audit_object(file,self.release['functions'],self.objdump)
+
+    def test_actual_handler_call_is_rejected(self):
+        file=self.mutate(0x94000000)  # bl .
+        with self.assertRaisesRegex(ValueError,'unexpected call'):
+            audit_object(file,self.release['functions'],self.objdump)
+
+    def test_actual_undeclared_stack_store_is_rejected(self):
+        file=self.mutate(0xf90002a0)  # str x0, [x21]
+        with self.assertRaisesRegex(ValueError,'protected register|undeclared VM'):
+            audit_object(file,self.release['functions'],self.objdump)
+
+    def test_elf_cross_object_preserves_unwind_and_abi(self):
+        result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['format'],'elf')
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],4)
+
+
+    def test_plain_mode_including_push_has_audited_stores(self):
+        specs=[op for op in operations() if op.name in ('add','get_field2')]
+        result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['handlers'],2)
+        self.assertFalse(result['cached'])
+
+    def test_deleted_and_corrupted_artifacts_are_rebuilt(self):
+        out=self.root/'rebuild'
+        first=compile_handlers(self.clang,out,self.specs,CONTRACT,self.target,objdump=self.objdump)
+        (out/'handlers.o').write_bytes(b'corrupted object')
+        (out/'source-map.json').unlink()
+        rebuilt=compile_handlers(self.clang,out,self.specs,CONTRACT,self.target,objdump=self.objdump)
+        self.assertEqual(first['fingerprint'],rebuilt['fingerprint'])
+        self.assertEqual(first['object_sha256'],rebuilt['object_sha256'])
+        self.assertEqual(ObjectFile((out/'handlers.o').read_bytes()).format,rebuilt['object_audit']['format'])
+
+    def test_failed_compile_does_not_replace_accepted_bundle(self):
+        out=self.root/'preserved'
+        compile_handlers(self.clang,out,self.specs,CONTRACT,self.target,objdump=self.objdump)
+        before={p.name:p.read_bytes() for p in out.iterdir() if p.is_file() and p.name!='.compile.lock'}
+        with self.assertRaisesRegex(CompileError,'stack effect differs'):
+            compile_handlers(self.clang,out,[Operation('add','numeric',1)],CONTRACT,self.target,objdump=self.objdump)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in out.iterdir() if p.is_file() and p.name!='.compile.lock'})
+
+    def test_registry_mismatch_is_rejected_before_compiling(self):
+        with self.assertRaisesRegex(CompileError,'stack effect differs'):
+            compile_handlers(self.clang,self.root/'bad',[Operation('add','numeric',1)],CONTRACT,self.target,objdump=self.objdump)
+
+
+if __name__=='__main__':unittest.main()
