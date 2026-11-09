@@ -11,7 +11,7 @@
 #if defined(JS_NAN_BOXING) || defined(__AARCH64EB__)
 #error The assembly interpreter requires little-endian 64-bit JSValue layout
 #endif
-_Static_assert(sizeof(void *) == 8 && sizeof(JSValue) == 16, "assembly ABI layout");
+_Static_assert(sizeof(void *) == 8 && sizeof(JSValue) == JS_ASM_VALUE_SIZE, "assembly ABI layout");
 _Static_assert(offsetof(JSValue, tag) == 8, "assembly JSValue tag offset");
 #define CHECK_OFFSET(field, name) \
     _Static_assert(offsetof(JSAsmState, field) == JS_ASM_ ## name, "assembly state " #field)
@@ -25,8 +25,8 @@ CHECK_OFFSET(this_obj, THIS_OBJECT);
 CHECK_OFFSET(argc, ARGC);
 CHECK_OFFSET(argv, ARGV);
 #undef CHECK_OFFSET
-_Static_assert(JS_TAG_INT == 0 && JS_TAG_BOOL == 1 && JS_TAG_NULL == 2 &&
-               JS_TAG_UNDEFINED == 3 && JS_TAG_CATCH_OFFSET == 5 &&
+_Static_assert(JS_TAG_INT == JS_ASM_TAG_INT && JS_TAG_BOOL == JS_ASM_TAG_BOOL &&
+               JS_TAG_NULL == JS_ASM_TAG_NULL && JS_TAG_UNDEFINED == JS_ASM_TAG_UNDEFINED && JS_TAG_CATCH_OFFSET == 5 &&
                JS_TAG_SHORT_BIG_INT == 7, "assembly value tags");
 
 #ifdef CONFIG_ASM_TRACE

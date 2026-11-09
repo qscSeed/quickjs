@@ -3,31 +3,6 @@
 #define QUICKJS_ASM_H
 #include "quickjs-asm-layout.h"
 
-/* Value tags of this checkout; checked against quickjs.h in the runtime. */
-#define JS_ASM_TAG_BIG_INT     (-9)
-#define JS_ASM_TAG_SYMBOL      (-8)
-#define JS_ASM_TAG_STRING      (-7)
-#define JS_ASM_TAG_STRING_ROPE (-6)
-
-/* Keep the fixed prefix synchronized with the static assertions in the bridge. */
-#define JS_ASM_PC              0
-#define JS_ASM_SP              8
-#define JS_ASM_JUMP_OFFSET     16
-#define JS_ASM_RESULT          24
-#define JS_ASM_CURSOR_DELTA    40
-#define JS_ASM_THIS_OBJECT     80
-#define JS_ASM_NEW_TARGET      96
-#define JS_ASM_ARGC            112
-#define JS_ASM_ARGV            120
-#define JS_ASM_PARENT          136
-#define JS_ASM_SCRATCH         144
-
-#define JS_ASM_NEXT       0
-#define JS_ASM_DONE       1
-#define JS_ASM_GENERATOR  2
-#define JS_ASM_REBASE     3
-#define JS_ASM_WITH       4
-
 #ifndef __ASSEMBLER__
 /* Fixed offsets above are public to this internal ABI; other fields are private. */
 typedef struct JSAsmState {
