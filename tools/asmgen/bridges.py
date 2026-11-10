@@ -28,7 +28,8 @@ def generate(operations,apple,cached,trace=False):
         for inbound in ((False,True) if cached else (False,)):
             mode='cached' if inbound else 'plain'
             kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
-            local='Lcache_'+op.name if inbound else ('Larith_' if op.family=='numeric' else 'Lprop_')+op.name
+            prefixes={'numeric':'Larith_','field':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_'}
+            local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
             if op.family=='numeric':
                 if inbound:
@@ -36,7 +37,7 @@ def generate(operations,apple,cached,trace=False):
                     text.append('    stp x0, x1, [x21, #-16]\n    b Larith_slow_'+op.name+'\n')
                 else:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}','Larith_slow_'+op.name))
-            else:
+            elif op.family=='field':
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
                 text.append('    ldp x1, x2, [x21, #-16]\n    mov x4, x1\n    mov x5, x2\n')
@@ -49,6 +50,14 @@ def generate(operations,apple,cached,trace=False):
                     if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append(commit(op,inbound))
+            elif op.family=='store':
+                text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                save=cached and op.keep
+                if save:text.append('    stp x0, x1, [sp, #-16]!\n')
+                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
+                if save:text.append('    ldp x0, x1, [sp], #16\n')
+                if not op.keep:text.append('    sub x21, x21, #16\n')
+                text.append('    NEXT_CACHED\n' if cached and op.keep else '    NEXT\n')
             if trace and not inbound:
                 text.append(export('qjs_bc_trace_'+op.name)+'    NEXT\n')
             text.append('.endm\n')

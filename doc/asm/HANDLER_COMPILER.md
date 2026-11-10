@@ -5,11 +5,12 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The first migrated set is unchanged: 25 numeric operations and
-`get_field`, `get_field2`, `get_length`, producing 28 plain entries or 56 entries
-when the single-value cache is enabled. Another 222 runtime slots, including
-`invalid`, remain handwritten. This compiler replaces the previous fragment
-extractor; it does not complete the migration of those other families.
+The current set contains 94 opcode descriptions: 25 numeric operations, three
+property reads, 34 immediate/frame reads and 32 frame stores. It produces 94
+plain entries or 188 entries with the single-value cache enabled. Another 156
+runtime slots (155 valid instructions plus `invalid`) remain handwritten.
+The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
+priority, frame ownership rules and correctness/performance evidence.
 
 ## Pipeline and files
 

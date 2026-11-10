@@ -10,7 +10,7 @@ checkout's value tags and compiler/runtime baseline.
 The [small handler compiler](HANDLER_COMPILER.md) now compiles typed operation
 semantics to native LLVM objects, sharing ordinary and cached implementations.
 It verifies CFG/types/SSA/tag guards/ownership, audits machine code and supports
-standard LLVM instrumentation PGO. It currently owns 28 runtime slots; 222
+standard LLVM instrumentation PGO. It currently owns 94 runtime slots; 156
 remain handwritten. The earlier [fragment migration](LLVM_HANDLERS.md) is a
 historical checkpoint, superseded by this compiler.
 
@@ -82,10 +82,11 @@ class/iterator runtime routines may consume or rewrite operand cells. See
 ## LLVM code generation migration
 
 The [handler compiler](HANDLER_COMPILER.md) centralizes layout, register ABI,
-root frame and ownership contracts and generates 28 numeric/field-read handlers
+root frame and ownership contracts and generates 94 numeric, field-read and frame handlers
 from shared ordinary/cached semantics. LLVM objects are audited and linked
 directly; normal dispatch branches straight to their native symbols without an
-additional per-bytecode call. Remaining handlers migrate in separate stages.
+additional per-bytecode call. The [frequency-directed migration](FREQUENCY_MIGRATION.md)
+prioritizes the remaining stages using measured execution counts.
 AArch64 builds require Python 3.10+, LLVM Clang (`LLVM_CLANG`, tested with Apple
 Clang 21) and `llvm-objdump`. The default C backend retains its usual compiler
 requirements.

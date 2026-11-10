@@ -42,7 +42,7 @@ def inspect_program(p):
         if isinstance(arg,(list,tuple)):
             return '['+', '.join(show(x) for x in arg)+']'
         return repr(arg)
-    print(f'handler {p.spec.name}: pop={p.spec.pop}, push={1+int(p.spec.keep)}')
+    print(f'handler {p.spec.name}: pop={p.spec.pop}, push={p.spec.push}')
     print('input effects: '+', '.join(e.value for e in p.spec.input_effects))
     for b in p.blocks:
         print(f'b{b.id}:{b.name}:')

@@ -49,6 +49,42 @@ LLVM_cache_inc
 LLVM_cache_dec
 LLVM_cache_plus
 
+LLVM_cache_push_minus1
+LLVM_cache_push_0
+LLVM_cache_push_1
+LLVM_cache_push_2
+LLVM_cache_push_3
+LLVM_cache_push_4
+LLVM_cache_push_5
+LLVM_cache_push_6
+LLVM_cache_push_7
+LLVM_cache_undefined
+LLVM_cache_null
+LLVM_cache_push_false
+LLVM_cache_push_true
+LLVM_cache_push_i8
+LLVM_cache_push_i16
+LLVM_cache_push_i32
+LLVM_cache_get_loc
+LLVM_cache_get_loc8
+LLVM_cache_get_loc0
+LLVM_cache_get_loc1
+LLVM_cache_get_loc2
+LLVM_cache_get_loc3
+LLVM_cache_get_arg
+LLVM_cache_get_arg0
+LLVM_cache_get_arg1
+LLVM_cache_get_arg2
+LLVM_cache_get_arg3
+LLVM_cache_get_var_ref
+LLVM_cache_get_var_ref0
+LLVM_cache_get_var_ref1
+LLVM_cache_get_var_ref2
+LLVM_cache_get_var_ref3
+LLVM_cache_push_const
+LLVM_cache_push_const8
+
+
 .macro CACHE_BRANCH name, width, invert
 Lcache_\name:
     cmp x1, #3
@@ -77,47 +113,38 @@ CACHE_BRANCH if_false, 4, 1
 CACHE_BRANCH if_true8, 1, 0
 CACHE_BRANCH if_false8, 1, 1
 
-.macro CACHE_PUT name, base, width=2, index=-1
-Lcache_\name:
-    .if \index < 0
-    .if \width == 1
-    ldrb w9, [JS_ASM_REG_PC], #1
-    .else
-    ldrh w9, [JS_ASM_REG_PC], #2
-    .endif
-    add x10, \base, x9, lsl #4
-    .else
-    add x10, \base, #(\index * 16)
-    .endif
-    ldp x5, x6, [x10]
-    stp x0, x1, [x10]
-    tbz x6, #63, Lcache_put_done\@
-    ldur w9, [x5, #-4]
-    subs w9, w9, #1
-    stur w9, [x5, #-4]
-    b.gt Lcache_put_done\@
-    // Materialize the transferred operand before a possible C finalizer.
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    mov x1, x5
-    mov x2, x6
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_destroy_value
-Lcache_put_done\@:
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
-.endm
-CACHE_PUT put_loc, JS_ASM_REG_LOCALS
-CACHE_PUT put_loc8, JS_ASM_REG_LOCALS, 1
-CACHE_PUT put_loc0, JS_ASM_REG_LOCALS, 2, 0
-CACHE_PUT put_loc1, JS_ASM_REG_LOCALS, 2, 1
-CACHE_PUT put_loc2, JS_ASM_REG_LOCALS, 2, 2
-CACHE_PUT put_loc3, JS_ASM_REG_LOCALS, 2, 3
-CACHE_PUT put_arg, JS_ASM_REG_ARGS
-CACHE_PUT put_arg0, JS_ASM_REG_ARGS, 2, 0
-CACHE_PUT put_arg1, JS_ASM_REG_ARGS, 2, 1
-CACHE_PUT put_arg2, JS_ASM_REG_ARGS, 2, 2
-CACHE_PUT put_arg3, JS_ASM_REG_ARGS, 2, 3
+LLVM_cache_put_loc
+LLVM_cache_put_loc8
+LLVM_cache_put_loc0
+LLVM_cache_put_loc1
+LLVM_cache_put_loc2
+LLVM_cache_put_loc3
+LLVM_cache_set_loc
+LLVM_cache_set_loc8
+LLVM_cache_set_loc0
+LLVM_cache_set_loc1
+LLVM_cache_set_loc2
+LLVM_cache_set_loc3
+LLVM_cache_put_arg
+LLVM_cache_put_arg0
+LLVM_cache_put_arg1
+LLVM_cache_put_arg2
+LLVM_cache_put_arg3
+LLVM_cache_set_arg
+LLVM_cache_set_arg0
+LLVM_cache_set_arg1
+LLVM_cache_set_arg2
+LLVM_cache_set_arg3
+LLVM_cache_put_var_ref
+LLVM_cache_put_var_ref0
+LLVM_cache_put_var_ref1
+LLVM_cache_put_var_ref2
+LLVM_cache_put_var_ref3
+LLVM_cache_set_var_ref
+LLVM_cache_set_var_ref0
+LLVM_cache_set_var_ref1
+LLVM_cache_set_var_ref2
+LLVM_cache_set_var_ref3
 
 LLVM_cache_get_field
 LLVM_cache_get_field2

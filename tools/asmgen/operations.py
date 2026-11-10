@@ -1,6 +1,6 @@
 """Bytecode semantics: no LLVM text, SSA names, physical registers or cache mode."""
 from dataclasses import dataclass
-from ir import Builder, InputEffect, JSValue, I1, I8, I32, I64, F64, OBJECT, PROPERTY, SLOT, BYTES, c
+from ir import Builder, InputEffect, JSValue, I1, I8, I32, I64, F64, OBJECT, PROPERTY, SLOT, BYTES, FrameRoot, DECODERS, c
 
 
 @dataclass(frozen=True)
@@ -10,15 +10,32 @@ class Operation:
     pop: int = 2
     keep: bool = False
     length: bool = False
+    bank: str | None = None
+    decoder: str | None = None
+    fixed_index: int | None = None
+    literal: int = 0
+    tag: int = 0
+
+    @property
+    def push(self):return int(self.keep) if self.family=='store' else 1+int(self.keep)
+
+    @property
+    def pc_advance(self):
+        return DECODERS[self.decoder][1] if self.decoder else 4 if self.family=='field' and not self.length else 0
+
 
     @property
     def input_effects(self):
+        if self.family=='producer':return ()
+        if self.family=='store':return (InputEffect.KEEP if self.keep else InputEffect.TRANSFER,)
         if self.family=='numeric':
             return (InputEffect.DISCARD_NUMBER,)*self.pop
         return (InputEffect.KEEP if self.keep else InputEffect.RELEASE,)
 
     @property
     def ownership(self):
+        if self.family=='producer':return 'retain_frame_borrow_or_push_immediate; preserve_prior_cached_owner'
+        if self.family=='store':return 'install_transferred_or_retained_input_then_release_old_frame_owner'
         return 'retain_result_then_release_receiver' if self.family == 'field' else 'replace_guarded_numbers'
 
 
@@ -28,7 +45,52 @@ def operations():
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
-        Operation('get_length','field',1,length=True)]
+        Operation('get_length','field',1,length=True)] + producers() + stores()
+
+
+def producers():
+    specs=[Operation('push_'+str(i) if i>=0 else 'push_minus1','producer',0,literal=i)
+           for i in range(-1,8)]
+    specs += [Operation(name,'producer',0,literal=value,tag=tag) for name,value,tag in
+              [('undefined',0,3),('null',0,2),('push_false',0,1),('push_true',1,1)]]
+    specs += [Operation('push_'+kind,'producer',0,decoder=kind) for kind in ('i8','i16','i32')]
+    for base,bank,small in [('get_loc','locals',True),('get_arg','args',False),('get_var_ref','var_refs',False),('push_const','constants',True)]:
+        specs.append(Operation(base,'producer',0,bank=bank,decoder='u32' if bank=='constants' else 'u16'))
+        if small:specs.append(Operation(base+'8','producer',0,bank=bank,decoder='u8'))
+        if bank!='constants':specs += [Operation(base+str(i),'producer',0,bank=bank,fixed_index=i) for i in range(4)]
+    return specs
+
+
+def produce(spec):
+    g=Builder(spec)
+    decoded=g.decode(spec.decoder) if spec.decoder else None
+    if spec.bank:
+        index=g.cast('zext',decoded,I64) if decoded else c(spec.fixed_index)
+        pointer=g.frame_slot(spec.bank,index)
+        g.finish(g.retain(g.load_value(pointer,FrameRoot(spec.bank))))
+    else:
+        g.finish(g.immediate(decoded if decoded else c(spec.literal,I32),spec.tag))
+    return g.build()
+
+
+def stores():
+    specs=[]
+    for bank,stem,small in [('locals','loc',True),('args','arg',False),('var_refs','var_ref',False)]:
+        for verb,keep in [('put',False),('set',True)]:
+            base=verb+'_'+stem
+            specs.append(Operation(base,'store',1,keep=keep,bank=bank,decoder='u16'))
+            if small:specs.append(Operation(base+'8','store',1,keep=keep,bank=bank,decoder='u8'))
+            specs += [Operation(base+str(i),'store',1,keep=keep,bank=bank,fixed_index=i) for i in range(4)]
+    return specs
+
+
+def store(spec):
+    g=Builder(spec)
+    index=g.cast('zext',g.decode(spec.decoder),I64) if spec.decoder else c(spec.fixed_index)
+    pointer=g.frame_slot(spec.bank,index)
+    value=g.retain(g.operand_value(g.inputs[0])) if spec.keep else g.move_operand(g.inputs[0])
+    g.write_frame(pointer,value)
+    return g.build()
 
 
 COMPARISONS = {'lt':('slt','olt'),'lte':('sle','ole'),'gt':('sgt','ogt'),
@@ -227,4 +289,6 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom):
+    if spec.family=='producer':return produce(spec)
+    if spec.family=='store':return store(spec)
     return numeric(spec) if spec.family=='numeric' else field_read(spec,constants,length_atom)

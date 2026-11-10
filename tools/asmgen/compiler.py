@@ -48,13 +48,20 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     if profile_generate and profile_use:
         raise CompileError('profile-generate and profile-use are mutually exclusive')
     output.mkdir(parents=True,exist_ok=True)
-    registry={m[0]:(int(m[1]),int(m[2])) for m in re.findall(
-        r'^DEF\(\s*(\w+),\s*\d+,\s*(\d+),\s*(\d+),',(ROOT/'quickjs-opcode.h').read_text(),re.M)}
+    registry={m[0]:(int(m[1]),int(m[2]),int(m[3]),m[4]) for m in re.findall(
+        r'^DEF\(\s*(\w+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\w+)\)',(ROOT/'quickjs-opcode.h').read_text(),re.M)}
     if len({o.name for o in operations})!=len(operations):
         raise CompileError('duplicate operation')
     for op in operations:
-        if registry.get(op.name)!=(op.pop,1+int(op.keep)):
+        entry=registry.get(op.name)
+        if not entry or entry[1:3]!=(op.pop,op.push):
             raise CompileError('stack effect differs from bytecode registry: '+op.name)
+        if entry[0]-1!=op.pc_advance:
+            raise CompileError('operand length differs from bytecode registry: '+op.name)
+        if op.family in ('producer','store') and op.decoder:
+            expected={'loc':'u16','loc8':'u8','arg':'u16','var_ref':'u16',
+                      'const':'u32','const8':'u8','i8':'i8','i16':'i16','i32':'i32'}.get(entry[3])
+            if op.decoder!=expected:raise CompileError('decoder differs from bytecode format: '+op.name)
     atoms=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
     module=LLVMModule(contract,target,cached,trace)
     module.length_atom=atoms.index('length')+1

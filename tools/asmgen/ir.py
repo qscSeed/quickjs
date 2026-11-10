@@ -17,6 +17,7 @@ class InputEffect(Enum):
     DISCARD_NUMBER = 'discard_proven_number'
     RELEASE = 'release_owned_value'
     KEEP = 'preserve_stack_owner'
+    TRANSFER = 'move_owner_to_frame'
 
 
 class Type(Enum):
@@ -76,6 +77,18 @@ class Operand:
         return f'input.{self.slot}'
 
 
+FRAME_BANKS=frozenset(['locals','args','constants','var_refs'])
+DECODERS={'u8':(I32,1),'u16':(I32,2),'i8':(I32,1),'i16':(I32,2),'i32':(I32,4),'u32':(I32,4)}
+
+
+@dataclass(frozen=True)
+class FrameRoot:
+    bank: str
+
+    @property
+    def owner(self):return 'frame.'+self.bank
+
+
 @dataclass(frozen=True)
 class JSValue:
     payload: Value
@@ -119,6 +132,7 @@ class Program:
     blocks: list
     inputs: tuple
     fields: dict
+    borrow_roots: frozenset = frozenset()
 
     @property
     def entry(self):
@@ -163,6 +177,7 @@ class Builder:
         self.blocks = []
         self.serial = 0
         self.scope = object()
+        self.borrow_roots = set()
         self.inputs = tuple(Operand(i) for i in range(spec.pop))
         self.current = self.block('entry')
 
@@ -250,6 +265,26 @@ class Builder:
         tag = self.emit('load_tag', I64, pointer)
         return JSValue(payload, tag, 'borrowed', dependencies=frozenset([anchor.owner]))
 
+    def decode(self, kind):
+        return self.emit('decode',DECODERS[kind][0],kind=kind)
+
+    def frame_slot(self, bank, index):
+        self.borrow_roots.add(FrameRoot(bank).owner)
+        return self.emit('frame_slot',SLOT,index,bank=bank)
+
+    def operand_value(self, operand):
+        return JSValue(self.read(operand,'bits'),self.read(operand,'tag'),
+                       'borrowed',dependencies=frozenset([operand.owner]))
+
+    def move_operand(self, operand):
+        value=self.operand_value(operand)
+        return JSValue(value.payload,value.tag,'input',operand.owner,value.dependencies)
+
+    def write_frame(self, pointer, value):
+        # Atomic commit effect: install the new owned value, then release the
+        # old slot owner. Destruction is a declared cold boundary.
+        self.end('write_frame',pointer,value)
+
     def retain(self, value):
         # A retain is a semantic operation, not an unchecked IR store. Lowering
         # handles the immediate/refcounted split without changing this CFG.
@@ -268,7 +303,7 @@ class Builder:
         self.end('slow')
 
     def build(self):
-        result = Program(self.spec, self.blocks, self.inputs, self.fields)
+        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots))
         verify(result)
         return result
 
@@ -333,6 +368,12 @@ def verify(program):
             if new != dom[b]:
                 dom[b] = new
                 changed = True
+    roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
+    if program.borrow_roots!=roots or not roots <= {FrameRoot(bank).owner for bank in FRAME_BANKS}:
+        fail(program.entry,'invalid frame borrow roots')
+    decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom')]
+    if len(decoders)!=int(program.spec.pc_advance>0 or program.spec.family=='field'):
+        fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
     for b in program.blocks:
         for pos,i in enumerate(b.instructions):
@@ -376,8 +417,20 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow'):
+        if t.op not in ('branch','jump','finish','slow','write_frame'):
             fail(b,'unknown terminator')
+        if t.op=='write_frame':
+            if len(t.args)!=2 or t.args[0].type!=SLOT or not isinstance(t.args[1],JSValue):
+                fail(b,'frame write requires a slot and owned JSValue')
+            if program.spec.family!='store' or program.spec.bank=='constants' or program.spec.pop!=1:
+                fail(b,'frame write is not permitted by the operation descriptor')
+            pointer=t.args[0]
+            if pointer.constant or definitions[pointer.id][2].op!='frame_slot':
+                fail(b,'frame destination must be a declared frame slot')
+            if t.args[1].payload.type!=I64 or t.args[1].tag.type!=I64:
+                fail(b,'frame value must contain two i64 values')
+        if t.op=='slow' and program.spec.family in ('producer','store'):
+            fail(b,'frame operations have no implicit slow service')
         if t.op == 'finish':
             result=t.args[0]
             if isinstance(result, JSValue):
@@ -402,6 +455,16 @@ def check_types(program,b,i,fail):
                 fail(b,'invalid tag test')
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
+        return
+    if i.op=='decode':
+        if args or i.attrs.get('kind') not in DECODERS or i.attrs['kind']!=program.spec.decoder or t!=DECODERS[i.attrs['kind']][0]:
+            fail(b,'bytecode decoder/type differs from operation descriptor')
+        return
+    if i.op=='frame_slot':
+        if len(args)!=1 or args[0].type!=I64 or t!=SLOT or i.attrs.get('bank') not in FRAME_BANKS or i.attrs['bank']!=program.spec.bank:
+            fail(b,'invalid frame slot bank/index type')
+        if args[0].constant and not 0<=args[0].literal<=65535:
+            fail(b,'frame slot index out of range')
         return
     if i.op == 'atom':
         if program.spec.family != 'field' or t != I32:
@@ -489,8 +552,17 @@ def verify_effects(program, definitions, fail):
         return set(TAGS)
     retained={f'temp.{i.result.id}':i.args[0] for b in program.blocks for i in b.instructions if i.op=='retain'}
     def check_owner(b,js):
-        if js.ownership not in ('borrowed','owned','immediate'):
+        if js.ownership not in ('borrowed','owned','immediate','input'):
             fail(b,'unknown ownership kind')
+        if js.ownership=='input':
+            for value,kind in [(js.payload,'bits'),(js.tag,'tag')]:
+                if value.constant or value.id not in definitions:
+                    fail(b,'input owner must match an operand read')
+                origin=definitions[value.id][2]
+                if origin.op!='operand' or origin.attrs['kind']!=kind or origin.args[0].owner!=js.token:
+                    fail(b,'input owner must match an operand read')
+            if js.dependencies!=frozenset([js.token]):
+                fail(b,'invalid input owner dependency')
         if js.ownership=='owned':
             origin=retained.get(js.token)
             if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
@@ -518,13 +590,28 @@ def verify_effects(program, definitions, fail):
             if i.op=='retain':
                 js=i.args[0]
                 check_owner(b,js)
-                if not js.dependencies <= live or js.ownership=='owned' and js.token not in live:
+                if not js.dependencies <= live | program.borrow_roots or js.ownership=='owned' and js.token not in live:
                     fail(b,'retain of a dead/escaped borrow')
                 token=f'temp.{i.result.id}'
                 if token in live:
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='write_frame':
+            value=t.args[1]
+            check_owner(b,value)
+            required='owned' if program.spec.keep else 'input'
+            if value.ownership!=required or value.token not in live:
+                fail(b,'frame write requires a retained copy or transferred input owner')
+            if value.dependencies!=inputs or not value.dependencies <= live:
+                fail(b,'frame write must use its declared live input')
+            if program.spec.keep and program.spec.input_effects!=(InputEffect.KEEP,):
+                fail(b,'copied frame write must preserve the stack input')
+            if not program.spec.keep and program.spec.input_effects!=(InputEffect.TRANSFER,):
+                fail(b,'moved frame write must transfer its stack input')
+            live.remove(value.token)
+            live-=inputs
+            if live:fail(b,'owned temporary escapes the frame commit')
         if t.op=='finish':
             result=t.args[0]
             for operand,effect in zip(program.inputs,program.spec.input_effects):
@@ -532,8 +619,10 @@ def verify_effects(program, definitions, fail):
                     fail(b,'numeric replacement could discard a reference')
             if isinstance(result,JSValue):
                 check_owner(b,result)
-                if not result.dependencies <= live:
+                if not result.dependencies <= live | program.borrow_roots:
                     fail(b,'result borrow is no longer alive')
+                if result.ownership=='input':
+                    fail(b,'input ownership may only transfer through a frame write')
                 if result.ownership=='borrowed':
                     fail(b,'borrowed result must be retained before commit')
                 if result.ownership=='owned':

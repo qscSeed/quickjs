@@ -12,9 +12,9 @@ static int raw_checks;
     fprintf(stderr, "raw check failed at %s:%d: %s\n", __FILE__, __LINE__, #c); \
     abort(); } raw_checks++; } while (0)
 
-static int run_raw(JSContext *ctx, uint8_t *code, size_t len,
+static int run_raw_refs(JSContext *ctx, uint8_t *code, size_t len,
                    JSValue *stack, size_t initial, JSValue *constants,
-                   JSValue *locals, JSValue *args, JSAsmState *out)
+                   JSValue *locals, JSValue *args, JSVarRef **refs, JSAsmState *out)
 {
     JSFunctionBytecode b = {0};
     JSStackFrame sf = {0};
@@ -34,12 +34,20 @@ static int run_raw(JSContext *ctx, uint8_t *code, size_t len,
     s.b = &b;
     s.sf = &sf;
     s.stack_buf = stack;
+    s.var_refs = refs;
     action = js_asm_run(&s, JS_ASM_NEXT);
     /* C-private b/sf point at this scope and must not be used by the caller. */
     s.b = NULL;
     s.sf = NULL;
     *out = s;
     return action;
+}
+
+static int run_raw(JSContext *ctx, uint8_t *code, size_t len,
+                   JSValue *stack, size_t initial, JSValue *constants,
+                   JSValue *locals, JSValue *args, JSAsmState *out)
+{
+    return run_raw_refs(ctx, code, len, stack, initial, constants, locals, args, NULL, out);
 }
 
 static void branch_tests(JSContext *ctx)
@@ -444,6 +452,120 @@ static void cached_store_tests(JSContext *ctx)
     for (unsigned i = 0; i < countof(values); i++) JS_FreeValue(ctx, values[i]);
 }
 
+
+typedef struct FrameCase {
+    int opcode, bank, width, fixed, keep;
+} FrameCase;
+
+static int frame_operand(uint8_t *code, int *pc, const FrameCase *test)
+{
+    int index = test->width ? (test->width == 1 ? 255 : 259) : test->fixed;
+    code[(*pc)++] = test->opcode;
+    for (int i = 0; i < test->width; i++) code[(*pc)++] = (uint32_t)index >> (8 * i);
+    return index;
+}
+
+static void frame_load_tests(JSContext *ctx)
+{
+    const FrameCase cases[] = {
+        {OP_get_loc,0,2}, {OP_get_loc8,0,1},
+        {OP_get_loc0,0,0,0}, {OP_get_loc1,0,0,1}, {OP_get_loc2,0,0,2}, {OP_get_loc3,0,0,3},
+        {OP_get_arg,1,2}, {OP_get_arg0,1,0,0}, {OP_get_arg1,1,0,1}, {OP_get_arg2,1,0,2}, {OP_get_arg3,1,0,3},
+        {OP_get_var_ref,2,2}, {OP_get_var_ref0,2,0,0}, {OP_get_var_ref1,2,0,1},
+        {OP_get_var_ref2,2,0,2}, {OP_get_var_ref3,2,0,3},
+        {OP_push_const,3,4}, {OP_push_const8,3,1}
+    };
+    for (unsigned c = 0; c < countof(cases); c++) for (int cached = 0; cached < 2; cached++) {
+        JSValue slots[300], pool[300], stack[8];
+        JSVarRef refs[300] = {0}, *pointers[300];
+        JSAsmState state;
+        uint8_t code[16]; int pc = 0;
+        for (int i = 0; i < 300; i++) { slots[i] = pool[i] = JS_UNDEFINED; pointers[i] = &refs[i]; refs[i].pvalue = &slots[i]; }
+        pool[0] = JS_NewObject(ctx);
+        if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+        int index = frame_operand(code, &pc, &cases[c]);
+        JSValue *source = cases[c].bank == 3 ? &pool[index] : &slots[index];
+        *source = JS_NewString(ctx, "retained frame-load value");
+        code[pc++] = OP_return;
+        CHECK(run_raw_refs(ctx, code, pc, stack, 0, pool, slots, slots, pointers, &state) == JS_ASM_DONE);
+        CHECK(state.pc == code + pc && state.sp == stack + cached);
+        CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_STRING && JS_VALUE_GET_PTR(state.result) == JS_VALUE_GET_PTR(*source));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(*source))->ref_count == 2);
+        if (cached) {
+            CHECK(JS_VALUE_GET_TAG(stack[0]) == JS_TAG_OBJECT && JS_VALUE_GET_PTR(stack[0]) == JS_VALUE_GET_PTR(pool[0]));
+            CHECK(__js_rc(JS_VALUE_GET_PTR(pool[0]))->ref_count == 2);
+            JS_FreeValue(ctx, stack[0]);
+        }
+        JS_FreeValue(ctx, state.result);
+        CHECK(__js_rc(JS_VALUE_GET_PTR(*source))->ref_count == 1);
+        JS_FreeValue(ctx, *source); JS_FreeValue(ctx, pool[0]);
+    }
+}
+
+typedef struct FrameProbe { JSValue *slot; JSValue expected; int finalized; } FrameProbe;
+static JSClassID frame_probe_class;
+static void frame_probe_finalizer(JSRuntime *rt, JSValue value)
+{
+    FrameProbe *probe = JS_GetOpaque(value, frame_probe_class);
+    CHECK(probe && !probe->finalized);
+    probe->finalized++;
+    if (probe->slot) {
+        CHECK(JS_VALUE_GET_TAG(*probe->slot) == JS_VALUE_GET_TAG(probe->expected));
+        CHECK(JS_VALUE_GET_PTR(*probe->slot) == JS_VALUE_GET_PTR(probe->expected));
+    }
+#if defined(__aarch64__)
+    __asm__ volatile("mov x10, #0x1234\nmov x11, #0x5678" ::: "x10", "x11");
+#endif
+    (void)rt;
+}
+
+static void frame_store_tests(JSContext *ctx)
+{
+#define FRAME_VARIANTS(prefix, bank, keep) \
+    {OP_##prefix,bank,2,0,keep}, \
+    {OP_##prefix##0,bank,0,0,keep}, {OP_##prefix##1,bank,0,1,keep}, \
+    {OP_##prefix##2,bank,0,2,keep}, {OP_##prefix##3,bank,0,3,keep}
+    const FrameCase cases[] = {
+        FRAME_VARIANTS(put_loc,0,0), {OP_put_loc8,0,1,0,0},
+        FRAME_VARIANTS(set_loc,0,1), {OP_set_loc8,0,1,0,1},
+        FRAME_VARIANTS(put_arg,1,0), FRAME_VARIANTS(set_arg,1,1),
+        FRAME_VARIANTS(put_var_ref,2,0), FRAME_VARIANTS(set_var_ref,2,1)
+    };
+#undef FRAME_VARIANTS
+    JSClassDef cls = {.class_name = "FrameOverwriteProbe", .finalizer = frame_probe_finalizer};
+    JS_NewClassID(&frame_probe_class);
+    CHECK(JS_NewClass(JS_GetRuntime(ctx), frame_probe_class, &cls) == 0);
+    for (unsigned c = 0; c < countof(cases); c++) for (int cached = 0; cached < 2; cached++) for (int alias = 0; alias < 2; alias++) {
+        const FrameCase *test = &cases[c];
+        JSValue slots[300], pool[1], stack[8];
+        JSVarRef refs[300] = {0}, *pointers[300];
+        JSAsmState state; FrameProbe probe = {0};
+        uint8_t code[16]; int pc = 0;
+        for (int i = 0; i < 300; i++) { slots[i] = JS_UNDEFINED; pointers[i] = &refs[i]; refs[i].pvalue = &slots[i]; }
+        if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+        int index = frame_operand(code, &pc, test);
+        JSValue old = JS_NewObjectClass(ctx, frame_probe_class);
+        JS_SetOpaque(old, &probe);
+        pool[0] = alias ? old : JS_NewString(ctx, "owned new frame value");
+        slots[index] = alias ? JS_DupValue(ctx, old) : old;
+        probe.slot = &slots[index]; probe.expected = pool[0];
+        if (!cached) stack[0] = JS_DupValue(ctx, pool[0]);
+        code[pc++] = test->keep ? OP_return : OP_return_undef;
+        CHECK(run_raw_refs(ctx, code, pc, stack, !cached, pool, slots, slots, pointers, &state) == JS_ASM_DONE);
+        CHECK(state.pc == code + pc && state.sp == stack);
+        CHECK(JS_VALUE_GET_TAG(slots[index]) == JS_VALUE_GET_TAG(pool[0]) && JS_VALUE_GET_PTR(slots[index]) == JS_VALUE_GET_PTR(pool[0]));
+        CHECK(probe.finalized == !alias);
+        CHECK(__js_rc(JS_VALUE_GET_PTR(pool[0]))->ref_count == 2 + test->keep);
+        if (test->keep) {
+            CHECK(JS_VALUE_GET_TAG(state.result) == JS_VALUE_GET_TAG(pool[0]) && JS_VALUE_GET_PTR(state.result) == JS_VALUE_GET_PTR(pool[0]));
+            JS_FreeValue(ctx, state.result);
+        } else CHECK(JS_IsUndefined(state.result));
+        probe.slot = NULL;
+        JS_FreeValue(ctx, slots[index]); JS_FreeValue(ctx, pool[0]);
+        CHECK(probe.finalized == 1);
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -451,6 +573,8 @@ int main(void)
     CHECK(rt && ctx);
     branch_tests(ctx);
     native_value_tests(ctx);
+    frame_load_tests(ctx);
+    frame_store_tests(ctx);
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
     truthy_path_tests(ctx);

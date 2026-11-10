@@ -11,23 +11,11 @@ Lcache_load_\name:
 Lbase_nop:
     NEXT
 
-CACHE_LOAD_ENTRY push_i32
-Lbase_push_i32:
-    ldr w0, [JS_ASM_REG_PC], #4
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_i32
 
-CACHE_LOAD_ENTRY push_i8
-Lbase_push_i8:
-    ldrsb w0, [JS_ASM_REG_PC], #1
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_i8
 
-CACHE_LOAD_ENTRY push_i16
-Lbase_push_i16:
-    ldrsh w0, [JS_ASM_REG_PC], #2
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_i16
 
 CACHE_LOAD_ENTRY push_bigint_i32
 Lbase_push_bigint_i32:
@@ -35,223 +23,57 @@ Lbase_push_bigint_i32:
     mov x1, #7
     PUSH_VALUE
 
-CACHE_LOAD_ENTRY push_minus1
-Lbase_push_minus1:
-    mov w0, #-1
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_minus1
 
-CACHE_LOAD_ENTRY push_0
-Lbase_push_0:
-    mov w0, #0
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_0
 
-CACHE_LOAD_ENTRY push_1
-Lbase_push_1:
-    mov w0, #1
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_1
 
-CACHE_LOAD_ENTRY push_2
-Lbase_push_2:
-    mov w0, #2
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_2
 
-CACHE_LOAD_ENTRY push_3
-Lbase_push_3:
-    mov w0, #3
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_3
 
-CACHE_LOAD_ENTRY push_4
-Lbase_push_4:
-    mov w0, #4
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_4
 
-CACHE_LOAD_ENTRY push_5
-Lbase_push_5:
-    mov w0, #5
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_5
 
-CACHE_LOAD_ENTRY push_6
-Lbase_push_6:
-    mov w0, #6
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_6
 
-CACHE_LOAD_ENTRY push_7
-Lbase_push_7:
-    mov w0, #7
-    mov x1, #0
-    PUSH_VALUE
+LLVM_plain_push_7
 
-CACHE_LOAD_ENTRY undefined
-Lbase_undefined:
-    mov x0, #0
-    mov x1, #3
-    PUSH_VALUE
+LLVM_plain_undefined
 
-CACHE_LOAD_ENTRY null
-Lbase_null:
-    mov x0, #0
-    mov x1, #2
-    PUSH_VALUE
+LLVM_plain_null
 
-CACHE_LOAD_ENTRY push_false
-Lbase_push_false:
-    mov x0, #0
-    mov x1, #1
-    PUSH_VALUE
+LLVM_plain_push_false
 
-CACHE_LOAD_ENTRY push_true
-Lbase_push_true:
-    mov x0, #1
-    mov x1, #1
-    PUSH_VALUE
+LLVM_plain_push_true
 
-CACHE_LOAD_ENTRY push_const
-Lbase_push_const:
-    ldr w9, [JS_ASM_REG_PC], #4
-    add x9, JS_ASM_REG_CONSTANTS, x9, lsl #4
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_push_const
 
-CACHE_LOAD_ENTRY push_const8
-Lbase_push_const8:
-    ldrb w9, [JS_ASM_REG_PC], #1
-    add x9, JS_ASM_REG_CONSTANTS, x9, lsl #4
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_push_const8
 
-CACHE_LOAD_ENTRY get_loc
-Lbase_get_loc:
-    ldrh w9, [JS_ASM_REG_PC], #2
-    add x9, JS_ASM_REG_LOCALS, x9, lsl #4
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc
 
-CACHE_LOAD_ENTRY get_loc8
-Lbase_get_loc8:
-    ldrb w9, [JS_ASM_REG_PC], #1
-    add x9, JS_ASM_REG_LOCALS, x9, lsl #4
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc8
 
-CACHE_LOAD_ENTRY get_loc0
-Lbase_get_loc0:
-    ldp x0, x1, [JS_ASM_REG_LOCALS, #0]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc0
 
-CACHE_LOAD_ENTRY get_loc1
-Lbase_get_loc1:
-    ldp x0, x1, [JS_ASM_REG_LOCALS, #16]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc1
 
-CACHE_LOAD_ENTRY get_loc2
-Lbase_get_loc2:
-    ldp x0, x1, [JS_ASM_REG_LOCALS, #32]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc2
 
-CACHE_LOAD_ENTRY get_loc3
-Lbase_get_loc3:
-    ldp x0, x1, [JS_ASM_REG_LOCALS, #48]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_loc3
 
-CACHE_LOAD_ENTRY get_arg
-Lbase_get_arg:
-    ldrh w9, [JS_ASM_REG_PC], #2
-    add x9, JS_ASM_REG_ARGS, x9, lsl #4
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_arg
 
-CACHE_LOAD_ENTRY get_arg0
-Lbase_get_arg0:
-    ldp x0, x1, [JS_ASM_REG_ARGS, #0]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_arg0
 
-CACHE_LOAD_ENTRY get_arg1
-Lbase_get_arg1:
-    ldp x0, x1, [JS_ASM_REG_ARGS, #16]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_arg1
 
-CACHE_LOAD_ENTRY get_arg2
-Lbase_get_arg2:
-    ldp x0, x1, [JS_ASM_REG_ARGS, #32]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_arg2
 
-CACHE_LOAD_ENTRY get_arg3
-Lbase_get_arg3:
-    ldp x0, x1, [JS_ASM_REG_ARGS, #48]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_get_arg3
 
 CACHE_LOAD_ENTRY dup
 Lbase_dup:

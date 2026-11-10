@@ -67,7 +67,7 @@ class Function:
         self.p=program
         self.spec=program.spec
         self.cached=cached
-        self.output_cached=module.cached
+        self.output_cached=module.cached and (self.spec.family!='store' or self.spec.keep)
         self.name=('qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
         self.lines=[]
         self.serial=0
@@ -163,6 +163,10 @@ class Function:
                 self.root_cfi()
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
+                if self.cached and self.spec.pop==0:
+                    # A producer preserves the previous cached owner in its
+                    # reserved stack cell before installing a new top value.
+                    self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
             for i in b.instructions:
                 self.locate(i.source)
                 self.instruction(i)
@@ -193,6 +197,33 @@ class Function:
                 for cmp in comparisons[1:]:
                     result=self.assign(self.temp(),f'or i1 {result}, {cmp}')
                 self.assign(lhs,f'or i1 {result}, false')
+        elif op=='decode':
+            instructions={'u8':('ldrb',1),'u16':('ldrh',2),'u32':('ldr',4),
+                          'i8':('ldrsb',1),'i16':('ldrsh',2),'i32':('ldr',4)}
+            opcode,width=instructions[i.attrs['kind']]
+            self.assign(lhs,f'call i32 asm sideeffect "{opcode} ${{0:w}}, [x20], #{width}", "=r,~{{memory}}"()')
+        elif op=='frame_slot':
+            bank=i.attrs['bank']
+            register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
+            if bank=='var_refs':
+                # x19 has no standard AArch64 read_register/reserve feature.
+                # Read the declared state field directly; the object audit
+                # independently forbids every write to that preserved register.
+                offset=self.m.c['JS_ASM_STATE_VAR_REFS']
+                bits=self.assign(self.temp(),f'call i64 asm sideeffect "ldr $0, [x19, #{offset}]", "=r,~{{memory}}"()')
+            else:
+                md=self.m.md('!{!"'+register+'"}')
+                bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+            base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
+            scale=8 if bank=='var_refs' else self.m.c['JS_ASM_VALUE_SIZE']
+            index=self.assign(self.temp(),f'mul i64 {a}, {scale}')
+            if bank=='var_refs':
+                refslot=self.assign(self.temp(),f'getelementptr i8, ptr {base}, i64 {index}')
+                ref=self.assign(self.temp(),f'load ptr, ptr {refslot}, align 8')
+                valueptr=self.gep(ref,self.m.c['JS_ASM_VAR_REF_PVALUE'])
+                self.assign(lhs,f'load ptr, ptr {valueptr}, align 8')
+            else:
+                self.assign(lhs,f'getelementptr i8, ptr {base}, i64 {index}')
         elif op=='atom':
             if self.spec.length:
                 self.assign(lhs,f'add i32 {self.m.length_atom}, 0')
@@ -284,12 +315,11 @@ class Function:
 
     def next(self,result):
         size=self.m.c['JS_ASM_VALUE_SIZE']
-        instructions=[]
         bindings=[]
         if self.output_cached:
             payload,tag=self.pack(result)
             bindings=[('x0',payload),('x1',tag)]
-            if self.spec.family=='field' and self.spec.keep and self.cached:
+            if self.spec.keep and self.cached:
                 self.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
         else:
             # Plain mode may store FP results directly, without a forced GPR
@@ -303,13 +333,17 @@ class Function:
             else:
                 self.store_value('%vmsp',offset,*self.pack(result))
         delta=size if self.spec.keep else -(self.spec.pop-1)*size
+        self.dispatch(delta,bindings)
+
+    def dispatch(self,delta,bindings=()):
+        instructions=[]
         if delta:
             instructions.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
         if self.m.trace:
             target=self.m.symbol('qjs_bc_trace_'+self.spec.name)
             instructions.append('b '+target)
         else:
-            opcode='w9' if self.output_cached else 'w23'
+            opcode='w9' if self.m.cached else 'w23'
             table='x23' if self.output_cached else 'x22'
             instructions += [f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
         self.terminal('dispatch',instructions,bindings)
@@ -320,8 +354,36 @@ class Function:
         self.out(f'store i64 {payload}, ptr {p}, align 8')
         self.out(f'store i64 {tag}, ptr {t}, align 8')
 
+    def write_frame(self,pointer,value):
+        payload,tag=self.pack(value)
+        old=self.assign(self.temp(),f'load i64, ptr {self.v(pointer)}, align 8')
+        tagptr=self.gep(self.v(pointer),self.m.c['JS_ASM_VALUE_TAG'])
+        oldtag=self.assign(self.temp(),f'load i64, ptr {tagptr}, align 8')
+        self.store_value(self.v(pointer),0,payload,tag)
+        ref=self.assign(self.temp(),f'icmp slt i64 {oldtag}, 0')
+        self.out(f'br i1 {ref}, label %release_slot, label %commit_slot')
+        self.lines.append('release_slot:')
+        oldptr=self.assign(self.temp(),f'inttoptr i64 {old} to ptr')
+        counter=self.gep(oldptr,self.m.c['JS_ASM_REFCOUNT'])
+        count=self.assign(self.temp(),f'load i32, ptr {counter}, align 1')
+        decremented=self.assign(self.temp(),f'sub i32 {count}, 1')
+        self.out(f'store i32 {decremented}, ptr {counter}, align 1')
+        dead=self.assign(self.temp(),f'icmp sle i32 {decremented}, 0')
+        self.out(f'br i1 {dead}, label %destroy_slot, label %commit_slot')
+        self.lines.append('destroy_slot:')
+        if self.cached:
+            self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
+        bindings=[('x4',old),('x5',oldtag)]
+        if self.output_cached:bindings=[('x0',payload),('x1',tag),*bindings]
+        self.terminal('destroy',['b '+self.m.symbol(f'qjs_bc_destroy_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
+        self.lines.append('commit_slot:')
+        self.dispatch(self.m.c['JS_ASM_VALUE_SIZE']*(self.spec.push-self.spec.pop),
+                      [('x0',payload),('x1',tag)] if self.output_cached else [])
+
     def terminator(self,t):
-        if t.op=='jump':
+        if t.op=='write_frame':
+            self.write_frame(*t.args)
+        elif t.op=='jump':
             self.out(f'br label %{self.block(t.args[0])}')
         elif t.op=='branch':
             # Disable the hand-written 2000:1 priors while measuring PGO.
@@ -364,13 +426,26 @@ class Function:
             self.next(result)
 
     def manifest(self):
+        size,tag=self.m.c['JS_ASM_VALUE_SIZE'],self.m.c['JS_ASM_VALUE_TAG']
+        writes=[]
+        if not self.output_cached and self.spec.family!='store':
+            offset=0 if self.spec.keep else -self.spec.pop*size
+            writes=[offset,offset+tag]
+        if self.cached and (self.spec.pop==0 or self.spec.keep or self.spec.family=='store'):writes += [-size,tag-size]
+        banks=[]
+        if self.spec.bank:
+            bank=self.spec.bank
+            register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
+            banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
+                    'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
+                    'writable':self.spec.family=='store' and bank!='var_refs'}]
         return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,
-                'output_cached':self.output_cached,'pop':self.spec.pop,'push':1+int(self.spec.keep),
-                'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family!='field' or self.spec.length else 4,
-                'value_size':self.m.c['JS_ASM_VALUE_SIZE'],
-                'vm_writes':[] if self.output_cached and not self.spec.keep else
-                    [-self.m.c['JS_ASM_VALUE_SIZE'],self.m.c['JS_ASM_VALUE_TAG']-self.m.c['JS_ASM_VALUE_SIZE']] if self.output_cached else [0,self.m.c['JS_ASM_VALUE_TAG']] if self.spec.keep else [-self.m.c['JS_ASM_VALUE_SIZE']*self.spec.pop,self.m.c['JS_ASM_VALUE_TAG']-self.m.c['JS_ASM_VALUE_SIZE']*self.spec.pop],
-                'exits':self.exits}
+                'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.push,
+                'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
+                'cache_input_effect':'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand',
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':self.spec.pc_advance,
+                'decoder':self.spec.decoder,'bank_reads':banks,'value_size':size,
+                'vm_writes':sorted(set(writes)),'exits':self.exits}
 
     def mapping(self):
         return {'opcode':self.spec.name,'instructions':self.body_sources,

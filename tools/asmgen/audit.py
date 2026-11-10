@@ -102,8 +102,32 @@ def audit_object(path,manifest,objdump,profile=False):
                     elif offset not in function['vm_writes'] or offset+width>max(function['vm_writes'])+8:
                         raise ValueError('undeclared VM operand store '+ins)
                     continue
-                atom=re.fullmatch(r'ldr w\d+, \[x20\], #4',ins)
-                if atom and function['pc_advance']==4:
+                decoder=re.fullmatch(r'(ldr|ldrb|ldrh|ldrsb|ldrsh) w\d+, \[x20\], #(1|2|4)',ins)
+                expected={'u8':'ldrb','u16':'ldrh','u32':'ldr','i8':'ldrsb','i16':'ldrsh','i32':'ldr'}
+                if decoder and int(decoder[2])==function['pc_advance'] and decoder[1]==expected.get(function.get('decoder'),'ldr'):
+                    continue
+                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
+                if bank_access:
+                    opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
+                    if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',registers):
+                        raise ValueError('protected destination in frame read '+ins)
+                    widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
+                    width=sum(widths[r] for r in re.findall(r'\b([xwdsqhb])(?:\d+|zr)\b',registers))
+                    for bank in function.get('bank_reads',[]):
+                        if base!=bank['register']:continue
+                        if opcode.startswith('st') and not bank.get('writable'):continue
+                        if bank['root_offset'] is not None:
+                            valid=offset==bank['root_offset'] and width==8
+                        elif bank['fixed_index'] is not None:
+                            start=bank['fixed_index']*function['value_size']
+                            valid=start<=offset and offset+width<=start+function['value_size']
+                        else:
+                            valid=0<=offset and offset+width<=function['value_size']
+                        if valid:break
+                    else:raise ValueError('undeclared frame bank read '+ins)
+                    continue
+                bank_address=re.fullmatch(r'add x(?:[0-9]|1[0-7]), (x(?:25|26|27)), (?:x(?:[0-9]|1[0-7])(?:, lsl #4)?|w(?:[0-9]|1[0-7]), uxtw #4)',ins)
+                if bank_address and any(b['register']==bank_address[1] and b['fixed_index'] is None for b in function.get('bank_reads',[])):
                     continue
                 raise ValueError(f'{function["name"]}: touches protected register/stack: {ins}')
             if mnemonic in ('svc','hvc','smc','msr','mrs','eret','sys','dc','ic','tlbi'):

@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 from operations import Operation,operations,describe
-from ir import Builder,CompileError,JSValue,I1,I32,I64,F64,OBJECT,SHAPE,SLOT,c
+from ir import Builder,CompileError,JSValue,I1,I32,I64,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
 from compiler import compile_handlers,tool
 from audit import audit_object
 from objectfile import ObjectFile,fix_root_cfi
@@ -23,7 +23,7 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 class TypedSemantics(unittest.TestCase):
     def numeric(self):return Builder(Operation('test','numeric',1))
-    def field(self):return Builder(Operation('test','field',1))
+    def field(self):return Builder(Operation('test','ownership',1))
 
     def test_all_production_programs_verify(self):
         for spec in operations():
@@ -125,6 +125,37 @@ class TypedSemantics(unittest.TestCase):
         self.assertNotIn('Block(',first)
         self.assertRegex(first,r'%[0-9]+:double = phi.*b[0-9]+:')
 
+
+    def test_frame_load_cannot_return_an_unretained_borrow(self):
+        b=Builder(Operation('get_loc0','producer',0,bank='locals',fixed_index=0))
+        b.finish(b.load_value(b.frame_slot('locals',c(0)),FrameRoot('locals')))
+        with self.assertRaisesRegex(CompileError,'must be retained'):b.build()
+
+    def test_frame_bank_must_match_descriptor(self):
+        b=Builder(Operation('get_loc0','producer',0,bank='locals',fixed_index=0))
+        b.frame_slot('args',c(0));b.finish(c(0,I32))
+        with self.assertRaisesRegex(CompileError,'invalid frame slot'):b.build()
+
+    def test_frame_write_cannot_copy_a_borrow_without_retain(self):
+        b=Builder(Operation('set_loc0','store',1,keep=True,bank='locals',fixed_index=0))
+        b.write_frame(b.frame_slot('locals',c(0)),b.operand_value(b.inputs[0]))
+        with self.assertRaisesRegex(CompileError,'retained copy'):b.build()
+
+    def test_frame_move_cannot_leak_an_extra_retain(self):
+        b=Builder(Operation('put_loc0','store',1,bank='locals',fixed_index=0))
+        b.retain(b.operand_value(b.inputs[0]))
+        b.write_frame(b.frame_slot('locals',c(0)),b.move_operand(b.inputs[0]))
+        with self.assertRaisesRegex(CompileError,'temporary escapes'):b.build()
+
+    def test_constant_pool_is_not_a_writable_bank(self):
+        b=Builder(Operation('test','store',1,bank='constants',fixed_index=0))
+        b.write_frame(b.frame_slot('constants',c(0)),b.move_operand(b.inputs[0]))
+        with self.assertRaisesRegex(CompileError,'not permitted'):b.build()
+
+    def test_bytecode_operand_cannot_be_decoded_twice(self):
+        b=Builder(Operation('get_loc8','producer',0,bank='locals',decoder='u8'))
+        b.decode('u8');b.decode('u8');b.finish(c(0,I32))
+        with self.assertRaisesRegex(CompileError,'exactly once'):b.build()
 
 
 class NativeObjects(unittest.TestCase):
@@ -253,6 +284,44 @@ class NativeObjects(unittest.TestCase):
         self.assertNotEqual(result.returncode,0)
         self.assertIn('no instrumentation counters',result.stderr)
         self.assertFalse((self.root/'invalid-training.profdata').exists())
+
+
+    def test_all_handlers_assemble_with_the_real_dispatch_registry(self):
+        specs=operations()
+        for cached in (False,True):
+            with self.subTest(cached=cached):
+                output=self.root/('full-tos' if cached else 'full-plain')
+                result=compile_handlers(self.clang,output,specs,CONTRACT,self.target,cached=cached,objdump=self.objdump)
+                root_object=output/'root.o'
+                command=[self.clang,'-target',self.target,'-I'+str(output),'-DCONFIG_ASM_AARCH64']
+                if cached:command.append('-DCONFIG_ASM_TOS_CACHE')
+                subprocess.run([*command,'-c',str(ROOT/'quickjs-asm-aarch64.S'),'-o',str(root_object)],check=True,capture_output=True)
+                objects=[ObjectFile(root_object.read_bytes()),ObjectFile((output/'handlers.o').read_bytes())]
+                names=[n.lstrip('_') for obj in objects for n in obj.symbols if n.lstrip('_').startswith('qjs_asm_handler_')]
+                self.assertEqual(len(names),250)
+                self.assertEqual(len(set(names)),250)
+                self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1))
+
+    def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):
+        specs=[s for s in operations() if s.family in ('producer','store')]
+        result=compile_handlers(self.clang,self.root/'frames-train',specs,CONTRACT,self.target,cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
+
+    def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
+        with self.assertRaisesRegex(CompileError,'decoder differs'):
+            compile_handlers(self.clang,self.root/'bad-decoder',[Operation('get_loc8','producer',0,bank='locals',decoder='i8')],CONTRACT,self.target,objdump=self.objdump)
+
+    def test_readonly_frame_bank_store_is_rejected_from_actual_code(self):
+        spec=next(s for s in operations() if s.name=='get_loc0')
+        out=self.root/'frame-mutation'
+        result=compile_handlers(self.clang,out,[spec],CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text')
+        name=('_' if obj.format=='macho' else '')+'qjs_asm_handler_get_loc0'
+        address=obj.symbols[name][0];struct.pack_into('<I',obj.data,section.offset+address-section.address,0xf9000320)
+        mutated=out/'mutated.o';mutated.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'undeclared frame bank'):
+            audit_object(mutated,result['functions'],self.objdump)
 
     def test_registry_mismatch_is_rejected_before_compiling(self):
         with self.assertRaisesRegex(CompileError,'stack effect differs'):
