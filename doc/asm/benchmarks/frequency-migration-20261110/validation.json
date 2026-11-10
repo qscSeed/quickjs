@@ -1,0 +1,28 @@
+{
+  "compiler_tests": 52,
+  "directed_builds": [
+    "plain",
+    "cached",
+    "ASan+UBSan cached",
+    "whole-program PGO cached"
+  ],
+  "differential_cases": 16399,
+  "differential_checksum": 3225258874,
+  "raw_bytecode_checks": 10470,
+  "ownership_checks": 244,
+  "interrupt_checks": 34,
+  "js_call_checks": 210,
+  "upstream_suites": 10,
+  "upstream_modes": [
+    "plain",
+    "cached",
+    "whole-program PGO cached"
+  ],
+  "known_full_integration_failure": "test_for_await: got next,close-start,after; expected next,close-start,close-end,after (also reproduced on C baseline before this migration)",
+  "limits": [
+    "No full Test262 run",
+    "ELF compile-only; no ELF runtime execution",
+    "No actual runtime unwinder exercise",
+    "Generated LLVM memory accesses are not sanitizer-instrumented"
+  ]
+}

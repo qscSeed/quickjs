@@ -103,5 +103,48 @@
     },
     "fingerprint": "94daa2afce163127b3747d0458c68184621b5267e97638fa4f166131c3903ae0",
     "object_sha256": "321ac1fd1551456dbb4e132f7b03e3ea0552abb1ac7eaf86fb09a546cb35aab3"
+  },
+  "elf-cached": {
+    "target": "aarch64-unknown-linux-gnu",
+    "cached": true,
+    "trace": false,
+    "profile": "off",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "elf",
+      "handlers": 188,
+      "dispatch_sites": 267,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 188,
+      "entry_pc_advances_removed": 0
+    },
+    "fingerprint": "c2c47251cdbc316f955da7112fb1f4833420e9e7e43f0e5de15125521bbe02fd",
+    "object_sha256": "9294d3cfebfdb88f0d00b81e46aaa7e3b960c6a7b24afd218e57ff73bcc1b9a8"
+  },
+  "cached-full-pgo": {
+    "target": "arm64-apple-darwin27.2.0",
+    "cached": true,
+    "trace": false,
+    "profile": "use",
+    "profile_sha256": "48ded214d3fb4b6ee2cb5d88213875779f855e6add5a04d7fe9e37a991d95095",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 188,
+      "dispatch_sites": 230,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 188,
+      "entry_pc_advances_removed": 2
+    },
+    "fingerprint": "22116470f2a887ecb623d7cec4fab7fa0fe4ecdcc86ed363ef894bf113b226df",
+    "object_sha256": "d5465cbd6bfcf943374067b858c512edc82b777b3e36a6b78bd47c0262c55724"
   }
 }

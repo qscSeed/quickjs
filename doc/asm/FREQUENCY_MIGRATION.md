@@ -73,7 +73,11 @@ No LLVM modifications, LTO or static branch weights are introduced.
   high indices, normal/cached predecessors, aliasing, exact reference counts,
   stack/PC state and finalizers that inspect the new slot and clobber scratch
   registers.
-- Plain and cached builds pass ten upstream suites.
+- Plain, cached and the already-built whole-program PGO build pass ten upstream
+  suites. The refreshed profile has 188 generated function names (186 nonzero)
+  and 4,971 C function names (1,460 nonzero). Final profile-use builds emit no
+  mismatch diagnostics; the missing qjsc auxiliary training case was added
+  before accepting that build.
 - Mach-O plain/cached/training and ELF plain/cached/training native objects
   pass audits. ELF is compile-only; no ELF runtime or unwinder execution is
   claimed. Generated LLVM memory accesses are not sanitizer-instrumented.
@@ -99,3 +103,48 @@ frequency alone does not estimate potential speedup.
 
 [Raw evidence](benchmarks/frequency-migration-20261110/README.md) preserves the
 census, source/binary/input provenance, native audits and test output.
+
+## Benchmark scope adjustment
+
+At the user's request, whole-program PGO measurements were stopped after their
+first completed round. No further PGO performance runs are scheduled. The
+training/profile-use correctness results completed before that request remain
+available as build evidence; a single PGO round is not an accepted performance
+conclusion.
+
+The plain and cached comparisons continue using the same frozen binaries.
+Their complete first round is retained, followed by two additional non-PGO
+rounds in a separate run directory. An extra completed plain-after run in the
+interrupted second round is preserved separately; only complete rounds form the
+primary paired three-round comparison. All raw results remain available.
+
+## Non-PGO performance results
+
+All four frozen binaries run the same 21 offline bytecode files, at O2 with
+no LTO and no artificial handler branch weights. The C VM native text hashes
+are identical before and after, in both storage modes. Each group has three
+complete-round measurements; every run passes corpus/backend validation.
+
+| Group | Three scores | Median | CV |
+| --- | --- | ---: | ---: |
+| `before_plain` | 7760, 6745, 7647 | 7647 | 7.53% |
+| `after_plain` | 7652, 6357, 7429 | 7429 | 9.69% |
+| `before_tos` | 7938, 8019, 7601 | 7938 | 2.82% |
+| `after_tos` | 8089, 7629, 7855 | 7855 | 2.93% |
+
+The ratios of medians are plain **-2.85%**
+and cached **-1.05%**. These are
+observations, **not established speedups or regressions**. Scores drift
+substantially across runs; system media analysis, window and browser workloads
+were observed consuming CPU. There was no reported thermal warning, and power
+was AC. CPU frequency/core placement were not pinned. The load observation
+shows interference was plausible, rather than proving a specific cause for
+each score. A controlled idle rerun is needed to judge small performance
+changes. The implementation currently has verified correctness and zero added
+per-bytecode call overhead; performance neutrality is not yet established.
+
+Primary results use all complete non-PGO rounds. The extra completed plain
+after score of 7494 from the interrupted next round is retained in
+`excluded-from-primary.json`; it lacks a complete paired round. The two PGO
+pilot runs are retained there as well and excluded from the non-PGO conclusion.
+No further PGO performance runs occurred after the user's instruction.
