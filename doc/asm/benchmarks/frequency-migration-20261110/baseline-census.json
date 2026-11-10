@@ -1,0 +1,2435 @@
+{
+  "total_executions": 58409380265,
+  "observed_opcodes": 155,
+  "generated_opcodes": [
+    "add",
+    "and",
+    "dec",
+    "div",
+    "eq",
+    "get_field",
+    "get_field2",
+    "get_length",
+    "gt",
+    "gte",
+    "inc",
+    "lt",
+    "lte",
+    "mod",
+    "mul",
+    "neg",
+    "neq",
+    "not",
+    "or",
+    "plus",
+    "pow",
+    "sar",
+    "shl",
+    "shr",
+    "strict_eq",
+    "strict_neq",
+    "sub",
+    "xor"
+  ],
+  "generated_execution_percent": 28.8122879949204,
+  "inputs": {
+    ".obj-handlerc-frequency-evidence/octane-opcodes.txt": "820770d5a14c2860894474106df732d9bc98c0a2a70cd79c14149d6db813e9f4"
+  },
+  "rows": [
+    {
+      "rank": 1,
+      "opcode": "get_loc8",
+      "executions": 7017327828,
+      "percent": 12.014042600970576,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 2,
+      "opcode": "push_0",
+      "executions": 5492154108,
+      "percent": 9.402863175542032,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 3,
+      "opcode": "or",
+      "executions": 3992695340,
+      "percent": 6.835709130768673,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 4,
+      "opcode": "add",
+      "executions": 3110499969,
+      "percent": 5.325343215229884,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 5,
+      "opcode": "put_loc8",
+      "executions": 2883360470,
+      "percent": 4.936468178430176,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 6,
+      "opcode": "get_array_el",
+      "executions": 2822976770,
+      "percent": 4.833088036874072,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 7,
+      "opcode": "sar",
+      "executions": 2662683776,
+      "percent": 4.55865781133023,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 8,
+      "opcode": "push_2",
+      "executions": 1906111002,
+      "percent": 3.263364537257687,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 9,
+      "opcode": "push_1",
+      "executions": 1830127118,
+      "percent": 3.1332760417878402,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 10,
+      "opcode": "get_var_ref0",
+      "executions": 1585430571,
+      "percent": 2.714342394675295,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 11,
+      "opcode": "if_false8",
+      "executions": 1459117243,
+      "percent": 2.49808718459273,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 12,
+      "opcode": "get_loc0",
+      "executions": 1099106117,
+      "percent": 1.8817287771474698,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 13,
+      "opcode": "get_arg0",
+      "executions": 1066858611,
+      "percent": 1.8265193127537458,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 14,
+      "opcode": "get_field",
+      "executions": 1064788177,
+      "percent": 1.8229746184073812,
+      "generated": true,
+      "family": "properties"
+    },
+    {
+      "rank": 15,
+      "opcode": "push_i8",
+      "executions": 1056961207,
+      "percent": 1.8095744248691354,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 16,
+      "opcode": "get_loc1",
+      "executions": 991195352,
+      "percent": 1.6969797445256287,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 17,
+      "opcode": "put_array_el",
+      "executions": 985991721,
+      "percent": 1.688070848426421,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 18,
+      "opcode": "shl",
+      "executions": 841775677,
+      "percent": 1.441165225826592,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 19,
+      "opcode": "shr",
+      "executions": 801628637,
+      "percent": 1.3724313344244656,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 20,
+      "opcode": "and",
+      "executions": 788458595,
+      "percent": 1.34988351429652,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 21,
+      "opcode": "get_loc2",
+      "executions": 720274789,
+      "percent": 1.233149171814792,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 22,
+      "opcode": "set_loc8",
+      "executions": 675382954,
+      "percent": 1.1562919362195359,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 23,
+      "opcode": "sub",
+      "executions": 670896959,
+      "percent": 1.148611671543473,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 24,
+      "opcode": "get_var",
+      "executions": 609813869,
+      "percent": 1.0440341366974097,
+      "generated": false,
+      "family": "bindings"
+    },
+    {
+      "rank": 25,
+      "opcode": "get_arg1",
+      "executions": 576686188,
+      "percent": 0.9873177653719453,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 26,
+      "opcode": "eq",
+      "executions": 500192352,
+      "percent": 0.8563562046552387,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 27,
+      "opcode": "get_var_ref1",
+      "executions": 490458781,
+      "percent": 0.8396918076768093,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 28,
+      "opcode": "mul",
+      "executions": 463641918,
+      "percent": 0.7937798961339485,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 29,
+      "opcode": "get_loc3",
+      "executions": 454776091,
+      "percent": 0.778601123546778,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 30,
+      "opcode": "goto8",
+      "executions": 430599331,
+      "percent": 0.7372092103124457,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 31,
+      "opcode": "push_i16",
+      "executions": 418294861,
+      "percent": 0.7161432959949589,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 32,
+      "opcode": "lt",
+      "executions": 373348706,
+      "percent": 0.6391930616386244,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 33,
+      "opcode": "put_loc0",
+      "executions": 366785357,
+      "percent": 0.6279562552040715,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 34,
+      "opcode": "get_var_ref3",
+      "executions": 357596501,
+      "percent": 0.6122244395978955,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 35,
+      "opcode": "get_var_ref2",
+      "executions": 336638052,
+      "percent": 0.5763424478614437,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 36,
+      "opcode": "push_i32",
+      "executions": 296562776,
+      "percent": 0.5077314202864536,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 37,
+      "opcode": "neq",
+      "executions": 289363559,
+      "percent": 0.49540597364186056,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 38,
+      "opcode": "put_field",
+      "executions": 268814617,
+      "percent": 0.4602250799108012,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 39,
+      "opcode": "get_loc",
+      "executions": 266236202,
+      "percent": 0.455810694775568,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 40,
+      "opcode": "get_field2",
+      "executions": 265154597,
+      "percent": 0.4539589288518537,
+      "generated": true,
+      "family": "properties"
+    },
+    {
+      "rank": 41,
+      "opcode": "get_var_ref",
+      "executions": 255048071,
+      "percent": 0.43665601285762934,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 42,
+      "opcode": "if_false",
+      "executions": 239695732,
+      "percent": 0.41037198291184435,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 43,
+      "opcode": "goto16",
+      "executions": 239546785,
+      "percent": 0.4101169776381636,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 44,
+      "opcode": "push_this",
+      "executions": 210067025,
+      "percent": 0.35964604323301835,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 45,
+      "opcode": "return",
+      "executions": 196900349,
+      "percent": 0.3371039858780806,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 46,
+      "opcode": "push_4",
+      "executions": 193459322,
+      "percent": 0.33121276261156374,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 47,
+      "opcode": "gte",
+      "executions": 191742041,
+      "percent": 0.3282726851921342,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 48,
+      "opcode": "call_method",
+      "executions": 191725432,
+      "percent": 0.328244249690979,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 49,
+      "opcode": "get_arg2",
+      "executions": 188903916,
+      "percent": 0.3234136625708984,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 50,
+      "opcode": "put_loc",
+      "executions": 180849657,
+      "percent": 0.30962433804210127,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 51,
+      "opcode": "gt",
+      "executions": 177090564,
+      "percent": 0.30318856867946603,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 52,
+      "opcode": "get_arg3",
+      "executions": 175930769,
+      "percent": 0.3012029372710551,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 53,
+      "opcode": "if_true8",
+      "executions": 164962725,
+      "percent": 0.2824250561323774,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 54,
+      "opcode": "lte",
+      "executions": 163141841,
+      "percent": 0.27930760480565764,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 55,
+      "opcode": "put_arg1",
+      "executions": 158972170,
+      "percent": 0.27216890382803655,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 56,
+      "opcode": "put_arg0",
+      "executions": 158002867,
+      "percent": 0.27050940496740433,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 57,
+      "opcode": "inc",
+      "executions": 155519149,
+      "percent": 0.2662571461885378,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 58,
+      "opcode": "push_3",
+      "executions": 151380629,
+      "percent": 0.2591717773980734,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 59,
+      "opcode": "post_inc",
+      "executions": 150595465,
+      "percent": 0.25782753440758494,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 60,
+      "opcode": "get_arg",
+      "executions": 149091150,
+      "percent": 0.25525206623248187,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 61,
+      "opcode": "inc_loc",
+      "executions": 136834727,
+      "percent": 0.23426841096274043,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 62,
+      "opcode": "dup",
+      "executions": 112273628,
+      "percent": 0.19221848869243435,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 63,
+      "opcode": "set_arg0",
+      "executions": 107690735,
+      "percent": 0.18437232942964524,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 64,
+      "opcode": "put_loc1",
+      "executions": 97018065,
+      "percent": 0.16610014446281507,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 65,
+      "opcode": "drop",
+      "executions": 96225978,
+      "percent": 0.1647440489240397,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 66,
+      "opcode": "return_undef",
+      "executions": 95300377,
+      "percent": 0.16315937023749896,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 67,
+      "opcode": "lnot",
+      "executions": 93870493,
+      "percent": 0.16071133193695084,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 68,
+      "opcode": "dec",
+      "executions": 77993153,
+      "percent": 0.1335284720470403,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 69,
+      "opcode": "null",
+      "executions": 77226404,
+      "percent": 0.13221575652682538,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 70,
+      "opcode": "put_loc2",
+      "executions": 71296489,
+      "percent": 0.12206342316342329,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 71,
+      "opcode": "if_true",
+      "executions": 69769745,
+      "percent": 0.11944955533419235,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 72,
+      "opcode": "xor",
+      "executions": 69250879,
+      "percent": 0.11856122883997869,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 73,
+      "opcode": "set_arg",
+      "executions": 68742786,
+      "percent": 0.11769134630108714,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 74,
+      "opcode": "put_arg",
+      "executions": 64522117,
+      "percent": 0.11046533400502943,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 75,
+      "opcode": "put_arg3",
+      "executions": 64198489,
+      "percent": 0.10991126546581242,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 76,
+      "opcode": "set_loc1",
+      "executions": 57300209,
+      "percent": 0.09810103914821942,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 77,
+      "opcode": "is_null",
+      "executions": 56882152,
+      "percent": 0.09738530308304753,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 78,
+      "opcode": "get_length",
+      "executions": 54526466,
+      "percent": 0.09335224197314979,
+      "generated": true,
+      "family": "properties"
+    },
+    {
+      "rank": 79,
+      "opcode": "call1",
+      "executions": 54344555,
+      "percent": 0.09304080055881757,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 80,
+      "opcode": "push_6",
+      "executions": 52986510,
+      "percent": 0.0907157544894386,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 81,
+      "opcode": "put_loc3",
+      "executions": 52164019,
+      "percent": 0.08930760566767675,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 82,
+      "opcode": "strict_eq",
+      "executions": 49739961,
+      "percent": 0.08515748801704907,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 83,
+      "opcode": "push_false",
+      "executions": 49653761,
+      "percent": 0.08500990898161176,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 84,
+      "opcode": "call2",
+      "executions": 45650709,
+      "percent": 0.0781564686919898,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 85,
+      "opcode": "put_arg2",
+      "executions": 43951672,
+      "percent": 0.07524762598163821,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 86,
+      "opcode": "insert3",
+      "executions": 42674526,
+      "percent": 0.07306108335063329,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 87,
+      "opcode": "push_5",
+      "executions": 42359359,
+      "percent": 0.07252150049840972,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 88,
+      "opcode": "tail_call_method",
+      "executions": 42356441,
+      "percent": 0.07251650472549317,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 89,
+      "opcode": "instanceof",
+      "executions": 40544686,
+      "percent": 0.06941468273768886,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 90,
+      "opcode": "call_constructor",
+      "executions": 36597878,
+      "percent": 0.0626575352006091,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 91,
+      "opcode": "push_7",
+      "executions": 35402278,
+      "percent": 0.0606106037067709,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 92,
+      "opcode": "set_loc0",
+      "executions": 32315498,
+      "percent": 0.055325870354019244,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 93,
+      "opcode": "push_atom_value",
+      "executions": 28876476,
+      "percent": 0.04943807975532199,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 94,
+      "opcode": "div",
+      "executions": 27796204,
+      "percent": 0.04758859599929022,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 95,
+      "opcode": "set_loc3",
+      "executions": 27664887,
+      "percent": 0.04736377423366932,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 96,
+      "opcode": "define_field",
+      "executions": 25059059,
+      "percent": 0.04290245656829175,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 97,
+      "opcode": "strict_neq",
+      "executions": 23782767,
+      "percent": 0.040717376031211006,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 98,
+      "opcode": "set_loc",
+      "executions": 17472000,
+      "percent": 0.029913003563349826,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 99,
+      "opcode": "push_minus1",
+      "executions": 17263520,
+      "percent": 0.029556074592259673,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 100,
+      "opcode": "set_loc2",
+      "executions": 16415508,
+      "percent": 0.028104232446096472,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 101,
+      "opcode": "put_var",
+      "executions": 16146120,
+      "percent": 0.027643025703655785,
+      "generated": false,
+      "family": "bindings"
+    },
+    {
+      "rank": 102,
+      "opcode": "add_loc",
+      "executions": 12883601,
+      "percent": 0.022057417732473522,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 103,
+      "opcode": "object",
+      "executions": 12429103,
+      "percent": 0.021279292715673193,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 104,
+      "opcode": "special_object",
+      "executions": 11959272,
+      "percent": 0.020474916778335038,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 105,
+      "opcode": "push_const8",
+      "executions": 11530552,
+      "percent": 0.01974092508375632,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 106,
+      "opcode": "push_true",
+      "executions": 10771176,
+      "percent": 0.01844083253602725,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 107,
+      "opcode": "get_array_el3",
+      "executions": 10687483,
+      "percent": 0.0182975456194048,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 108,
+      "opcode": "get_array_el2",
+      "executions": 7605527,
+      "percent": 0.013021071214065552,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 109,
+      "opcode": "neg",
+      "executions": 7346089,
+      "percent": 0.012576899406689844,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 110,
+      "opcode": "array_from",
+      "executions": 7070224,
+      "percent": 0.012104603691946055,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 111,
+      "opcode": "tail_call",
+      "executions": 6793595,
+      "percent": 0.011630999968117877,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 112,
+      "opcode": "mod",
+      "executions": 5597762,
+      "percent": 0.009583669565750014,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 113,
+      "opcode": "dec_loc",
+      "executions": 4433714,
+      "percent": 0.007590756792632441,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 114,
+      "opcode": "fclosure8",
+      "executions": 3898407,
+      "percent": 0.006674282422297843,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 115,
+      "opcode": "insert2",
+      "executions": 3110136,
+      "percent": 0.005324720080729314,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 116,
+      "opcode": "typeof",
+      "executions": 2712100,
+      "percent": 0.0046432610441942,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 117,
+      "opcode": "set_name",
+      "executions": 2689979,
+      "percent": 0.004605388702629132,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 118,
+      "opcode": "call",
+      "executions": 1865437,
+      "percent": 0.0031937284585739816,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 119,
+      "opcode": "push_empty_string",
+      "executions": 1815484,
+      "percent": 0.0031082062363326805,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 120,
+      "opcode": "perm3",
+      "executions": 1753586,
+      "percent": 0.0030022335317445264,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 121,
+      "opcode": "typeof_is_undefined",
+      "executions": 1606703,
+      "percent": 0.002750761937056139,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 122,
+      "opcode": "set_var_ref0",
+      "executions": 1392306,
+      "percent": 0.0023837027437770917,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 123,
+      "opcode": "set_arg1",
+      "executions": 656705,
+      "percent": 0.0011243142745575576,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 124,
+      "opcode": "regexp",
+      "executions": 527101,
+      "percent": 0.0009024252570538723,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 125,
+      "opcode": "call0",
+      "executions": 524640,
+      "percent": 0.0008982118927126747,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 126,
+      "opcode": "set_arg2",
+      "executions": 522970,
+      "percent": 0.0008953527629077987,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 127,
+      "opcode": "for_in_next",
+      "executions": 448295,
+      "percent": 0.0007675051472316799,
+      "generated": false,
+      "family": "iterators"
+    },
+    {
+      "rank": 128,
+      "opcode": "not",
+      "executions": 422918,
+      "percent": 0.0007240583585739917,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 129,
+      "opcode": "call3",
+      "executions": 372451,
+      "percent": 0.0006376561406921478,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 130,
+      "opcode": "post_dec",
+      "executions": 98492,
+      "percent": 0.00016862360044422224,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 131,
+      "opcode": "put_var_ref0",
+      "executions": 85674,
+      "percent": 0.00014667849515146708,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 132,
+      "opcode": "set_arg3",
+      "executions": 53960,
+      "percent": 9.238242171922829e-05,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 133,
+      "opcode": "set_var_ref1",
+      "executions": 39996,
+      "percent": 6.847530279989353e-05,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 134,
+      "opcode": "for_in_start",
+      "executions": 38865,
+      "percent": 6.653896997994454e-05,
+      "generated": false,
+      "family": "iterators"
+    },
+    {
+      "rank": 135,
+      "opcode": "in",
+      "executions": 32879,
+      "percent": 5.629061608055053e-05,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 136,
+      "opcode": "push_const",
+      "executions": 26388,
+      "percent": 4.517767502459222e-05,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 137,
+      "opcode": "catch",
+      "executions": 26256,
+      "percent": 4.495168392624273e-05,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 138,
+      "opcode": "fclosure",
+      "executions": 11714,
+      "percent": 2.0054997924741294e-05,
+      "generated": false,
+      "family": "control"
+    },
+    {
+      "rank": 139,
+      "opcode": "put_var_ref",
+      "executions": 1959,
+      "percent": 3.353913345959381e-06,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 140,
+      "opcode": "typeof_is_function",
+      "executions": 1018,
+      "percent": 1.7428707433316233e-06,
+      "generated": false,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 141,
+      "opcode": "plus",
+      "executions": 802,
+      "percent": 1.37306712785065e-06,
+      "generated": true,
+      "family": "arithmetic"
+    },
+    {
+      "rank": 142,
+      "opcode": "put_var_ref1",
+      "executions": 384,
+      "percent": 6.574286497439522e-07,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 143,
+      "opcode": "get_var_undef",
+      "executions": 314,
+      "percent": 5.375848854677109e-07,
+      "generated": false,
+      "family": "bindings"
+    },
+    {
+      "rank": 144,
+      "opcode": "with_get_var",
+      "executions": 135,
+      "percent": 2.311272596756082e-07,
+      "generated": false,
+      "family": "iterators"
+    },
+    {
+      "rank": 145,
+      "opcode": "delete_var",
+      "executions": 133,
+      "percent": 2.2770315212485846e-07,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 146,
+      "opcode": "undefined",
+      "executions": 72,
+      "percent": 1.2326787182699103e-07,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 147,
+      "opcode": "nip_catch",
+      "executions": 62,
+      "percent": 1.0614733407324229e-07,
+      "generated": false,
+      "family": "iterators"
+    },
+    {
+      "rank": 148,
+      "opcode": "put_var_ref2",
+      "executions": 50,
+      "percent": 8.560268876874378e-08,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 149,
+      "opcode": "define_method",
+      "executions": 39,
+      "percent": 6.677009723962014e-08,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 150,
+      "opcode": "delete",
+      "executions": 14,
+      "percent": 2.396875285524826e-08,
+      "generated": false,
+      "family": "properties"
+    },
+    {
+      "rank": 151,
+      "opcode": "put_var_ref3",
+      "executions": 11,
+      "percent": 1.883259152912363e-08,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 152,
+      "opcode": "set_var_ref2",
+      "executions": 11,
+      "percent": 1.883259152912363e-08,
+      "generated": false,
+      "family": "values"
+    },
+    {
+      "rank": 153,
+      "opcode": "gosub",
+      "executions": 10,
+      "percent": 1.7120537753748755e-08,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 154,
+      "opcode": "ret",
+      "executions": 10,
+      "percent": 1.7120537753748755e-08,
+      "generated": false,
+      "family": "native"
+    },
+    {
+      "rank": 155,
+      "opcode": "throw",
+      "executions": 7,
+      "percent": 1.198437642762413e-08,
+      "generated": false,
+      "family": "control"
+    }
+  ],
+  "remaining": [
+    {
+      "rank": 1,
+      "opcode": "get_loc8",
+      "executions": 7017327828,
+      "percent": 12.014042600970576,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 1
+    },
+    {
+      "rank": 2,
+      "opcode": "push_0",
+      "executions": 5492154108,
+      "percent": 9.402863175542032,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 2
+    },
+    {
+      "rank": 5,
+      "opcode": "put_loc8",
+      "executions": 2883360470,
+      "percent": 4.936468178430176,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 3
+    },
+    {
+      "rank": 6,
+      "opcode": "get_array_el",
+      "executions": 2822976770,
+      "percent": 4.833088036874072,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 4
+    },
+    {
+      "rank": 8,
+      "opcode": "push_2",
+      "executions": 1906111002,
+      "percent": 3.263364537257687,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 5
+    },
+    {
+      "rank": 9,
+      "opcode": "push_1",
+      "executions": 1830127118,
+      "percent": 3.1332760417878402,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 6
+    },
+    {
+      "rank": 10,
+      "opcode": "get_var_ref0",
+      "executions": 1585430571,
+      "percent": 2.714342394675295,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 7
+    },
+    {
+      "rank": 11,
+      "opcode": "if_false8",
+      "executions": 1459117243,
+      "percent": 2.49808718459273,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 8
+    },
+    {
+      "rank": 12,
+      "opcode": "get_loc0",
+      "executions": 1099106117,
+      "percent": 1.8817287771474698,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 9
+    },
+    {
+      "rank": 13,
+      "opcode": "get_arg0",
+      "executions": 1066858611,
+      "percent": 1.8265193127537458,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 10
+    },
+    {
+      "rank": 15,
+      "opcode": "push_i8",
+      "executions": 1056961207,
+      "percent": 1.8095744248691354,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 11
+    },
+    {
+      "rank": 16,
+      "opcode": "get_loc1",
+      "executions": 991195352,
+      "percent": 1.6969797445256287,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 12
+    },
+    {
+      "rank": 17,
+      "opcode": "put_array_el",
+      "executions": 985991721,
+      "percent": 1.688070848426421,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 13
+    },
+    {
+      "rank": 21,
+      "opcode": "get_loc2",
+      "executions": 720274789,
+      "percent": 1.233149171814792,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 14
+    },
+    {
+      "rank": 22,
+      "opcode": "set_loc8",
+      "executions": 675382954,
+      "percent": 1.1562919362195359,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 15
+    },
+    {
+      "rank": 24,
+      "opcode": "get_var",
+      "executions": 609813869,
+      "percent": 1.0440341366974097,
+      "generated": false,
+      "family": "bindings",
+      "remaining_rank": 16
+    },
+    {
+      "rank": 25,
+      "opcode": "get_arg1",
+      "executions": 576686188,
+      "percent": 0.9873177653719453,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 17
+    },
+    {
+      "rank": 27,
+      "opcode": "get_var_ref1",
+      "executions": 490458781,
+      "percent": 0.8396918076768093,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 18
+    },
+    {
+      "rank": 29,
+      "opcode": "get_loc3",
+      "executions": 454776091,
+      "percent": 0.778601123546778,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 19
+    },
+    {
+      "rank": 30,
+      "opcode": "goto8",
+      "executions": 430599331,
+      "percent": 0.7372092103124457,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 20
+    },
+    {
+      "rank": 31,
+      "opcode": "push_i16",
+      "executions": 418294861,
+      "percent": 0.7161432959949589,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 21
+    },
+    {
+      "rank": 33,
+      "opcode": "put_loc0",
+      "executions": 366785357,
+      "percent": 0.6279562552040715,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 22
+    },
+    {
+      "rank": 34,
+      "opcode": "get_var_ref3",
+      "executions": 357596501,
+      "percent": 0.6122244395978955,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 23
+    },
+    {
+      "rank": 35,
+      "opcode": "get_var_ref2",
+      "executions": 336638052,
+      "percent": 0.5763424478614437,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 24
+    },
+    {
+      "rank": 36,
+      "opcode": "push_i32",
+      "executions": 296562776,
+      "percent": 0.5077314202864536,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 25
+    },
+    {
+      "rank": 38,
+      "opcode": "put_field",
+      "executions": 268814617,
+      "percent": 0.4602250799108012,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 26
+    },
+    {
+      "rank": 39,
+      "opcode": "get_loc",
+      "executions": 266236202,
+      "percent": 0.455810694775568,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 27
+    },
+    {
+      "rank": 41,
+      "opcode": "get_var_ref",
+      "executions": 255048071,
+      "percent": 0.43665601285762934,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 28
+    },
+    {
+      "rank": 42,
+      "opcode": "if_false",
+      "executions": 239695732,
+      "percent": 0.41037198291184435,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 29
+    },
+    {
+      "rank": 43,
+      "opcode": "goto16",
+      "executions": 239546785,
+      "percent": 0.4101169776381636,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 30
+    },
+    {
+      "rank": 44,
+      "opcode": "push_this",
+      "executions": 210067025,
+      "percent": 0.35964604323301835,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 31
+    },
+    {
+      "rank": 45,
+      "opcode": "return",
+      "executions": 196900349,
+      "percent": 0.3371039858780806,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 32
+    },
+    {
+      "rank": 46,
+      "opcode": "push_4",
+      "executions": 193459322,
+      "percent": 0.33121276261156374,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 33
+    },
+    {
+      "rank": 48,
+      "opcode": "call_method",
+      "executions": 191725432,
+      "percent": 0.328244249690979,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 34
+    },
+    {
+      "rank": 49,
+      "opcode": "get_arg2",
+      "executions": 188903916,
+      "percent": 0.3234136625708984,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 35
+    },
+    {
+      "rank": 50,
+      "opcode": "put_loc",
+      "executions": 180849657,
+      "percent": 0.30962433804210127,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 36
+    },
+    {
+      "rank": 52,
+      "opcode": "get_arg3",
+      "executions": 175930769,
+      "percent": 0.3012029372710551,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 37
+    },
+    {
+      "rank": 53,
+      "opcode": "if_true8",
+      "executions": 164962725,
+      "percent": 0.2824250561323774,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 38
+    },
+    {
+      "rank": 55,
+      "opcode": "put_arg1",
+      "executions": 158972170,
+      "percent": 0.27216890382803655,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 39
+    },
+    {
+      "rank": 56,
+      "opcode": "put_arg0",
+      "executions": 158002867,
+      "percent": 0.27050940496740433,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 40
+    },
+    {
+      "rank": 58,
+      "opcode": "push_3",
+      "executions": 151380629,
+      "percent": 0.2591717773980734,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 41
+    },
+    {
+      "rank": 59,
+      "opcode": "post_inc",
+      "executions": 150595465,
+      "percent": 0.25782753440758494,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 42
+    },
+    {
+      "rank": 60,
+      "opcode": "get_arg",
+      "executions": 149091150,
+      "percent": 0.25525206623248187,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 43
+    },
+    {
+      "rank": 61,
+      "opcode": "inc_loc",
+      "executions": 136834727,
+      "percent": 0.23426841096274043,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 44
+    },
+    {
+      "rank": 62,
+      "opcode": "dup",
+      "executions": 112273628,
+      "percent": 0.19221848869243435,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 45
+    },
+    {
+      "rank": 63,
+      "opcode": "set_arg0",
+      "executions": 107690735,
+      "percent": 0.18437232942964524,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 46
+    },
+    {
+      "rank": 64,
+      "opcode": "put_loc1",
+      "executions": 97018065,
+      "percent": 0.16610014446281507,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 47
+    },
+    {
+      "rank": 65,
+      "opcode": "drop",
+      "executions": 96225978,
+      "percent": 0.1647440489240397,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 48
+    },
+    {
+      "rank": 66,
+      "opcode": "return_undef",
+      "executions": 95300377,
+      "percent": 0.16315937023749896,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 49
+    },
+    {
+      "rank": 67,
+      "opcode": "lnot",
+      "executions": 93870493,
+      "percent": 0.16071133193695084,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 50
+    },
+    {
+      "rank": 69,
+      "opcode": "null",
+      "executions": 77226404,
+      "percent": 0.13221575652682538,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 51
+    },
+    {
+      "rank": 70,
+      "opcode": "put_loc2",
+      "executions": 71296489,
+      "percent": 0.12206342316342329,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 52
+    },
+    {
+      "rank": 71,
+      "opcode": "if_true",
+      "executions": 69769745,
+      "percent": 0.11944955533419235,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 53
+    },
+    {
+      "rank": 73,
+      "opcode": "set_arg",
+      "executions": 68742786,
+      "percent": 0.11769134630108714,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 54
+    },
+    {
+      "rank": 74,
+      "opcode": "put_arg",
+      "executions": 64522117,
+      "percent": 0.11046533400502943,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 55
+    },
+    {
+      "rank": 75,
+      "opcode": "put_arg3",
+      "executions": 64198489,
+      "percent": 0.10991126546581242,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 56
+    },
+    {
+      "rank": 76,
+      "opcode": "set_loc1",
+      "executions": 57300209,
+      "percent": 0.09810103914821942,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 57
+    },
+    {
+      "rank": 77,
+      "opcode": "is_null",
+      "executions": 56882152,
+      "percent": 0.09738530308304753,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 58
+    },
+    {
+      "rank": 79,
+      "opcode": "call1",
+      "executions": 54344555,
+      "percent": 0.09304080055881757,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 59
+    },
+    {
+      "rank": 80,
+      "opcode": "push_6",
+      "executions": 52986510,
+      "percent": 0.0907157544894386,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 60
+    },
+    {
+      "rank": 81,
+      "opcode": "put_loc3",
+      "executions": 52164019,
+      "percent": 0.08930760566767675,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 61
+    },
+    {
+      "rank": 83,
+      "opcode": "push_false",
+      "executions": 49653761,
+      "percent": 0.08500990898161176,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 62
+    },
+    {
+      "rank": 84,
+      "opcode": "call2",
+      "executions": 45650709,
+      "percent": 0.0781564686919898,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 63
+    },
+    {
+      "rank": 85,
+      "opcode": "put_arg2",
+      "executions": 43951672,
+      "percent": 0.07524762598163821,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 64
+    },
+    {
+      "rank": 86,
+      "opcode": "insert3",
+      "executions": 42674526,
+      "percent": 0.07306108335063329,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 65
+    },
+    {
+      "rank": 87,
+      "opcode": "push_5",
+      "executions": 42359359,
+      "percent": 0.07252150049840972,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 66
+    },
+    {
+      "rank": 88,
+      "opcode": "tail_call_method",
+      "executions": 42356441,
+      "percent": 0.07251650472549317,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 67
+    },
+    {
+      "rank": 89,
+      "opcode": "instanceof",
+      "executions": 40544686,
+      "percent": 0.06941468273768886,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 68
+    },
+    {
+      "rank": 90,
+      "opcode": "call_constructor",
+      "executions": 36597878,
+      "percent": 0.0626575352006091,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 69
+    },
+    {
+      "rank": 91,
+      "opcode": "push_7",
+      "executions": 35402278,
+      "percent": 0.0606106037067709,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 70
+    },
+    {
+      "rank": 92,
+      "opcode": "set_loc0",
+      "executions": 32315498,
+      "percent": 0.055325870354019244,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 71
+    },
+    {
+      "rank": 93,
+      "opcode": "push_atom_value",
+      "executions": 28876476,
+      "percent": 0.04943807975532199,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 72
+    },
+    {
+      "rank": 95,
+      "opcode": "set_loc3",
+      "executions": 27664887,
+      "percent": 0.04736377423366932,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 73
+    },
+    {
+      "rank": 96,
+      "opcode": "define_field",
+      "executions": 25059059,
+      "percent": 0.04290245656829175,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 74
+    },
+    {
+      "rank": 98,
+      "opcode": "set_loc",
+      "executions": 17472000,
+      "percent": 0.029913003563349826,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 75
+    },
+    {
+      "rank": 99,
+      "opcode": "push_minus1",
+      "executions": 17263520,
+      "percent": 0.029556074592259673,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 76
+    },
+    {
+      "rank": 100,
+      "opcode": "set_loc2",
+      "executions": 16415508,
+      "percent": 0.028104232446096472,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 77
+    },
+    {
+      "rank": 101,
+      "opcode": "put_var",
+      "executions": 16146120,
+      "percent": 0.027643025703655785,
+      "generated": false,
+      "family": "bindings",
+      "remaining_rank": 78
+    },
+    {
+      "rank": 102,
+      "opcode": "add_loc",
+      "executions": 12883601,
+      "percent": 0.022057417732473522,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 79
+    },
+    {
+      "rank": 103,
+      "opcode": "object",
+      "executions": 12429103,
+      "percent": 0.021279292715673193,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 80
+    },
+    {
+      "rank": 104,
+      "opcode": "special_object",
+      "executions": 11959272,
+      "percent": 0.020474916778335038,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 81
+    },
+    {
+      "rank": 105,
+      "opcode": "push_const8",
+      "executions": 11530552,
+      "percent": 0.01974092508375632,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 82
+    },
+    {
+      "rank": 106,
+      "opcode": "push_true",
+      "executions": 10771176,
+      "percent": 0.01844083253602725,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 83
+    },
+    {
+      "rank": 107,
+      "opcode": "get_array_el3",
+      "executions": 10687483,
+      "percent": 0.0182975456194048,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 84
+    },
+    {
+      "rank": 108,
+      "opcode": "get_array_el2",
+      "executions": 7605527,
+      "percent": 0.013021071214065552,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 85
+    },
+    {
+      "rank": 110,
+      "opcode": "array_from",
+      "executions": 7070224,
+      "percent": 0.012104603691946055,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 86
+    },
+    {
+      "rank": 111,
+      "opcode": "tail_call",
+      "executions": 6793595,
+      "percent": 0.011630999968117877,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 87
+    },
+    {
+      "rank": 113,
+      "opcode": "dec_loc",
+      "executions": 4433714,
+      "percent": 0.007590756792632441,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 88
+    },
+    {
+      "rank": 114,
+      "opcode": "fclosure8",
+      "executions": 3898407,
+      "percent": 0.006674282422297843,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 89
+    },
+    {
+      "rank": 115,
+      "opcode": "insert2",
+      "executions": 3110136,
+      "percent": 0.005324720080729314,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 90
+    },
+    {
+      "rank": 116,
+      "opcode": "typeof",
+      "executions": 2712100,
+      "percent": 0.0046432610441942,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 91
+    },
+    {
+      "rank": 117,
+      "opcode": "set_name",
+      "executions": 2689979,
+      "percent": 0.004605388702629132,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 92
+    },
+    {
+      "rank": 118,
+      "opcode": "call",
+      "executions": 1865437,
+      "percent": 0.0031937284585739816,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 93
+    },
+    {
+      "rank": 119,
+      "opcode": "push_empty_string",
+      "executions": 1815484,
+      "percent": 0.0031082062363326805,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 94
+    },
+    {
+      "rank": 120,
+      "opcode": "perm3",
+      "executions": 1753586,
+      "percent": 0.0030022335317445264,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 95
+    },
+    {
+      "rank": 121,
+      "opcode": "typeof_is_undefined",
+      "executions": 1606703,
+      "percent": 0.002750761937056139,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 96
+    },
+    {
+      "rank": 122,
+      "opcode": "set_var_ref0",
+      "executions": 1392306,
+      "percent": 0.0023837027437770917,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 97
+    },
+    {
+      "rank": 123,
+      "opcode": "set_arg1",
+      "executions": 656705,
+      "percent": 0.0011243142745575576,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 98
+    },
+    {
+      "rank": 124,
+      "opcode": "regexp",
+      "executions": 527101,
+      "percent": 0.0009024252570538723,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 99
+    },
+    {
+      "rank": 125,
+      "opcode": "call0",
+      "executions": 524640,
+      "percent": 0.0008982118927126747,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 100
+    },
+    {
+      "rank": 126,
+      "opcode": "set_arg2",
+      "executions": 522970,
+      "percent": 0.0008953527629077987,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 101
+    },
+    {
+      "rank": 127,
+      "opcode": "for_in_next",
+      "executions": 448295,
+      "percent": 0.0007675051472316799,
+      "generated": false,
+      "family": "iterators",
+      "remaining_rank": 102
+    },
+    {
+      "rank": 129,
+      "opcode": "call3",
+      "executions": 372451,
+      "percent": 0.0006376561406921478,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 103
+    },
+    {
+      "rank": 130,
+      "opcode": "post_dec",
+      "executions": 98492,
+      "percent": 0.00016862360044422224,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 104
+    },
+    {
+      "rank": 131,
+      "opcode": "put_var_ref0",
+      "executions": 85674,
+      "percent": 0.00014667849515146708,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 105
+    },
+    {
+      "rank": 132,
+      "opcode": "set_arg3",
+      "executions": 53960,
+      "percent": 9.238242171922829e-05,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 106
+    },
+    {
+      "rank": 133,
+      "opcode": "set_var_ref1",
+      "executions": 39996,
+      "percent": 6.847530279989353e-05,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 107
+    },
+    {
+      "rank": 134,
+      "opcode": "for_in_start",
+      "executions": 38865,
+      "percent": 6.653896997994454e-05,
+      "generated": false,
+      "family": "iterators",
+      "remaining_rank": 108
+    },
+    {
+      "rank": 135,
+      "opcode": "in",
+      "executions": 32879,
+      "percent": 5.629061608055053e-05,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 109
+    },
+    {
+      "rank": 136,
+      "opcode": "push_const",
+      "executions": 26388,
+      "percent": 4.517767502459222e-05,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 110
+    },
+    {
+      "rank": 137,
+      "opcode": "catch",
+      "executions": 26256,
+      "percent": 4.495168392624273e-05,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 111
+    },
+    {
+      "rank": 138,
+      "opcode": "fclosure",
+      "executions": 11714,
+      "percent": 2.0054997924741294e-05,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 112
+    },
+    {
+      "rank": 139,
+      "opcode": "put_var_ref",
+      "executions": 1959,
+      "percent": 3.353913345959381e-06,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 113
+    },
+    {
+      "rank": 140,
+      "opcode": "typeof_is_function",
+      "executions": 1018,
+      "percent": 1.7428707433316233e-06,
+      "generated": false,
+      "family": "arithmetic",
+      "remaining_rank": 114
+    },
+    {
+      "rank": 142,
+      "opcode": "put_var_ref1",
+      "executions": 384,
+      "percent": 6.574286497439522e-07,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 115
+    },
+    {
+      "rank": 143,
+      "opcode": "get_var_undef",
+      "executions": 314,
+      "percent": 5.375848854677109e-07,
+      "generated": false,
+      "family": "bindings",
+      "remaining_rank": 116
+    },
+    {
+      "rank": 144,
+      "opcode": "with_get_var",
+      "executions": 135,
+      "percent": 2.311272596756082e-07,
+      "generated": false,
+      "family": "iterators",
+      "remaining_rank": 117
+    },
+    {
+      "rank": 145,
+      "opcode": "delete_var",
+      "executions": 133,
+      "percent": 2.2770315212485846e-07,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 118
+    },
+    {
+      "rank": 146,
+      "opcode": "undefined",
+      "executions": 72,
+      "percent": 1.2326787182699103e-07,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 119
+    },
+    {
+      "rank": 147,
+      "opcode": "nip_catch",
+      "executions": 62,
+      "percent": 1.0614733407324229e-07,
+      "generated": false,
+      "family": "iterators",
+      "remaining_rank": 120
+    },
+    {
+      "rank": 148,
+      "opcode": "put_var_ref2",
+      "executions": 50,
+      "percent": 8.560268876874378e-08,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 121
+    },
+    {
+      "rank": 149,
+      "opcode": "define_method",
+      "executions": 39,
+      "percent": 6.677009723962014e-08,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 122
+    },
+    {
+      "rank": 150,
+      "opcode": "delete",
+      "executions": 14,
+      "percent": 2.396875285524826e-08,
+      "generated": false,
+      "family": "properties",
+      "remaining_rank": 123
+    },
+    {
+      "rank": 151,
+      "opcode": "put_var_ref3",
+      "executions": 11,
+      "percent": 1.883259152912363e-08,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 124
+    },
+    {
+      "rank": 152,
+      "opcode": "set_var_ref2",
+      "executions": 11,
+      "percent": 1.883259152912363e-08,
+      "generated": false,
+      "family": "values",
+      "remaining_rank": 125
+    },
+    {
+      "rank": 153,
+      "opcode": "gosub",
+      "executions": 10,
+      "percent": 1.7120537753748755e-08,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 126
+    },
+    {
+      "rank": 154,
+      "opcode": "ret",
+      "executions": 10,
+      "percent": 1.7120537753748755e-08,
+      "generated": false,
+      "family": "native",
+      "remaining_rank": 127
+    },
+    {
+      "rank": 155,
+      "opcode": "throw",
+      "executions": 7,
+      "percent": 1.198437642762413e-08,
+      "generated": false,
+      "family": "control",
+      "remaining_rank": 128
+    }
+  ],
+  "limits": "Execution counts, not CPU-time shares. Trace mode disables TOS caching and adds counters; adaptive benchmark iteration counts differ from uninstrumented runs."
+}
