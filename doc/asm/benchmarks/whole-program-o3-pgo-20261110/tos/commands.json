@@ -1,0 +1,298 @@
+[
+  {
+    "label": "off-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/off-runner"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "train-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train",
+      "PGO_GENERATE=y",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/test_asm_interrupt"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bootstrap/%p-%m.profraw"
+  },
+  {
+    "label": "train-archive-order",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train",
+      "PGO_GENERATE=y",
+      "print-experiment-objs"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "train-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-generate",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-runner"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "octane-training",
+    "command": [
+      "python3",
+      "tools/handlerc.py",
+      "train",
+      "--binary",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-runner",
+      "--manifest",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/train/generated/manifest.json",
+      "--output",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/octane.profdata",
+      "--",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "training-differential",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-raw"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-js_calls"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-refcount"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/train-interrupt"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-qjsc",
+    "command": [
+      "./qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/training-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/hello.js"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "training-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/training-hello"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/%p-%m.profraw"
+  },
+  {
+    "label": "merge-profile",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "merge",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/octane.profdata",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62903-9555285126591010288_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62904-5355810194996492572_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62905-5355934198226912540_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62906-5355889112876215580_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62907-15871050885656882309_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62908-2153666751517390163_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/aux/62912-15864229416061721733_0.profraw",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/merged.profdata"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "profile-counts",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "show",
+      "--all-functions",
+      "--counts",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/merged.profdata"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "use-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/merged.profdata",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use/test_asm_interrupt"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bootstrap/%p-%m.profraw"
+  },
+  {
+    "label": "use-archive-order",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/merged.profdata",
+      "print-experiment-objs"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "use-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-use=/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/merged.profdata",
+      "-Werror=profile-instr-out-of-date",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/use/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/use-runner"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "use-qjsc",
+    "command": [
+      "./qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/use-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/hello.js"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  },
+  {
+    "label": "use-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-o3-full-pgo/tos/bin/use-hello"
+    ],
+    "returncode": 0,
+    "TZ": "UTC",
+    "LLVM_PROFILE_FILE": null
+  }
+]

@@ -244,6 +244,8 @@ link flag when generating a standalone executable against its instrumented
 static runtime.
 The [whole-program PGO experiment](WHOLE_PROGRAM_PGO.md) compares the C+handler
 scope with handler-only PGO using the same profile and identical handler objects.
+The [O3 whole-program follow-up](WHOLE_PROGRAM_O3_PGO.md) measures the current
+96-description compiler with fresh profiles and alternating-order controls.
 
 ## Migration procedure
 

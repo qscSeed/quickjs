@@ -1,0 +1,33 @@
+{
+  "handler_optimization": "O3",
+  "C_optimization": "O2",
+  "PGO_scope": "all target C + generated handlers",
+  "LTO": false,
+  "static_handler_hints": false,
+  "tail_duplication": "LLVM default",
+  "training": "complete 21-file Octane + differential/raw/call/ownership/interrupt/CLI hello",
+  "evaluation": "same complete Octane corpus, no held-out claim",
+  "accepted_runs": 16,
+  "rounds": 4,
+  "order": "forward/reverse alternating; each pair has two runs in each order",
+  "raw_checks_per_mode": 11910,
+  "differential_cases_per_mode": 16399,
+  "checksum": 3225258874,
+  "JS_call_checks_per_mode": 210,
+  "ownership_checks_per_mode": 244,
+  "interrupt_checks_per_mode": 34,
+  "directed_JS_suites_per_mode": 11,
+  "upstream_suites_per_mode": 10,
+  "known_integration_failure": "for-await close ordering, previously established on C baseline",
+  "limits": [
+    "Unpinned CPU frequency/core assignment",
+    "Large observed plain-mode variation; no stable plain gain established",
+    "Other application CPU activity observed, causal contribution not quantified",
+    "No new sanitizer, full Test262, ELF runtime or unwinder run",
+    "Raw profiles/binaries retained locally, not committed"
+  ],
+  "profile_counts_sha256": {
+    "plain": "84e3d5526b9e1186e63382d526495f28b8a7d4db502a0c49ae32b5360eef96c5",
+    "tos": "63ae59324d146ca76cf2a42a588a8a51d47641c8fe89bfd937ff41716abba224"
+  }
+}
