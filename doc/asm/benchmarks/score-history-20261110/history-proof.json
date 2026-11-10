@@ -1,0 +1,131 @@
+{
+  "branch": "refactor/aarch64-llvm-handlers",
+  "forked_from": "master",
+  "fork_commit": "21542dae643c7373e432bd4eacde276019f9163b",
+  "branch_creation_reflog": "2026-11-09 16:16:41 +0800: Created from HEAD at 21542da",
+  "mainline_later_commits_are_ancestors": {
+    "c03dec8": false,
+    "442c5c5": false
+  },
+  "base_same_batch_scores": {
+    "c___": 7376.5,
+    "befr": 7501.0,
+    "on__": 7988.5
+  },
+  "base_score_source": "21542da:doc/asm/benchmarks/cache-apply/full/summary.json",
+  "IR_historical_scores": [
+    {
+      "date": "11/09",
+      "stage": "初期抽取式 LLVM IR，28 条",
+      "commit": "24a76ad",
+      "score": 7975.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/llvm-handlers/full-octane/summary.json",
+      "source_sha256": "33b70c2a9b1eeeac2ff2dc6001db6abff28dd7f81359647cff486e3fbd028a9b",
+      "variant": "llvm-tos"
+    },
+    {
+      "date": "11/09",
+      "stage": "原生 handler 小编译器，28 条",
+      "commit": "375cb65",
+      "score": 8043.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/handler-compiler-20261109/summary.json",
+      "source_sha256": "5aa01f45f42fa6a77246134d5b6c29b0d6bffae71fd2434fa71ac68c207171d1",
+      "variant": "after_tos"
+    },
+    {
+      "date": "11/09",
+      "stage": "同阶段仅 handler PGO",
+      "commit": "375cb65",
+      "score": 8018.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/handler-compiler-20261109/summary.json",
+      "source_sha256": "5aa01f45f42fa6a77246134d5b6c29b0d6bffae71fd2434fa71ac68c207171d1",
+      "variant": "pgo_tos"
+    },
+    {
+      "date": "11/09",
+      "stage": "28 条 IR＋C 全程序 PGO",
+      "commit": "4a20082",
+      "score": 8439.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/whole-program-pgo-20261109/summary.json",
+      "source_sha256": "f7e2a0719fceca51f9583bc45a603e774d2bf1c8a85205f131869667054d43bd",
+      "variant": "full_program"
+    },
+    {
+      "date": "11/10",
+      "stage": "高频迁移至 94 条，O2",
+      "commit": "99f1b0a",
+      "score": 7855.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/frequency-migration-20261110/summary.json",
+      "source_sha256": "827a939823de7fb780eb8c2f0e67fb39cde5d99978e384b0d350134708010337",
+      "variant": "after_tos"
+    },
+    {
+      "date": "11/10",
+      "stage": "索引读取迁移至 96 条，O2",
+      "commit": "841c164",
+      "score": 7928.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/indexed-ir-20261110/summary.json",
+      "source_sha256": "ae8b01a04df9f92a162b665906257993b4ade97a1e2536dafde28c36cc4475b6",
+      "variant": "after_tos"
+    },
+    {
+      "date": "11/10",
+      "stage": "96 条 IR，O2，同批 O3 对照",
+      "commit": "42c9f34",
+      "score": 8104.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/handler-o3-20261110/benchmark/summary.json",
+      "source_sha256": "67ead236a777278ae69c88932f4b0c3eafdddd1635466ebde1accf44dd1f32f0",
+      "variant": "tos_o2"
+    },
+    {
+      "date": "11/10",
+      "stage": "96 条 IR，O3，未启用 PGO",
+      "commit": "42c9f34",
+      "score": 8203.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/handler-o3-20261110/benchmark/summary.json",
+      "source_sha256": "67ead236a777278ae69c88932f4b0c3eafdddd1635466ebde1accf44dd1f32f0",
+      "variant": "tos_o3"
+    },
+    {
+      "date": "11/10",
+      "stage": "同一 O3 代码，本次 PGO 对照",
+      "commit": "e92e391",
+      "score": 8218.0,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/whole-program-o3-pgo-20261110/benchmark/summary.json",
+      "source_sha256": "ee6df4c0cfd198630f5a5db189542833b83ee5c35e701824d2699ca25c945d41",
+      "variant": "tos_off"
+    },
+    {
+      "date": "11/10",
+      "stage": "O3＋C 全程序 PGO",
+      "commit": "e92e391",
+      "score": 8727.5,
+      "pure_C_same_batch": null,
+      "relative_to_C": null,
+      "source": "doc/asm/benchmarks/whole-program-o3-pgo-20261110/benchmark/summary.json",
+      "source_sha256": "ee6df4c0cfd198630f5a5db189542833b83ee5c35e701824d2699ca25c945d41",
+      "variant": "tos_pgo"
+    }
+  ],
+  "method": "Read saved summary JSON from each historical commit with git show; no historical recompilation or new timing",
+  "original_mainline_rows": "Preserved from the user-provided 13-row historical table",
+  "limits": "No same-batch pure-C run in these IR comparison batches; leave C and relative-C cells empty rather than use historical cross-batch denominators"
+}

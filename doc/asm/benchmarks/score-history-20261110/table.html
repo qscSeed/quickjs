@@ -1,0 +1,42 @@
+<div id="handler-score-history">
+  <div class="table-responsive">
+    <table class="table table-sm" aria-label="汇编主线与 LLVM IR 分支历史成绩，红字为重构分叉点">
+      <thead><tr><th>日期</th><th>版本／阶段</th><th class="text-end">汇编／IR 总分</th><th class="text-end">同批纯 C</th><th class="text-end">相对纯 C</th></tr></thead>
+      <tbody>
+        <tr><th colspan="5">手写汇编主线 · 历史成绩</th></tr>
+        <tr><td>11/08</td><td>初版汇编</td><td class="text-end">6260</td><td class="text-end">7389</td><td class="text-end">−15.28%</td></tr>
+        <tr><td>11/08</td><td>普通快路径、引用计数等优化</td><td class="text-end">6738</td><td class="text-end">7382</td><td class="text-end">−8.72%</td></tr>
+        <tr><td>11/08</td><td>初期单栈顶缓存实验版</td><td class="text-end">7011</td><td class="text-end">7382</td><td class="text-end">−5.03%</td></tr>
+        <tr><td>11/08</td><td>分支优化 <code>ac6974e</code></td><td class="text-end">7482</td><td class="text-end">7342</td><td class="text-end">+1.91%</td></tr>
+        <tr><td>11/09</td><td>JS 内部调用、帧准备和清理优化</td><td class="text-end">7180</td><td class="text-end">7100</td><td class="text-end">+1.13%</td></tr>
+        <tr><td>11/09</td><td>属性／数组读取配合栈顶缓存</td><td class="text-end">7593</td><td class="text-end">7164</td><td class="text-end">+5.99%</td></tr>
+        <tr><td>11/09</td><td>数值、构造、索引快路径筛选版</td><td class="text-end">7936</td><td class="text-end">7331</td><td class="text-end">+8.25%</td></tr>
+        <tr aria-label="LLVM IR 重构分叉点 master 21542da">
+          <td><span style="color:var(--red)">11/09</span></td>
+          <td><span style="color:var(--red)">存储缓存、短参数列表 <code style="color:inherit">21542da</code> · LLVM 重构分叉点</span></td>
+          <td class="text-end"><span style="color:var(--red)">7988.5</span></td>
+          <td class="text-end"><span style="color:var(--red)">7376.5</span></td>
+          <td class="text-end"><span style="color:var(--red)">+8.30%</span></td>
+        </tr>
+        <tr><td>11/09</td><td>源位置缓存、浮点及分支优化 <code>c03dec8</code></td><td class="text-end">7943.5</td><td class="text-end">7392</td><td class="text-end">+7.46%</td></tr>
+        <tr><td>11/10</td><td>RegExp、TypedArray、原型读取优化</td><td class="text-end">8001</td><td class="text-end">7188.5</td><td class="text-end">+11.30%</td></tr>
+        <tr><td>11/10</td><td>再加普通属性定义快路径</td><td class="text-end">8065</td><td class="text-end">7201</td><td class="text-end">+12.00%</td></tr>
+        <tr><td>11/10</td><td>再加 GC 遍历内联 <code>442c5c5</code></td><td class="text-end">8049.5</td><td class="text-end">7201</td><td class="text-end">+11.78%</td></tr>
+        <tr><td>11/10</td><td>手写主线独立复测，同一代码</td><td class="text-end">8161</td><td class="text-end">7296.5</td><td class="text-end">+11.85%</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th colspan="5">从 21542da 分出的 LLVM IR 分支 · 以下均为栈顶缓存版</th></tr>
+        <tr><td>11/09</td><td>初期抽取式 LLVM IR，28 条 <code>24a76ad</code></td><td class="text-end">7975</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/09</td><td>原生 handler 小编译器，28 条 <code>375cb65</code></td><td class="text-end">8043</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/09</td><td>同阶段仅 handler PGO <code>375cb65</code></td><td class="text-end">8018</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/09</td><td>28 条 IR＋C 全程序 PGO <code>4a20082</code></td><td class="text-end">8439</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>高频迁移至 94 条，O2 <code>99f1b0a</code></td><td class="text-end">7855</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>索引读取迁移至 96 条，O2 <code>841c164</code></td><td class="text-end">7928</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>96 条 IR，O2，同批 O3 对照 <code>42c9f34</code></td><td class="text-end">8104</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>96 条 IR，O3，未启用 PGO <code>42c9f34</code></td><td class="text-end">8203</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>同一 O3 代码，本次 PGO 对照 <code>e92e391</code></td><td class="text-end">8218</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+        <tr><td>11/10</td><td>O3＋C 全程序 PGO <code>e92e391</code></td><td class="text-end">8727.5</td><td class="text-end">—</td><td class="text-end">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
