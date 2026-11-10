@@ -1,0 +1,21 @@
+{
+  "handlers.ll_identical": true,
+  "quickjs-asm-generated.S.inc_identical": true,
+  "native_text_identical": true,
+  "native_text_sha256": "3619cd1faafb143f3b4f78da223b902edb57a4e6216fb58469c55bd453b14d73",
+  "compile_command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    ".obj-handlerc-indexed-tos/generated/handlers.ll",
+    "-o",
+    ".obj-handlerc-indexed-tos/generated/handlers.o"
+  ]
+}

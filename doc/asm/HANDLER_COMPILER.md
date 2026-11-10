@@ -47,6 +47,8 @@ The native LLVM IR compilation uses `-O3` in both storage modes, including
 profile-generation/use builds. The C runtime keeps its existing Makefile
 optimization flags. Changing this driver invalidates the handler artifact
 fingerprint; the selected command is recorded in each generated manifest.
+The [O2/O3 comparison](HANDLER_O3.md) records correctness, generated code size
+and complete-suite results for both storage modes.
 
 The root frame definition now feeds both the assembly entry's save/restore/CFI
 and the generated handlers' inherited CFI. C static assertions continue checking

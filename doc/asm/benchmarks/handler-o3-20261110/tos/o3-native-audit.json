@@ -1,0 +1,42 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "target": "arm64-apple-darwin27.2.0",
+  "cached": true,
+  "trace": false,
+  "static_branch_hints": false,
+  "profile": "off",
+  "profile_sha256": null,
+  "ir_sha256": "6fc3e4567bde9f35e4de92f1f0b5fed5a95c0d745bd4769b7daffd5ea0624c9c",
+  "object_sha256": "5f3160392d5a63596ba9d29ea5f0c718f707735d52bd22832947af5b2331c2f3",
+  "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+  "generated_runtime_handlers": 96,
+  "remaining_runtime_handlers": 154,
+  "object_audit": {
+    "format": "macho",
+    "handlers": 192,
+    "dispatch_sites": 318,
+    "normal_calls": 0,
+    "returns": 0,
+    "profile_instrumentation": false
+  },
+  "unwind_audit": {
+    "root_frame_fdes": 192,
+    "entry_pc_advances_removed": 2
+  },
+  "extra_runtime_calls": 0,
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    ".obj-handlerc-o3/tos/generated/handlers.ll",
+    "-o",
+    ".obj-handlerc-o3/tos/generated/handlers.o"
+  ]
+}

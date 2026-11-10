@@ -1,0 +1,33 @@
+{
+  "handler_optimization": "O3",
+  "C_runtime_optimization": "existing O2 objects unchanged",
+  "compiler_checks": 62,
+  "modes": [
+    "plain",
+    "tos"
+  ],
+  "raw_checks_per_mode": 11910,
+  "differential_cases_per_mode": 16399,
+  "checksum": 3225258874,
+  "JS_call_checks_per_mode": 210,
+  "ownership_checks_per_mode": 244,
+  "interrupt_checks_per_mode": 34,
+  "directed_JS_suites_per_mode": 11,
+  "upstream_suites_per_mode": 10,
+  "known_integration_failure": "test_for_await: next,close-start,after instead of next,close-start,close-end,after; reproduced in both O3 modes, previously established on C baseline",
+  "PGO": false,
+  "LTO": false,
+  "tail_duplication": "LLVM default",
+  "test_invocation_notes": [
+    "test_builtin requires --std; corrected an initial invocation missing this flag",
+    "test_intl requires TZ=UTC for this test environment; corrected its initial inherited-timezone invocation"
+  ],
+  "limits": [
+    "No new sanitizer or full Test262 run",
+    "Native ELF audited at compile time only",
+    "Generated LLVM memory accesses are not sanitizer-instrumented",
+    "Three-round unpinned performance experiment; rotating order is not fully balanced"
+  ],
+  "accepted_benchmark_runs": 12,
+  "all_runs_valid": true
+}
