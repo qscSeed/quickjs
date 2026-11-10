@@ -84,3 +84,43 @@ is claimed. Generated LLVM memory accesses are not sanitizer-instrumented.
 
 [Raw evidence](benchmarks/indexed-ir-20261110/README.md) retains the census,
 source/binary provenance, native text hashes, audits and actual test output.
+
+## Non-PGO performance comparison
+
+The frozen 94- and 96-description versions each execute the same 21 offline
+bytecode files three times in each storage mode, serially with rotating order.
+All twelve runs validate backend and corpus loading. C VM native text matches
+before/after in both modes. LLVM default tail duplication stays enabled.
+There is no PGO, LTO or artificial handler branch metadata. No compilation or
+regression suite runs alongside the benchmark.
+
+| Group | Scores | Median | CV |
+| --- | --- | ---: | ---: |
+| `before_plain` | 7349, 7488, 7479 | 7479 | 1.05% |
+| `after_plain` | 7376, 7455, 7419 | 7419 | 0.53% |
+| `before_tos` | 7882, 7919, 7777 | 7882 | 0.94% |
+| `after_tos` | 7940, 7819, 7928 | 7928 | 0.84% |
+
+Ratios of total-score medians are plain **-0.80%** and cached
+**+0.58%**. Paired changes vary in sign; three rounds do not establish a
+stable total-score speedup or regression. Core placement/frequency are not
+pinned, and these are local results on the same corpus, not held-out workloads.
+Both groups run on AC without reported thermal warnings.
+
+The component results must not be hidden by the small total-score changes:
+plain **PdfJS is -3.94%** (before CV 0.87%, after 0.47%) and **NavierStokes
+is -1.65%** (before CV 0.41%, after 0.06%). Both decline in all three paired
+rounds. These are material local component regressions requiring follow-up;
+this stage is not declared performance-neutral.
+
+Cached Mandreel is +4.18% and zlib +3.45%, while cached SplayLatency is -5.76%
+with a much noisier baseline (15.50% CV). Every component's raw scores,
+medians, ratios and CV remain available in `summary.json`.
+
+Machine inspection confirms that the typed-array class selection changes
+from the legacy indirect assembly table to LLVM's conditional tree and a
+shared numeric result. Reloading receiver data after reference-element retain
+is also visible in generated code. Neither has been isolated as the PdfJS
+cause. No blanket disabling of tail duplication or speculative reference-count
+assumptions is made to hide these results. Further performance work should
+isolate those components and changes before attributing the regressions.

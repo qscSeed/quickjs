@@ -1,0 +1,30 @@
+{
+  "code_commit": "006120b",
+  "baseline_code_checkpoint": "087cd5f",
+  "groups": "94 generated descriptions before versus 96 after; plain and cached separately",
+  "all_valid": true,
+  "runs": 12,
+  "C_text_unchanged_in_both_modes": true,
+  "tail_duplication": "LLVM default in every group",
+  "PGO": false,
+  "LTO": false,
+  "static_branch_weights": false,
+  "paired_changes_percent": {
+    "plain": [
+      0.36739692475167285,
+      -0.4407051282051322,
+      -0.8022462896109084
+    ],
+    "tos": [
+      0.7358538442019835,
+      -1.262785705265812,
+      1.941622733701931
+    ]
+  },
+  "limits": [
+    "Three local rounds, same Octane corpus, unpinned core/frequency; total-score changes do not establish universal gains or neutrality.",
+    "Plain PdfJS and NavierStokes decline in every paired round and remain unresolved.",
+    "LLVM typed-array conditional tree differs from legacy indirect table; this is a candidate to investigate, not an isolated causal result.",
+    "No hardware performance-counter attribution or new profile training."
+  ]
+}

@@ -10,3 +10,9 @@ text. `validation.json` and the test logs retain actual counts and the known
 integration failure; `baseline-raw.log` runs the expanded checks against the
 old handwritten indexed handlers. Profile instrumentation is tested only at
 object-compilation level; no whole-program PGO runs are performed.
+
+`metadata.json`, `runs.json`, `summary.json` and `logs/` preserve all twelve
+non-PGO runs, including all component results and binary/source/corpus hashes.
+`comparison-proof.json` records configuration scope and the unresolved plain
+PdfJS/NavierStokes regressions. Neither total-score neutrality nor a general
+speedup is claimed.
