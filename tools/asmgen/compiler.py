@@ -75,7 +75,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     ir_path=output/'handlers.ll'
     object_path=output/'handlers.o'
     ir_path.write_text(ir)
-    flags=['-target',target,'-O2','-Wno-override-module',
+    flags=['-target',target,'-O3','-Wno-override-module',
            '-mllvm','-enable-machine-outliner=never']
     if profile_generate:flags.append('-fprofile-generate')
     if profile_use:flags+=['-fprofile-use='+str(Path(profile_use).resolve()),'-Werror=profile-instr-unprofiled','-Werror=profile-instr-out-of-date']

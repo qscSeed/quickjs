@@ -26,7 +26,7 @@ operations.py + contract.json + opcode/atom registries
     -> typed handler IR
     -> CFG / type / SSA / tag / ownership verification
     -> plain and cached LLVM lowering
-    -> standard Clang -> handlers.o
+    -> standard Clang -O3 -> handlers.o
     -> inherited-frame CFI normalization and machine-code audit
     -> link with existing dispatch / frame / C bridge assembly
 ```
@@ -42,6 +42,11 @@ operations.py + contract.json + opcode/atom registries
 | `tools/asmgen/audit.py` | Actual machine instructions, operand accesses and relocations |
 | `tools/asmgen/compiler.py` | Driver, registry checks, caching and artifact publication |
 | `tools/handlerc.py` | Verify, inspect, compile and standard PGO training commands |
+
+The native LLVM IR compilation uses `-O3` in both storage modes, including
+profile-generation/use builds. The C runtime keeps its existing Makefile
+optimization flags. Changing this driver invalidates the handler artifact
+fingerprint; the selected command is recorded in each generated manifest.
 
 The root frame definition now feeds both the assembly entry's save/restore/CFI
 and the generated handlers' inherited CFI. C static assertions continue checking
