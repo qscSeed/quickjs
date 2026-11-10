@@ -1,0 +1,19 @@
+{
+  "scope": "96-description scalar IR controls versus paired immutable operand capture for get_array_el and get_array_el2 only; paired top-cache values use incoming formal arguments",
+  "PGO": false,
+  "LTO": false,
+  "tail_duplication": "LLVM default",
+  "production_lowering_changed": false,
+  "accepted_runs": 12,
+  "all_runs_valid": true,
+  "raw_checks_per_mode": 11910,
+  "differential_cases_per_mode": 16399,
+  "differential_checksum": 3225258874,
+  "limitations": [
+    "Three rounds; CPU affinity and clock not pinned",
+    "Round start rotates; TOS control precedes paired in all three rounds, so order is not fully balanced",
+    "Changes include induced register allocation and code/block placement; not an isolated LDP cost measurement",
+    "New matched diagnostic links are compared with each other, not with the earlier archived 94-to-96 timing executables",
+    "No additional full integration, sanitizer, or Test262 run for this experimental-only change; prior documented for-await issue remains"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "target": "arm64-apple-darwin27.2.0",
+  "cached": true,
+  "trace": false,
+  "static_branch_hints": false,
+  "profile": "off",
+  "profile_sha256": null,
+  "ir_sha256": "12e91ce62c9bf25344cc4d2949df2148ecb051a5f388d75f5e3c66b503883c22",
+  "object_sha256": "43387e64f11291a15294bd0fadcea38b2f219170706af03256bc6baeddc374e1",
+  "contract_sha256": "fbbb0012c1deefc4729af52a145d3f52e683c159422933b6e1cb6305446794c8",
+  "generated_runtime_handlers": 96,
+  "remaining_runtime_handlers": 154,
+  "object_audit": {
+    "format": "macho",
+    "handlers": 192,
+    "dispatch_sites": 289,
+    "normal_calls": 0,
+    "returns": 0,
+    "profile_instrumentation": false
+  },
+  "unwind_audit": {
+    "root_frame_fdes": 192,
+    "entry_pc_advances_removed": 2
+  },
+  "extra_runtime_calls": 0,
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O2",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-paired-overall/tos/paired/generated/handlers.ll",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-handlers/.obj-handlerc-paired-overall/tos/paired/generated/handlers.o"
+  ],
+  "experiment": "paired",
+  "storage_mode": "tos",
+  "experiment_source_sha256": "d0171efd45476dd70385ded27d1adbe32a8cfbcb7db66af5763213400ee9c60b"
+}

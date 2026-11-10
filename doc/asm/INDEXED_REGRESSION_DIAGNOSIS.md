@@ -90,3 +90,8 @@ component results. A paired-read change needs cached-mode and complete-suite
 validation before acceptance.
 
 [Evidence](benchmarks/indexed-diagnosis-20261110/README.md).
+
+Follow-up: the [complete-suite paired-read comparison](PAIRED_OPERAND_OVERALL.md)
+validates both storage modes. Total-score changes are -0.30% plain and -0.16%
+cached; the cached result is mixed across rounds. There is no demonstrated
+overall benefit, so the experimental lowering remains unadopted.
