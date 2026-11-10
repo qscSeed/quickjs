@@ -1,0 +1,25 @@
+{
+  "engine_checkpoint": "841c164",
+  "production_engine_modified": false,
+  "timed_cases": {
+    "NavierStokes": 7,
+    "PdfJS": 7
+  },
+  "variants_per_case": 4,
+  "validated_primary_runs": 56,
+  "all_bytecode_loads_per_run": 21,
+  "source_files_loaded": 0,
+  "default_runner_still_runs_all_components": true,
+  "unknown_suite_exit": 1,
+  "missing_suite_exit": 2,
+  "paired_raw_checks": 11910,
+  "PGO": false,
+  "LTO": false,
+  "tail_duplication": "LLVM default",
+  "limits": [
+    "Suite filtering changes prior workload/heap/cache history; the diagnostic runner and relinked archives also change layout relative to the original frozen full-suite runners.",
+    "Paired reads change both instructions and their induced register/block layout; this is not isolated hardware-counter attribution.",
+    "The paired control is not adopted: PdfJS is slightly worse, and cached mode/full-suite effects are not validated.",
+    "Pure handler reordering leaves all 96 function instruction bodies identical, but does not restore NavierStokes in this cohort."
+  ]
+}

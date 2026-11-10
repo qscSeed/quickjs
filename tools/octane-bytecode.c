@@ -18,7 +18,82 @@ static const char *const files[] = {
     "typescript-compiler.js", "run.js"
 };
 static const char *bytecode_dir;
+static const char *selected_suite;
 static unsigned load_count;
+
+/* Select benchmark registration entries, without changing or recompiling any
+ * workload bytecode. All listed files still load; only timed suites change. */
+static JSValue js_run_selected_suite(JSContext *ctx, JSValueConst this_val,
+                                    int argc, JSValueConst *argv, int magic,
+                                    JSValue *data)
+{
+    JSValue suites = JS_GetPropertyStr(ctx, this_val, "suites");
+    JSValue filtered = JS_UNDEFINED, length;
+    uint32_t count, matches = 0;
+    (void)magic;
+    if (JS_IsException(suites))
+        goto fail;
+    filtered = JS_NewArray(ctx);
+    if (JS_IsException(filtered))
+        goto fail;
+    length = JS_GetPropertyStr(ctx, suites, "length");
+    if (JS_IsException(length))
+        goto fail;
+    int status = JS_ToUint32(ctx, &count, length);
+    JS_FreeValue(ctx, length);
+    if (status < 0)
+        goto fail;
+    for (uint32_t i = 0; i < count; i++) {
+        JSValue suite = JS_GetPropertyUint32(ctx, suites, i);
+        if (JS_IsException(suite))
+            goto fail;
+        JSValue name = JS_GetPropertyStr(ctx, suite, "name");
+        int failed = JS_IsException(name);
+        if (!failed && JS_StrictEq(ctx, name, data[1]))
+            failed = JS_SetPropertyUint32(ctx, filtered, matches++, JS_DupValue(ctx, suite)) < 0;
+        JS_FreeValue(ctx, name);
+        JS_FreeValue(ctx, suite);
+        if (failed)
+            goto fail;
+    }
+    if (matches != 1) {
+        JS_ThrowRangeError(ctx, "expected one Octane suite named %s; matched %u", selected_suite, matches);
+        goto fail;
+    }
+    status = JS_SetPropertyStr(ctx, this_val, "suites", filtered);
+    filtered = JS_UNDEFINED; /* Setter consumes the value, including on error. */
+    if (status < 0)
+        goto fail;
+    JS_FreeValue(ctx, suites);
+    return JS_Call(ctx, data[0], this_val, argc, argv);
+fail:
+    JS_FreeValue(ctx, suites);
+    JS_FreeValue(ctx, filtered);
+    return JS_EXCEPTION;
+}
+
+static int install_suite_filter(JSContext *ctx)
+{
+    JSValue global = JS_GetGlobalObject(ctx);
+    JSValue suite = JS_GetPropertyStr(ctx, global, "BenchmarkSuite");
+    JSValue data[] = {JS_UNDEFINED, JS_UNDEFINED};
+    int status = -1;
+    if (JS_IsException(suite))
+        goto done;
+    data[0] = JS_GetPropertyStr(ctx, suite, "RunSuites");
+    if (JS_IsException(data[0]))
+        goto done;
+    data[1] = JS_NewString(ctx, selected_suite);
+    if (JS_IsException(data[1]))
+        goto done;
+    JSValue wrapper = JS_NewCFunctionData(ctx, js_run_selected_suite, 2, 0, 2, data);
+    if (!JS_IsException(wrapper))
+        status = JS_SetPropertyStr(ctx, suite, "RunSuites", wrapper);
+done:
+    JS_FreeValue(ctx, data[0]); JS_FreeValue(ctx, data[1]);
+    JS_FreeValue(ctx, suite); JS_FreeValue(ctx, global);
+    return status;
+}
 
 static uint8_t *read_file(const char *path, size_t *size)
 {
@@ -84,6 +159,10 @@ static JSValue js_load(JSContext *ctx, JSValueConst this_val,
     if (!name)
         return JS_EXCEPTION;
     value = load_bytecode(ctx, name);
+    if (!JS_IsException(value) && selected_suite && !strcmp(name, "base.js") && install_suite_filter(ctx) < 0) {
+        JS_FreeValue(ctx, value);
+        value = JS_EXCEPTION;
+    }
     JS_FreeCString(ctx, name);
     return value;
 }
@@ -169,10 +248,11 @@ int main(int argc, char **argv)
         return 0;
     }
     if (!((argc == 4 && !strcmp(argv[1], "--compile")) ||
-          (argc == 3 && !strcmp(argv[1], "--run")))) {
-        fprintf(stderr, "usage: %s --compile SOURCE_DIR OUTPUT_DIR | --run BYTECODE_DIR | --backend\n", argv[0]);
+          ((argc == 3 || (argc == 5 && !strcmp(argv[3], "--suite") && argv[4][0])) && !strcmp(argv[1], "--run")))) {
+        fprintf(stderr, "usage: %s --compile SOURCE_DIR OUTPUT_DIR | --run BYTECODE_DIR [--suite NAME] | --backend\n", argv[0]);
         return 2;
     }
+    selected_suite = argc == 5 ? argv[4] : NULL;
     rt = JS_NewRuntime();
     if (!rt)
         return 2;
@@ -214,6 +294,8 @@ int main(int argc, char **argv)
         js_std_loop(ctx);
         fprintf(stderr, "backend=%s bytecode_files_loaded=%u source_files_loaded=0\n",
                 JS_GetInterpreterBackend(), load_count);
+        if (selected_suite)
+            fprintf(stderr, "selected_suite=%s\n", selected_suite);
         if (load_count != sizeof(files) / sizeof(files[0]))
             status = 1;
     }

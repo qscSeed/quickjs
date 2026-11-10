@@ -124,3 +124,8 @@ is also visible in generated code. Neither has been isolated as the PdfJS
 cause. No blanket disabling of tail duplication or speculative reference-count
 assumptions is made to hide these results. Further performance work should
 isolate those components and changes before attributing the regressions.
+
+A [targeted diagnosis](INDEXED_REGRESSION_DIAGNOSIS.md) subsequently reproduces
+the NavierStokes loss and tests operand pairing, while standalone PdfJS does
+not reproduce the original 3.94% magnitude. The original measurements remain
+unchanged; no experimental lowering is adopted without full-suite validation.
