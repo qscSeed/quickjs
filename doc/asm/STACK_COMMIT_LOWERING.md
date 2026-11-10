@@ -77,7 +77,7 @@ The separate compare is not classified as an automatically removable mistake.
 code, zero constant materialization, rejection of mutated writeback bytes and
 rejection of a mismatched declared stack effect.
 
-The plain and ASan+UBSan builds pass 16,399 differential cases (checksum
+The plain, cached and ASan+UBSan plain builds pass 16,399 differential cases (checksum
 3225258874), 10,470 raw-bytecode checks, 210 JS-call checks, 34 interrupt checks
 and 244 ownership checks. Plain mode passes ten upstream suites.
 Mach-O plain/instrumentation/trace and ELF plain objects pass native audits.
@@ -90,3 +90,34 @@ The complete integration target still stops at the known C-baseline
 
 [Raw evidence](benchmarks/stack-commit-20261110/README.md) preserves object
 audits, text hashes and actual verification output.
+
+## Non-PGO comparison
+
+The comparison uses the 94-description IR version before and after fused
+commit lowering. Both retain default LLVM tail duplication. These are not
+tail-duplication on/off groups and not the original handwritten migration
+comparison. C VM and root assembly native text hashes match; cached handler
+text is unchanged, so only plain mode is timed again.
+
+Each frozen runner executes the same 21 offline bytecode files three times,
+serially with alternating order. All six runs validate backend/corpus loading;
+no compilation or regression suite runs alongside the benchmark.
+
+| Group | Scores | Median | CV |
+| --- | --- | ---: | ---: |
+| `before` | 7638, 7579, 7552 | 7579 | 0.58% |
+| `fused` | 7760, 7725, 7634 | 7725 | 0.84% |
+
+The ratio of total-score medians is **+1.93%**.
+The three paired changes are **+1.60%, +1.93%, +1.09%**.
+This is a modest repeatable local improvement for this lowering change; it
+does not isolate instruction count from the induced register/layout changes.
+It also does not establish that disabling tail duplication would help.
+
+External system load remains present (see the background-load snapshot);
+CPU placement/frequency are not pinned. Both groups run on AC without reported
+thermal warnings. Three rounds do not establish held-out application gains
+or an all-components improvement. Full per-component scores, medians, CVs and
+ratios are retained in `summary.json`. No whole-program PGO is run.
+The earlier noisy migration percentages cannot be subtracted from this
+separate experiment to claim the original migration's regression is resolved.

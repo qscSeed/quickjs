@@ -1,0 +1,18 @@
+{
+  "code_commit": "0b486f2",
+  "baseline_semantic_checkpoint": "99f1b0a",
+  "baseline_binary": "Previous frequency experiment after-plain: 94 descriptions before fused stack commit",
+  "tail_duplication": "LLVM default policy in both binaries; compile-only disabled-taildup object was NOT benchmarked or selected",
+  "C_text_identical": true,
+  "root_assembly_text_identical": true,
+  "cached_generated_text_identical": true,
+  "valid_runs": 6,
+  "all_valid": true,
+  "no_PGO_or_LTO": true,
+  "paired_total_score_changes_percent": [
+    1.597276774024614,
+    1.9263755112811642,
+    1.0858050847457612
+  ],
+  "limits": "Three local rounds on training/evaluation Octane corpus with external background load and unpinned CPU placement. No attribution of all gain to instruction count alone; LLVM layout/register choices also change. No taildup on/off runtime experiment. Does not establish the original handwritten-to-IR migration as performance-neutral."
+}

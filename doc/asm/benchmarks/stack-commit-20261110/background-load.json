@@ -1,0 +1,24 @@
+{
+  "note": "Concurrent non-benchmark load remains present; no process was changed. Treat small performance differences cautiously.",
+  "observed_cpu_percent": [
+    {
+      "mediaanalysisd": 136.3
+    },
+    {
+      "Python": 98.7
+    },
+    {
+      "after-plain": 98.4
+    },
+    {
+      "VTDecoderXPCService": 14.8
+    },
+    {
+      "wezterm-gui": 13.6
+    },
+    {
+      "WindowServer": 10.9
+    }
+  ],
+  "snapshot_caveat": "ps CPU percentages are a short snapshot and include the benchmark plus its short-lived Python observer/harness. They are not sustained-load measurements; mediaanalysisd is an external process. No per-run causal attribution is established."
+}

@@ -1,0 +1,19 @@
+{
+  "compiler_checks": 56,
+  "runtime_modes": [
+    "plain",
+    "cached",
+    "ASan+UBSan plain"
+  ],
+  "raw_bytecode_checks": 10470,
+  "differential_cases": 16399,
+  "checksum": 3225258874,
+  "JS_call_checks": 210,
+  "ownership_checks": 244,
+  "interrupt_checks": 34,
+  "upstream_suites": 10,
+  "upstream_mode": "plain",
+  "known_integration_failure": "test_for_await close ordering; shared with previously reproduced C baseline",
+  "default_qjs": "cached, O2, no PGO, no LTO",
+  "whole_program_PGO_run": false
+}

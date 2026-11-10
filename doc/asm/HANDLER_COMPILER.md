@@ -12,6 +12,10 @@ runtime slots (155 valid instructions plus `invalid`) remain handwritten.
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
 priority, frame ownership rules and correctness/performance evidence.
 
+The [plain stack commit follow-up](STACK_COMMIT_LOWERING.md) combines result
+stores and VM-SP updates at the audited exit boundary, while retaining default
+LLVM tail duplication and exact reference-count wrapping semantics.
+
 ## Pipeline and files
 
 ```text
