@@ -22,13 +22,18 @@ def generate(operations,apple,cached,trace=False):
         if not op.keep:
             return '    PROPS_KEEP_RESULT_FREE -16\n'+commit(op,inbound)
         return commit(op,inbound)
+    def indexed_commit(op):
+        delta=16*(op.push-op.pop)
+        text='' if cached else f'    stp x0, x1, [x21, #{delta-16}]\n'
+        if delta:text+=f'    sub x21, x21, #{-delta}\n'
+        return text+dispatch()
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
     for op in operations:
         text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
         for inbound in ((False,True) if cached else (False,)):
             mode='cached' if inbound else 'plain'
             kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
-            prefixes={'numeric':'Larith_','field':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_'}
+            prefixes={'numeric':'Larith_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_'}
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
             if op.family=='numeric':
@@ -50,6 +55,23 @@ def generate(operations,apple,cached,trace=False):
                     if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append(commit(op,inbound))
+            elif op.family=='indexed':
+                text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append('    ldp x1, x2, [x21, #-32]\n    ldp x3, x4, [x21, #-16]\n')
+                error=f'Lhc_indexed_error_{mode}_{op.name}'
+                text.append(f'    PROPS_CALL js_asm_rt_get_key\n    cmp x1, #6\n    b.eq {error}\n')
+                if not op.keep:text.append('    PROPS_KEEP_RESULT_FREE -32\n')
+                text.append(indexed_commit(op))
+                text.append(error+':\n')
+                text.append('    mov x9, #3\n    stp xzr, x9, [x21, #-16]\n' if op.keep else '    sub x21, x21, #16\n')
+                text.append('    b Lexception\n')
+                if not op.keep:
+                    text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                    # The LLVM exit has materialized a cached key, after
+                    # retaining the result and before publishing the VM state.
+                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                    text.append(indexed_commit(op))
             elif op.family=='store':
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 save=cached and op.keep

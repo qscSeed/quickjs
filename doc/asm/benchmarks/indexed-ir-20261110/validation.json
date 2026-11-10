@@ -1,0 +1,27 @@
+{
+  "compiler_checks": 62,
+  "runtime_modes": [
+    "plain",
+    "cached",
+    "ASan+UBSan cached"
+  ],
+  "differential_cases": 16399,
+  "checksum": 3225258874,
+  "raw_bytecode_checks": 11910,
+  "baseline_assembly_raw_checks": 11910,
+  "JS_call_checks": 210,
+  "ownership_checks": 244,
+  "interrupt_checks": 34,
+  "upstream_suites": 10,
+  "upstream_modes": [
+    "plain",
+    "cached"
+  ],
+  "known_integration_failure": "for await close order, shared with C baseline",
+  "whole_program_PGO_run": false,
+  "limits": [
+    "Generated LLVM memory accesses are not sanitizer-instrumented",
+    "ELF compile-only",
+    "No runtime unwinder or full Test262 run"
+  ]
+}

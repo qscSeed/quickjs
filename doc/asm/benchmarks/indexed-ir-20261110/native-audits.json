@@ -1,0 +1,222 @@
+{
+  "plain": {
+    "target": "arm64-apple-darwin27.2.0",
+    "cached": false,
+    "trace": false,
+    "profile": "off",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 96,
+      "dispatch_sites": 138,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 96,
+      "entry_pc_advances_removed": 0
+    },
+    "generated_runtime_handlers": 96,
+    "remaining_runtime_handlers": 154,
+    "fingerprint": "11937a4674c7b393fe93a247108efb12cdec485f62192ecdd984f69f6d41d3ee",
+    "object_sha256": "9925b953fd21b82abbcf7c494a76bf8cd666e3983e89b2f21028ebe5e91c615e",
+    "indexed_entries": [
+      {
+        "name": "qjs_asm_handler_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": false
+      },
+      {
+        "name": "qjs_asm_handler_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": false
+      }
+    ]
+  },
+  "cached": {
+    "target": "arm64-apple-darwin27.2.0",
+    "cached": true,
+    "trace": false,
+    "profile": "off",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 192,
+      "dispatch_sites": 289,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 192,
+      "entry_pc_advances_removed": 2
+    },
+    "generated_runtime_handlers": 96,
+    "remaining_runtime_handlers": 154,
+    "fingerprint": "337e6022e34a0ced71dc212c3240f276fdee1075ec75f2a1c9be284869b04064",
+    "object_sha256": "f80bccfd9789eae2eb63505eab05f25876b2e75f550610d5426d84d081580f41",
+    "indexed_entries": [
+      {
+        "name": "qjs_asm_handler_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_bc_cached_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_asm_handler_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_bc_cached_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": true
+      }
+    ]
+  },
+  "elf-cached": {
+    "target": "aarch64-linux-gnu",
+    "cached": true,
+    "trace": false,
+    "profile": "off",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "elf",
+      "handlers": 192,
+      "dispatch_sites": 293,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 192,
+      "entry_pc_advances_removed": 0
+    },
+    "generated_runtime_handlers": 96,
+    "remaining_runtime_handlers": 154,
+    "fingerprint": "a60de0b613b264212633a33b7bd52cc00e040fab58dc94982f9b0d5fe995ce3d",
+    "object_sha256": "7d4741ff0e1bc30544d8bc041fdd3869a5de23941786f1b689fb9125b5039090",
+    "indexed_entries": [
+      {
+        "name": "qjs_asm_handler_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_bc_cached_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_asm_handler_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": true
+      },
+      {
+        "name": "qjs_bc_cached_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": true
+      }
+    ]
+  },
+  "trace": {
+    "target": "arm64-apple-darwin27.2.0",
+    "cached": false,
+    "trace": true,
+    "profile": "off",
+    "static_branch_hints": false,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 96,
+      "dispatch_sites": 138,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "unwind_audit": {
+      "root_frame_fdes": 96,
+      "entry_pc_advances_removed": 0
+    },
+    "generated_runtime_handlers": 96,
+    "remaining_runtime_handlers": 154,
+    "fingerprint": "324c63349dbabe4b183f3ed0f50cf0c1daf0e9552207d49770a18de331b45039",
+    "object_sha256": "f4b898c79617da04279d488a455eb6fb2dc079951ecdf14fd5475a45f42bc5de",
+    "indexed_entries": [
+      {
+        "name": "qjs_asm_handler_get_array_el",
+        "pop": 2,
+        "push": 1,
+        "input_effects": [
+          "discard_proven_number",
+          "release_owned_value"
+        ],
+        "output_cached": false
+      },
+      {
+        "name": "qjs_asm_handler_get_array_el2",
+        "pop": 2,
+        "push": 2,
+        "input_effects": [
+          "discard_proven_number",
+          "preserve_stack_owner"
+        ],
+        "output_cached": false
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 """Bytecode semantics: no LLVM text, SSA names, physical registers or cache mode."""
 from dataclasses import dataclass
-from ir import Builder, InputEffect, JSValue, I1, I8, I32, I64, F64, OBJECT, PROPERTY, SLOT, BYTES, FrameRoot, DECODERS, c
+from ir import Builder, InputEffect, JSValue, I1, I8, I16, I32, I64, F32, F64, OBJECT, PROPERTY, SLOT, BYTES, FrameRoot, DECODERS, c
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,8 @@ class Operation:
     def input_effects(self):
         if self.family=='producer':return ()
         if self.family=='store':return (InputEffect.KEEP if self.keep else InputEffect.TRANSFER,)
+        if self.family=='indexed':
+            return (InputEffect.DISCARD_NUMBER,InputEffect.KEEP if self.keep else InputEffect.RELEASE)
         if self.family=='numeric':
             return (InputEffect.DISCARD_NUMBER,)*self.pop
         return (InputEffect.KEEP if self.keep else InputEffect.RELEASE,)
@@ -36,6 +38,7 @@ class Operation:
     def ownership(self):
         if self.family=='producer':return 'retain_frame_borrow_or_push_immediate; preserve_prior_cached_owner'
         if self.family=='store':return 'install_transferred_or_retained_input_then_release_old_frame_owner'
+        if self.family=='indexed':return 'retain_element_before_releasing_receiver; consume_guarded_integer_key'
         return 'retain_result_then_release_receiver' if self.family == 'field' else 'replace_guarded_numbers'
 
 
@@ -45,7 +48,8 @@ def operations():
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
-        Operation('get_length','field',1,length=True)] + producers() + stores()
+        Operation('get_length','field',1,length=True),
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores()
 
 
 def producers():
@@ -291,4 +295,69 @@ def field_read(spec, constants, length_atom):
 def describe(spec, constants, length_atom):
     if spec.family=='producer':return produce(spec)
     if spec.family=='store':return store(spec)
+    if spec.family=='indexed':return indexed_read(spec,constants)
     return numeric(spec) if spec.family=='numeric' else field_read(spec,constants,length_atom)
+
+
+def indexed_read(spec, constants):
+    """Borrow the receiver/key, retain an element before replacing its owners.
+
+    Only the existing numeric typed-array cases are native. BigInt/Float16,
+    out-of-bounds, detached buffers and generic keys use the property service.
+    """
+    g=Builder(spec)
+    key,receiver=g.inputs
+    slow,dense,typed=g.block('slow'),g.block('dense_array'),g.block('typed_array')
+    g.guard(g.binary('and',g.tag_in(receiver,{-1}),g.tag_in(key,{0})),slow)
+    obj=g.pointer(receiver,OBJECT)
+    index=g.read(key,'int')
+    class_id=g.load_field('object.class',obj)
+    array=g.compare('eq',class_id,c(constants['JS_ASM_CLASS_ARRAY'],I16))
+    g.branch(array,dense,typed)
+    g.at(dense)
+    g.guard(g.compare('ult',index,g.load_field('array.count',obj)),slow)
+    values=g.load_field('array.values',obj)
+    wide_index=g.cast('zext',index,I64)
+    slot=g.address(values,wide_index,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
+    g.finish(g.retain(g.load_value(slot,receiver)))
+    g.at(typed)
+    # Ordinary/exotic object unions are not array metadata: no data pointer is
+    # dereferenced until a supported class and the bounds check both succeed.
+    typed_class=g.binary('and',g.compare('uge',class_id,c(constants['JS_ASM_CLASS_UINT8C_ARRAY'],I16)),
+                         g.compare('ule',class_id,c(constants['JS_ASM_CLASS_FLOAT64_ARRAY'],I16)))
+    g.guard(typed_class,slow)
+    # An unsigned comparison rejects negative keys and count zero on detached
+    # views before dereferencing the data pointer.
+    g.guard(g.compare('ult',index,g.load_field('array.count',obj)),slow)
+    cases=[('UINT8C',I8,False),('INT8',I8,True),('UINT8',I8,False),
+           ('INT16',I16,True),('UINT16',I16,False),('INT32',I32,True),
+           ('UINT32',I32,False),('FLOAT32',F32,False),('FLOAT64',F64,False)]
+    done=g.block('typed_result')
+    results=[]
+    def complete(value):
+        packed=g.immediate(g.cast('bitcast',value,I64),8) if value.type==F64 else g.immediate(value,0)
+        results.append((packed,g.current))
+        g.jump(done)
+    for n,(kind,type,signed) in enumerate(cases):
+        load,other=g.block('load_'+kind.lower()),slow if n==len(cases)-1 else g.block('check_next_type')
+        g.branch(g.compare('eq',class_id,c(constants['JS_ASM_CLASS_'+kind+'_ARRAY'],I16)),load,other)
+        g.at(load)
+        data=g.load_field('array.data',obj)
+        width={I8:1,I16:2,I32:4,F32:4,F64:8}[type]
+        pointer=g.address(data,g.cast('zext',index,I64),scale=width)
+        value=g.load(pointer,type)
+        if type in (I8,I16):value=g.cast('sext' if signed else 'zext',value,I32)
+        if type==F32:value=g.cast('fpext',value,F64)
+        if kind=='UINT32':
+            floating,integer=g.block('uint32_double'),g.block('uint32_int')
+            g.branch(g.compare('slt',value,c(0,I32)),floating,integer)
+            g.at(floating);complete(g.cast('uitofp',value,F64))
+            g.at(integer);complete(value)
+        else:complete(value)
+        if other!=slow:g.at(other)
+    g.at(done)
+    payload=g.merge(I64,[(v.payload,block) for v,block in results])
+    tag=g.merge(I64,[(v.tag,block) for v,block in results])
+    g.finish(g.immediate(payload,tag))
+    g.at(slow).slow()
+    return g.build()

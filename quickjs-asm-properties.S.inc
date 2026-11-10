@@ -817,41 +817,8 @@ LLVM_plain_get_field
 LLVM_plain_get_field2
 LLVM_plain_get_length
 
-.macro NATIVE_ARRAY_GET name, keep=0
-Lprop_\name:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    DENSE_ARRAY_GET Larray_slow\@, Larray_typed\@
-    b Larray_result\@
-Larray_slow\@:
-Lprop_array_slow_\name:
-    PROPS_CALL js_asm_rt_get_key
-    cmp x1, #6
-    b.eq Larray_error\@
-Larray_result\@:
-    .if \keep
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    .else
-    PROPS_KEEP_RESULT_FREE -32
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    .endif
-    NEXT
-Larray_typed\@:
-    adr x16, Larray_slow\@
-    adr x17, Larray_result\@
-    b Ltyped_array_get
-Larray_error\@:
-    .if \keep
-    mov x9, #3
-    stp xzr, x9, [JS_ASM_REG_SP, #-16]
-    .else
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    .endif
-    b Lexception
-.endm
-NATIVE_ARRAY_GET get_array_el
-NATIVE_ARRAY_GET get_array_el2, 1
+LLVM_plain_get_array_el
+LLVM_plain_get_array_el2
 
 /* Borrowed receiver/key have passed the object + integer guards. Numeric
  * typed-array loads mirror JS_GetPropertyValue; BigInt/Float16 and misses

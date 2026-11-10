@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,I1,I8,I32,I64,F64,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,verify)
 
 
 class LLVMModule:
@@ -236,7 +236,7 @@ class Function:
             self.assign(lhs,f'{op} {args[0].type.value} {a}, {self.v(args[1])}')
         elif op=='compare':
             self.assign(lhs,f'{"fcmp" if args[0].type==F64 else "icmp"} {i.attrs["predicate"]} {args[0].type.value} {a}, {self.v(args[1])}')
-        elif op in ('zext','sext','trunc','sitofp','uitofp','inttoptr'):
+        elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','bitcast','inttoptr'):
             self.assign(lhs,f'{op} {self.typed(args[0])} to {i.result.type.value}')
         elif op=='fneg':
             self.assign(lhs,f'fneg double {a}')
@@ -317,12 +317,12 @@ class Function:
 
     def next(self,result):
         size=self.m.c['JS_ASM_VALUE_SIZE']
-        delta=size if self.spec.keep else -(self.spec.pop-1)*size
+        delta=size*(self.spec.push-self.spec.pop)
         bindings=[]
         if self.output_cached:
             payload,tag=self.pack(result)
             bindings=[('x0',payload),('x1',tag)]
-            if self.spec.keep and self.cached:
+            if self.cached and self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP:
                 self.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
         else:
             if delta==size:
@@ -337,7 +337,7 @@ class Function:
                 return
             # Plain mode may store FP results directly, without a forced GPR
             # round trip through x0/x1.
-            offset=0 if self.spec.keep else -self.spec.pop*size
+            offset=delta-size
             if isinstance(result,Value) and result.type==F64:
                 pointer=self.gep('%vmsp',offset)
                 self.out(f'store double {self.v(result)}, ptr {pointer}, align 8')
@@ -421,12 +421,13 @@ class Function:
             self.terminal('slow',['b '+self.m.symbol(f'qjs_bc_slow_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
         else:
             result=t.args[0]
-            if self.spec.family=='field' and not self.spec.keep:
+            if InputEffect.RELEASE in self.spec.input_effects:
                 # Retain of the result has already occurred in the semantic IR.
                 # Release the original receiver. Actual destruction is a cold
                 # assembly/C bridge with a fully materialized VM stack.
-                payload=self.read(self.p.inputs[0],'bits')
-                tag=self.read(self.p.inputs[0],'tag')
+                receiver=self.p.inputs[self.spec.input_effects.index(InputEffect.RELEASE)]
+                payload=self.read(receiver,'bits')
+                tag=self.read(receiver,'tag')
                 ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
                 n=len(self.exits)
                 self.out(f'br i1 {ref}, label %release_{n}, label %commit_{n}')
@@ -439,6 +440,8 @@ class Function:
                 dead=self.assign(self.temp(),f'icmp sle i32 {new}, 0')
                 self.out(f'br i1 {dead}, label %destroy_{n}, label %commit_{n}')
                 self.lines.append(f'destroy_{n}:')
+                if self.cached and self.spec.family=='indexed':
+                    self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
                 rp,rt=self.pack(result)
                 self.terminal('destroy',['b '+self.m.symbol(f'qjs_bc_destroy_{"cached" if self.cached else "plain"}_{self.spec.name}')],
                               [('x0',rp),('x1',rt),('x4',payload),('x5',tag)])
@@ -449,9 +452,11 @@ class Function:
         size,tag=self.m.c['JS_ASM_VALUE_SIZE'],self.m.c['JS_ASM_VALUE_TAG']
         writes=[]
         if not self.output_cached and self.spec.family!='store':
-            offset=0 if self.spec.keep else -self.spec.pop*size
+            offset=(self.spec.push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
-        if self.cached and (self.spec.pop==0 or self.spec.keep or self.spec.family=='store'):writes += [-size,tag-size]
+        if self.cached and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
+                            self.spec.family=='store' or self.spec.family=='indexed' and not self.spec.keep):
+            writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank

@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 from operations import Operation,operations,describe
-from ir import Builder,CompileError,JSValue,I1,I32,I64,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
+from ir import Builder,CompileError,JSValue,I1,I32,I64,F32,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
 from compiler import compile_handlers,tool
 from audit import audit_object,normalize
 from objectfile import ObjectFile,fix_root_cfi
@@ -29,6 +29,37 @@ class TypedSemantics(unittest.TestCase):
         for spec in operations():
             with self.subTest(op=spec.name):
                 describe(spec,CONTRACT['constants'],ATOMS.index('length')+1)
+
+    def test_indexed_read_cannot_discard_an_unchecked_key(self):
+        b=Builder(Operation('test','indexed'))
+        b.finish(c(1,I32))
+        with self.assertRaisesRegex(CompileError,'discard a reference'):b.build()
+
+    def test_float_extension_rejects_an_integer_source(self):
+        b=Builder(Operation('test','producer',0))
+        b.finish(b.cast('fpext',c(0,I32),F64))
+        with self.assertRaisesRegex(CompileError,'float to double'):b.build()
+
+    def test_value_bits_cannot_cast_float32_to_a_64_bit_payload(self):
+        b=Builder(Operation('test','producer',0))
+        b.finish(b.immediate(b.cast('bitcast',c(0,F32),I64),8))
+        with self.assertRaisesRegex(CompileError,'double bits to i64'):b.build()
+
+    def tag_merge(self,tags):
+        b=Builder(Operation('test','producer',0))
+        left,right,done=b.block('left'),b.block('right'),b.block('done')
+        b.branch(c(True,I1),left,right)
+        b.at(left).jump(done);b.at(right).jump(done);b.at(done)
+        tag=b.merge(I64,[(c(tags[0]),left),(c(tags[1]),right)])
+        b.finish(b.immediate(c(0),tag))
+        return b
+
+    def test_merged_numeric_tags_are_valid_immediates(self):
+        self.tag_merge([0,8]).build()
+
+    def test_a_tag_merge_cannot_forge_a_reference_owner(self):
+        with self.assertRaisesRegex(CompileError,'owned reference'):
+            self.tag_merge([0,-1]).build()
 
     def test_cannot_discard_an_unproven_reference(self):
         b=self.numeric();b.finish(c(1,I32))
@@ -351,6 +382,18 @@ class NativeObjects(unittest.TestCase):
         result=compile_handlers(self.clang,self.root/'frames-train',specs,CONTRACT,self.target,cached=True,profile_generate=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['normal_calls'],0)
         self.assertTrue(result['object_audit']['profile_instrumentation'])
+
+    def test_indexed_handlers_are_audited_in_both_modes_and_object_formats(self):
+        specs=[s for s in operations() if s.family=='indexed']
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            for cached in (False,True):
+                with self.subTest(target=target,cached=cached):
+                    out=self.root/f'indexed-{target}-{cached}'
+                    result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=cached,
+                                            profile_generate=True,objdump=self.objdump)
+                    self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1))
+                    self.assertEqual(result['object_audit']['normal_calls'],0)
+                    self.assertEqual(result['unwind_audit']['root_frame_fdes'],len(result['functions']))
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
         with self.assertRaisesRegex(CompileError,'decoder differs'):

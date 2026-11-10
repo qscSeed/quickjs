@@ -150,46 +150,9 @@ LLVM_cache_get_field
 LLVM_cache_get_field2
 LLVM_cache_get_length
 
-/* A dense indexed read consumes the cached integer key without spilling it.
- * Generic property/key semantics remain in the unchanged normal handler. */
-.macro CACHE_ARRAY_GET name, keep=0
-Lcache_\name:
-    mov x3, x0
-    mov x4, x1
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    .if !\keep
-    mov x5, x1
-    .endif
-    DENSE_ARRAY_GET Lcache_array_miss\@, Lcache_array_typed\@
-Lcache_array_result\@:
-    .if !\keep
-    // The successful guard proves an object receiver and integer key.
-    ldur w9, [x5, #-4]
-    subs w9, w9, #1
-    stur w9, [x5, #-4]
-    b.gt Lcache_array_done\@
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x0, x1, [sp, #-16]!
-    mov x1, x5
-    mov x2, #-1
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_destroy_value
-    ldp x0, x1, [sp], #16
-Lcache_array_done\@:
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    .endif
-    NEXT_CACHED
-Lcache_array_typed\@:
-    adr x16, Lcache_array_miss\@
-    adr x17, Lcache_array_result\@
-    b Ltyped_array_get
-Lcache_array_miss\@:
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    b Lprop_array_slow_\name
-.endm
-CACHE_ARRAY_GET get_array_el
-CACHE_ARRAY_GET get_array_el2, 1
+/* Indexed reads share the verified LLVM semantics in both storage modes. */
+LLVM_cache_get_array_el
+LLVM_cache_get_array_el2
 
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
 .macro LEGACY_CACHE_TABLE_ENTRY name

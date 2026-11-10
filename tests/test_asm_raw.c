@@ -297,6 +297,9 @@ static void indexed_path_tests(JSContext *ctx)
         "new Uint32Array([0,2147483647,2147483648,4294967294,4294967295])",
         "new Float32Array([-0,1.5,NaN,Infinity,-Infinity])",
         "new Float64Array([-0,Number.MIN_VALUE,NaN,Infinity,-Infinity])",
+        "new BigInt64Array([0n,-1n,1n,9223372036854775807n])",
+        "new BigUint64Array([0n,1n,9223372036854775808n,18446744073709551615n])",
+        "typeof Float16Array === 'function' ? new Float16Array([-0,1.5,NaN,Infinity,-Infinity]) : new Float32Array([-0,1.5,NaN,Infinity,-Infinity])",
     };
     JSValue keys[] = { JS_NewInt32(ctx, -1), JS_NewInt32(ctx, 0),
         JS_NewInt32(ctx, 1), JS_NewInt32(ctx, 2), JS_NewInt32(ctx, 3),
@@ -330,7 +333,8 @@ static void indexed_path_tests(JSContext *ctx)
                         cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 2,
                         NULL, NULL, args, &state) == JS_ASM_DONE);
                     if (JS_IsUndefined(expected)) CHECK(JS_IsUndefined(state.result));
-                    else check_numeric_value(state.result, expected);
+                    else if (JS_IsNumber(expected)) check_numeric_value(state.result, expected);
+                    else CHECK(js_same_value(ctx, state.result, expected));
                     CHECK(state.sp == stack + op);
                     for (unsigned remaining = 0; remaining < op; remaining++)
                         JS_FreeValue(ctx, stack[remaining]);
@@ -566,6 +570,120 @@ static void frame_store_tests(JSContext *ctx)
     }
 }
 
+typedef struct IndexedLifetimeProbe {
+    void *array, *element;
+    JSValue *key_cell;
+    int during_call, arrays_freed;
+} IndexedLifetimeProbe;
+static IndexedLifetimeProbe *indexed_lifetime_probe;
+static JSClassFinalizer *indexed_original_array_finalizer;
+
+static void indexed_array_finalizer(JSRuntime *rt, JSValue value)
+{
+    IndexedLifetimeProbe *probe = indexed_lifetime_probe;
+    if (probe && JS_VALUE_GET_PTR(value) == probe->array) {
+        probe->arrays_freed++;
+        if (probe->during_call) {
+            /* The result owns a reference before the receiver is destroyed;
+             * C must also see the materialized cached integer key. */
+            CHECK(__js_rc(probe->element)->ref_count == 2);
+            CHECK(JS_VALUE_GET_TAG(*probe->key_cell) == JS_TAG_INT &&
+                  JS_VALUE_GET_INT(*probe->key_cell) == 0);
+        }
+    }
+    indexed_original_array_finalizer(rt, value);
+}
+
+static void indexed_lifetime_tests(JSContext *ctx)
+{
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    indexed_original_array_finalizer = rt->class_array[JS_CLASS_ARRAY].finalizer;
+    rt->class_array[JS_CLASS_ARRAY].finalizer = indexed_array_finalizer;
+    for (int keep = 0; keep < 2; keep++) for (int cached = 0; cached < 2; cached++) {
+        JSValue stack[8], array = JS_NewArray(ctx);
+        FrameProbe element = {0};
+        JSValue value = JS_NewObjectClass(ctx, frame_probe_class);
+        JS_SetOpaque(value, &element);
+        IndexedLifetimeProbe probe = {JS_VALUE_GET_PTR(array), JS_VALUE_GET_PTR(value), &stack[1], 1, 0};
+        CHECK(JS_SetPropertyUint32(ctx, array, 0, value) >= 0);
+        stack[0] = array; /* Transfer the last receiver owner into the VM. */
+        stack[1] = cached ? JS_UNINITIALIZED : JS_NewInt32(ctx, 0);
+        uint8_t code[4]; int pc = 0;
+        if (cached) code[pc++] = OP_push_0;
+        code[pc++] = keep ? OP_get_array_el2 : OP_get_array_el;
+        code[pc++] = OP_return;
+        JSAsmState state;
+        indexed_lifetime_probe = &probe;
+        CHECK(run_raw(ctx, code, pc, stack, cached ? 1 : 2, NULL, NULL, NULL, &state) == JS_ASM_DONE);
+        probe.during_call = 0;
+        CHECK(state.pc == code + pc && state.sp == stack + keep);
+        CHECK(JS_IsObject(state.result) && JS_VALUE_GET_PTR(state.result) == probe.element);
+        CHECK(probe.arrays_freed == !keep && element.finalized == 0);
+        CHECK(__js_rc(probe.element)->ref_count == 1 + keep);
+        JS_FreeValue(ctx, state.result);
+        if (keep) {
+            CHECK(element.finalized == 0);
+            JS_FreeValue(ctx, stack[0]);
+        }
+        CHECK(probe.arrays_freed == 1 && element.finalized == 1);
+        indexed_lifetime_probe = NULL;
+    }
+    rt->class_array[JS_CLASS_ARRAY].finalizer = indexed_original_array_finalizer;
+}
+
+static void indexed_generic_tests(JSContext *ctx)
+{
+    const char *sources[] = {
+        "[[{},'value',Symbol('element'),1n << 100n],0]",
+        "[[{},'value',Symbol('element'),1n << 100n],1]",
+        "[[{},'value',Symbol('element'),1n << 100n],2]",
+        "[[{},'value',Symbol('element'),1n << 100n],3]",
+        "[Object.defineProperty([0],'0',{get(){return 17}}),0]",
+        "[Object.create({0:19}),0]", "[({0:23}),0]",
+        "[new Proxy([29],{get(target,key){return target[key]}}),0]",
+        "['abc',1]", "[['key'],{toString(){return '0'}}]",
+        "[{}, {toString(){throw 47}}]", "[null,0]", "[undefined,0]",
+        "[null,{toString(){throw 53}}]"
+    };
+    for (unsigned i = 0; i < countof(sources); i++) {
+        JSValue pair = JS_Eval(ctx, sources[i], strlen(sources[i]), "<indexed-generic>", JS_EVAL_TYPE_GLOBAL);
+        CHECK(!JS_IsException(pair));
+        JSValue receiver = JS_GetPropertyUint32(ctx, pair, 0), key = JS_GetPropertyUint32(ctx, pair, 1);
+        JS_FreeValue(ctx, pair);
+        JSValue expected = JS_GetPropertyValue(ctx, receiver, JS_DupValue(ctx, key));
+        int throwing = JS_IsException(expected);
+        if (throwing) expected = JS_GetException(ctx);
+        for (int keep = 0; keep < 2; keep++) for (int cached = 0; cached < 2; cached++) {
+            int key_refs = JS_VALUE_HAS_REF_COUNT(key) ? __js_rc(JS_VALUE_GET_PTR(key))->ref_count : 0;
+            JSValue stack[8] = {JS_DupValue(ctx, receiver), JS_UNINITIALIZED};
+            uint8_t code[5]; int pc = 0;
+            if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+            else stack[1] = JS_DupValue(ctx, key);
+            code[pc++] = keep ? OP_get_array_el2 : OP_get_array_el;
+            code[pc++] = OP_return;
+            JSAsmState state;
+            CHECK(run_raw(ctx, code, pc, stack, cached ? 1 : 2, &key, NULL, NULL, &state) == JS_ASM_DONE);
+            if (throwing) {
+                CHECK(JS_IsException(state.result) && state.sp == stack);
+                JSValue actual = JS_GetException(ctx);
+                if (JS_IsError(ctx, expected)) {
+                    const char *a = JS_ToCString(ctx, actual), *b = JS_ToCString(ctx, expected);
+                    CHECK(a && b && !strcmp(a, b));
+                    JS_FreeCString(ctx, a); JS_FreeCString(ctx, b);
+                } else CHECK(js_same_value(ctx, actual, expected));
+                JS_FreeValue(ctx, actual);
+            } else {
+                CHECK(js_same_value(ctx, state.result, expected));
+                CHECK(state.pc == code + pc && state.sp == stack + keep);
+                JS_FreeValue(ctx, state.result);
+                if (keep) { CHECK(js_same_value(ctx, stack[0], receiver)); JS_FreeValue(ctx, stack[0]); }
+            }
+            if (JS_VALUE_HAS_REF_COUNT(key)) CHECK(__js_rc(JS_VALUE_GET_PTR(key))->ref_count == key_refs);
+        }
+        JS_FreeValue(ctx, expected); JS_FreeValue(ctx, key); JS_FreeValue(ctx, receiver);
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -577,6 +695,8 @@ int main(void)
     frame_store_tests(ctx);
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
+    indexed_lifetime_tests(ctx);
+    indexed_generic_tests(ctx);
     truthy_path_tests(ctx);
     cached_store_tests(ctx);
     JS_FreeContext(ctx);

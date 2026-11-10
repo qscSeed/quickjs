@@ -26,6 +26,7 @@ class Type(Enum):
     U16 = 'i16'
     I32 = 'i32'
     I64 = 'i64'
+    F32 = 'float'
     F64 = 'double'
 
 
@@ -47,7 +48,7 @@ class TupleType:
         return '{' + ', '.join(t.value for t in self.fields) + '}'
 
 
-I1, I8, I16, I32, I64, F64 = tuple(Type)
+I1, I8, I16, I32, I64, F32, F64 = tuple(Type)
 OBJECT = Pointer('object')
 SHAPE = Pointer('shape')
 PROPERTY = Pointer('shape_property')
@@ -150,6 +151,10 @@ FIELDS = {
     'object.shape': Field(OBJECT, SHAPE, 'JS_ASM_OBJECT_SHAPE'),
     'object.values': Field(OBJECT, SLOT, 'JS_ASM_OBJECT_PROP'),
     'object.flags': Field(OBJECT, I8, 'JS_ASM_OBJECT_FLAGS'),
+    'object.class': Field(OBJECT, I16, 'JS_ASM_OBJECT_CLASS'),
+    'array.count': Field(OBJECT, I32, 'JS_ASM_ARRAY_COUNT'),
+    'array.values': Field(OBJECT, SLOT, 'JS_ASM_ARRAY_VALUES'),
+    'array.data': Field(OBJECT, BYTES, 'JS_ASM_ARRAY_VALUES'),
     'shape.mask': Field(SHAPE, I32, 'JS_ASM_SHAPE_HASH_MASK'),
     'shape.prototype': Field(SHAPE, OBJECT, 'JS_ASM_SHAPE_PROTO'),
     'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
@@ -382,7 +387,7 @@ def verify(program):
             definitions[i.result.id] = (b, pos, i)
     def use(b, pos, v):
         if v.constant:
-            if isinstance(v.type, Type) and v.type != F64:
+            if isinstance(v.type, Type) and v.type not in (F32,F64):
                 width = int(v.type.value[1:])
                 if not isinstance(v.literal, (int,bool)) or not -(1 << (width-1)) <= v.literal < 1 << width:
                     fail(b, f'invalid {v.type.value} constant {v.literal}')
@@ -502,6 +507,12 @@ def check_types(program,b,i,fail):
     elif i.op in ('sitofp','uitofp'):
         if args[0].type not in (I32,I64) or t!=F64:
             fail(b,'invalid floating conversion')
+    elif i.op=='fpext':
+        if args[0].type!=F32 or t!=F64:
+            fail(b,'floating extension requires float to double')
+    elif i.op=='bitcast':
+        if args[0].type!=F64 or t!=I64:
+            fail(b,'value bitcast requires double bits to i64')
     elif i.op=='fneg':
         if args[0].type!=F64 or t!=F64:
             fail(b,'fneg requires double')
@@ -543,12 +554,15 @@ def verify_effects(program, definitions, fail):
                     result[slot]=result.get(slot,TAGS)&tags
             return result
         return {}
-    def const_tags(v):
+    def const_tags(v,seen=frozenset()):
         if v.constant:
             return {v.literal}
+        if v.id in seen:return set(TAGS)
         i=definitions[v.id][2]
         if i.op=='select':
-            return const_tags(i.args[1]) | const_tags(i.args[2])
+            return const_tags(i.args[1],seen|{v.id}) | const_tags(i.args[2],seen|{v.id})
+        if i.op=='phi':
+            return set().union(*(const_tags(value,seen|{v.id}) for value,_ in i.attrs['incoming']))
         return set(TAGS)
     retained={f'temp.{i.result.id}':i.args[0] for b in program.blocks for i in b.instructions if i.op=='retain'}
     def check_owner(b,js):
