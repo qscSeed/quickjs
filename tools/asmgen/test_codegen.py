@@ -13,7 +13,7 @@ import unittest
 from operations import Operation,operations,describe
 from ir import Builder,CompileError,JSValue,I1,I32,I64,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
 from compiler import compile_handlers,tool
-from audit import audit_object
+from audit import audit_object,normalize
 from objectfile import ObjectFile,fix_root_cfi
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -173,6 +173,8 @@ class NativeObjects(unittest.TestCase):
         cls.target=target
         cls.release=compile_handlers(cls.clang,cls.root/'release',cls.specs,CONTRACT,target,cached=True,objdump=cls.objdump)
         cls.training=compile_handlers(cls.clang,cls.root/'training',cls.specs,CONTRACT,target,cached=True,profile_generate=True,objdump=cls.objdump)
+        cls.push_specs=[op for op in operations() if op.name in ('push_0','get_loc8','get_var_ref0','get_field2')]
+        cls.pushes=compile_handlers(cls.clang,cls.root/'pushes',cls.push_specs,CONTRACT,target,objdump=cls.objdump)
 
     @classmethod
     def tearDownClass(cls):cls.temp.cleanup()
@@ -238,6 +240,48 @@ class NativeObjects(unittest.TestCase):
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
         self.assertEqual(result['object_audit']['handlers'],2)
         self.assertFalse(result['cached'])
+
+    def push_body(self,name):
+        path=self.root/'pushes/handlers.o'
+        obj=ObjectFile(path.read_bytes())
+        prefix='_' if obj.format=='macho' else ''
+        start,section=obj.symbols[prefix+'qjs_asm_handler_'+name]
+        starts=[obj.symbols[prefix+f['name']][0] for f in self.pushes['functions']
+                if obj.symbols[prefix+f['name']][1]==section]
+        end=min([a for a in starts if a>start]+[obj.sections[section].address+obj.sections[section].size])
+        text=subprocess.check_output([self.objdump,'-d','--no-show-raw-insn',str(path)],text=True)
+        return [normalize(m[2]) for m in re.finditer(r'^\s*([0-9a-f]+):\s+(.+)$',text,re.M)
+                if start<=int(m[1],16)<end]
+
+    def test_actual_plain_pushes_use_store_writeback_without_separate_sp_add(self):
+        for op in self.push_specs:
+            with self.subTest(op=op.name):
+                body=self.push_body(op.name)
+                self.assertTrue(any(re.fullmatch(r'stp (?:x0|xzr), (?:x1|xzr), \[x21\], #16',i) for i in body))
+                self.assertFalse(any(i.startswith('add x21,') for i in body))
+
+    def test_actual_zero_push_needs_no_constant_materialization(self):
+        body=self.push_body('push_0')
+        self.assertIn('stp xzr, xzr, [x21], #16',body)
+        self.assertFalse(any(i.startswith('mov ') for i in body))
+
+    def test_actual_incorrect_store_writeback_is_rejected(self):
+        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
+        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_loc8')
+        exit=next(e for e in function['exits'] if 'stack_commit' in e)
+        address,section=next(v for n,v in obj.symbols.items() if n.startswith(exit['symbol']))
+        offset=obj.sections[section].offset+address-obj.sections[section].address
+        word=struct.unpack_from('<I',obj.data,offset)[0]
+        struct.pack_into('<I',obj.data,offset,word+(1<<15))  # STP post-index #16 -> #24.
+        path=self.root/'bad-writeback.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'terminal mismatch'):
+            audit_object(path,self.pushes['functions'],self.objdump)
+
+    def test_commit_metadata_cannot_authorize_the_wrong_stack_effect(self):
+        functions=json.loads(json.dumps(self.pushes['functions']))
+        next(e for f in functions for e in f['exits'] if 'stack_commit' in e)['stack_commit']['sp_delta']=32
+        with self.assertRaisesRegex(ValueError,'invalid post-index stack commit'):
+            audit_object(self.root/'pushes/handlers.o',functions,self.objdump)
 
     def test_deleted_and_corrupted_artifacts_are_rebuilt(self):
         out=self.root/'rebuild'

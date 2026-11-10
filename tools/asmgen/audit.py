@@ -56,6 +56,18 @@ def audit_object(path,manifest,objdump,profile=False):
         relocs={a:r for (s,a),r in relocations.items() if s==section and start<=a<end}
         tails={}
         for exit in function['exits']:
+            commit=exit.get('stack_commit')
+            if commit is not None:
+                size=function['value_size']
+                registers=commit.get('registers',[])
+                if (exit['kind']!='dispatch' or function['output_cached'] or
+                    function['push']-function['pop']!=1 or
+                    commit.get('offset')!=0 or commit.get('bytes')!=size or commit.get('sp_delta')!=size or
+                    not {0,8}<=set(function['vm_writes']) or
+                    len(registers)!=2 or registers[0] not in ('x0','xzr') or registers[1] not in ('x1','xzr') or
+                    any(r not in exit['bindings'] for r in registers if r!='xzr') or
+                    exit['instructions'][0]!=f'stp {registers[0]}, {registers[1]}, [x21], #{size}'):
+                    raise ValueError('invalid post-index stack commit '+function['name'])
             matches=[(a,n) for n,(a,s) in symbols.items() if n.startswith(exit['symbol']) and s==section and start<=a<end]
             if not matches:
                 # LLVM can prove a semantic exit unreachable; no code is needed.

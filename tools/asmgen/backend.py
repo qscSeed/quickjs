@@ -297,7 +297,7 @@ class Function:
         return (self.v(payload) if isinstance(payload,Value) else payload,
                 self.v(tag) if isinstance(tag,Value) else str(tag))
 
-    def terminal(self,kind,instructions,bindings=()):
+    def terminal(self,kind,instructions,bindings=(),stack_commit=None):
         label=self.m.symbol(f'qjs_bc_exit_{self.name}_{len(self.exits)}__')
         emitted_label=label+'${:uid}'
         directives=[f'.globl {emitted_label}',f'.private_extern {emitted_label}' if self.m.apple else f'.hidden {emitted_label}']
@@ -311,10 +311,13 @@ class Function:
         template='\\0A'.join(directives+instructions)
         self.out(f'call void asm sideeffect "{template}", "{constraints}"({args})')
         self.out('unreachable')
-        self.exits.append({'symbol':label,'kind':kind,'instructions':instructions,'bindings':[r for r,_ in bindings]})
+        exit={'symbol':label,'kind':kind,'instructions':instructions,'bindings':[r for r,_ in bindings]}
+        if stack_commit is not None:exit['stack_commit']=stack_commit
+        self.exits.append(exit)
 
     def next(self,result):
         size=self.m.c['JS_ASM_VALUE_SIZE']
+        delta=size if self.spec.keep else -(self.spec.pop-1)*size
         bindings=[]
         if self.output_cached:
             payload,tag=self.pack(result)
@@ -322,6 +325,16 @@ class Function:
             if self.spec.keep and self.cached:
                 self.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
         else:
+            if delta==size:
+                # The store and VM-SP update cross the LLVM/assembly boundary
+                # together. LLVM cannot fold a store into an opaque dispatch's
+                # add to the reserved x21 register. Zero constants need no GPR.
+                registers=[]
+                for register,value in zip(('x0','x1'),self.pack(result)):
+                    registers.append('xzr' if value=='0' else register)
+                    if value!='0':bindings.append((register,value))
+                self.dispatch(delta,bindings,registers)
+                return
             # Plain mode may store FP results directly, without a forced GPR
             # round trip through x0/x1.
             offset=0 if self.spec.keep else -self.spec.pop*size
@@ -332,12 +345,19 @@ class Function:
                 self.out(f'store i64 {self.m.c["JS_ASM_TAG_FLOAT64"]}, ptr {tagptr}, align 8')
             else:
                 self.store_value('%vmsp',offset,*self.pack(result))
-        delta=size if self.spec.keep else -(self.spec.pop-1)*size
         self.dispatch(delta,bindings)
 
-    def dispatch(self,delta,bindings=()):
+    def dispatch(self,delta,bindings=(),stack_write=None):
         instructions=[]
-        if delta:
+        commit=None
+        if stack_write is not None:
+            size=self.m.c['JS_ASM_VALUE_SIZE']
+            if self.output_cached or delta!=size:
+                raise ValueError('post-index commit requires a plain stack push')
+            payload,tag=stack_write
+            instructions.append(f'stp {payload}, {tag}, [x21], #{size}')
+            commit={'offset':0,'bytes':size,'sp_delta':delta,'registers':stack_write}
+        elif delta:
             instructions.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
         if self.m.trace:
             target=self.m.symbol('qjs_bc_trace_'+self.spec.name)
@@ -346,7 +366,7 @@ class Function:
             opcode='w9' if self.m.cached else 'w23'
             table='x23' if self.output_cached else 'x22'
             instructions += [f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
-        self.terminal('dispatch',instructions,bindings)
+        self.terminal('dispatch',instructions,bindings,commit)
 
     def store_value(self,base,offset,payload,tag):
         p=self.gep(base,offset)

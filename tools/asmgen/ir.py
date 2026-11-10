@@ -293,7 +293,7 @@ class Builder:
 
     def immediate(self, payload, tag):
         if payload.type == I32:
-            payload = self.cast('zext', payload, I64)
+            payload = c(payload.literal & 0xffffffff, I64) if payload.constant else self.cast('zext', payload, I64)
         return JSValue(payload, tag if isinstance(tag, Value) else c(tag), 'immediate')
 
     def finish(self, result):
