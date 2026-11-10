@@ -23,6 +23,8 @@ def main():
     p.add_argument('--plain', action='append', default=[], metavar='NAME=BINARY')
     p.add_argument('--cached', action='append', default=[], metavar='NAME=BINARY')
     p.add_argument('--rounds', type=int, default=3)
+    p.add_argument('--order', choices=('rotate', 'alternate'), default='rotate',
+                   help='rotate the starting variant, or alternate forward/reverse order')
     p.add_argument('--suite', help='time one registered suite; keep all 21 bytecode loads')
     a = p.parse_args()
     variants = {}
@@ -40,6 +42,13 @@ def main():
     (root/'runtime').mkdir()
     for binary, backend in variants.values():
         assert subprocess.check_output([str(binary),'--backend'],text=True).strip() == backend
+    labels = list(variants)
+    orders = []
+    for i in range(a.rounds):
+        if a.order == 'alternate':
+            orders.append(labels if i % 2 == 0 else list(reversed(labels)))
+        else:
+            orders.append(labels[i % len(labels):]+labels[:i % len(labels)])
     engine = Path(__file__).resolve().parent.parent
     sources = [engine/'quickjs.c', engine/'quickjs.h', engine/'quickjs-opcode.h',
                engine/'quickjs-interpreter.inc', engine/'Makefile', *engine.glob('quickjs-asm*'),
@@ -49,7 +58,7 @@ def main():
                     engine_commit=subprocess.check_output(['git','-C',str(engine),'rev-parse','HEAD'],text=True).strip(),
                     source_sha256={str(f.relative_to(engine)):OCTANE.digest(f) for f in sources},
                     started=time.strftime('%Y-%m-%dT%H:%M:%S%z'), platform=platform.platform(),
-                    mode=__doc__, rounds=a.rounds, suite=a.suite,
+                    mode=__doc__, rounds=a.rounds, suite=a.suite, order=a.order, execution_order=orders,
                     binaries={n:dict(path=str(b),backend=k,sha256=OCTANE.digest(b)) for n,(b,k) in variants.items()},
                     bytecode_sha256={f.name:OCTANE.digest(f) for f in bc.glob('*.qbc')},
                     power_start=subprocess.check_output(['pmset','-g','batt'],text=True),
@@ -57,9 +66,8 @@ def main():
     assert len(metadata['bytecode_sha256']) == 21
     (root/'metadata.json').write_text(json.dumps(metadata,indent=2)+'\n')
     runs = []
-    labels = list(variants)
-    for i in range(a.rounds):
-        for name in labels[i % len(labels):]+labels[:i % len(labels)]:
+    for i, order in enumerate(orders):
+        for name in order:
             binary,backend = variants[name]
             assert OCTANE.digest(binary) == metadata['binaries'][name]['sha256']
             start = time.monotonic()
