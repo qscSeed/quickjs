@@ -44,9 +44,17 @@ def cleanup(C):
     for phase in ('start','init','range'):define('frame_return_'+phase,'return',(),'close captures before consuming copied arguments and locals left-to-right')
     result=[];p=N('frame_return_start',C);state=p.reg('state');b=p.load(state,C['JS_ASM_STATE_B'],P)
     has=p.compare('ne',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),c(0,I16));close,done=p.block('close_captures'),p.block('release_values');p.branch(has,close,done)
-    p.at(close);p.service('close_refs',(),'frame_return_init');p.at(done);p.jump_native('frame_return_init');result.append(p.build())
-    p=N('frame_return_init',C);state=p.reg('state');p.store(state,C['JS_ASM_SCRATCH'],p.address(state,C['JS_ASM_CHILD_HEADER']));p.jump_native('frame_return_range');result.append(p.build())
-    p=N('frame_return_range',C);state=p.reg('state');cursor=p.load(state,C['JS_ASM_SCRATCH'],P);done=p.block('restore_parent')
+    p.at(close);p.service('close_refs',(),'frame_return_init');p.at(done)
+    finish_frame(p,C,p.address(state,C['JS_ASM_CHILD_HEADER']));result.append(p.build())
+    for phase in ('init','range'):
+        p=N('frame_return_'+phase,C);state=p.reg('state')
+        cursor=p.address(state,C['JS_ASM_CHILD_HEADER']) if phase=='init' else p.load(state,C['JS_ASM_SCRATCH'],P)
+        finish_frame(p,C,cursor);result.append(p.build())
+    return result
+
+
+def finish_frame(p,C,cursor):
+    state=p.reg('state');done=p.block('restore_parent')
     range_release(p,cursor,p.reg('sp'),done,'frame_return_range',tag_first=True);p.at(done)
     sf=p.address(state,C['JS_ASM_CHILD_SF']);prev=p.load(sf,LAYOUT['frame_previous'],P)
     p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],prev)
@@ -55,7 +63,6 @@ def cleanup(C):
           p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
           p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),p.load(b,C['JS_ASM_B_CPOOL'],P),
           p.load(state,C['JS_ASM_CHILD_SAVED_SP'],P),p.load(state,C['JS_ASM_CHILD_CONTINUE']))
-    result.append(p.build());return result
 
 def verify_terminal(p,b,t,fail):
     expected={'native_ctor_enter':(I64,I64,I64,I64,I32,P,I64),
@@ -65,7 +72,7 @@ def verify_terminal(p,b,t,fail):
         return verify_terminal(p,b,t,fail)
     if tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid native frame terminal ABI')
     if t.op=='native_ctor_enter' and p.spec.service!='ctor_prepared':fail(b,'constructor entry needs its prepared-receiver role')
-    if t.op=='native_frame_return' and p.spec.service!='frame_return_range':fail(b,'frame restore requires completed cleanup')
+    if t.op=='native_frame_return' and p.spec.service not in ('frame_return_start','frame_return_init','frame_return_range'):fail(b,'frame restore requires completed cleanup')
 
 def terminal(f,t):
     from native_backend import bindings

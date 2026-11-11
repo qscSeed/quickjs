@@ -11,7 +11,7 @@ def instruction(f,i,lhs):
         f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
     elif op=='native_register':
         bank=i.attrs['bank'];reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
-        bits=f.assign(f.temp(),f'call i64 asm sideeffect "mov $0, {reg}", "=r,~{{memory}}"()')
+        bits=f.native_banks[bank]
         f.assign(lhs,f'inttoptr i64 {bits} to ptr')
     elif op=='native_store':
         f.out(f'store {f.typed(a[1])}, ptr {f.v(a[0])}, align {1 if a[1].type==I8 else 2 if a[1].type==I16 else 4 if a[1].type==I32 else 8}')
@@ -19,9 +19,9 @@ def instruction(f,i,lhs):
     else:
         payload,tag=map(f.v,a);n=i.result.id;ref=f.assign(f.temp(),f'icmp slt i64 {tag}, 0')
         f.out(f'br i1 {ref}, label %native_ref_{n}, label %native_rc_done_{n}');f.lines.append(f'native_ref_{n}:')
-        ptr=f.assign(f.temp(),f'inttoptr i64 {payload} to ptr');ptr=f.gep(ptr,-4);count=f.assign(f.temp(),f'load i32, ptr {ptr}, align 1')
+        ptr=f.assign(f.temp(),f'inttoptr i64 {payload} to ptr');ptr=f.gep(ptr,-4);old=f.assign(f.temp(),f'load i32, ptr {ptr}, align 1');count=old
         count=f.assign(f.temp(),f'{"add" if op=="native_retain" else "sub"} i32 {count}, 1');f.out(f'store i32 {count}, ptr {ptr}, align 1')
-        dead=f.assign(f.temp(),f'icmp sle i32 {count}, 0') if op=='native_decref' else 'false'
+        dead=f.assign(f.temp(),f'icmp sle i32 {old}, 1') if op=='native_decref' else 'false'
         f.out(f'br label %native_rc_done_{n}');f.lines.append(f'native_rc_done_{n}:')
         f.assign(lhs,f'phi i1 [false, %{f.current_native_predecessor}], [{dead}, %native_ref_{n}]')
 

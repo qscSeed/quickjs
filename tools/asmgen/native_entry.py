@@ -22,7 +22,7 @@ def programs(C):
     for kind in ('call','ctor'):
         opcode='call' if kind=='call' else 'call_constructor';role=lambda phase:'frame_'+phase+'_'+kind
         for phase,params in [('enter',PARAMS),('checked',PARAMS),('poll_result',(I32,I64,P)),
-                             ('init', (P,I64,I64,I64,I64,I32,P,I32)),('args',(P,I32)),('locals',(P,))]:
+                             ('init', (P,I64,I64,I64,I64,I32,P,I32))]:
             define(role(phase),opcode,params,'borrow invocation; retain copied arguments; frame owns initialized value area')
         p=N(role('enter'),C);args=tuple(p.param(n) for n in range(8));b=p.load(p.cast('inttoptr',args[1],P),C['JS_ASM_OBJECT_B'],P)
         ordinary,slow=p.block('ordinary_bytecode'),p.block('nonordinary');flags=p.load(b,C['JS_ASM_B_FLAGS'],I8)
@@ -51,19 +51,17 @@ def programs(C):
         p.store(child,C['JS_ASM_ARGC'],p.cast('zext',argc,I64));p.store(child,C['JS_ASM_ARGV'],argv)
         p.store(sf,L['frame_arg_count'],p.choose(p.compare('ne',copy,c(0,I32)),copy,argc))
         p.store(sf,L['frame_mode'],p.cast('zext',p.load(b,C['JS_ASM_B_MODE'],I8),I32))
-        p.jump_native(role('args'),child,copy);out.append(p.build())
-        p=N(role('args'),C);child,copy=p.param(0),p.param(1);sf=p.address(child,C['JS_ASM_CHILD_SF']);argv=p.load(child,C['JS_ASM_ARGV'],P);start=p.address(child,C['JS_ASM_CHILD_HEADER'])
-        argc=p.load(child,C['JS_ASM_ARGC'],I32);has_copy,borrow=p.block('copy_arguments'),p.block('borrow_arguments')
+        start=p.address(child,C['JS_ASM_CHILD_HEADER']);has_copy,borrow=p.block('copy_arguments'),p.block('borrow_arguments');ready=p.block('arguments_ready')
         p.branch(p.compare('ne',copy,c(0,I32)),has_copy,borrow)
-        p.at(borrow);p.store(sf,L['frame_args'],argv);p.store(sf,L['frame_locals'],start);p.jump_native(role('locals'),child)
+        p.at(borrow);p.store(sf,L['frame_args'],argv);p.store(sf,L['frame_locals'],start);p.jump(ready)
         p.at(has_copy);p.store(sf,L['frame_args'],start);before=p.current;loop,body,done=p.block('copy_loop'),p.block('copy_argument'),p.block('fill_missing')
         p.jump(loop);p.at(loop);index=p.merge(I32,[(c(0,I32),before)]);p.branch(p.compare('ult',index,argc),body,done)
         p.at(body);i64=p.cast('zext',index,I64);value=p.value(p.address(argv,index=i64,scale=16));p.put(p.address(start,index=i64,scale=16),0,value);p.retain(value)
         next_=p.binary('add',index,c(1,I32));p.jump(loop);p.add_incoming(index,next_,body);p.at(done)
         end=p.address(start,index=p.cast('zext',copy,I64),scale=16)
         fill(p,p.address(start,index=p.cast('zext',argc,I64),scale=16),end,16,(c(0),c(3)))
-        p.store(sf,L['frame_locals'],end);p.jump_native(role('locals'),child);out.append(p.build())
-        p=N(role('locals'),C);child=p.param(0);sf=p.address(child,C['JS_ASM_CHILD_SF']);b=p.load(child,C['JS_ASM_STATE_B'],P);locals_=p.load(sf,L['frame_locals'],P)
+        p.store(sf,L['frame_locals'],end);copied=p.current;p.jump(ready);p.at(ready)
+        locals_=p.merge(P,[(start,borrow),(end,copied)])
         count=p.cast('zext',p.load(b,C['JS_ASM_B_VAR_COUNT'],I16),I64);stack=p.address(locals_,index=count,scale=16)
         fill(p,locals_,stack,16,(c(0),c(3)));p.store(child,C['JS_ASM_STATE_STACK_BUF'],stack)
         capacity=p.cast('zext',p.load(b,C['JS_ASM_B_STACK_SIZE'],I16),I64);refs=p.address(stack,index=capacity,scale=16)
@@ -90,7 +88,7 @@ def verify_terminal(p,b,t,fail):
               'native_frame_commit':(P,)*7}
     if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid frame-entry terminal ABI')
     kind=t.attrs.get('kind');role=p.spec.service
-    if t.op=='native_frame_commit':valid=role in ('frame_locals_call','frame_locals_ctor')
+    if t.op=='native_frame_commit':valid=role in ('frame_init_call','frame_init_ctor')
     elif t.op in ('native_frame_poll_abort','native_frame_poll_resume'):valid=kind in ('call','ctor') and role=='frame_poll_result_'+kind
     elif t.op in ('native_frame_allocate','native_frame_overflow'):valid=kind in ('call','ctor') and role in ('frame_enter_'+kind,'frame_checked_'+kind)
     elif t.op=='native_frame_slow':valid=role in ('frame_enter_call','frame_enter_ctor')
@@ -146,7 +144,7 @@ def audit_boundary(function,exit):
         if kind=='ctor':expected+=['mov x17, x1','mov x0, #0','mov x1, #6','ret x17']
         else:expected+=['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_native_action']
     elif op=='native_frame_commit':
-        if role not in ('frame_locals_call','frame_locals_ctor'):raise ValueError('invalid child commit role')
+        if role not in ('frame_init_call','frame_init_ctor'):raise ValueError('invalid child commit role')
         expected=['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
                   'ldrb w9, [x20], #1','ldr x9, [x22, w9, uxtw #3]','br x9']
     if op=='native_frame_commit' and exit['instructions'][-1].startswith(('b qjs_bc_trace_','b _qjs_bc_trace_')):

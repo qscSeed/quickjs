@@ -717,17 +717,19 @@ class NativeObjects(unittest.TestCase):
                 # even though their frame algorithms share one source template.
                 native=objects[1];dispatches=[]
                 prefix='_' if native.format=='macho' else ''
-                for opcode in ('call','call_method','call0','call1','call2','call3'):
-                    name='qjs_bc_resume_native_invoke_cleanup_'+opcode
-                    start,section_name=native.symbols[prefix+name]
-                    section=native.sections[section_name]
-                    starts=[native.symbols[prefix+f['name']][0] for f in result['functions']
-                            if native.symbols[prefix+f['name']][1]==section_name]
-                    end=min([a for a in starts if a>start]+[section.address+section.size])
-                    pcs=[address for address in range(start,end,4) if struct.unpack_from('<I',native.data,section.offset+address-section.address)[0]==0xd61f0120]
-                    self.assertEqual(len(pcs),1,opcode)
-                    dispatches.extend(pcs)
-                self.assertEqual(len(set(dispatches)),6)
+                for phase in ('result','cleanup'):
+                    for opcode in ('call','call_method','call0','call1','call2','call3'):
+                        name='qjs_bc_resume_native_invoke_'+phase+'_'+opcode
+                        start,section_name=native.symbols[prefix+name]
+                        section=native.sections[section_name]
+                        starts=[native.symbols[prefix+f['name']][0] for f in result['functions']
+                                if native.symbols[prefix+f['name']][1]==section_name]
+                        end=min([a for a in starts if a>start]+[section.address+section.size])
+                        pcs=[address for address in range(start,end,4) if struct.unpack_from('<I',native.data,section.offset+address-section.address)[0]==0xd61f0120]
+                        self.assertGreaterEqual(len(pcs),1,(phase,opcode))
+                        dispatches.extend(pcs)
+                self.assertGreaterEqual(len(set(dispatches)),12)
+                self.assertEqual(len(dispatches),len(set(dispatches)))
                 names=[n.lstrip('_') for obj in objects for n in obj.symbols if n.lstrip('_').startswith('qjs_asm_handler_')]
                 self.assertEqual(len(names),250)
                 self.assertEqual(len(set(names)),250)
@@ -749,6 +751,16 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
+
+    def test_native_SP_permission_cannot_be_widened_by_manifest(self):
+        out=self.root/'native-SP-mutation'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)
+        functions=json.loads(json.dumps(result['functions']))
+        frame=next(f for f in functions if f.get('native_role')=='frame_enter_call')
+        exit=next(e for e in frame['exits'] if e['kind']=='native_frame_allocate')
+        exit['instructions'][1]='mov sp, x9'
+        with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
+            audit_object(out/'handlers.o',functions,self.objdump)
 
     def test_reference_continuations_support_real_ELF_instrumentation(self):
         from reference_ir import NAMES

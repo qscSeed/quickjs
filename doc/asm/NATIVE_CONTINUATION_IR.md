@@ -42,3 +42,20 @@ Validation: 120 compiler/native tests; both-mode standard smoke plus ownership
 265, interrupt/reentry/stack-limit 34, comparisons 3153, truthiness 122, indexed
 149, constructors 40 and language/closure/loop/bigint/builtin tests pass. The
 builtin test requires qjs --std. Frozen non-PGO build: `.obj-native-ir/batch3-final`.
+
+Stage 3 performance repair: the first two full Octane rounds regressed 2.43%
+plain and 2.88% cached. DeltaBlue stage isolation showed the initial call bridge
+cleanup contributed already (-7.52% plain/-5.00% cached), with additional frame
+entry overhead. These intermediate commits are not performance baselines.
+
+The repair joins initialization and frame-cleanup IR regions, reads each fixed
+register once per region, specializes compact call0..3 arities, keeps return
+values/argv as immutable SSA snapshots, and spills them only on actual C
+destructor exits. Cold resumes reload their protected state. No new C calls or
+static branch weights are added. The object audit also checks that every call
+opcode retains disjoint real dispatch PCs (LLVM may clone an exit).
+
+121 compiler/native tests and extended smoke pass. Three alternating DeltaBlue
+runs compare the pre-batch baseline with `.obj-native-ir/snapshots`: plain median
+2034 -> 2067 (+1.62%), cached 2341 -> 2354 (+0.56%). This isolates the observed
+regression repair; the final broader migration still needs full Octane timing.

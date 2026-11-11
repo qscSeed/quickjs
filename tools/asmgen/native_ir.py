@@ -92,7 +92,7 @@ def verify_terminal(p,b,t,fail):
         frame_terminal(p,b,t,fail)
 
 
-def range_release(p,start,end,done,callback,tag_first=False):
+def range_release(p,start,end,done,callback,tag_first=False,protected=()):
     """Consume [start,end) left-to-right, carrying cursor across destruction."""
     state=p.reg('state');entry=p.current;loop=p.block('owned_range');inspect=p.block('release_slot');p.jump(loop);p.at(loop)
     cursor=p.merge(P,[(start,entry)]);p.branch(p.compare('ult',cursor,end),inspect,done);p.at(inspect)
@@ -105,7 +105,9 @@ def range_release(p,start,end,done,callback,tag_first=False):
     else:value=p.value(cursor)
     dead=p.dec(value)
     destroy,advance=p.block('destroy_slot'),p.block('advance_slot');p.branch(dead,destroy,advance)
-    p.at(destroy);p.store(state,p.C['JS_ASM_SCRATCH'],next_);p.service('destroy',value,callback)
+    p.at(destroy)
+    for offset,pair in protected:p.put(state,offset,pair)
+    p.store(state,p.C['JS_ASM_SCRATCH'],next_);p.service('destroy',value,callback)
     p.at(advance);p.jump(loop);p.add_incoming(cursor,next_,advance)
 
 
@@ -125,20 +127,23 @@ def property_programs(op,C,length_atom):
         if op.keep:p.put(sp,-16,(c(0),c(3)))
         else:p.end('native_raise_sp',p.address(sp,-16))
     if not p.current.terminator:p.raise_()
-    p.at(good);p.put(state,C['JS_ASM_SCRATCH']+16,pair)
+    p.at(good)
     if not op.keep:
         receiver=p.value(sp,-16 if op.family=='field' else -32);dead=p.dec(receiver)
         release,finish=p.block('release_receiver'),p.block('finish_property');p.branch(dead,release,finish)
-        p.at(release);p.service('destroy',receiver,role('commit'));p.at(finish)
-    p.jump_native(role('commit'));result.append(p.build())
-    p=N(role('commit'),C);state=p.reg('state');sp=p.reg('sp');pair=p.value(state,C['JS_ASM_SCRATCH']+16)
-    delta=16*(((2 if op.keep else 1)-(1 if op.family=='field' else 2)))
-    final=p.address(sp,delta);p.end('native_property_commit',final,*pair)
-    result.append(p.build())
+        p.at(release);p.put(state,C['JS_ASM_SCRATCH']+16,pair);p.service('destroy',receiver,role('commit'));p.at(finish)
+    property_commit(p,C,op,pair);result.append(p.build())
+    p=N(role('commit'),C);state=p.reg('state');pair=p.value(state,C['JS_ASM_SCRATCH']+16)
+    property_commit(p,C,op,pair);result.append(p.build())
     if not op.keep:
         define(role('destroy'),op.name,(I64,I64,I64,I64,I64,I64),'retained result survives destruction of the already-consumed receiver')
         p=N(role('destroy'),C);state=p.reg('state');p.put(state,C['JS_ASM_SCRATCH']+16,(p.param(0),p.param(1)));p.service('destroy',(p.param(4),p.param(5)),role('commit'));result.append(p.build())
     return result
+
+
+def property_commit(p,C,op,pair):
+    delta=16*(((2 if op.keep else 1)-(1 if op.family=='field' else 2)))
+    p.end('native_property_commit',p.address(p.reg('sp'),delta),*pair)
 
 
 def invoke_programs(op,C):
@@ -149,13 +154,30 @@ def invoke_programs(op,C):
     if op.name.startswith('tail'):
         p.put(state,C['JS_ASM_RESULT'],value);p.end('native_call_done');return [p.build()]
     slots=2 if 'method' in op.name or op.name=='call_constructor' else 1
-    p.put(state,C['JS_ASM_SCRATCH']+16,value)
-    argv=p.load(state,C['JS_ASM_SCRATCH']+8,P);cursor=p.address(argv,-slots*16);p.store(state,C['JS_ASM_SCRATCH'],cursor)
-    p.jump_native(role('cleanup'));result.append(p.build())
-    p=N(role('cleanup'),C);state=p.reg('state');cursor=p.load(state,C['JS_ASM_SCRATCH'],P);end=p.reg('sp');done=p.block('arguments_released')
-    range_release(p,cursor,end,done,role('cleanup'));p.at(done)
-    argv=p.load(state,C['JS_ASM_SCRATCH']+8,P);final=p.address(argv,(1-slots)*16);value=p.value(state,C['JS_ASM_SCRATCH']+16)
-    p.put(final,-16,value);p.dispatch(final);result.append(p.build());return result
+    argv=p.load(state,C['JS_ASM_SCRATCH']+8,P);cursor=p.address(argv,-slots*16)
+    invoke_cleanup(p,C,op,cursor,unroll=op.name[-1:].isdigit(),result=value,argv=argv);result.append(p.build())
+    p=N(role('cleanup'),C);state=p.reg('state');cursor=p.load(state,C['JS_ASM_SCRATCH'],P)
+    invoke_cleanup(p,C,op,cursor);result.append(p.build());return result
+
+
+def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
+    state=p.reg('state');end=p.reg('sp');done=p.block('arguments_released')
+    result=result or p.value(state,C['JS_ASM_SCRATCH']+16)
+    argv=argv or p.load(state,C['JS_ASM_SCRATCH']+8,P)
+    if unroll:
+        # Compact call opcodes declare their arity. Remove the generic range
+        # loop, retaining its continuation only after an actual C destructor.
+        for index in range(op.literal+1):
+            slot=p.address(cursor,index*16);value=p.value(slot);dead=p.dec(value)
+            destroy,advance=p.block('destroy_argument_'+str(index)),p.block('argument_'+str(index)+'_released')
+            p.branch(dead,destroy,advance);p.at(destroy)
+            p.put(state,C['JS_ASM_SCRATCH']+16,result);p.store(state,C['JS_ASM_SCRATCH'],p.address(slot,16));p.service('destroy',value,'invoke_cleanup_'+op.name);p.at(advance)
+        p.jump(done)
+    else:range_release(p,cursor,end,done,'invoke_cleanup_'+op.name,protected=[(C['JS_ASM_SCRATCH']+16,result)])
+    p.at(done)
+    slots=2 if 'method' in op.name or op.name=='call_constructor' else 1
+    final=p.address(argv,(1-slots)*16)
+    p.put(final,-16,result);p.dispatch(final)
 
 
 def programs(ops,C,length_atom):

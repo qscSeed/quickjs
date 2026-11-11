@@ -280,6 +280,11 @@ class Function:
             self.lines.append(self.block(b)+':')
             if b==self.p.entry:
                 self.root_cfi()
+                if self.spec.family=='native':
+                    self.native_banks={}
+                    for bank in dict.fromkeys(i.attrs['bank'] for block in self.p.blocks for i in block.instructions if i.op=='native_register'):
+                        reg='sp' if bank=='native_sp' else self.m.contract['registers'][bank]
+                        self.native_banks[bank]=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
                 from service_plans import PLANS
