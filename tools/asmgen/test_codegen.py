@@ -149,6 +149,63 @@ class TypedSemantics(unittest.TestCase):
         term=program.entry.terminator;term.args=(c(1,I32),term.args[1])
         with self.assertRaisesRegex(CompileError,'different resource'):verify(program)
 
+    def test_heap_store_destination_must_belong_to_receiver(self):
+        from heap_ir import describe_heap
+        from ir import verify,SLOT
+        spec=next(op for op in operations() if op.name=='put_field')
+        program=describe_heap(spec,CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='heap_replace')
+        store.args=(c(0,SLOT),*store.args[1:])
+        with self.assertRaisesRegex(CompileError,'destination must be rooted'):verify(program)
+
+    def test_existing_array_element_cannot_discard_its_replaced_owner(self):
+        from heap_ir import describe_heap
+        from ir import verify
+        spec=next(op for op in operations() if op.name=='put_array_el')
+        program=describe_heap(spec,CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='heap_replace' and not i.attrs['initialize'])
+        store.attrs['initialize']=True
+        with self.assertRaisesRegex(CompileError,'guarded append'):verify(program)
+
+    def test_append_cannot_initialize_an_unrelated_existing_slot(self):
+        from heap_ir import describe_heap
+        from ir import verify
+        spec=next(op for op in operations() if op.name=='put_array_el')
+        program=describe_heap(spec,CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='heap_replace' and i.attrs['initialize'])
+        address=next(i for b in program.blocks for i in b.instructions if i.result==store.args[0])
+        address.args=(address.args[0],c(0))
+        with self.assertRaisesRegex(CompileError,'guarded append'):verify(program)
+
+    def test_array_length_store_requires_a_previous_integer_guard(self):
+        from heap_ir import describe_heap
+        from ir import verify
+        spec=next(op for op in operations() if op.name=='put_array_el')
+        program=describe_heap(spec,CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='array_length_store')
+        tag=store.args[3]
+        guard=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and i.attrs['predicate']=='eq' and i.args[0]==tag)
+        guard.args=(tag,c(8))
+        with self.assertRaisesRegex(CompileError,'previous value is an integer'):verify(program)
+
+    def test_fresh_array_proof_rejects_a_false_edge_into_the_success_block(self):
+        from heap_ir import describe_heap
+        from ir import verify
+        program=describe_heap(next(op for op in operations() if op.name=='put_array_el'),CONTRACT['constants'])
+        branch=next(b.terminator for b in program.blocks if b.name=='append_element')
+        branch.args=(branch.args[0],branch.args[1],branch.args[1])
+        with self.assertRaisesRegex(CompileError,'guarded append'):verify(program)
+
+    def test_length_proof_rejects_a_false_edge_into_the_success_block(self):
+        from heap_ir import describe_heap
+        from ir import verify
+        program=describe_heap(next(op for op in operations() if op.name=='put_array_el'),CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='array_length_store')
+        condition=next(i.result for b in program.blocks for i in b.instructions if i.op=='compare' and i.args[0]==store.args[3])
+        branch=next(b.terminator for b in program.blocks if b.terminator.op=='branch' and b.terminator.args[0]==condition)
+        branch.args=(branch.args[0],branch.args[1],branch.args[1])
+        with self.assertRaisesRegex(CompileError,'previous value is an integer'):verify(program)
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):

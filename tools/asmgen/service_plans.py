@@ -23,6 +23,7 @@ class Plan:
     fast_tags: frozenset = frozenset()
     call_tags: frozenset = frozenset()
     zero_error: str | None = None
+    fast_store: str | None = None
     atom_slot: int | None = None
     object_guard: int | None = None
     guard_error: str = 'js_asm_rt_bad_in'
@@ -39,6 +40,8 @@ class Plan:
 
 
 PLANS={
+ 'put_field':Plan('js_asm_rt_set','status',2,0,(('borrow',1),('decode',),('move',0),('borrow',1)),(1,),decoder='u32',error_after=True,fast_store='field'),
+ 'put_array_el':Plan('js_asm_rt_set_key','status',3,0,(('borrow',2),('move',1),('move',0)),(2,),error_after=True,fast_store='array'),
  'delete':Plan('js_asm_rt_delete','bool',2,1,(('borrow',1),('atom',)),(1,0),atom_slot=0),
  'in':Plan('js_asm_rt_has','bool',2,1,(('borrow',0),('atom',)),(1,0),atom_slot=1,object_guard=0),
  'private_in':Plan('js_asm_rt_own','bool',2,1,(('borrow',1),('atom',)),(1,0),atom_slot=0,object_guard=1,alternate_symbol='js_asm_rt_brand',alternate_args=(1,0)),
@@ -76,8 +79,11 @@ def effects(spec):
     return tuple(InputEffect.TRANSFER if i in plan.consumed else InputEffect.RELEASE if i in plan.release else InputEffect.KEEP for i in range(plan.pop))
 
 
-def describe_plan(spec,from_service=False,release_stage=0):
+def describe_plan(spec,from_service=False,release_stage=0,constants=None):
     plan=PLANS[spec.name]
+    if not from_service and plan.fast_store:
+        from heap_ir import describe_heap
+        return describe_heap(spec,constants)
     if not from_service and plan.atom_slot is not None:
         from atom_ir import describe_atom
         return describe_atom(spec)

@@ -120,37 +120,7 @@ Lown_found\@:
     PROPS_DUP x0, x1
 .endm
 
-Lprop_put_field:
-    ldr w3, [JS_ASM_REG_PC], #4
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    cmn x2, #1
-    b.ne Lprop_put_field_slow
-    mov x9, x1
-    FIND_OWN_PROPERTY Lprop_put_field_slow
-    tst w11, #(JS_ASM_PROP_TMASK | 8)
-    b.ne Lprop_put_field_slow
-    tbz w11, #1, Lprop_put_field_slow
-    // set_value: publish the new owned value before releasing the old one.
-    ldp x1, x2, [x10]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    stp x4, x5, [x10]
-    RELEASE_VALUE
-    PROPS_FREE -32
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
-Lprop_put_field_slow:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    mov x6, x1
-    mov x7, x2
-    PROPS_CALL js_asm_rt_set
-    str w0, [sp, #-16]!
-    PROPS_FREE -32
-    ldr w0, [sp], #16
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    tbnz w0, #31, Lexception
-    NEXT
-
+LLVM_plain_put_field
 
 LLVM_plain_get_private_field
 
@@ -368,79 +338,7 @@ Lprop_get_ref_error:
 
 LLVM_plain_get_super_value
 
-Lprop_put_array_el:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    cmn x2, #1
-    b.ne Lprop_put_array_el_slow
-    cbnz x4, Lprop_put_array_el_slow
-    mov x9, x1
-    ldrh w10, [x9, #JS_ASM_OBJECT_CLASS]
-    cmp w10, #JS_ASM_CLASS_ARRAY
-    b.ne Lprop_put_array_el_slow
-    ldr w10, [x9, #JS_ASM_ARRAY_COUNT]
-    cmp w3, w10
-    b.lo Lprop_put_array_el_existing
-    b.ne Lprop_put_array_el_slow
-Lprop_put_array_el_append:
-    // Original in-capacity append guard, including prototype and length rules.
-    ldrb w11, [x9, #JS_ASM_OBJECT_FLAGS]
-    tbz w11, #4, Lprop_put_array_el_slow
-    tbz w11, #1, Lprop_put_array_el_slow
-    ldr x12, [x9, #JS_ASM_OBJECT_SHAPE]
-    ldr x13, [x12, #JS_ASM_SHAPE_PROTO]
-    cbz x13, Lprop_put_array_el_extend
-    ldrb w13, [x13, #JS_ASM_OBJECT_FLAGS]
-    tbz w13, #0, Lprop_put_array_el_slow
-Lprop_put_array_el_extend:
-    ldr x14, [x9, #JS_ASM_OBJECT_PROP]
-    ldr x11, [x14, #8]
-    cbnz x11, Lprop_put_array_el_slow
-    add w15, w3, #1
-    ldr w16, [x9, #JS_ASM_ARRAY_CAPACITY]
-    cmp w15, w16
-    b.hi Lprop_put_array_el_slow
-    ldr w17, [x14]
-    cmp w15, w17
-    b.ls Lprop_put_array_el_extend_store
-    ldr w16, [x12, #JS_ASM_SHAPE_HASH_MASK]
-    add w16, w16, #1
-    add x12, x12, #JS_ASM_SHAPE_SIZE
-    add x12, x12, x16, lsl #2
-    ldr w16, [x12]
-    tbz w16, #27, Lprop_put_array_el_slow
-    stp x15, xzr, [x14]
-Lprop_put_array_el_extend_store:
-    str w15, [x9, #JS_ASM_ARRAY_COUNT]
-    ldr x10, [x9, #JS_ASM_ARRAY_VALUES]
-    add x10, x10, w3, uxtw #4
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    stp x5, x6, [x10]
-    b Lprop_put_array_el_release
-Lprop_put_array_el_existing:
-    ldr x10, [x9, #JS_ASM_ARRAY_VALUES]
-    add x10, x10, w3, uxtw #4
-    ldp x1, x2, [x10]
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    stp x5, x6, [x10]
-    RELEASE_VALUE
-Lprop_put_array_el_release:
-    PROPS_FREE -48
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #48
-    NEXT
-Lprop_put_array_el_slow:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-Lprop_put_array_el_call:
-    PROPS_CALL js_asm_rt_set_key
-    str w0, [sp, #-16]!
-    PROPS_FREE -48
-    ldr w0, [sp], #16
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #48
-    tbnz w0, #31, Lexception
-    NEXT
-
+LLVM_plain_put_array_el
 
 Lprop_put_ref_value:
     ldp x1, x2, [JS_ASM_REG_SP, #-32]

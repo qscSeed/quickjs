@@ -554,7 +554,10 @@ static void frame_load_tests(JSContext *ctx)
     }
 }
 
-typedef struct FrameProbe { JSValue *slot; JSValue expected; int finalized; } FrameProbe;
+typedef struct FrameProbe {
+    JSValue *slot; JSValue expected; int finalized;
+    JSValue *vm_top; JSValue expected_top; int expected_refs;
+} FrameProbe;
 static JSClassID frame_probe_class;
 static void frame_probe_finalizer(JSRuntime *rt, JSValue value)
 {
@@ -565,6 +568,8 @@ static void frame_probe_finalizer(JSRuntime *rt, JSValue value)
         CHECK(JS_VALUE_GET_TAG(*probe->slot) == JS_VALUE_GET_TAG(probe->expected));
         CHECK(JS_VALUE_GET_PTR(*probe->slot) == JS_VALUE_GET_PTR(probe->expected));
     }
+    if (probe->vm_top) CHECK(JS_VALUE_GET_TAG(*probe->vm_top) == JS_VALUE_GET_TAG(probe->expected_top) && JS_VALUE_GET_PTR(*probe->vm_top) == JS_VALUE_GET_PTR(probe->expected_top));
+    if (probe->expected_refs) CHECK(__js_rc(JS_VALUE_GET_PTR(probe->expected))->ref_count == probe->expected_refs);
 #if defined(__aarch64__)
     __asm__ volatile("mov x10, #0x1234\nmov x11, #0x5678" ::: "x10", "x11");
 #endif
@@ -1010,6 +1015,50 @@ static void atom_resource_tests(JSContext *ctx)
     }
 }
 
+static void heap_store_lifetime_tests(JSContext *ctx)
+{
+    for (int array = 0; array < 2; array++) for (int cached = 0; cached < 2; cached++) for (int alias = 0; alias < 2; alias++) {
+        FrameProbe probe = {0};
+        JSValue object = array ? JS_NewArray(ctx) : JS_NewObject(ctx);
+        JSValue value = alias ? JS_NewObjectClass(ctx, frame_probe_class) : JS_NewObject(ctx);
+        JSValue previous = alias ? JS_DupValue(ctx, value) : JS_NewObjectClass(ctx, frame_probe_class);
+        JS_SetOpaque(previous, &probe);
+        JSAtom atom = array ? JS_ATOM_NULL : JS_NewAtom(ctx, "heap-replaced-owner");
+        if (array) CHECK(JS_SetPropertyUint32(ctx, object, 0, previous) >= 0);
+        else CHECK(JS_DefinePropertyValue(ctx, object, atom, previous, JS_PROP_C_W_E) >= 0);
+        JSObject *receiver = JS_VALUE_GET_OBJ(object);
+        JSValue *slot;
+        if (array) slot = &receiver->u.array.u.values[0];
+        else {
+            JSProperty *property;
+            JSShapeProperty *shape_property = find_own_property(&property, receiver, atom);
+            CHECK(shape_property != NULL); slot = &property->u.value;
+        }
+        JSValue stack[8] = {JS_DupValue(ctx, object)};
+        int count = array ? 3 : 2;
+        if (array) stack[1] = JS_NewInt32(ctx, 0);
+        stack[count - 1] = cached ? JS_NewInt32(ctx, 0x12345678) : JS_DupValue(ctx, value);
+        probe.slot = slot; probe.expected = value;
+        probe.vm_top = &stack[count - 1]; probe.expected_top = value; probe.expected_refs = 2;
+        uint8_t code[9]; int pc = 0;
+        if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+        code[pc++] = array ? OP_put_array_el : OP_put_field;
+        if (!array) for (int byte = 0; byte < 4; byte++) code[pc++] = atom >> (byte * 8);
+        code[pc++] = OP_return_undef;
+        JSAsmState state;
+        CHECK(run_raw(ctx, code, pc, stack, count - cached, &value, NULL, NULL, &state) == JS_ASM_DONE);
+        CHECK(state.pc == code + pc && state.sp == stack && JS_IsUndefined(state.result));
+        CHECK(probe.finalized == !alias);
+        CHECK(__js_rc(JS_VALUE_GET_PTR(value))->ref_count == 2);
+        CHECK(__js_rc(JS_VALUE_GET_PTR(object))->ref_count == 1);
+        JSValue actual = array ? JS_GetPropertyUint32(ctx, object, 0) : JS_GetProperty(ctx, object, atom);
+        CHECK(js_same_value(ctx, actual, value)); JS_FreeValue(ctx, actual);
+        probe.slot = NULL; probe.vm_top = NULL; probe.expected_refs = 0;
+        JS_FreeValue(ctx, object); JS_FreeValue(ctx, value); JS_FreeAtom(ctx, atom);
+        CHECK(probe.finalized == 1);
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -1022,6 +1071,7 @@ int main(void)
     checked_frame_tests(ctx);
     private_completion_tests(ctx);
     atom_resource_tests(ctx);
+    heap_store_lifetime_tests(ctx);
     stack_transform_tests(ctx);
     control_boundary_tests(ctx);
     post_update_storage_tests(ctx);

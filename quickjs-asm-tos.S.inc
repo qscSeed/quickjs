@@ -367,3 +367,6 @@ LLVM_cache_get_super_value
 LLVM_cache_in
 LLVM_cache_private_in
 LLVM_cache_put_super_value
+
+LLVM_cache_put_field
+LLVM_cache_put_array_el

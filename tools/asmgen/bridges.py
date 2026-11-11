@@ -59,6 +59,8 @@ def generate(operations,apple,cached,trace=False):
     for op in operations:
         if op.family=='service_plan':
             from service_plans import PLANS
+            if PLANS[op.name].fast_store:
+                text.append(export('qjs_bc_heap_destroy_'+op.name)+'    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    mov w0, #0\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
             if PLANS[op.name].atom_slot is not None:
                 from atom_backend import bridges as atom_bridges
                 text.append(atom_bridges(op,export,symbol))

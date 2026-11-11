@@ -253,9 +253,12 @@ class Function:
                 self.root_cfi()
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
-                if not self.cached and self.spec.family in ('flow','logical'):
-                    # Decode asm has a memory clobber; retain the classified
-                    # immutable owner across it, rather than reloading its tag.
+                from service_plans import PLANS
+                snapshot_heap=self.spec.family=='service_plan' and bool(PLANS[self.spec.name].fast_store) and self.p.entry_abi=='stack'
+                if not self.cached and self.spec.family in ('flow','logical') or snapshot_heap:
+                    # A no-call IR region owns an immutable operand snapshot.
+                    # PC-decoder inline asm clobbers LLVM memory knowledge;
+                    # later releases must use the same classified owner.
                     for operand in self.p.inputs:
                         payload=self.read(operand,'bits');tag=self.read(operand,'tag')
                         self.operand_snapshots[operand.slot]=(payload,tag)
@@ -285,7 +288,10 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op in ('atom_result','atom_nonzero','atom_aux'):
+        if op in ('heap_replace','array_length_store','array_count_store'):
+            from heap_backend import instruction
+            instruction(self,i,lhs)
+        elif op in ('atom_result','atom_nonzero','atom_aux'):
             from atom_backend import instruction
             instruction(self,i,lhs)
         elif op in ('state_slot','environment_pointer'):
@@ -637,6 +643,10 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='heap_complete':
+            from heap_backend import complete
+            complete(self,t.args[0])
+            return
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_backend import terminal
             terminal(self,t)

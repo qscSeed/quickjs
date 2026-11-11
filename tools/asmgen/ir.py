@@ -170,6 +170,7 @@ FIELDS = {
     'object.class': Field(OBJECT, I16, 'JS_ASM_OBJECT_CLASS'),
     'object.htmldda': Field(OBJECT, I8, 'JS_ASM_OBJECT_HTMLDDA'),
     'array.count': Field(OBJECT, I32, 'JS_ASM_ARRAY_COUNT'),
+    'array.capacity': Field(OBJECT, I32, 'JS_ASM_ARRAY_CAPACITY'),
     'array.values': Field(OBJECT, SLOT, 'JS_ASM_ARRAY_VALUES'),
     'array.data': Field(OBJECT, BYTES, 'JS_ASM_ARRAY_VALUES'),
     'shape.mask': Field(SHAPE, I32, 'JS_ASM_SHAPE_HASH_MASK'),
@@ -474,14 +475,16 @@ def verify(program):
                 nonphi = True
                 for v in value_uses(i):
                     use(b,pos,v)
-            check_types(program,b,i,fail)
+            check_types(program,b,i,fail,definitions,dom)
         for v in value_uses(b.terminator):
             use(b,len(b.instructions)+1,v)
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete'):
             fail(b,'unknown terminator')
+        if t.op=='heap_complete':
+            if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared replaced-owner completion')
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_ir import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -550,7 +553,7 @@ def verify(program):
     verify_effects(program, definitions, fail)
 
 
-def check_types(program,b,i,fail):
+def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
     if i.op in ('operand', 'tag_in', 'operand_pointer'):
         if len(args)!=1 or args[0] not in program.inputs:
@@ -564,6 +567,10 @@ def check_types(program,b,i,fail):
                 fail(b,'invalid tag test')
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
+        return
+    if i.op in ('heap_replace','array_length_store','array_count_store'):
+        from heap_ir import verify_instruction
+        verify_instruction(program,b,i,fail,definitions,dom)
         return
     if i.op in ('atom_result','atom_nonzero','atom_aux'):
         from atom_ir import verify_instruction
@@ -716,10 +723,17 @@ def verify_effects(program, definitions, fail):
         if i.op=='phi':
             return set().union(*(const_tags(value,seen|{v.id}) for value,_ in i.attrs['incoming']))
         return set(TAGS)
+    replacements={'heap.'+str(i.result.id):i for b in program.blocks for i in b.instructions if i.op=='heap_replace'}
     retained={f'temp.{i.result.id}':i.args[0] for b in program.blocks for i in b.instructions if i.op=='retain'}
     def check_owner(b,js):
-        if js.ownership not in ('borrowed','owned','immediate','input','runtime'):
+        if js.ownership not in ('borrowed','owned','immediate','input','runtime','replaced'):
             fail(b,'unknown ownership kind')
+        if js.ownership=='replaced':
+            origin=replacements.get(js.token)
+            if not origin or js.dependencies:fail(b,'replaced heap owner requires its original replacement effect')
+            for lane,value in enumerate((js.payload,js.tag)):
+                use=definitions.get(value.id)
+                if value.constant or not use or use[2].op!='extract' or use[2].args!=(origin.result,) or use[2].attrs.get('index')!=lane:fail(b,'replaced owner lanes do not match their heap slot snapshot')
         if js.ownership=='runtime':
             if program.entry_abi not in ('service_value','binding_value','environment_value','atom_property_value') or js.token!='service.result' or js.dependencies:
                 fail(b,'runtime owner requires its value-result entry ABI')
@@ -765,6 +779,17 @@ def verify_effects(program, definitions, fail):
                 required = {-1} if i.result.type == OBJECT else {-7,-6} if i.result.type == BYTES else set()
                 if not required or not facts[i.args[0].slot] <= required:
                     fail(b,'pointer operand lacks an object/string tag guard')
+            if i.op=='heap_replace':
+                pointer,value,receiver=i.args
+                check_owner(b,value)
+                if value.token not in live or receiver.owner not in live or facts[receiver.slot]!={-1}:fail(b,'heap replacement requires its live input and object receiver')
+                live.remove(value.token)
+                from service_plans import PLANS
+                for slot in PLANS[program.spec.name].consumed:
+                    if slot==0:continue
+                    if facts[slot]!={0} or program.inputs[slot].owner not in live:fail(b,'array store may only discard a proven integer key')
+                    live.remove(program.inputs[slot].owner)
+                live.add('heap.'+str(i.result.id))
             if i.op=='retain':
                 js=i.args[0]
                 check_owner(b,js)
@@ -775,6 +800,12 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='heap_complete':
+            check_owner(b,t.args[0])
+            from service_plans import PLANS
+            consumed={program.inputs[slot].owner for slot in PLANS[program.spec.name].consumed}
+            if t.args[0].ownership!='replaced' or live!=(set(inputs)-consumed)|{t.args[0].token}:fail(b,'heap completion must release its replaced owner and preserve exactly the receiver')
+            live.clear()
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_ir import verify_owners
             verify_owners(program,b,t,live,inputs,facts,check_owner,fail)

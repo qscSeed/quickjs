@@ -397,7 +397,7 @@ def describe(spec, constants, length_atom,from_service=False):
         return describe_invocation(spec)
     if spec.family=='service_plan':
         from service_plans import describe_plan
-        return describe_plan(spec,from_service)
+        return describe_plan(spec,from_service,constants=constants)
     if spec.family in ('runtime','runtime_guard','runtime_stack','sentinel','suspend'):
         from runtime_ir import describe_runtime
         return describe_runtime(spec,from_service)
