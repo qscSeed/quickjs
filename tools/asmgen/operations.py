@@ -18,11 +18,15 @@ class Operation:
     push_count: int | None = None
     stack_map: tuple = ()
     service: str | None = None
+    transient_push: int = 0
 
     @property
     def push(self):
         if self.push_count is not None:return self.push_count
-        return int(self.keep) if self.family=='store' else 1+int(self.keep)
+        return int(self.keep) if self.family in ('store','checked_store') else 1+int(self.keep)
+
+    @property
+    def physical_push(self):return self.push+self.transient_push
 
     @property
     def pc_advance(self):
@@ -31,11 +35,14 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family in ('checked_producer','clear_frame','marker'):return ()
+        if self.family=='return':return (InputEffect.TRANSFER,)*self.pop
+        if self.family=='ret':return (InputEffect.DISCARD_NUMBER,)
         if self.family in ('flow','logical','predicate'):return (InputEffect.RELEASE,)*self.pop
         if self.family=='shuffle':
             return tuple(InputEffect.TRANSFER if i in self.stack_map else InputEffect.RELEASE for i in range(self.pop))
         if self.family=='producer':return ()
-        if self.family=='store':return (InputEffect.KEEP if self.keep else InputEffect.TRANSFER,)
+        if self.family in ('store','checked_store'):return (InputEffect.KEEP if self.keep else InputEffect.TRANSFER,)
         if self.family=='indexed':
             return (InputEffect.DISCARD_NUMBER,InputEffect.KEEP if self.keep else InputEffect.RELEASE)
         if self.family=='numeric':
@@ -44,6 +51,11 @@ class Operation:
 
     @property
     def ownership(self):
+        if self.family=='checked_producer':return 'guard_initialized_frame_borrow_then_retain_or_raise'
+        if self.family=='checked_store':return 'guard_frame_initialization_then_install_input_and_release_old_owner'
+        if self.family=='clear_frame':return 'install_uninitialized_before_releasing_old_frame_owner'
+        if self.family=='return':return 'transfer_result_owner_to_frame_continuation'
+        if self.family in ('marker','ret'):return 'internal_integer_code_offsets; no reference owners created'
         if self.family=='flow':return 'consume_condition_before_poll; preserve_register_top_on_unconditional_branch'
         if self.family in ('logical','predicate'):return 'classify_borrowed_value_then_release_original_owner'
         if self.family=='shuffle':return 'move_each_surviving_input_once; retain_duplicates; release_removed_inputs_before_commit'
@@ -55,13 +67,14 @@ class Operation:
 
 def operations():
     from control_flow import control_operations
+    from frame_control import frame_control_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations()
 
 
 def shuffles():
@@ -337,6 +350,9 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom,from_service=False):
+    if spec.family in ('checked_producer','checked_store','clear_frame','marker','return','ret'):
+        from frame_control import describe_frame_control
+        return describe_frame_control(spec)
     if spec.family in ('flow','logical','predicate'):
         from control_flow import describe_control
         return describe_control(spec,from_service)

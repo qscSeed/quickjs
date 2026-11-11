@@ -18,10 +18,10 @@ if needed, and committed only after the baseline gate is satisfied.
 | 96 | e05db22 | accepted starting code | accepted |
 | 117 | 2fe7a79 | stack operations and short BigInt | accepted repaired baseline; small plain delta retained for cumulative recheck |
 | 130 | 57b0ade | branches and predicates | accepted repaired baseline; -0.11% plain / -0.06% cached vs parent |
-| 144 | c8920ed | checked cells and return control | pending |
+| 144 | c8920ed | checked cells and return control | accepted; cached -0.06%, plain comparison has baseline drift |
 | 168 | 5069965 | C results, iterators, suspension | pending |
 | 189 | 2dc68c6 | service completions and invocation | pending |
-| 189 | f5474be | compact primitive truthiness | pending |
+| 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
 | 193 | 783612b | closure/global bindings | pending |
 | 201 | 0525894 | post updates, conversion, checks | pending |
 | 203 | 0a56828 | receiver/environment objects | pending |
@@ -128,3 +128,22 @@ accepted; this does not yet certify the later 210-description aggregate.
 Both split modes pass 13,478 raw checks, 16,399 differential cases (checksum
 3225258874), 210 calls with zero ordinary-bytecode C fallback and directed smoke.
 All 73 compiler/native-ABI checks pass, including instrumented Mach-O/ELF builds.
+
+
+## Layer 144: checked cells and return control
+
+Replayed on the accepted 130 split-CFG branch. All 76 compiler checks pass,
+including actual split-branch/ownership tests and frame-control audits in
+instrumented Mach-O/ELF. Both modes pass 13,606 raw checks, 16,399 differential
+cases (checksum 3225258874), 210 calls without ordinary-bytecode C fallback,
+and the directed TOS/numeric/bindings smoke.
+
+Two-round full medians: plain parent 7453.5, layer 7805 (+4.72%); cached
+8337 / 8332 (-0.06%). Plain parent scores [7038,7869] drift +11.81% across
+rounds, while candidate [7767,7843] stays close; the second adjacent plain
+comparison is -0.33%. The positive plain median is **not** attributed as a
+code improvement. There is no reproducible substantial regression to repair
+at this layer. It is accepted, with a same-batch original-96 cumulative check
+at 168 to control baseline drift. No new performance-specific code changes
+were needed beyond preserving the prior repaired lowering.
+[Proof and all timing](benchmarks/layered-migration-20261111/layer144/proof.json).

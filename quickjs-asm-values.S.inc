@@ -4,20 +4,6 @@
  * and never rely on volatile registers surviving a helper.
  */
 
-/* Duplicate x3/x4, using QuickJS's allocation-header refcount. */
-.macro VALUES_DUP
-    tbz x4, #63, Lvalues_dup_done\@
-    ldur w9, [x3, #-4]
-    add w9, w9, #1
-    stur w9, [x3, #-4]
-Lvalues_dup_done\@:
-.endm
-
-/* Release x1/x2; only actual destruction calls C. */
-.macro VALUES_FREE
-    RELEASE_VALUE
-.endm
-
 LLVM_plain_drop
 
 LLVM_plain_nip
@@ -118,15 +104,4 @@ LLVM_plain_set_var_ref2
 
 LLVM_plain_set_var_ref3
 
-Lvalues_set_loc_uninitialized:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x1, x2, [x10]
-    mov x3, #0
-    mov x4, #4
-    stp x3, x4, [x10]
-    VALUES_FREE
-    NEXT
-
-.purgem VALUES_DUP
-.purgem VALUES_FREE
+LLVM_plain_set_loc_uninitialized

@@ -53,12 +53,14 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     if len({o.name for o in operations})!=len(operations):
         raise CompileError('duplicate operation')
     for op in operations:
+        if op.transient_push!=int(op.name=='gosub'):
+            raise CompileError('transient finally marker differs from bytecode protocol: '+op.name)
         entry=registry.get(op.name)
         if not entry or entry[1:3]!=(op.pop,op.push):
             raise CompileError('stack effect differs from bytecode registry: '+op.name)
         if entry[0]-1!=op.pc_advance:
             raise CompileError('operand length differs from bytecode registry: '+op.name)
-        if op.family in ('producer','store') and op.decoder:
+        if op.family in ('producer','store','checked_producer','checked_store','clear_frame') and op.decoder:
             expected={'loc':'u16','loc8':'u8','arg':'u16','var_ref':'u16',
                       'const':'u32','const8':'u8','i8':'i8','i16':'i16','i32':'i32'}.get(entry[3])
             if op.decoder!=expected:raise CompileError('decoder differs from bytecode format: '+op.name)

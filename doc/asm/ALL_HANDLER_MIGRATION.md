@@ -89,3 +89,26 @@ calls/returns. The known for-await integration failure persists unchanged.
 No new performance conclusion is made at this intermediate checkpoint.
 
 [Batch 2 evidence](benchmarks/all-handler-migration-20261110/stage2/validation.json).
+
+## Batch 3: checked frames, exception markers and returns
+
+Fourteen more descriptions replace the checked local/reference accesses,
+uninitialized-slot installation, catch/gosub/ret and the ordinary return
+instructions. Coverage reaches 144 descriptions: 105 valid opcodes and invalid
+remain. Shared IR performs the TDZ/init guards, retain/move decisions, slot
+publication before old-owner destruction, code-offset arithmetic and return
+ownership transfer. Only error creation and frame exit remain explicit bridges.
+The compiler distinguishes gosub's registry push count (zero) from its one
+transient finally-return marker, consumed by ret; both are audited explicitly.
+
+Both storage modes pass 13,606 raw checks, the existing 16,399 differential
+cases, 210 call, 244 ownership and 34 interrupt checks, 11 directed JS suites
+and ten upstream suites. New raw checks exercise wide frame indexes, checked
+reads/stores, reference cells, cached-top preservation, exact reference counts
+and a finalizer observing the already-published uninitialized sentinel. The
+known comprehensive for-await close-order failure remains. All 73 compiler
+checks pass, including instrumented Mach-O/ELF checks for this batch. Native
+modules contain 153/297 audited functions with zero normal calls or returns.
+Performance is measured after the combined migration, not inferred here.
+
+[Batch 3 evidence](benchmarks/all-handler-migration-20261110/stage3/validation.json).

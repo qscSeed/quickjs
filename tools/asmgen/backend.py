@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,verify)
 from bridges import flow_tail
 
 
@@ -94,7 +94,8 @@ class Function:
         self.cached=cached
         self.resume=resume
         self.service_resume=program.entry_abi=='int_result'
-        self.output_cached=module.cached and (self.spec.family!='store' or self.spec.keep)
+        self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
+        if self.spec.family in ('return','ret','clear_frame'):self.output_cached=False
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
         if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
         self.name=('qjs_bc_resume_'+self.spec.name if resume else
@@ -253,6 +254,12 @@ class Function:
             self.assign(lhs,'trunc i64 %entry_payload to i32')
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
+        elif op=='state_field':
+            offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
+            bits=self.assign(self.temp(),f'call i64 asm sideeffect "ldr $0, [x19, #{offset}]", "=r,~{{memory}}"()')
+            self.assign(lhs,f'inttoptr i64 {bits} to ptr')
+        elif op=='label_position':
+            self.assign(lhs,'call {i32,i64} asm sideeffect "ldr ${0:w}, [x20], #4\\0Amov $1, x20", "=r,=r,~{memory}"()')
         elif op=='branch_offset':
             opcode={'i8':'ldrsb','i16':'ldrsh','i32':'ldrsw'}[i.attrs['kind']]
             self.assign(lhs,f'call i64 asm sideeffect "{opcode} $0, [x20]", "=r,~{{memory}}"()')
@@ -295,7 +302,7 @@ class Function:
             self.assign(lhs,f'{op} {args[0].type.value} {a}, {self.v(args[1])}')
         elif op=='compare':
             self.assign(lhs,f'{"fcmp" if args[0].type==F64 else "icmp"} {i.attrs["predicate"]} {args[0].type.value} {a}, {self.v(args[1])}')
-        elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','bitcast','inttoptr'):
+        elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','bitcast','inttoptr','ptrtoint'):
             self.assign(lhs,f'{op} {self.typed(args[0])} to {i.result.type.value}')
         elif op=='fneg':
             self.assign(lhs,f'fneg double {a}')
@@ -374,9 +381,9 @@ class Function:
         if stack_commit is not None:exit['stack_commit']=stack_commit
         self.exits.append(exit)
 
-    def next(self,result):
+    def next(self,result,pc_target=None):
         size=self.m.c['JS_ASM_VALUE_SIZE']
-        delta=size*(self.spec.push-self.spec.pop)
+        delta=size*(self.spec.physical_push-self.spec.pop)
         bindings=[]
         if self.output_cached:
             payload,tag=self.pack(result)
@@ -392,7 +399,7 @@ class Function:
                 for register,value in zip(('x0','x1'),self.pack(result)):
                     registers.append('xzr' if value=='0' else register)
                     if value!='0':bindings.append((register,value))
-                self.dispatch(delta,bindings,registers)
+                self.dispatch(delta,bindings,registers,pc_target)
                 return
             # Plain mode may store FP results directly, without a forced GPR
             # round trip through x0/x1.
@@ -404,9 +411,9 @@ class Function:
                 self.out(f'store i64 {self.m.c["JS_ASM_TAG_FLOAT64"]}, ptr {tagptr}, align 8')
             else:
                 self.store_value('%vmsp',offset,*self.pack(result))
-        self.dispatch(delta,bindings)
+        self.dispatch(delta,bindings,pc_target=pc_target)
 
-    def dispatch(self,delta,bindings=(),stack_write=None):
+    def dispatch(self,delta,bindings=(),stack_write=None,pc_target=None):
         instructions=[]
         commit=None
         if stack_write is not None:
@@ -418,6 +425,9 @@ class Function:
             commit={'offset':0,'bytes':size,'sp_delta':delta,'registers':stack_write}
         elif delta:
             instructions.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
+        if pc_target is not None:
+            bindings=[*bindings,('x10',self.v(pc_target))]
+            instructions.append('mov x20, x10')
         if self.m.trace:
             target=self.m.symbol('qjs_bc_trace_'+self.spec.name)
             instructions.append('b '+target)
@@ -438,7 +448,11 @@ class Function:
         old=self.assign(self.temp(),f'load i64, ptr {self.v(pointer)}, align 8')
         tagptr=self.gep(self.v(pointer),self.m.c['JS_ASM_VALUE_TAG'])
         oldtag=self.assign(self.temp(),f'load i64, ptr {tagptr}, align 8')
-        self.store_value(self.v(pointer),0,payload,tag)
+        if self.spec.family=='clear_frame':
+            # A VM value is two scalar words. Keep this fixed sentinel store
+            # paired rather than synthesizing a SIMD literal-pool load.
+            self.out(f'call void asm sideeffect "stp $1, $2, [$0]", "r,r,r,~{{memory}}"(ptr {self.v(pointer)}, i64 {payload}, i64 {tag})')
+        else:self.store_value(self.v(pointer),0,payload,tag)
         ref=self.assign(self.temp(),f'icmp slt i64 {oldtag}, 0')
         self.out(f'br i1 {ref}, label %release_slot, label %commit_slot')
         self.lines.append('release_slot:')
@@ -544,7 +558,17 @@ class Function:
             name='qjs_bc_resume_truthy_'+('cached_' if self.cached else '')+self.spec.name
             self.terminal('IR_continuation',['b '+self.m.symbol(name)],bindings)
             return
-        if t.op=='flow':
+        if t.op=='return':
+            payload,tag=self.pack(t.args[0])
+            instructions=['sub x21, x21, #16'] if self.spec.pop else []
+            instructions += [f'stp x0, x1, [x19, #{self.m.c["JS_ASM_RESULT"]}]',
+                             f'mov w0, #{self.m.c["JS_ASM_DONE"]}','b '+self.m.symbol('qjs_bc_leave_frame')]
+            self.terminal('frame_return',instructions,[('x0',payload),('x1',tag)])
+        elif t.op=='push_jump':
+            self.next(t.args[0],t.args[1])
+        elif t.op=='return_to_pc':
+            self.dispatch(-self.m.c['JS_ASM_VALUE_SIZE'],pc_target=t.args[0])
+        elif t.op=='flow':
             self.flow(t.args[0])
         elif t.op=='stack_commit':
             self.stack_commit(t.args)
@@ -565,6 +589,9 @@ class Function:
             bindings=[]
             if self.cached:
                 bindings=[('x0','%entry_payload'),('x1','%entry_tag')]
+            if t.args:
+                arg=self.assign(self.temp(),f'zext {self.typed(t.args[0])} to i64')
+                bindings.append(('x3',arg))
             self.terminal('slow',['b '+self.m.symbol(f'qjs_bc_slow_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
         else:
             result=t.args[0]
@@ -600,11 +627,11 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','flow'):
-            offset=(self.spec.push-self.spec.pop-1)*size
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret'):
+            offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
-                            self.spec.family=='store' or self.spec.family=='indexed' and not self.spec.keep):
+                            self.spec.family in ('store','checked_store') or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
@@ -612,7 +639,13 @@ class Function:
             register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
             banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
                     'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
-                    'writable':self.spec.family=='store' and bank!='var_refs'}]
+                    'writable':self.spec.family in ('store','checked_store','clear_frame') and bank!='var_refs'}]
+        for b in self.p.blocks:
+            for i in b.instructions:
+                if i.op=='state_field':
+                    offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
+                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'writable':False}
+                    if record not in banks:banks.append(record)
         reads=None
         if self.spec.family=='shuffle':
             reads=self.shuffle_read_slots()
@@ -623,13 +656,15 @@ class Function:
                                 if not self.resume or e!=InputEffect.RELEASE],
                 'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                       if self.resume and e==InputEffect.RELEASE],
-                'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.push,
+                'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.physical_push,
+                'registry_push':self.spec.push,'transient_push':self.spec.transient_push,
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':self.spec.pc_advance,
                 'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
+                'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}
 

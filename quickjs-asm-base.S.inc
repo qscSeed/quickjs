@@ -1,13 +1,5 @@
 /* Base handlers: no generic C opcode fallback. MIT license. */
 
-/* Cached producers spill once, then fall through to the ordinary load body. */
-.macro CACHE_LOAD_ENTRY name
-#ifdef JS_ASM_TOS_CACHE
-Lcache_load_\name:
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-#endif
-.endm
-
 LLVM_plain_nop
 
 LLVM_plain_push_i32
@@ -96,51 +88,12 @@ LLVM_plain_if_true8
 
 LLVM_plain_if_false8
 
-Lbase_catch:
-    ldrsw x9, [JS_ASM_REG_PC]
-    add x0, JS_ASM_REG_PC, x9
-    ldr x12, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr x12, [x12, #JS_ASM_B_CODE]
-    sub x0, x0, x12
-    mov w0, w0
-    mov x1, #5
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #4
-    PUSH_VALUE
+LLVM_plain_catch
 
-Lbase_gosub:
-    ldrsw x9, [JS_ASM_REG_PC]
-    add x0, JS_ASM_REG_PC, #4
-    ldr x12, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr x12, [x12, #JS_ASM_B_CODE]
-    sub x0, x0, x12
-    mov w0, w0
-    mov x1, #0
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    PUSH_VALUE
+LLVM_plain_gosub
 
-Lbase_ret:
-    ldp x9, x10, [JS_ASM_REG_SP, #-16]
-    cbnz x10, Lbad_ret
-    mov w9, w9
-    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr w10, [x10, #JS_ASM_B_CODE_LEN]
-    cmp x9, x10
-    b.hs Lbad_ret
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    ldr x12, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr x12, [x12, #JS_ASM_B_CODE]
-    add JS_ASM_REG_PC, x12, x9
-    NEXT
+LLVM_plain_ret
 
-Lbase_return:
-    ldp x9, x10, [JS_ASM_REG_SP, #-16]!
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_DONE
-    b Lexit
+LLVM_plain_return
 
-Lbase_return_undef:
-    mov x9, #0
-    mov x10, #3
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_DONE
-    b Lexit
+LLVM_plain_return_undef

@@ -53,6 +53,17 @@ class TypedSemantics(unittest.TestCase):
         b=Builder(Operation('test','predicate',1,service='typeof_object'));b.slow()
         with self.assertRaisesRegex(CompileError,'object tag guard'):b.build()
 
+    def test_return_cannot_substitute_a_borrowed_frame_value(self):
+        b=Builder(Operation('return','return',1,push_count=0,bank='locals'))
+        slot=b.frame_slot('locals',c(0))
+        b.end('return',b.load_value(slot,FrameRoot('locals')))
+        with self.assertRaisesRegex(CompileError,'original result owner'):b.build()
+
+    def test_clear_cannot_install_an_arbitrary_value(self):
+        b=Builder(Operation('set_loc_uninitialized','clear_frame',0,push_count=0,bank='locals'))
+        b.write_frame(b.frame_slot('locals',c(0)),b.immediate(c(0),3))
+        with self.assertRaisesRegex(CompileError,'uninitialized immediate'):b.build()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -491,6 +502,17 @@ class NativeObjects(unittest.TestCase):
         struct.pack_into('<I',obj.data,offset,0xa93f06a0) # stp x0,x1,[x21,#-16]
         path=out/'self-write.o';path.write_bytes(obj.data)
         with self.assertRaisesRegex(ValueError,'undeclared VM operand store'):audit_object(path,result['functions'],self.objdump)
+
+    def test_frame_control_is_audited_in_both_formats_with_instrumentation(self):
+        specs=[s for s in operations() if s.family in ('checked_producer','checked_store','clear_frame','marker','return','ret')]
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            with self.subTest(target=target):
+                result=compile_handlers(self.clang,self.root/('checked-'+target),specs,CONTRACT,target,
+                                        cached=True,profile_generate=True,objdump=self.objdump)
+                self.assertEqual(result['object_audit']['handlers'],2*len(specs))
+                self.assertEqual(result['object_audit']['normal_calls'],0)
+                gosub=next(f for f in result['functions'] if f['opcode']=='gosub')
+                self.assertEqual((gosub['registry_push'],gosub['transient_push'],gosub['push']),(0,1,1))
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
         with self.assertRaisesRegex(CompileError,'decoder differs'):

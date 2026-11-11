@@ -55,6 +55,7 @@ PROPERTY = Pointer('shape_property')
 SLOT = Pointer('value')
 BYTES = Pointer('bytes')
 HEAP = Pointer('heap')
+BYTECODE = Pointer('bytecode')
 
 
 @dataclass(frozen=True)
@@ -162,7 +163,11 @@ FIELDS = {
     'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
     'property.flags': Field(PROPERTY, I32, 0),
     'string.length': Field(BYTES, I32, 0),
+    'bytecode.code': Field(BYTECODE, BYTES, 'JS_ASM_B_CODE'),
+    'bytecode.length': Field(BYTECODE, I32, 'JS_ASM_B_CODE_LEN'),
 }
+
+STATE_FIELDS={'bytecode':(BYTECODE,'JS_ASM_STATE_B')}
 
 
 def c(value, type=I64):
@@ -383,7 +388,7 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if program.borrow_roots!=roots or not roots <= {FrameRoot(bank).owner for bank in FRAME_BANKS}:
         fail(program.entry,'invalid frame borrow roots')
-    decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset')]
+    decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
     if len(decoders)!=int(program.spec.pc_advance>0 or program.spec.family=='field'):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
@@ -429,10 +434,20 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','truthy_continue'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','truthy_continue'):
             fail(b,'unknown terminator')
         if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
             fail(b,'control flow requires a declared relative i64 displacement')
+        if t.op=='return' and (program.spec.family!='return' or len(t.args)!=1 or not isinstance(t.args[0],JSValue)):
+            fail(b,'frame return requires its declared owned JSValue')
+        if t.op=='push_jump' and (program.spec.family!='marker' or program.spec.name!='gosub' or len(t.args)!=2 or not isinstance(t.args[0],JSValue) or t.args[1].type!=I64):
+            fail(b,'subroutine entry requires a return marker and code position')
+        if t.op=='return_to_pc' and (program.spec.family!='ret' or len(t.args)!=1 or t.args[0].type!=I64):
+            fail(b,'subroutine return requires a checked code position')
+        if t.op in ('return','push_jump') and (t.args[0].payload.type!=I64 or t.args[0].tag.type!=I64):
+            fail(b,'frame/code marker values require two i64 lanes')
+        if t.op=='slow' and t.args and (program.spec.family not in ('checked_producer','checked_store') or len(t.args)!=1 or t.args[0].type!=I32):
+            fail(b,'error service arguments differ from its declared decoder ABI')
         if t.op=='stack_commit':
             mapping=program.spec.stack_map
             if program.spec.family!='shuffle' or len(t.args)!=program.spec.push or len(mapping)!=len(t.args):
@@ -444,15 +459,17 @@ def verify(program):
         if t.op=='write_frame':
             if len(t.args)!=2 or t.args[0].type!=SLOT or not isinstance(t.args[1],JSValue):
                 fail(b,'frame write requires a slot and owned JSValue')
-            if program.spec.family!='store' or program.spec.bank=='constants' or program.spec.pop!=1:
+            if program.spec.family not in ('store','checked_store','clear_frame') or program.spec.bank=='constants' or program.spec.pop!=(0 if program.spec.family=='clear_frame' else 1):
                 fail(b,'frame write is not permitted by the operation descriptor')
             pointer=t.args[0]
             if pointer.constant or definitions[pointer.id][2].op!='frame_slot':
                 fail(b,'frame destination must be a declared frame slot')
             if t.args[1].payload.type!=I64 or t.args[1].tag.type!=I64:
                 fail(b,'frame value must contain two i64 values')
-        if t.op=='slow' and program.spec.family in ('producer','store'):
+        if t.op=='slow' and program.spec.family in ('producer','store','clear_frame','marker','return','shuffle'):
             fail(b,'frame operations have no implicit slow service')
+        if t.op=='slow' and program.spec.family in ('flow','logical','predicate') and not program.spec.service:
+            fail(b,'operation has no declared runtime service')
         if t.op == 'finish':
             result=t.args[0]
             if isinstance(result, JSValue):
@@ -481,6 +498,14 @@ def check_types(program,b,i,fail):
     if i.op=='runtime_result':
         if args or program.entry_abi!='int_result' or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
+        return
+    if i.op=='state_field':
+        if args or i.attrs.get('field') not in STATE_FIELDS or t!=STATE_FIELDS[i.attrs['field']][0]:
+            fail(b,'invalid typed VM-state field')
+        return
+    if i.op=='label_position':
+        if args or program.spec.family!='marker' or program.spec.decoder!='i32' or t!=TupleType((I32,I64)):
+            fail(b,'label decoder requires an offset and its committed PC snapshot')
         return
     if i.op=='named_atom':
         if args or t!=I32 or i.attrs.get('name') not in ('function','undefined','number','boolean','object','bigint','symbol','string','unknown'):
@@ -548,6 +573,9 @@ def check_types(program,b,i,fail):
     elif i.op=='inttoptr':
         if args[0].type!=I64 or not isinstance(t,Pointer):
             fail(b,'invalid pointer conversion')
+    elif i.op=='ptrtoint':
+        if not isinstance(args[0].type,Pointer) or t!=I64:
+            fail(b,'pointer offset calculation requires an i64 address')
     elif i.op=='field':
         if args[0].type != program.fields[i.attrs['field']].base or t!=program.fields[i.attrs['field']].type:
             fail(b,'layout field base/type mismatch')
@@ -645,6 +673,18 @@ def verify_effects(program, definitions, fail):
                 fail(b,'complex truthiness requires its declared owner-preserving continuation')
             if live!=set(inputs):fail(b,'complex truthiness must preserve its original owner')
             live.clear()
+        if t.op=='return':
+            value=t.args[0];check_owner(b,value)
+            if program.spec.pop:
+                if value.ownership!='input' or value.token not in live or value.dependencies!=inputs:
+                    fail(b,'frame return must transfer its original result owner')
+            elif value.ownership!='immediate' or not value.tag.constant or value.tag.literal!=3:
+                fail(b,'empty frame return must produce undefined')
+            if live!=set(inputs):fail(b,'frame return leaks an owned temporary')
+            live.clear()
+        if t.op=='return_to_pc':
+            if facts[0]!={0} or live!=set(inputs):fail(b,'subroutine return lacks an integer marker guard')
+            live.clear()
         if t.op=='flow':
             if any(e!=InputEffect.RELEASE for e in program.spec.input_effects) or live!=set(inputs):
                 fail(b,'branch must consume exactly its original condition owner')
@@ -670,19 +710,23 @@ def verify_effects(program, definitions, fail):
         if t.op=='write_frame':
             value=t.args[1]
             check_owner(b,value)
+            clear=program.spec.family=='clear_frame'
             required='owned' if program.spec.keep else 'input'
-            if value.ownership!=required or value.token not in live:
+            if clear:
+                if value.ownership!='immediate' or not value.tag.constant or value.tag.literal!=4 or not value.payload.constant or value.payload.literal!=0 or live:
+                    fail(b,'frame clear must install an uninitialized immediate')
+            elif value.ownership!=required or value.token not in live:
                 fail(b,'frame write requires a retained copy or transferred input owner')
             if value.dependencies!=inputs or not value.dependencies <= live:
                 fail(b,'frame write must use its declared live input')
             if program.spec.keep and program.spec.input_effects!=(InputEffect.KEEP,):
                 fail(b,'copied frame write must preserve the stack input')
-            if not program.spec.keep and program.spec.input_effects!=(InputEffect.TRANSFER,):
+            if not clear and not program.spec.keep and program.spec.input_effects!=(InputEffect.TRANSFER,):
                 fail(b,'moved frame write must transfer its stack input')
-            live.remove(value.token)
+            if not clear:live.remove(value.token)
             live-=inputs
             if live:fail(b,'owned temporary escapes the frame commit')
-        if t.op=='finish':
+        if t.op in ('finish','push_jump'):
             result=t.args[0]
             for operand,effect in zip(program.inputs,program.spec.input_effects):
                 if effect==InputEffect.DISCARD_NUMBER and not facts[operand.slot] <= SMALL_INT | {8}:
@@ -699,7 +743,7 @@ def verify_effects(program, definitions, fail):
                     if result.token not in live:
                         fail(b,'result was already transferred')
                     live.remove(result.token)
-                elif not const_tags(result.tag) <= {0,1,2,3,7,8}:
+                elif not const_tags(result.tag) <= ({0,1,2,3,7,8,5} if program.spec.family=='marker' else {0,1,2,3,7,8}):
                     fail(b,'immediate result may contain an owned reference')
             # Commit releases/retains the input owners according to the opcode's
             # stack effect. Only newly allocated temporaries may be transferred.

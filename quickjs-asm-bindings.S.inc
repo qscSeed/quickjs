@@ -35,146 +35,21 @@ Lbind_dup_done\@:
     RELEASE_VALUE
 .endm
 
-Lbind_get_loc_check:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_get_loc_check_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #0
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_get_loc_check_ok:
-    BIND_DUP
-    stp x3, x4, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_get_loc_check
 
-Lbind_get_loc_checkthis:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_get_loc_checkthis_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz_this
-    b Lexception
-Lbind_get_loc_checkthis_ok:
-    BIND_DUP
-    stp x3, x4, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_get_loc_checkthis
 
-Lbind_put_loc_check:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_put_loc_check_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #0
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_put_loc_check_ok:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
-    BIND_FREE
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_put_loc_check
 
-Lbind_set_loc_check:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_set_loc_check_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #0
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_set_loc_check_ok:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    BIND_DUP
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
-    BIND_FREE
-    NEXT
+LLVM_plain_set_loc_check
 
-Lbind_put_loc_check_init:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    add x10, JS_ASM_REG_LOCALS, x1, lsl #4
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.eq Lbind_put_loc_check_init_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    BIND_SYNC
-    CALL_C js_asm_binding_init_error
-    b Lexception
-Lbind_put_loc_check_init_ok:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
-    BIND_FREE
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_put_loc_check_init
 
-Lbind_get_var_ref_check:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    LOAD_VAR_REF_SLOT
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_get_var_ref_check_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #1
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_get_var_ref_check_ok:
-    BIND_DUP
-    stp x3, x4, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_get_var_ref_check
 
-Lbind_put_var_ref_check:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    LOAD_VAR_REF_SLOT
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.ne Lbind_put_var_ref_check_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #1
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_put_var_ref_check_ok:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
-    BIND_FREE
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_put_var_ref_check
 
-Lbind_put_var_ref_check_init:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    LOAD_VAR_REF_SLOT
-    ldp x3, x4, [x10]
-    cmp x4, #4
-    b.eq Lbind_put_var_ref_check_init_ok
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    mov w2, #1
-    BIND_SYNC
-    CALL_C js_asm_binding_tdz
-    b Lexception
-Lbind_put_var_ref_check_init_ok:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x1, x2, [x10]
-    stp x3, x4, [x10]
-    BIND_FREE
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_put_var_ref_check_init
 
 Lbind_get_var_undef:
     ldrh w1, [JS_ASM_REG_PC], #2

@@ -44,6 +44,7 @@ def generate(operations,apple,cached,trace=False):
         if delta:text+=f'    sub x21, x21, #{-delta}\n'
         return text+dispatch()
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
+    text.append(export('qjs_bc_leave_frame','Lexit'))
     for op in operations:
         text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
         for inbound in ((False,True) if cached else (False,)):
@@ -52,8 +53,21 @@ def generate(operations,apple,cached,trace=False):
             base_shuffle=('nop','dup','swap','swap2','perm3','rot3l','rot3r')
             prefixes={'numeric':'Larith_','logical':'Larith_','predicate':'Larith_','flow':'Lbase_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
                       'shuffle':'Lbase_' if op.name in base_shuffle else 'Lvalues_'}
+            prefixes.update({'checked_producer':'Lbind_','checked_store':'Lbind_','clear_frame':'Lvalues_',
+                             'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
+            if op.family in ('checked_producer','checked_store'):
+                text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append('    mov w1, w3\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+                if op.service=='tdz':text.append(f'    mov w2, #{int(op.bank=="var_refs")}\n')
+                text.append('    CALL_C js_asm_binding_'+op.service+'\n    b Lexception\n')
+            if op.family=='ret':
+                if inbound:
+                    text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                    text.append('    stp x0, x1, [x21, #-16]\n    b Lbad_ret\n')
+                else:text.append(export(f'qjs_bc_slow_{mode}_{op.name}','Lbad_ret'))
             if op.family in ('flow','logical','predicate'):
                 if op.service:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
@@ -121,13 +135,13 @@ def generate(operations,apple,cached,trace=False):
                     # retaining the result and before publishing the VM state.
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append(indexed_commit(op))
-            elif op.family=='store':
+            elif op.family in ('store','checked_store','clear_frame'):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 save=cached and op.keep
                 if save:text.append('    stp x0, x1, [sp, #-16]!\n')
                 text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
                 if save:text.append('    ldp x0, x1, [sp], #16\n')
-                if not op.keep:text.append('    sub x21, x21, #16\n')
+                if not op.keep and op.pop:text.append(f'    sub x21, x21, #{op.pop*16}\n')
                 text.append('    NEXT_CACHED\n' if cached and op.keep else '    NEXT\n')
             if trace and not inbound:
                 text.append(export('qjs_bc_trace_'+op.name)+'    NEXT\n')

@@ -712,6 +712,58 @@ static void frame_store_tests(JSContext *ctx)
     }
 }
 
+/* Checked accesses share the same retain/move protocol as unchecked frame
+ * accesses; clear publishes its sentinel before destroying the previous owner. */
+static void checked_frame_tests(JSContext *ctx)
+{
+    const struct { int op, ref, read, keep, init; } cases[] = {
+        {OP_get_loc_check,0,1,1,0}, {OP_get_loc_checkthis,0,1,1,0},
+        {OP_get_var_ref_check,1,1,1,0}, {OP_put_loc_check,0,0,0,0},
+        {OP_set_loc_check,0,0,1,0}, {OP_put_loc_check_init,0,0,0,1},
+        {OP_put_var_ref_check,1,0,0,0}, {OP_put_var_ref_check_init,1,0,0,1},
+    };
+    for (unsigned c = 0; c < countof(cases); c++) for (int cached = 0; cached < 2; cached++) {
+        JSValue slots[258], pool[1] = {JS_NewObject(ctx)}, stack[8];
+        JSVarRef ref = {0}, *refs[258] = {0};
+        FrameProbe probe = {0}; JSAsmState s;
+        uint8_t code[10]; int pc = 0, initial = 0;
+        for (int i = 0; i < 258; i++) slots[i] = JS_UNDEFINED;
+        ref.pvalue = &slots[257]; refs[257] = &ref;
+        if (cases[c].init) slots[257] = JS_UNINITIALIZED;
+        else if (cases[c].read) slots[257] = JS_DupValue(ctx, pool[0]);
+        else {
+            slots[257] = JS_NewObjectClass(ctx, frame_probe_class);
+            JS_SetOpaque(slots[257], &probe); probe.slot = &slots[257]; probe.expected = pool[0];
+        }
+        if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+        else if (!cases[c].read) stack[initial++] = JS_DupValue(ctx, pool[0]);
+        code[pc++] = cases[c].op; code[pc++] = 1; code[pc++] = 1;
+        code[pc++] = cases[c].keep ? OP_return : OP_return_undef;
+        CHECK(run_raw_refs(ctx, code, pc, stack, initial, pool, slots, NULL, refs, &s) == JS_ASM_DONE);
+        CHECK(s.pc == code + pc && s.sp == stack + (cached && cases[c].read));
+        CHECK(JS_VALUE_GET_PTR(slots[257]) == JS_VALUE_GET_PTR(pool[0]));
+        CHECK(probe.finalized == (!cases[c].init && !cases[c].read));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(pool[0]))->ref_count == 2 + cases[c].keep + (cached && cases[c].read));
+        if (cases[c].keep) CHECK(JS_VALUE_GET_PTR(s.result) == JS_VALUE_GET_PTR(pool[0]));
+        else CHECK(JS_IsUndefined(s.result));
+        JS_FreeValue(ctx, s.result);
+        if (cached && cases[c].read) JS_FreeValue(ctx, stack[0]);
+        JS_FreeValue(ctx, slots[257]); JS_FreeValue(ctx, pool[0]);
+    }
+    for (int cached = 0; cached < 2; cached++) {
+        JSValue slot = JS_NewObjectClass(ctx, frame_probe_class), stack[8], arg = JS_NewObject(ctx);
+        FrameProbe probe = {.slot = &slot, .expected = JS_UNINITIALIZED}; JSAsmState s;
+        JS_SetOpaque(slot, &probe);
+        uint8_t code[] = {OP_get_arg0, OP_set_loc_uninitialized, 0, 0, OP_return};
+        stack[0] = cached ? JS_NewInt32(ctx, 0x12345678) : JS_DupValue(ctx, arg);
+        CHECK(run_raw(ctx, code + !cached, sizeof(code) - !cached, stack, !cached, NULL, &slot, &arg, &s) == JS_ASM_DONE);
+        CHECK(probe.finalized == 1 && JS_VALUE_GET_TAG(slot) == JS_TAG_UNINITIALIZED);
+        CHECK(s.sp == stack && JS_VALUE_GET_PTR(s.result) == JS_VALUE_GET_PTR(arg));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(arg))->ref_count == 2);
+        JS_FreeValue(ctx, s.result); JS_FreeValue(ctx, arg);
+    }
+}
+
 typedef struct IndexedLifetimeProbe {
     void *array, *element;
     JSValue *key_cell;
@@ -835,6 +887,7 @@ int main(void)
     native_value_tests(ctx);
     frame_load_tests(ctx);
     frame_store_tests(ctx);
+    checked_frame_tests(ctx);
     stack_transform_tests(ctx);
     control_boundary_tests(ctx);
     numeric_path_tests(ctx);

@@ -162,6 +162,21 @@ LLVM_cache_is_null
 LLVM_cache_typeof_is_undefined
 LLVM_cache_typeof_is_function
 
+LLVM_cache_catch
+LLVM_cache_get_loc_check
+LLVM_cache_get_loc_checkthis
+LLVM_cache_get_var_ref_check
+LLVM_cache_gosub
+LLVM_cache_put_loc_check
+LLVM_cache_put_loc_check_init
+LLVM_cache_put_var_ref_check
+LLVM_cache_put_var_ref_check_init
+LLVM_cache_ret
+LLVM_cache_return
+LLVM_cache_return_undef
+LLVM_cache_set_loc_check
+LLVM_cache_set_loc_uninitialized
+
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
 .macro LEGACY_CACHE_TABLE_ENTRY name
     .if OP_\name == OP_push_i32
