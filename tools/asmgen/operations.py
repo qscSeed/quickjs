@@ -35,6 +35,9 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family in ('runtime_guard','suspend'):return (InputEffect.KEEP,)*self.pop
+        if self.family=='runtime_stack':return (InputEffect.SERVICE,)*self.pop
+        if self.family in ('runtime','sentinel'):return ()
         if self.family in ('checked_producer','clear_frame','marker'):return ()
         if self.family=='return':return (InputEffect.TRANSFER,)*self.pop
         if self.family=='ret':return (InputEffect.DISCARD_NUMBER,)
@@ -68,13 +71,14 @@ class Operation:
 def operations():
     from control_flow import control_operations
     from frame_control import frame_control_operations
+    from runtime_ir import runtime_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations()
 
 
 def shuffles():
@@ -350,6 +354,9 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom,from_service=False):
+    if spec.family in ('runtime','runtime_guard','runtime_stack','sentinel','suspend'):
+        from runtime_ir import describe_runtime
+        return describe_runtime(spec,from_service)
     if spec.family in ('checked_producer','checked_store','clear_frame','marker','return','ret'):
         from frame_control import describe_frame_control
         return describe_frame_control(spec)

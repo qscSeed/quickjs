@@ -283,3 +283,29 @@ LLVM_cache_set_loc_uninitialized
     .quad Lcache_spill_\name
     .endif
 .endm
+
+/* Shared service/result and suspension IR entries. */
+LLVM_cache_push_atom_value
+LLVM_cache_private_symbol
+LLVM_cache_object
+LLVM_cache_push_empty_string
+LLVM_cache_fclosure
+LLVM_cache_fclosure8
+LLVM_cache_rest
+LLVM_cache_delete_var
+LLVM_cache_invalid
+LLVM_cache_iterator_check_object
+LLVM_cache_for_in_start
+LLVM_cache_for_in_next
+LLVM_cache_for_of_start
+LLVM_cache_for_await_of_start
+LLVM_cache_for_of_next
+LLVM_cache_for_await_of_next
+LLVM_cache_iterator_get_value_done
+LLVM_cache_return_async
+LLVM_cache_initial_yield
+LLVM_cache_yield
+LLVM_cache_yield_star
+LLVM_cache_async_yield_star
+LLVM_cache_await
+LLVM_cache_using_dispose_init

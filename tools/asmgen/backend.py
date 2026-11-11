@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,verify)
 from bridges import flow_tail
 
 
@@ -57,6 +57,13 @@ class LLVMModule:
             self.functions.append(resume.lower())
             self.manifest.append(resume.manifest())
             self.source_map[resume.name]=resume.mapping()
+        if not inbound_cached and program.spec.family in ('runtime','runtime_stack'):
+            from runtime_ir import SERVICES,describe_runtime
+            if SERVICES[program.spec.service].result!='error':
+                resume=Function(self,describe_runtime(program.spec,True),False)
+                self.functions.append(resume.lower())
+                self.manifest.append(resume.manifest())
+                self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family in ('flow','logical','predicate') and program.spec.service:
             from operations import describe
             continuation=describe(program.spec,self.c,self.length_atom,from_service=True)
@@ -93,13 +100,15 @@ class Function:
         self.spec=program.spec
         self.cached=cached
         self.resume=resume
-        self.service_resume=program.entry_abi=='int_result'
+        self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
-        if self.spec.family in ('return','ret','clear_frame'):self.output_cached=False
+        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend'):self.output_cached=False
+        if self.spec.family=='runtime_guard':self.output_cached=module.cached and cached
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
         if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
         self.name=('qjs_bc_resume_'+self.spec.name if resume else
                    'qjs_bc_resume_truthy_'+('cached_' if cached else '')+self.spec.name if program.entry_abi=='truthy_complex' else
+                   'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
                    'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
         self.lines=[]
@@ -252,6 +261,17 @@ class Function:
                 self.assign(lhs,f'or i1 {result}, false')
         elif op=='runtime_result':
             self.assign(lhs,'trunc i64 %entry_payload to i32')
+        elif op=='runtime_lane':
+            self.assign(lhs,'add i64 '+('%entry_payload' if i.attrs['lane']==0 else '%entry_tag')+', 0')
+        elif op=='runtime_ok':
+            self.assign(lhs,'icmp ne i64 %entry_tag, 6')
+        elif op=='vm_top':
+            self.assign(lhs,'getelementptr i8, ptr %vmsp, i64 0')
+        elif op=='current_opcode':
+            self.assign(lhs,'call i32 asm sideeffect "ldurb ${0:w}, [x20, #-1]", "=r,~{memory}"()')
+        elif op=='state_scalar':
+            offset=self.m.c[STATE_SCALARS[i.attrs['field']][1]]
+            self.assign(lhs,f'call i32 asm sideeffect "ldr ${{0:w}}, [x19, #{offset}]", "=r,~{{memory}}"()')
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
         elif op=='state_field':
@@ -558,7 +578,10 @@ class Function:
             name='qjs_bc_resume_truthy_'+('cached_' if self.cached else '')+self.spec.name
             self.terminal('IR_continuation',['b '+self.m.symbol(name)],bindings)
             return
-        if t.op=='return':
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+            from runtime_backend import lower_terminal
+            lower_terminal(self,t)
+        elif t.op=='return':
             payload,tag=self.pack(t.args[0])
             instructions=['sub x21, x21, #16'] if self.spec.pop else []
             instructions += [f'stp x0, x1, [x19, #{self.m.c["JS_ASM_RESULT"]}]',
@@ -627,12 +650,22 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
                             self.spec.family in ('store','checked_store') or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
+        if self.spec.family=='runtime' and self.service_resume:
+            from runtime_ir import SERVICES
+            if SERVICES[self.spec.service].commit_error:
+                offset=(self.spec.physical_push-self.spec.pop-1)*size
+                writes += [offset,offset+tag]
+        if self.cached and self.spec.family=='suspend' and self.spec.pop:writes += [-size,tag-size]
+        if self.spec.family=='runtime_stack' and self.service_resume:
+            from runtime_ir import SERVICES
+            if SERVICES[self.spec.service].marker:writes += [size,size+tag]
+        if self.cached and self.spec.family in ('runtime_stack','runtime_guard'):writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank
@@ -642,9 +675,10 @@ class Function:
                     'writable':self.spec.family in ('store','checked_store','clear_frame') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
-                if i.op=='state_field':
-                    offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
-                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'writable':False}
+                if i.op in ('state_field','state_scalar'):
+                    field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
+                    offset=self.m.c[field[1]]
+                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if i.op=='state_scalar' else 8,'writable':False}
                     if record not in banks:banks.append(record)
         reads=None
         if self.spec.family=='shuffle':
@@ -661,9 +695,11 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':self.spec.pc_advance,
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith('service_') else self.spec.pc_advance,
                 'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
+                'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
+                'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}

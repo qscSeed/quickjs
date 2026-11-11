@@ -64,6 +64,29 @@ class TypedSemantics(unittest.TestCase):
         b.write_frame(b.frame_slot('locals',c(0)),b.immediate(c(0),3))
         with self.assertRaisesRegex(CompileError,'uninitialized immediate'):b.build()
 
+    def test_C_value_result_must_be_checked_before_stack_publication(self):
+        from runtime_ir import runtime_value
+        b=Builder(next(s for s in operations() if s.name=='object'),entry_abi='service_value')
+        b.finish(runtime_value(b))
+        with self.assertRaisesRegex(CompileError,'checked before commit'):b.build()
+
+    def test_C_value_result_cannot_forge_its_payload_lane(self):
+        from runtime_ir import runtime_value
+        b=Builder(next(s for s in operations() if s.name=='object'),entry_abi='service_value')
+        good=runtime_value(b);bad=JSValue(c(0),good.tag,'runtime','service.result')
+        error=b.block('error');b.guard(b.emit('runtime_ok',I1),error);b.finish(bad);b.at(error).end('raise')
+        with self.assertRaisesRegex(CompileError,'lanes must originate'):b.build()
+
+    def test_service_arguments_require_the_declared_types(self):
+        b=Builder(next(s for s in operations() if s.name=='object'))
+        b.end('service',c(0))
+        with self.assertRaisesRegex(CompileError,'undeclared C semantic service'):b.build()
+
+    def test_suspend_cannot_substitute_a_different_resume_marker(self):
+        b=Builder(next(s for s in operations() if s.name=='yield'))
+        b.end('suspend',b.immediate(c(2),0))
+        with self.assertRaisesRegex(CompileError,'suspension protocol'):b.build()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -462,7 +485,8 @@ class NativeObjects(unittest.TestCase):
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
-                                    for n in ('if_true','if_false','if_true8','if_false8','lnot')}})
+                                    for n in ('if_true','if_false','if_true8','if_false8','lnot')},
+                                  *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack') and s.name not in ('invalid',)}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
 
     def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):
@@ -513,6 +537,13 @@ class NativeObjects(unittest.TestCase):
                 self.assertEqual(result['object_audit']['normal_calls'],0)
                 gosub=next(f for f in result['functions'] if f['opcode']=='gosub')
                 self.assertEqual((gosub['registry_push'],gosub['transient_push'],gosub['push']),(0,1,1))
+
+    def test_runtime_service_continuations_support_real_ELF_profiles(self):
+        specs=[s for s in operations() if s.family in ('runtime','runtime_stack','runtime_guard','suspend','sentinel')]
+        result=compile_handlers(self.clang,self.root/'runtime-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
         with self.assertRaisesRegex(CompileError,'decoder differs'):

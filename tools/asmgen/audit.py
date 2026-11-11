@@ -131,6 +131,10 @@ def audit_object(path,manifest,objdump,profile=False):
                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
                     continue
+                if function.get('vm_top') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x21',ins):
+                    continue
+                if function.get('current_opcode') and re.fullmatch(r'ldurb w(?:[0-9]|1[0-7]), \[x20, #-1\]',ins):
+                    continue
                 if function.get('pc_snapshot') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x20',ins):
                     continue
                 bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
@@ -144,7 +148,7 @@ def audit_object(path,manifest,objdump,profile=False):
                         if base!=bank['register']:continue
                         if opcode.startswith('st') and not bank.get('writable'):continue
                         if bank['root_offset'] is not None:
-                            valid=offset==bank['root_offset'] and width==8
+                            valid=offset==bank['root_offset'] and width==bank.get('width',8)
                         elif bank['fixed_index'] is not None:
                             start=bank['fixed_index']*function['value_size']
                             valid=start<=offset and offset+width<=start+function['value_size']

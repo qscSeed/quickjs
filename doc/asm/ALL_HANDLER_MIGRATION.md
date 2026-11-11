@@ -112,3 +112,27 @@ modules contain 153/297 audited functions with zero normal calls or returns.
 Performance is measured after the combined migration, not inferred here.
 
 [Batch 3 evidence](benchmarks/all-handler-migration-20261110/stage3/validation.json).
+
+## Batch 4: typed C results, iterator services and suspension
+
+Twenty-four descriptions bring coverage to 168/250 slots, including invalid.
+The eight object/closure/rest/delete producers use typed C-result IR entries;
+seven basic iterator instructions retain their existing semantic C functions
+but move operand decoding, completion tests, marker publication and VM-stack
+movement to IR. Iterator object guards, six generator suspension instructions
+and the using sentinel are generated as well. Existing opcode assembly bodies
+are removed. Bridges only synchronize the VM, call the existing named service
+once and tail-jump to its IR result entry. There is no added handler call.
+
+The result ABI distinguishes owned JSValues, booleans and semantic stack
+updates. Verification rejects forged C result lanes, unchecked result
+publication, mismatched service arguments and substituted suspension markers.
+Commit-before-error producers preserve their original exceptional stack state.
+Both modes pass raw 13,606 checks, differential 16,399 cases (checksum
+3225258874), bindings/cache/constructor/truthiness/indexed smoke suites.
+All 78 compiler checks pass, including real ELF profile-instrumented service
+continuations. Native modules contain 192/360 audited functions and zero
+normal calls/returns. Per user instruction, subsequent batches use correctness
+smoke tests; non-PGO Octane comparisons run at larger migration checkpoints.
+
+[Batch 4 smoke evidence](benchmarks/all-handler-migration-20261110/stage4/validation.json).

@@ -18,6 +18,7 @@ class InputEffect(Enum):
     RELEASE = 'release_owned_value'
     KEEP = 'preserve_stack_owner'
     TRANSFER = 'move_owner_to_frame'
+    SERVICE = 'existing_semantic_service_stack_protocol'
 
 
 class Type(Enum):
@@ -167,7 +168,8 @@ FIELDS = {
     'bytecode.length': Field(BYTECODE, I32, 'JS_ASM_B_CODE_LEN'),
 }
 
-STATE_FIELDS={'bytecode':(BYTECODE,'JS_ASM_STATE_B')}
+STATE_FIELDS={'bytecode':(BYTECODE,'JS_ASM_STATE_B'),'argv':(SLOT,'JS_ASM_ARGV')}
+STATE_SCALARS={'argc':(I32,'JS_ASM_ARGC')}
 
 
 def c(value, type=I64):
@@ -348,7 +350,11 @@ def verify(program):
     """Verify types/SSA first, then tag refinements and linear ownership."""
     name = program.spec.name
     complex_abi=(program.entry_abi=='truthy_complex' and program.spec.family in ('flow','logical') and program.spec.service=='truthy')
-    if not complex_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    service_abi=False
+    if program.spec.family in ('runtime','runtime_stack') and program.spec.service:
+        from runtime_ir import SERVICES
+        service_abi=program.entry_abi=='service_'+SERVICES[program.spec.service].result
+    if not service_abi and not complex_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -389,7 +395,7 @@ def verify(program):
     if program.borrow_roots!=roots or not roots <= {FrameRoot(bank).owner for bank in FRAME_BANKS}:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
-    if len(decoders)!=int(program.spec.pc_advance>0 or program.spec.family=='field'):
+    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
     for b in program.blocks:
@@ -434,8 +440,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','truthy_continue'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','truthy_continue'):
             fail(b,'unknown terminator')
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+            from runtime_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
         if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
             fail(b,'control flow requires a declared relative i64 displacement')
         if t.op=='return' and (program.spec.family!='return' or len(t.args)!=1 or not isinstance(t.args[0],JSValue)):
@@ -496,8 +505,12 @@ def check_types(program,b,i,fail):
             fail(b,'operand pointer must have a pointer type')
         return
     if i.op=='runtime_result':
-        if args or program.entry_abi!='int_result' or t!=I32:
+        if args or program.entry_abi not in ('int_result','service_bool','service_stack') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
+        return
+    if i.op in ('runtime_lane','runtime_ok','vm_top','current_opcode','state_scalar'):
+        from runtime_ir import verify_instruction
+        verify_instruction(program,b,i,fail)
         return
     if i.op=='state_field':
         if args or i.attrs.get('field') not in STATE_FIELDS or t!=STATE_FIELDS[i.attrs['field']][0]:
@@ -602,6 +615,7 @@ def verify_effects(program, definitions, fail):
         if v.constant:
             return {}
         i=definitions[v.id][2]
+        if i.op=='runtime_ok':return {len(program.inputs):TAGS-{6} if truth else frozenset([6])}
         if i.op=='tag_in':
             return {i.args[0].slot: i.attrs['tags'] if truth else TAGS-i.attrs['tags']}
         if i.op=='and' and truth or i.op=='or' and not truth:
@@ -623,8 +637,14 @@ def verify_effects(program, definitions, fail):
         return set(TAGS)
     retained={f'temp.{i.result.id}':i.args[0] for b in program.blocks for i in b.instructions if i.op=='retain'}
     def check_owner(b,js):
-        if js.ownership not in ('borrowed','owned','immediate','input'):
+        if js.ownership not in ('borrowed','owned','immediate','input','runtime'):
             fail(b,'unknown ownership kind')
+        if js.ownership=='runtime':
+            if program.entry_abi!='service_value' or js.token!='service.result' or js.dependencies:
+                fail(b,'runtime owner requires its value-result entry ABI')
+            for lane,value in enumerate((js.payload,js.tag)):
+                if value.constant or value.id not in definitions or definitions[value.id][2].op!='runtime_lane' or definitions[value.id][2].attrs.get('lane')!=lane:
+                    fail(b,'runtime owner lanes must originate at the C result boundary')
         if js.ownership=='input':
             for value,kind in [(js.payload,'bits'),(js.tag,'tag')]:
                 if value.constant or value.id not in definitions:
@@ -639,7 +659,9 @@ def verify_effects(program, definitions, fail):
             if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
                 fail(b,'owned result does not match a retain token')
     inputs=frozenset(x.owner for x in program.inputs)
-    states={program.entry: (tuple(TAGS for _ in program.inputs),inputs)}
+    runtime=program.entry_abi=='service_value'
+    initial=inputs | (frozenset(['service.result']) if runtime else frozenset())
+    states={program.entry: (tuple(TAGS for _ in range(len(program.inputs)+int(runtime))),initial)}
     queue=[program.entry]
     while queue:
         b=queue.pop(0)
@@ -673,6 +695,9 @@ def verify_effects(program, definitions, fail):
                 fail(b,'complex truthiness requires its declared owner-preserving continuation')
             if live!=set(inputs):fail(b,'complex truthiness must preserve its original owner')
             live.clear()
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+            from runtime_ir import verify_owners
+            verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
         if t.op=='return':
             value=t.args[0];check_owner(b,value)
             if program.spec.pop:
@@ -739,11 +764,12 @@ def verify_effects(program, definitions, fail):
                     fail(b,'input ownership may only transfer through a frame write')
                 if result.ownership=='borrowed':
                     fail(b,'borrowed result must be retained before commit')
-                if result.ownership=='owned':
+                if result.ownership in ('owned','runtime'):
                     if result.token not in live:
                         fail(b,'result was already transferred')
+                    if result.ownership=='runtime' and 6 in facts[-1]:fail(b,'runtime result must be checked before commit')
                     live.remove(result.token)
-                elif not const_tags(result.tag) <= ({0,1,2,3,7,8,5} if program.spec.family=='marker' else {0,1,2,3,7,8}):
+                elif not const_tags(result.tag) <= ({0,1,2,3,7,8,5} if program.spec.family=='marker' else {0,1,2,3,4,7,8} if program.spec.family=='sentinel' else {0,1,2,3,7,8}):
                     fail(b,'immediate result may contain an owned reference')
             # Commit releases/retains the input owners according to the opcode's
             # stack effect. Only newly allocated temporaries may be transferred.

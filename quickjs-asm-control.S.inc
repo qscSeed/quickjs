@@ -1,49 +1,10 @@
 /* Per-op function/control/resource handlers. No opcode C dispatch. */
 
-Lcontrol_invalid:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-#ifdef JS_ASM_TOS_CACHE
-    ldrb w1, [JS_ASM_REG_PC, #-1]
-#else
-    mov w1, w23
-#endif
-    CALL_C js_asm_control_invalid
-    b Lexception
+LLVM_plain_invalid
 
-Lcontrol_fclosure:
-    ldr w9, [JS_ASM_REG_PC], #4
-    add x9, JS_ASM_REG_CONSTANTS, x9, lsl #4
-    ldp x1, x2, [x9]
-    tbz x2, #63, 1f
-    ldur w9, [x1, #-4]
-    add w9, w9, #1
-    stur w9, [x1, #-4]
-    1:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_closure
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    cmp x1, #6
-    b.eq Lexception
-    NEXT
+LLVM_plain_fclosure
 
-Lcontrol_fclosure8:
-    ldrb w9, [JS_ASM_REG_PC], #1
-    add x9, JS_ASM_REG_CONSTANTS, x9, lsl #4
-    ldp x1, x2, [x9]
-    tbz x2, #63, 1f
-    ldur w9, [x1, #-4]
-    add w9, w9, #1
-    stur w9, [x1, #-4]
-    1:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_closure
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    cmp x1, #6
-    b.eq Lexception
-    NEXT
+LLVM_plain_fclosure8
 
 Lcontrol_push_this:
     // Object receivers need no strict-mode test or boxing in either mode.
@@ -130,21 +91,7 @@ Lcontrol_special_object:
     b.eq Lexception
     NEXT
 
-Lcontrol_rest:
-    ldrh w9, [JS_ASM_REG_PC], #2
-    ldr w1, [JS_ASM_REG_STATE, #JS_ASM_ARGC]
-    ldr x2, [JS_ASM_REG_STATE, #JS_ASM_ARGV]
-    cmp w9, w1
-    csel w9, w9, w1, lo
-    sub w1, w1, w9
-    add x2, x2, x9, lsl #4
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_rest
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    cmp x1, #6
-    b.eq Lexception
-    NEXT
+LLVM_plain_rest
 
 Lcontrol_call:
     ldrh w5, [JS_ASM_REG_PC], #2
@@ -803,53 +750,19 @@ Lcontrol_import:
     stp x0, x1, [JS_ASM_REG_SP], #16
     NEXT
 
-Lcontrol_return_async:
-    mov x9, #0
-    mov x10, #3
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_return_async
 
-Lcontrol_initial_yield:
-    mov x9, #3
-    mov x10, #0
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_initial_yield
 
-Lcontrol_yield:
-    mov x9, #1
-    mov x10, #0
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_yield
 
-Lcontrol_yield_star:
-    mov x9, #2
-    mov x10, #0
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_yield_star
 
-Lcontrol_async_yield_star:
-    mov x9, #2
-    mov x10, #0
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_async_yield_star
 
-Lcontrol_await:
-    mov x9, #0
-    mov x10, #0
-    stp x9, x10, [JS_ASM_REG_STATE, #JS_ASM_RESULT]
-    mov w0, #JS_ASM_GENERATOR
-    b Lexit
+LLVM_plain_await
 
-Lcontrol_using_dispose_init:
-    mov x0, #0
-    mov x1, #4
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_using_dispose_init
 
 Lcontrol_using_dispose:
     ldrh w9, [JS_ASM_REG_PC], #2

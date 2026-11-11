@@ -773,14 +773,7 @@ Lprop_delete:
     sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
-Lprop_delete_var:
-    ldr w1, [JS_ASM_REG_PC], #4
-    PROPS_CALL js_asm_rt_delete_global
-    tbnz w0, #31, Lexception
-    mov x1, #1
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
-
+LLVM_plain_delete_var
 
 Lprop_to_object:
     ldur x9, [JS_ASM_REG_SP, #-8]
@@ -884,46 +877,13 @@ Ltyped_array_table:
     .word Ltyped_array_float32 - Ltyped_array_table
     .word Ltyped_array_float64 - Ltyped_array_table
 
-Lprop_push_atom_value:
-    ldr w1, [JS_ASM_REG_PC], #4
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_prop_push_atom_value
-    cmp x1, #6
-    b.eq Lprop_exception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_push_atom_value
 
+LLVM_plain_private_symbol
 
-Lprop_private_symbol:
-    ldr w1, [JS_ASM_REG_PC], #4
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_prop_private_symbol
-    cmp x1, #6
-    b.eq Lprop_exception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_object
 
-
-Lprop_object:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_prop_object
-    cmp x1, #6
-    b.eq Lprop_exception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
-
-
-Lprop_push_empty_string:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_prop_push_empty_string
-    cmp x1, #6
-    b.eq Lprop_exception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_push_empty_string
 
 Lprop_exception:
     ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]

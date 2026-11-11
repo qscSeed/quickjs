@@ -45,6 +45,7 @@ def generate(operations,apple,cached,trace=False):
         return text+dispatch()
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
     text.append(export('qjs_bc_leave_frame','Lexit'))
+    text.append(export('qjs_bc_raise','Lexception'))
     for op in operations:
         text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
         for inbound in ((False,True) if cached else (False,)):
@@ -55,8 +56,17 @@ def generate(operations,apple,cached,trace=False):
                       'shuffle':'Lbase_' if op.name in base_shuffle else 'Lvalues_'}
             prefixes.update({'checked_producer':'Lbind_','checked_store':'Lbind_','clear_frame':'Lvalues_',
                              'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
+            prefixes.update({'runtime':'Lcontrol_' if op.name in ('invalid','fclosure','fclosure8','rest') else 'Lprop_',
+                             'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
+            if op.family in ('runtime','runtime_guard','runtime_stack'):
+                from runtime_ir import SERVICES
+                service=SERVICES[op.service]
+                text.append(export(f'qjs_bc_service_{mode}_{op.name}'))
+                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+                text.append('    CALL_C '+service.symbol+'\n')
+                text.append('    b '+symbol('qjs_bc_raise' if service.result=='error' else 'qjs_bc_resume_service_'+op.name)+'\n')
             if op.family in ('checked_producer','checked_store'):
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')

@@ -280,85 +280,21 @@ Liter_with_get_ref_error:
     add sp, sp, #32
     b Lexception
 
-Liter_for_in_start:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_in_start
-    cbnz w0, Liter_exception
-    NEXT
+LLVM_plain_for_in_start
 
-Liter_for_in_next:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_in_next
-    cbnz w0, Liter_exception
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_for_in_next
 
-Liter_for_of_start:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_of_start
-    cbnz w0, Liter_exception
-    mov x9, #5
-    stp xzr, x9, [JS_ASM_REG_SP, #16]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_for_of_start
 
-Liter_for_await_of_start:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_await_of_start
-    cbnz w0, Liter_exception
-    mov x9, #5
-    stp xzr, x9, [JS_ASM_REG_SP, #16]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_for_await_of_start
 
-Liter_for_of_next:
-    ldrb w2, [JS_ASM_REG_PC], #1
-    mov w9, #-3
-    sub w2, w9, w2
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_of_next
-    cbnz w0, Liter_exception
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_for_of_next
 
-Liter_for_await_of_next:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_for_await_of_next
-    cbnz w0, Liter_exception
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_for_await_of_next
 
-Liter_iterator_get_value_done:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x1, JS_ASM_REG_SP
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_iterator_get_value_done
-    cbnz w0, Liter_exception
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_iterator_get_value_done
 
-Liter_iterator_check_object:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmn x9, #1
-    b.eq Liter_object_ok
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_iter_bad_object
-    b Liter_exception
-Liter_object_ok:
-    NEXT
+LLVM_plain_iterator_check_object
 
 Liter_iterator_close:
     sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16

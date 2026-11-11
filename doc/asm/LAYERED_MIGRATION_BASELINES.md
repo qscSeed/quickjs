@@ -19,7 +19,7 @@ if needed, and committed only after the baseline gate is satisfied.
 | 117 | 2fe7a79 | stack operations and short BigInt | accepted repaired baseline; small plain delta retained for cumulative recheck |
 | 130 | 57b0ade | branches and predicates | accepted repaired baseline; -0.11% plain / -0.06% cached vs parent |
 | 144 | c8920ed | checked cells and return control | accepted; cached -0.06%, plain comparison has baseline drift |
-| 168 | 5069965 | C results, iterators, suspension | pending |
+| 168 | 5069965 | C results, iterators, suspension | accepted; -0.13% plain / +2.43% cached vs original96 |
 | 189 | 2dc68c6 | service completions and invocation | pending |
 | 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
 | 193 | 783612b | closure/global bindings | pending |
@@ -147,3 +147,27 @@ at this layer. It is accepted, with a same-batch original-96 cumulative check
 at 168 to control baseline drift. No new performance-specific code changes
 were needed beyond preserving the prior repaired lowering.
 [Proof and all timing](benchmarks/layered-migration-20261111/layer144/proof.json).
+
+
+## Layer 168: C results, iterators and suspension
+
+Replayed on the accepted 144 layer, preserving repaired stack maps, split bytecode
+branches and both complex-truthiness storage ABIs. C-result continuation detection
+now explicitly excludes stack/complex-truthiness entry ABIs; value/status/stack
+service continuations still receive their declared C result and native audits.
+All 81 compiler checks and both modes' 13,606 raw checks / differential / directed
+smoke pass. The unchanged-C source gate still passes. A two-round same-batch
+comparison includes original 96, accepted 144 and candidate 168 in both modes;
+the complete medians are:
+
+| Mode | Original 96 | Accepted 144 | Candidate 168 | vs parent | vs original96 |
+|---|---:|---:|---:|---:|---:|
+| plain | 7825 | 7826.5 | 7814.5 | -0.15% | -0.13% |
+| cached | 8139.5 | 8289 | 8337 | +0.58% | +2.43% |
+
+Scores: original plain [7799,7851], parent [7862,7791], candidate [7819,7810];
+original cached [8103,8176], parent [8306,8272], candidate [8346,8328]. The old
+cached -5.96% 168 result is not reproduced after the earlier repairs; no
+cumulative large loss versus96 remains through this layer. Accept168. The
+later 189..215 candidates still require their own gates.
+[Full evidence](benchmarks/layered-migration-20261111/layer168/proof.json).
