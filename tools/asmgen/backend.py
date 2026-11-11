@@ -48,6 +48,13 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        if not inbound_cached and program.spec.family=='shuffle' and InputEffect.RELEASE in program.spec.input_effects:
+            # Destruction is a C boundary. Its continuation is another audited
+            # IR entry reading only surviving, materialized stack owners.
+            resume=Function(self,program,False,resume=True)
+            self.functions.append(resume.lower())
+            self.manifest.append(resume.manifest())
+            self.source_map[resume.name]=resume.mapping()
 
     def text(self):
         declarations=['declare i64 @llvm.read_register.i64(metadata)']
@@ -62,17 +69,21 @@ class LLVMModule:
 
 
 class Function:
-    def __init__(self,module,program,cached):
+    def __init__(self,module,program,cached,resume=False):
         self.m=module
         self.p=program
         self.spec=program.spec
         self.cached=cached
+        self.resume=resume
         self.output_cached=module.cached and (self.spec.family!='store' or self.spec.keep)
-        self.name=('qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
+        if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
+        self.name=('qjs_bc_resume_'+self.spec.name if resume else
+                   'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
         self.lines=[]
         self.serial=0
         self.exits=[]
         self.body_sources=[]
+        self.operand_snapshots={}
         self.location=None
         self.locations={}
         first=program.entry.instructions[0].source if program.entry.instructions else program.entry.terminator.source
@@ -134,6 +145,11 @@ class Function:
                 expression=('bitcast i64 %entry_payload to double' if kind=='float' else 'trunc i64 %entry_payload to i32')
                 return self.assign(lhs,expression)
             return value
+        if operand.slot in self.operand_snapshots:
+            payload,tag=self.operand_snapshots[operand.slot]
+            if kind in ('bits','tag'):return payload if kind=='bits' else tag
+            expression=f'bitcast i64 {payload} to double' if kind=='float' else f'trunc i64 {payload} to i32'
+            return self.assign(lhs,expression)
         offset=-(operand.slot+1)*self.m.c['JS_ASM_VALUE_SIZE']
         if kind=='tag':
             offset+=self.m.c['JS_ASM_VALUE_TAG']
@@ -163,7 +179,15 @@ class Function:
                 self.root_cfi()
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
-                if self.cached and self.spec.pop==0:
+                if self.spec.family=='shuffle':
+                    # VM owners are immutable within this no-call region.
+                    # Retain-counter stores cannot invalidate/reload their
+                    # payload/tag snapshots. Destruction leaves this region.
+                    for slot in self.shuffle_read_slots():
+                        operand=self.p.inputs[slot]
+                        payload=self.read(operand,'bits');tag=self.read(operand,'tag')
+                        self.operand_snapshots[slot]=(payload,tag)
+                if self.cached and self.spec.pop==0 and self.spec.family!='shuffle':
                     # A producer preserves the previous cached owner in its
                     # reserved stack cell before installing a new top value.
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
@@ -400,8 +424,62 @@ class Function:
         self.dispatch(self.m.c['JS_ASM_VALUE_SIZE']*(self.spec.push-self.spec.pop),
                       [('x0',payload),('x1',tag)] if self.output_cached else [])
 
+    def shuffle_read_slots(self):
+        slots=set(self.spec.stack_map)
+        if not self.resume:slots |= {i for i,e in enumerate(self.spec.input_effects) if e==InputEffect.RELEASE}
+        return sorted(slots)
+
+    def shuffle_write_indices(self):
+        # Outputs occupy disjoint cells, so an output which stays in its
+        # original materialized cell needs no store. Cached slot zero has no
+        # such guarantee: its reserved memory cell may contain stale data.
+        count=self.spec.push-int(self.output_cached and self.spec.push>0)
+        return [i for i in range(count) if i-self.spec.pop!=-(self.spec.stack_map[i]+1)
+                or self.cached and self.spec.stack_map[i]==0]
+
+    def stack_commit(self,values):
+        size=self.m.c['JS_ASM_VALUE_SIZE']
+        removed=[v for v,e in zip(self.p.inputs,self.spec.input_effects) if e==InputEffect.RELEASE]
+        if len(removed)>1:raise ValueError('stack permutation permits at most one removed owner')
+        if removed and not self.resume:
+            payload=self.read(removed[0],'bits');tag=self.read(removed[0],'tag')
+            ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
+            self.out('br i1 '+ref+', label %release_removed, label %shuffle_ready')
+            self.lines.append('release_removed:')
+            ptr=self.assign(self.temp(),f'inttoptr i64 {payload} to ptr')
+            counter=self.gep(ptr,self.m.c['JS_ASM_REFCOUNT'])
+            old=self.assign(self.temp(),f'load i32, ptr {counter}, align 1')
+            new=self.assign(self.temp(),f'sub i32 {old}, 1')
+            self.out(f'store i32 {new}, ptr {counter}, align 1')
+            dead=self.assign(self.temp(),f'icmp sle i32 {new}, 0')
+            self.out('br i1 '+dead+', label %destroy_removed, label %shuffle_ready')
+            self.lines.append('destroy_removed:')
+            bindings=[('x4',payload),('x5',tag)]
+            if self.cached:bindings += [('x0','%entry_payload'),('x1','%entry_tag')]
+            self.terminal('destroy',['b '+self.m.symbol(f'qjs_bc_destroy_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
+            self.lines.append('shuffle_ready:')
+        bindings=[];commit=None
+        delta=(self.spec.push-self.spec.pop)*size
+        writes=set(self.shuffle_write_indices())
+        for i,value in enumerate(values):
+            payload,tag=self.pack(value)
+            if self.output_cached and i==len(values)-1:
+                bindings=[('x0',payload),('x1',tag)]
+            elif i in writes:
+                if not self.output_cached and delta==size and i==len(values)-1:
+                    commit=[]
+                    for register,lane in zip(('x0','x1'),(payload,tag)):
+                        commit.append('xzr' if lane=='0' else register)
+                        if lane!='0':bindings.append((register,lane))
+                else:self.store_value('%vmsp',(i-self.spec.pop)*size,payload,tag)
+        if self.cached and self.spec.pop==0:
+            bindings=[('x0','%entry_payload'),('x1','%entry_tag')]
+        self.dispatch(delta,bindings,commit)
+
     def terminator(self,t):
-        if t.op=='write_frame':
+        if t.op=='stack_commit':
+            self.stack_commit(t.args)
+        elif t.op=='write_frame':
             self.write_frame(*t.args)
         elif t.op=='jump':
             self.out(f'br label %{self.block(t.args[0])}')
@@ -451,10 +529,12 @@ class Function:
     def manifest(self):
         size,tag=self.m.c['JS_ASM_VALUE_SIZE'],self.m.c['JS_ASM_VALUE_TAG']
         writes=[]
-        if not self.output_cached and self.spec.family!='store':
+        if self.spec.family=='shuffle':
+            writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
+        elif not self.output_cached and self.spec.family!='store':
             offset=(self.spec.push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
-        if self.cached and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
+        if self.cached and self.spec.family!='shuffle' and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
                             self.spec.family=='store' or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
         banks=[]
@@ -464,13 +544,22 @@ class Function:
             banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
                     'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
                     'writable':self.spec.family=='store' and bank!='var_refs'}]
-        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,
+        reads=None
+        if self.spec.family=='shuffle':
+            reads=self.shuffle_read_slots()
+            if self.cached:reads=[slot for slot in reads if slot!=0]
+        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume,
+                'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
+                                if not self.resume or e!=InputEffect.RELEASE],
+                'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
+                                      if self.resume and e==InputEffect.RELEASE],
                 'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.push,
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
-                'cache_input_effect':'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand',
+                'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family=='shuffle' else
+                                      'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':self.spec.pc_advance,
                 'decoder':self.spec.decoder,'bank_reads':banks,'value_size':size,
-                'vm_writes':sorted(set(writes)),'exits':self.exits}
+                'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}
 
     def mapping(self):
         return {'opcode':self.spec.name,'instructions':self.body_sources,

@@ -25,6 +25,22 @@ class TypedSemantics(unittest.TestCase):
     def numeric(self):return Builder(Operation('test','numeric',1))
     def field(self):return Builder(Operation('test','ownership',1))
 
+    def test_stack_duplicate_requires_a_distinct_retained_owner(self):
+        b=Builder(Operation('test','shuffle',1,push_count=2,stack_map=(0,0)))
+        b.end('stack_commit',b.move_operand(b.inputs[0]),b.move_operand(b.inputs[0]))
+        with self.assertRaisesRegex(CompileError,'distinct retained copy'):b.build()
+
+    def test_stack_output_cannot_substitute_a_different_input(self):
+        b=Builder(Operation('test','shuffle',2,push_count=2,stack_map=(1,0)))
+        b.end('stack_commit',b.move_operand(b.inputs[0]),b.move_operand(b.inputs[1]))
+        with self.assertRaisesRegex(CompileError,'declared input owner'):b.build()
+
+    def test_stack_commit_cannot_leak_an_extra_retained_copy(self):
+        b=Builder(Operation('test','shuffle',1,push_count=1,stack_map=(0,)))
+        b.retain(b.operand_value(b.inputs[0]))
+        b.end('stack_commit',b.move_operand(b.inputs[0]))
+        with self.assertRaisesRegex(CompileError,'leaks or loses an owner'):b.build()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -375,7 +391,10 @@ class NativeObjects(unittest.TestCase):
                 names=[n.lstrip('_') for obj in objects for n in obj.symbols if n.lstrip('_').startswith('qjs_asm_handler_')]
                 self.assertEqual(len(names),250)
                 self.assertEqual(len(set(names)),250)
-                self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1))
+                continuations=[f for f in result['functions'] if f.get('continuation')]
+                self.assertEqual({f['name'] for f in continuations},
+                                 {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1'})
+                self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
 
     def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):
         specs=[s for s in operations() if s.family in ('producer','store')]
@@ -394,6 +413,26 @@ class NativeObjects(unittest.TestCase):
                     self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1))
                     self.assertEqual(result['object_audit']['normal_calls'],0)
                     self.assertEqual(result['unwind_audit']['root_frame_fdes'],len(result['functions']))
+
+    def test_stack_copy_only_writes_changed_or_appended_cells(self):
+        specs=[op for op in operations() if op.name in ('dup','dup1','dup2','dup3')]
+        result=compile_handlers(self.clang,self.root/'shuffle-stores',specs,CONTRACT,self.target,objdump=self.objdump)
+        expected={'dup':[0,8],'dup1':[-16,-8,0,8],'dup2':[0,8,16,24],'dup3':[0,8,16,24,32,40]}
+        for function in result['functions']:
+            self.assertEqual(function['vm_writes'],expected[function['opcode']])
+            if function['push']-function['pop']==1:
+                self.assertTrue(any(e.get('stack_commit') for e in function['exits']))
+
+    def test_original_dup_cell_is_readonly_in_actual_native_code(self):
+        spec=next(op for op in operations() if op.name=='dup')
+        out=self.root/'dup-readonly'
+        result=compile_handlers(self.clang,out,[spec],CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text')
+        symbol=('_' if obj.format=='macho' else '')+'qjs_asm_handler_dup'
+        offset=section.offset+obj.symbols[symbol][0]-section.address
+        struct.pack_into('<I',obj.data,offset,0xa93f06a0) # stp x0,x1,[x21,#-16]
+        path=out/'self-write.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'undeclared VM operand store'):audit_object(path,result['functions'],self.objdump)
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
         with self.assertRaisesRegex(CompileError,'decoder differs'):

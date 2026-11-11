@@ -18,147 +18,31 @@ Lvalues_dup_done\@:
     RELEASE_VALUE
 .endm
 
-Lvalues_drop:
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    VALUES_FREE
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_drop
 
-Lvalues_nip:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    VALUES_FREE
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_nip
 
-Lvalues_nip1:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    VALUES_FREE
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_nip1
 
-Lvalues_dup2:
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #0]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #16]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_dup2
 
-Lvalues_dup3:
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #0]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #16]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #32]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #48
-    NEXT
+LLVM_plain_dup3
 
-Lvalues_dup1:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x3, x4, [JS_ASM_REG_SP]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_dup1
 
-Lvalues_insert2:
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    stp x5, x6, [JS_ASM_REG_SP]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    mov x3, x5
-    mov x4, x6
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_insert2
 
-Lvalues_insert3:
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    stp x5, x6, [JS_ASM_REG_SP]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    mov x3, x5
-    mov x4, x6
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_insert3
 
-Lvalues_insert4:
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    stp x5, x6, [JS_ASM_REG_SP]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-64]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    mov x3, x5
-    mov x4, x6
-    VALUES_DUP
-    stp x3, x4, [JS_ASM_REG_SP, #-64]
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_insert4
 
-Lvalues_perm4:
-    ldp x5, x6, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-64]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x5, x6, [JS_ASM_REG_SP, #-64]
-    NEXT
+LLVM_plain_perm4
 
-Lvalues_rot4l:
-    ldp x5, x6, [JS_ASM_REG_SP, #-64]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-64]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x5, x6, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_rot4l
 
-Lvalues_perm5:
-    ldp x5, x6, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-64]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-80]
-    stp x3, x4, [JS_ASM_REG_SP, #-64]
-    stp x5, x6, [JS_ASM_REG_SP, #-80]
-    NEXT
+LLVM_plain_perm5
 
-Lvalues_rot5l:
-    ldp x5, x6, [JS_ASM_REG_SP, #-80]
-    ldp x3, x4, [JS_ASM_REG_SP, #-64]
-    stp x3, x4, [JS_ASM_REG_SP, #-80]
-    ldp x3, x4, [JS_ASM_REG_SP, #-48]
-    stp x3, x4, [JS_ASM_REG_SP, #-64]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x3, x4, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp x3, x4, [JS_ASM_REG_SP, #-32]
-    stp x5, x6, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_rot5l
 
 LLVM_plain_put_loc
 

@@ -154,6 +154,28 @@ LLVM_cache_get_length
 LLVM_cache_get_array_el
 LLVM_cache_get_array_el2
 
+LLVM_cache_nop
+LLVM_cache_drop
+LLVM_cache_nip
+LLVM_cache_nip1
+LLVM_cache_dup
+LLVM_cache_dup1
+LLVM_cache_dup2
+LLVM_cache_dup3
+LLVM_cache_insert2
+LLVM_cache_insert3
+LLVM_cache_insert4
+LLVM_cache_perm3
+LLVM_cache_perm4
+LLVM_cache_perm5
+LLVM_cache_swap
+LLVM_cache_swap2
+LLVM_cache_rot3l
+LLVM_cache_rot3r
+LLVM_cache_rot4l
+LLVM_cache_rot5l
+LLVM_cache_push_bigint_i32
+
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
 .macro LEGACY_CACHE_TABLE_ENTRY name
     .if OP_\name == OP_push_i32

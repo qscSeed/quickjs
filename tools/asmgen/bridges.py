@@ -33,10 +33,17 @@ def generate(operations,apple,cached,trace=False):
         for inbound in ((False,True) if cached else (False,)):
             mode='cached' if inbound else 'plain'
             kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
-            prefixes={'numeric':'Larith_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_'}
+            base_shuffle=('nop','dup','swap','swap2','perm3','rot3l','rot3r')
+            prefixes={'numeric':'Larith_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
+                      'shuffle':'Lbase_' if op.name in base_shuffle else 'Lvalues_'}
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
-            if op.family=='numeric':
+            if op.family=='shuffle' and any(e.value=='release_owned_value' for e in op.input_effects):
+                text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
+                text.append('    b '+symbol('qjs_bc_resume_'+op.name)+'\n')
+            elif op.family=='numeric':
                 if inbound:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                     text.append('    stp x0, x1, [x21, #-16]\n    b Larith_slow_'+op.name+'\n')

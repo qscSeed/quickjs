@@ -1,0 +1,35 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "target": "arm64-apple-darwin27.2.0",
+  "cached": false,
+  "profile": "off",
+  "object_audit": {
+    "format": "macho",
+    "handlers": 120,
+    "dispatch_sites": 188,
+    "normal_calls": 0,
+    "returns": 0,
+    "profile_instrumentation": false
+  },
+  "unwind_audit": {
+    "root_frame_fdes": 120,
+    "entry_pc_advances_removed": 0
+  },
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    ".obj-handlerc-all-ir/stage1/plain/generated/handlers.ll",
+    "-o",
+    ".obj-handlerc-all-ir/stage1/plain/generated/handlers.o"
+  ],
+  "generated_runtime_handlers": 117,
+  "remaining_runtime_handlers": 133
+}

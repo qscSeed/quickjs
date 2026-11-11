@@ -1,0 +1,167 @@
+{
+  "parent_commit": "e05db22",
+  "layer_commit": "2fe7a79",
+  "profile": "off",
+  "handler_optimization": "O3",
+  "C_optimization": "O2",
+  "LTO": false,
+  "modes": {
+    "plain": {
+      "C_core_text_sha256": {
+        "96": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc",
+        "117": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc"
+      },
+      "runners": {
+        "96": "dd0324488924d916c52b19278c7f3f8450bbfb28a24239ed159a6e21bc3fcdad",
+        "117": "c9357039a78e70c1bb781e96661d92d3e5576ff3cd6ef7e1cd757b099691f9a0"
+      },
+      "library_117_sha256": "198327c599fddae8cbba321e7d790552cf4160a0b6bfd28733548471dc556168"
+    },
+    "tos": {
+      "C_core_text_sha256": {
+        "96": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc",
+        "117": "a2be114d34753dde06a688e049c0982948cbe6732f064b22677cc7708f7aeafc"
+      },
+      "runners": {
+        "96": "322bca82f2abd85829808f3115e159a1522d2082c2f18d85348271bbb254f2cf",
+        "117": "c8651dafd6f10deabb597dcbcf97de1bd315f29d1f5586774fbb2a4c6cd18998"
+      },
+      "library_117_sha256": "565c014e41002f1ce7c2f3b6c97e7eb7f53c7cfb82694533a265961d88d5e522"
+    }
+  },
+  "repair": {
+    "accepted_parent": "e05db22",
+    "profile": "off",
+    "LTO": false,
+    "modes": {
+      "plain": {
+        "runner_sha256": "ebced842cbc1666d60f2730a5e4baa673d55edee7b53a17a5af6b4e49333d39a",
+        "object_sha256": "b64f0b16f43476c82ea11cdc8bfc049300e52fd5e4e588767041df20cbc3bce2",
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "command": [
+          "/usr/bin/clang",
+          "-target",
+          "arm64-apple-darwin27.2.0",
+          "-O3",
+          "-Wno-override-module",
+          "-mllvm",
+          "-enable-machine-outliner=never",
+          "-c",
+          "-x",
+          "ir",
+          "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-layered/117-fixed/plain/generated/handlers.ll",
+          "-o",
+          "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-layered/117-fixed/plain/generated/handlers.o"
+        ],
+        "audit": {
+          "format": "macho",
+          "handlers": 120,
+          "dispatch_sites": 190,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        },
+        "unwind_audit": {
+          "root_frame_fdes": 120,
+          "entry_pc_advances_removed": 0
+        },
+        "smoke": [
+          {
+            "name": "raw",
+            "returncode": 0,
+            "output": "raw bytecode: 12557 checks passed (AArch64 backend)\n"
+          },
+          {
+            "name": "calls",
+            "returncode": 0,
+            "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+          },
+          {
+            "name": "codegen",
+            "returncode": 0,
+            "output": "codegen differential: cases=16399 checksum=3225258874\n"
+          },
+          {
+            "name": "tos",
+            "returncode": 0,
+            "output": "asm top cache: 1738 checks passed\n"
+          },
+          {
+            "name": "numeric_paths",
+            "returncode": 0,
+            "output": "asm numeric paths: 40 checks passed\n"
+          },
+          {
+            "name": "bindings",
+            "returncode": 0,
+            "output": "asm bindings: 45 checks passed\n"
+          }
+        ]
+      },
+      "tos": {
+        "runner_sha256": "9dadbe64cee5db59907af85219c47f602c00a41ba411c6b5bca7129372ba5fe2",
+        "object_sha256": "e97a56630a23d095f9a69ac31b6b62cb08526fd975e8ca9c59fa16ef0942c533",
+        "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "command": [
+          "/usr/bin/clang",
+          "-target",
+          "arm64-apple-darwin27.2.0",
+          "-O3",
+          "-Wno-override-module",
+          "-mllvm",
+          "-enable-machine-outliner=never",
+          "-c",
+          "-x",
+          "ir",
+          "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-layered/117-fixed/tos/generated/handlers.ll",
+          "-o",
+          "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-layered/117-fixed/tos/generated/handlers.o"
+        ],
+        "audit": {
+          "format": "macho",
+          "handlers": 237,
+          "dispatch_sites": 377,
+          "normal_calls": 0,
+          "returns": 0,
+          "profile_instrumentation": false
+        },
+        "unwind_audit": {
+          "root_frame_fdes": 237,
+          "entry_pc_advances_removed": 2
+        },
+        "smoke": [
+          {
+            "name": "raw",
+            "returncode": 0,
+            "output": "raw bytecode: 12557 checks passed (AArch64 backend)\n"
+          },
+          {
+            "name": "calls",
+            "returncode": 0,
+            "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+          },
+          {
+            "name": "codegen",
+            "returncode": 0,
+            "output": "codegen differential: cases=16399 checksum=3225258874\n"
+          },
+          {
+            "name": "tos",
+            "returncode": 0,
+            "output": "asm top cache: 1738 checks passed\n"
+          },
+          {
+            "name": "numeric_paths",
+            "returncode": 0,
+            "output": "asm numeric paths: 40 checks passed\n"
+          },
+          {
+            "name": "bindings",
+            "returncode": 0,
+            "output": "asm bindings: 45 checks passed\n"
+          }
+        ]
+      }
+    }
+  }
+}

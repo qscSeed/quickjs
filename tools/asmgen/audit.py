@@ -45,7 +45,8 @@ def audit_object(path,manifest,objdump,profile=False):
     # Functions are independent symbol atoms. Module-generated profiling helper
     # functions follow the last handler and have their own standard C ABI.
     all_functions=[(s,a) for n,(a,s) in symbols.items() if
-                   (n.startswith(('_qjs_asm_handler_','_qjs_bc_cached_','qjs_asm_handler_','qjs_bc_cached_')) or
+                   (n.startswith(('_qjs_asm_handler_','_qjs_bc_cached_','qjs_asm_handler_','qjs_bc_cached_',
+                                  '_qjs_bc_resume_','qjs_bc_resume_')) or
                     n.startswith(('___llvm_profile_runtime_user','__llvm_profile_runtime_user')))]
     private_dispatch=0
     for section,start,function in functions:
@@ -111,6 +112,9 @@ def audit_object(path,manifest,objdump,profile=False):
                     if opcode.startswith(('ld','ldr')):
                         if not -function['value_size']*function['pop']<=offset or offset+width>0:
                             raise ValueError('VM load exceeds operand cells '+ins)
+                        slots=function.get('vm_read_slots')
+                        if slots is not None and any((-byte-1)//function['value_size'] not in slots for byte in range(offset,offset+width)):
+                            raise ValueError('VM load touches a consumed/nondeclared stack owner '+ins)
                     elif offset not in function['vm_writes'] or offset+width>max(function['vm_writes'])+8:
                         raise ValueError('undeclared VM operand store '+ins)
                     continue

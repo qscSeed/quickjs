@@ -422,8 +422,16 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit'):
             fail(b,'unknown terminator')
+        if t.op=='stack_commit':
+            mapping=program.spec.stack_map
+            if program.spec.family!='shuffle' or len(t.args)!=program.spec.push or len(mapping)!=len(t.args):
+                fail(b,'stack transformation differs from operation descriptor')
+            if any(not isinstance(v,JSValue) or v.payload.type!=I64 or v.tag.type!=I64 for v in t.args):
+                fail(b,'stack transformation requires JSValues')
+            if any(not isinstance(slot,int) or not 0<=slot<program.spec.pop for slot in mapping):
+                fail(b,'stack transformation reads outside its input window')
         if t.op=='write_frame':
             if len(t.args)!=2 or t.args[0].type!=SLOT or not isinstance(t.args[1],JSValue):
                 fail(b,'frame write requires a slot and owned JSValue')
@@ -611,6 +619,24 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='stack_commit':
+            seen=set()
+            for slot,value in zip(program.spec.stack_map,t.args):
+                check_owner(b,value)
+                expected=program.inputs[slot].owner
+                if value.dependencies!=frozenset([expected]):
+                    fail(b,'stack output does not match its declared input owner')
+                if slot in seen:
+                    if value.ownership!='owned' or value.token not in live:
+                        fail(b,'duplicate stack output must own a distinct retained copy')
+                elif value.ownership!='input' or value.token!=expected:
+                    fail(b,'first stack output must transfer its input owner')
+                if value.token not in live:fail(b,'stack owner was already transferred')
+                live.remove(value.token)
+                seen.add(slot)
+            remaining={v.owner for v,e in zip(program.inputs,program.spec.input_effects) if e==InputEffect.RELEASE}
+            if live!=remaining:fail(b,'stack transformation leaks or loses an owner')
+            live.clear()
         if t.op=='write_frame':
             value=t.args[1]
             check_owner(b,value)
@@ -643,7 +669,7 @@ def verify_effects(program, definitions, fail):
                     if result.token not in live:
                         fail(b,'result was already transferred')
                     live.remove(result.token)
-                elif not const_tags(result.tag) <= {0,1,2,3,8}:
+                elif not const_tags(result.tag) <= {0,1,2,3,7,8}:
                     fail(b,'immediate result may contain an owned reference')
             # Commit releases/retains the input owners according to the opcode's
             # stack effect. Only newly allocated temporaries may be transferred.

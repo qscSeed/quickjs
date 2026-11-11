@@ -523,6 +523,85 @@ static void frame_probe_finalizer(JSRuntime *rt, JSValue value)
     (void)rt;
 }
 
+static void stack_transform_tests(JSContext *ctx)
+{
+    /* Expected layouts use bottom-to-top source indexes from opcode comments,
+     * independently of the compiler's top-relative ownership maps. */
+    const struct { int op, inputs, outputs; int from[6]; } cases[] = {
+        {OP_nop,1,1,{0}}, {OP_drop,1,0,{0}}, {OP_nip,2,1,{1}}, {OP_nip1,3,2,{1,2}},
+        {OP_dup,1,2,{0,0}}, {OP_dup1,2,3,{0,0,1}}, {OP_dup2,2,4,{0,1,0,1}},
+        {OP_dup3,3,6,{0,1,2,0,1,2}}, {OP_insert2,2,3,{1,0,1}},
+        {OP_insert3,3,4,{2,0,1,2}}, {OP_insert4,4,5,{3,0,1,2,3}},
+        {OP_perm3,3,3,{1,0,2}}, {OP_perm4,4,4,{2,0,1,3}}, {OP_perm5,5,5,{3,0,1,2,4}},
+        {OP_swap,2,2,{1,0}}, {OP_swap2,4,4,{2,3,0,1}},
+        {OP_rot3l,3,3,{1,2,0}}, {OP_rot3r,3,3,{2,0,1}},
+        {OP_rot4l,4,4,{1,2,3,0}}, {OP_rot5l,5,5,{1,2,3,4,0}},
+    };
+    for (unsigned c = 0; c < countof(cases); c++) for (int cached = 0; cached < 2; cached++) {
+        JSValue pool[5], stack[16], args[1];
+        uint8_t code[4]; int len = 0, initial = cases[c].inputs - cached;
+        JSAsmState s;
+        for (int i = 0; i < cases[c].inputs; i++) {
+            pool[i] = JS_NewObject(ctx);
+            stack[i] = i < initial ? JS_DupValue(ctx, pool[i]) : JS_NewInt32(ctx, 0x12345678);
+        }
+        args[0] = pool[cases[c].inputs - 1];
+        if (cached) code[len++] = OP_get_arg0;
+        code[len++] = cases[c].op;
+        code[len++] = cases[c].outputs ? OP_return : OP_return_undef;
+        CHECK(run_raw(ctx, code, len, stack, initial, NULL, NULL, args, &s) == JS_ASM_DONE);
+        CHECK(s.pc == code + len);
+        CHECK(s.sp == stack + (cases[c].outputs ? cases[c].outputs - 1 : 0));
+        for (int i = 0; i < cases[c].outputs; i++) {
+            JSValue actual = i == cases[c].outputs - 1 ? s.result : stack[i];
+            CHECK(JS_VALUE_GET_TAG(actual) == JS_TAG_OBJECT);
+            CHECK(JS_VALUE_GET_PTR(actual) == JS_VALUE_GET_PTR(pool[cases[c].from[i]]));
+        }
+        for (int i = 0; i < cases[c].inputs; i++) {
+            int copies = 0;
+            for (int j = 0; j < cases[c].outputs; j++) copies += cases[c].from[j] == i;
+            CHECK(__js_rc(JS_VALUE_GET_PTR(pool[i]))->ref_count == 1 + copies);
+        }
+        for (int i = 0; i < cases[c].outputs - 1; i++) JS_FreeValue(ctx, stack[i]);
+        JS_FreeValue(ctx, s.result);
+        for (int i = 0; i < cases[c].inputs; i++) {
+            CHECK(__js_rc(JS_VALUE_GET_PTR(pool[i]))->ref_count == 1);
+            JS_FreeValue(ctx, pool[i]);
+        }
+    }
+    /* Last-owner destruction must observe the original stack layout, even
+     * with a stale reserved cached cell and clobbered caller-saved registers. */
+    for (int which = 0; which < 3; which++) for (int cached = 0; cached < 2; cached++) {
+        FrameProbe probe = {0};
+        JSValue dead = JS_NewObjectClass(ctx, frame_probe_class), stack[8], args[1] = {JS_NewInt32(ctx, 42)};
+        JS_SetOpaque(dead, &probe);
+        uint8_t code[5]; int len = 0, initial;
+        if (!which && cached) {
+            stack[0] = dead; stack[1] = JS_NewInt32(ctx, 42); initial = 2;
+            code[len++] = OP_swap;
+            probe.slot = &stack[1];
+        } else {
+            initial = which + 1 - cached;
+            stack[0] = dead;
+            for (int i = 1; i < which + 1; i++) stack[i] = JS_NewInt32(ctx, 40 + i);
+            if (which && !cached) stack[which] = JS_NewInt32(ctx, 42);
+            if (cached) code[len++] = OP_get_arg0;
+            probe.slot = &stack[0];
+        }
+        probe.expected = dead;
+        code[len++] = which == 0 ? OP_drop : which == 1 ? OP_nip : OP_nip1;
+        int outputs = which == 0 ? cached : which;
+        code[len++] = outputs ? OP_return : OP_return_undef;
+        JSAsmState s;
+        CHECK(run_raw(ctx, code, len, stack, initial, NULL, NULL, args, &s) == JS_ASM_DONE);
+        CHECK(probe.finalized == 1);
+        CHECK(s.sp == stack + (outputs ? outputs - 1 : 0));
+        if (outputs) CHECK(JS_VALUE_GET_TAG(s.result) == JS_TAG_INT && JS_VALUE_GET_INT(s.result) == 42);
+        if (outputs == 2) CHECK(JS_VALUE_GET_INT(stack[0]) == 41);
+        JS_FreeValue(ctx, s.result);
+    }
+}
+
 static void frame_store_tests(JSContext *ctx)
 {
 #define FRAME_VARIANTS(prefix, bank, keep) \
@@ -693,6 +772,7 @@ int main(void)
     native_value_tests(ctx);
     frame_load_tests(ctx);
     frame_store_tests(ctx);
+    stack_transform_tests(ctx);
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
     indexed_lifetime_tests(ctx);

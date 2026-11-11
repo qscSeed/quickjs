@@ -15,9 +15,13 @@ class Operation:
     fixed_index: int | None = None
     literal: int = 0
     tag: int = 0
+    push_count: int | None = None
+    stack_map: tuple = ()
 
     @property
-    def push(self):return int(self.keep) if self.family=='store' else 1+int(self.keep)
+    def push(self):
+        if self.push_count is not None:return self.push_count
+        return int(self.keep) if self.family=='store' else 1+int(self.keep)
 
     @property
     def pc_advance(self):
@@ -26,6 +30,8 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='shuffle':
+            return tuple(InputEffect.TRANSFER if i in self.stack_map else InputEffect.RELEASE for i in range(self.pop))
         if self.family=='producer':return ()
         if self.family=='store':return (InputEffect.KEEP if self.keep else InputEffect.TRANSFER,)
         if self.family=='indexed':
@@ -36,6 +42,7 @@ class Operation:
 
     @property
     def ownership(self):
+        if self.family=='shuffle':return 'move_each_surviving_input_once; retain_duplicates; release_removed_inputs_before_commit'
         if self.family=='producer':return 'retain_frame_borrow_or_push_immediate; preserve_prior_cached_owner'
         if self.family=='store':return 'install_transferred_or_retained_input_then_release_old_frame_owner'
         if self.family=='indexed':return 'retain_element_before_releasing_receiver; consume_guarded_integer_key'
@@ -49,7 +56,36 @@ def operations():
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles()
+
+
+def shuffles():
+    # Outputs are bottom-to-top; input slot zero denotes the original top.
+    # The map is the single ownership/layout definition for both storage modes.
+    shapes = {
+        'nop': (0,()), 'drop': (1,()), 'nip': (2,(0,)), 'nip1': (3,(1,0)),
+        'dup': (1,(0,0)), 'dup1': (2,(1,1,0)), 'dup2': (2,(1,0,1,0)),
+        'dup3': (3,(2,1,0,2,1,0)), 'insert2': (2,(0,1,0)),
+        'insert3': (3,(0,2,1,0)), 'insert4': (4,(0,3,2,1,0)),
+        'perm3': (3,(1,2,0)), 'perm4': (4,(1,3,2,0)), 'perm5': (5,(1,4,3,2,0)),
+        'swap': (2,(0,1)), 'swap2': (4,(1,0,3,2)),
+        'rot3l': (3,(1,0,2)), 'rot3r': (3,(0,2,1)),
+        'rot4l': (4,(2,1,0,3)), 'rot5l': (5,(3,2,1,0,4)),
+    }
+    return [Operation(name,'shuffle',pop,push_count=len(mapping),stack_map=mapping)
+            for name,(pop,mapping) in shapes.items()]
+
+
+def shuffle(spec):
+    g=Builder(spec)
+    seen=set()
+    values=[]
+    for slot in spec.stack_map:
+        operand=g.inputs[slot]
+        values.append(g.retain(g.operand_value(operand)) if slot in seen else g.move_operand(operand))
+        seen.add(slot)
+    g.end('stack_commit',*values)
+    return g.build()
 
 
 def producers():
@@ -58,6 +94,7 @@ def producers():
     specs += [Operation(name,'producer',0,literal=value,tag=tag) for name,value,tag in
               [('undefined',0,3),('null',0,2),('push_false',0,1),('push_true',1,1)]]
     specs += [Operation('push_'+kind,'producer',0,decoder=kind) for kind in ('i8','i16','i32')]
+    specs.append(Operation('push_bigint_i32','producer',0,decoder='i32',tag=7))
     for base,bank,small in [('get_loc','locals',True),('get_arg','args',False),('get_var_ref','var_refs',False),('push_const','constants',True)]:
         specs.append(Operation(base,'producer',0,bank=bank,decoder='u32' if bank=='constants' else 'u16'))
         if small:specs.append(Operation(base+'8','producer',0,bank=bank,decoder='u8'))
@@ -73,7 +110,9 @@ def produce(spec):
         pointer=g.frame_slot(spec.bank,index)
         g.finish(g.retain(g.load_value(pointer,FrameRoot(spec.bank))))
     else:
-        g.finish(g.immediate(decoded if decoded else c(spec.literal,I32),spec.tag))
+        value=decoded if decoded else c(spec.literal,I32)
+        if spec.tag==7:value=g.cast('sext',value,I64)
+        g.finish(g.immediate(value,spec.tag))
     return g.build()
 
 
@@ -293,6 +332,7 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom):
+    if spec.family=='shuffle':return shuffle(spec)
     if spec.family=='producer':return produce(spec)
     if spec.family=='store':return store(spec)
     if spec.family=='indexed':return indexed_read(spec,constants)

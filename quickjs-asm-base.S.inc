@@ -8,8 +8,7 @@ Lcache_load_\name:
 #endif
 .endm
 
-Lbase_nop:
-    NEXT
+LLVM_plain_nop
 
 LLVM_plain_push_i32
 
@@ -17,11 +16,7 @@ LLVM_plain_push_i8
 
 LLVM_plain_push_i16
 
-CACHE_LOAD_ENTRY push_bigint_i32
-Lbase_push_bigint_i32:
-    ldrsw x0, [JS_ASM_REG_PC], #4
-    mov x1, #7
-    PUSH_VALUE
+LLVM_plain_push_bigint_i32
 
 LLVM_plain_push_minus1
 
@@ -75,61 +70,17 @@ LLVM_plain_get_arg2
 
 LLVM_plain_get_arg3
 
-CACHE_LOAD_ENTRY dup
-Lbase_dup:
-    sub x9, JS_ASM_REG_SP, #16
-    ldp x0, x1, [x9]
-    tbz x1, #63, 1f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    1:
-    PUSH_VALUE
+LLVM_plain_dup
 
-Lbase_swap:
-    ldp x0, x1, [JS_ASM_REG_SP, #-32]
-    ldp x2, x3, [JS_ASM_REG_SP, #-16]
-    stp x2, x3, [JS_ASM_REG_SP, #-32]
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_swap
 
-Lbase_swap2:
-    ldp x0, x1, [JS_ASM_REG_SP, #-64]
-    ldp x2, x3, [JS_ASM_REG_SP, #-48]
-    ldp x4, x5, [JS_ASM_REG_SP, #-32]
-    ldp x6, x7, [JS_ASM_REG_SP, #-16]
-    stp x4, x5, [JS_ASM_REG_SP, #-64]
-    stp x6, x7, [JS_ASM_REG_SP, #-48]
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    stp x2, x3, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_swap2
 
-Lbase_perm3:
-    ldp x0, x1, [JS_ASM_REG_SP, #-48]
-    ldp x2, x3, [JS_ASM_REG_SP, #-32]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    stp x2, x3, [JS_ASM_REG_SP, #-48]
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    stp x4, x5, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_perm3
 
-Lbase_rot3l:
-    ldp x0, x1, [JS_ASM_REG_SP, #-48]
-    ldp x2, x3, [JS_ASM_REG_SP, #-32]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    stp x2, x3, [JS_ASM_REG_SP, #-48]
-    stp x4, x5, [JS_ASM_REG_SP, #-32]
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_rot3l
 
-Lbase_rot3r:
-    ldp x0, x1, [JS_ASM_REG_SP, #-48]
-    ldp x2, x3, [JS_ASM_REG_SP, #-32]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    stp x4, x5, [JS_ASM_REG_SP, #-48]
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    stp x2, x3, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_rot3r
 
 Lbase_goto:
     ldrsw x9, [JS_ASM_REG_PC]
