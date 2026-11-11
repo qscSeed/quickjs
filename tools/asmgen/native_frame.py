@@ -3,8 +3,9 @@ from ir import I1,I8,I16,I32,I64,c
 from native_ir import N,P,define,symbol,range_release,invoke_programs
 
 # JSStackFrame and JSAsmState fields not used by ordinary opcode descriptions.
-LAYOUT={'caller_context':48,'frame_previous':0,'frame_function':8,'frame_args':24,
-        'frame_locals':32,'frame_refs':40,'frame_pc':48,'frame_arg_count':56,'frame_mode':60}
+import json
+from pathlib import Path
+LAYOUT=json.loads(Path(__file__).with_name('contract.json').read_text())['native_layout']
 
 def constructor(C,op):
     roles={'prepared':(I64,I64),'returned':(I64,I64),'keep_return':(),
@@ -59,7 +60,10 @@ def cleanup(C):
 def verify_terminal(p,b,t,fail):
     expected={'native_ctor_enter':(I64,I64,I64,I64,I32,P,I64),
               'native_frame_return':(I64,I64,P,P,P,P,P,P,P,P,I64)}
-    if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid native frame terminal ABI')
+    if t.op not in expected:
+        from native_entry import verify_terminal
+        return verify_terminal(p,b,t,fail)
+    if tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid native frame terminal ABI')
     if t.op=='native_ctor_enter' and p.spec.service!='ctor_prepared':fail(b,'constructor entry needs its prepared-receiver role')
     if t.op=='native_frame_return' and p.spec.service!='frame_return_range':fail(b,'frame restore requires completed cleanup')
 
@@ -71,4 +75,6 @@ def terminal(f,t):
     elif t.op=='native_frame_return':
         f.terminal('native_frame_return',['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5',
                    'mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10'],bindings(f,t.args))
-    else:raise ValueError('unknown native frame boundary '+t.op)
+    else:
+        from native_entry import terminal
+        terminal(f,t)

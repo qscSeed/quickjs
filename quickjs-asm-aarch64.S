@@ -255,8 +255,9 @@ Lbad_ret:
 /* The constructor entry shares the frame algorithm but has no per-call mode
  * branch on the ordinary JS hot path. Keep its body after normal handlers. */
 Ljs_constructor_enter:
-    JS_FRAME_ENTER 1
-.purgem JS_FRAME_ENTER
+    mov x0, x30
+    mov x7, x16
+    b C_SYMBOL(qjs_bc_resume_native_frame_enter_ctor)
 
 Lexit:
     ldr x9, [JS_ASM_REG_STATE, #JS_ASM_PARENT]

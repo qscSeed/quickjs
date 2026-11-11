@@ -283,6 +283,19 @@ class TypedSemantics(unittest.TestCase):
         b=Builder(spec,entry_abi='reference_bool');b.phase='reference_second';b.end('reference_service')
         with self.assertRaisesRegex(CompileError,'both original operands'):b.build()
 
+    def test_native_layout_agrees_with_C(self):
+        clang=shutil.which('clang')
+        if not clang:self.skipTest('clang unavailable')
+        fields={'caller_context':('JSAsmState','caller_ctx'),'frame_previous':('JSStackFrame','prev_frame'),
+                'frame_function':('JSStackFrame','cur_func'),'frame_args':('JSStackFrame','arg_buf'),
+                'frame_locals':('JSStackFrame','var_buf'),'frame_refs':('JSStackFrame','var_refs'),
+                'frame_pc':('JSStackFrame','cur_pc'),'frame_arg_count':('JSStackFrame','arg_count'),
+                'frame_mode':('JSStackFrame','js_mode')}
+        source='#include "quickjs.c"\n'+''.join('_Static_assert(offsetof('+ty+','+member+')=='+str(CONTRACT['native_layout'][key])+',"'+key+'");\n' for key,(ty,member) in fields.items())
+        command=[clang,'-fsyntax-only','-x','c','-I'+str(ROOT),'-D_GNU_SOURCE','-DCONFIG_ASM_AARCH64','-DCONFIG_VERSION="layout-test"','-DCONFIG_TEMPORAL_INTL','-']
+        result=subprocess.run(command,input=source,text=True,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_protocol_layout_agrees_with_C(self):
         clang=shutil.which('clang')
         if not clang:self.skipTest('clang unavailable')

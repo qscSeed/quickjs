@@ -27,3 +27,18 @@ Frozen smoke build: `.obj-native-ir/batch2`. Both modes pass the stage-1 checks;
 ownership and interrupt/reentry suites additionally exercise destructor
 clobbering, closure close ordering, nested reentry and stack limits. Native
 constructor entry itself is the next stage.
+
+Stage 3 replaces JS_FRAME_ENTER with shared typed frame-entry programs:
+function-kind guards, interrupt ticks and poll results, aligned stack sizing and
+limit checks, argument copy/retain, missing-argument and local initialization,
+reference-slot clearing and runtime-frame publication are LLVM IR. The remaining
+entry assembly only saves/reloads cold C argument lanes, switches native SP,
+commits the fixed register bank, dispatches and returns at declared ABI exits.
+Native terminal role/template checks separately audit these SP/RET permissions.
+Additional native layout fields live in contract.json and are checked against C
+`offsetof`. ELF profiling instrumentation still compiles/audits these programs.
+
+Validation: 120 compiler/native tests; both-mode standard smoke plus ownership
+265, interrupt/reentry/stack-limit 34, comparisons 3153, truthiness 122, indexed
+149, constructors 40 and language/closure/loop/bigint/builtin tests pass. The
+builtin test requires qjs --std. Frozen non-PGO build: `.obj-native-ir/batch3-final`.

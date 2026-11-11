@@ -66,13 +66,16 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or a[0].type!=P or a[1].type not in (P,I64,I32,I16,I8) or t!=I1:fail(b,'native store requires a typed address/value')
     elif op in ('native_decref','native_retain'):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
-        if op=='native_retain' and not p.spec.service.startswith('frame_init_'):fail(b,'only copied frame arguments acquire owners')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_')):fail(b,'only copied frame arguments acquire owners')
+    else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
     if not valid(p):fail(b,'undeclared native boundary')
     if t.op=='native_service':
         key=t.attrs.get('key');resume=t.attrs.get('resume')
         if key not in SERVICES or tuple(v.type for v in t.args)!=SERVICES[key][1] or resume not in ROLES:fail(b,'invalid native C service signature/continuation')
+        returns=() if key in ('destroy','close_refs') else (I64,I64)
+        if ROLES[resume][1]!=returns:fail(b,'native C result differs from continuation ABI')
     elif t.op=='native_jump':
         target=t.attrs.get('target')
         if target not in ROLES or tuple(v.type for v in t.args)!=ROLES[target][1]:fail(b,'native jump ABI mismatch')
@@ -163,5 +166,7 @@ def programs(ops,C,length_atom):
     from native_frame import constructor,cleanup
     ctor=next((o for o in ops if o.name=='call_constructor'),None)
     if ctor:result+=constructor(C,ctor)
-    if any(o.family=='invocation' for o in ops):result+=cleanup(C)
+    if any(o.family=='invocation' for o in ops):
+        from native_entry import programs as entries
+        result+=cleanup(C)+entries(C)
     return result

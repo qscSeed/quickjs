@@ -50,6 +50,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     n.startswith(('___llvm_profile_runtime_user','__llvm_profile_runtime_user')))]
     private_dispatch=0
     native_returns=0
+    native_boundary_returns=0
     for section,start,function in functions:
         ends=sorted({a for s,a in all_functions if s==section}|
                     {obj.sections[section].address+obj.sections[section].size})
@@ -59,6 +60,8 @@ def audit_object(path,manifest,objdump,profile=False):
         tails={}
         composite_decoders=[]
         for exit in function['exits']:
+            from native_entry import audit_boundary
+            native_boundary_returns+=audit_boundary(function,exit)
             if exit['kind']=='native_frame_return':
                 expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
                 if function.get('native_role')!='frame_return_range' or exit['instructions']!=expected:
@@ -222,10 +225,10 @@ def audit_object(path,manifest,objdump,profile=False):
             if start<=pc<end:
                 for target in targets:
                     constant=False
-                    section_name=symbols[target][1] if target in symbols else target
+                    section_name=symbols[target][1] if target in symbols else re.sub(r'\+0x[0-9a-f]+$','',target)
                     if section_name in ('__literal8','__literal16','.rodata.cst8','.rodata.cst16'):
                         constant=body.get(pc,'').split()[0] in ('adrp','adr','add','ldr','ldur')
                     if target not in declared and not constant and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
                         raise ValueError('unexpected handler relocation '+target)
     return {'format':obj.format,'handlers':len(functions),'dispatch_sites':private_dispatch,
-            'normal_calls':0,'returns':0,'native_frame_return_sites':native_returns,'profile_instrumentation':profile}
+            'normal_calls':0,'returns':0,'native_frame_return_sites':native_returns,'native_boundary_return_sites':native_returns+native_boundary_returns,'profile_instrumentation':profile}

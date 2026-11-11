@@ -40,6 +40,10 @@ def generate(operations,apple,cached,trace=False,natives=()):
     from native_backend import bridges as native_bridges
     from native_ir import symbol as native_symbol
     text.append(native_bridges(natives,export,symbol))
+    if any(op.family=='invocation' for op in operations):
+        from native_entry import bridges as entry_bridges
+        text.append(entry_bridges(export,symbol))
+    text.append(export('qjs_bc_native_action','Laction'))
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
     if any(op.family=='error' for op in operations):
