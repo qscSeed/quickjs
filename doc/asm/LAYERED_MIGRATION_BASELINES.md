@@ -24,9 +24,9 @@ if needed, and committed only after the baseline gate is satisfied.
 | 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
 | 193 | 783612b | closure/global bindings | accepted repaired baseline; -0.27% / +0.25% vs parent |
 | 201 | 0525894 | post updates, conversion, checks | accepted; -0.24% / +0.34% vs193, zlib context sensitivity retained |
-| 203 | 0a56828 | receiver/environment objects | pending |
-| 210 | fa0cf31 | class/spread/composite operands | pending |
-| 215 | 29ca2b4 | atom resources and dispatch corrections | preserved candidate |
+| 203 | 0a56828 | receiver/environment objects | diagnostic checkpoint; included in accepted 201→215 batch |
+| 210 | fa0cf31 | class/spread/composite operands | diagnostic checkpoint; included in accepted 201→215 batch |
+| 215 | 29ca2b4 | atom resources and dispatch corrections | accepted 14-description batch; +0.08% / +0.40% vs 201 |
 
 ## Gate and measurement
 
@@ -258,3 +258,41 @@ subtest loss did not occur or establish its physical cause. Later 203/210
 remain pending, including plain DeltaBlue's repeat loss.
 [Proof](benchmarks/layered-migration-20261111/layer201/proof.json),
 [all focused repeats](benchmarks/layered-migration-20261111/storage-and-layout-focus/zlib/summary.json).
+
+
+## Layer 215: one 14-description validated batch after 201
+
+Environment receivers, class/composite operands and linear atom resources are
+accepted together. 203/210 remain diagnostic checkpoints, not intermediate
+accepted commits. Their source snapshots and every whole/isolated timing remain
+reviewable. Follow-up showed substantial context sensitivity in Box2D, Splay
+latency, zlib and Typescript; proposed storage-policy and forced-pair changes
+had no consistent benefit and were discarded. No extra native padding, static
+branch weights, PGO or LTO is used to chase a particular sample.
+
+The full two-round median scores are:
+
+| Mode | Original 96 | Parent 201 | Final 215 | vs 201 | vs 96 |
+|---|---:|---:|---:|---:|---:|
+| plain | 7803 | 7798 | 7804 | +0.08% | +0.01% |
+| cached | 8206 | 8382 | 8415.5 | +0.40% | +2.55% |
+
+Scores retain all 28 samples. The earlier 9.21% plain/5.02% cached cumulative
+regressions are not reproduced; sub-percent differences are not claimed as
+significant gains. Full-run per-suite losses are retained rather than replaced
+with the isolated follow-up results. See the explicit limitations and decisions
+in [FOLLOWUP](benchmarks/layered-migration-20261111/FOLLOWUP.md).
+
+Final source preserves all earlier stack-map, split-PC-branch, complex-truthiness,
+private-invocation and binding fixes. The unchanged 97-check compiler/native
+source passed before timing. After carrying forward 48 direct post-update cases
+and 20 atom-resource scenarios, both modes pass 14,200 raw/16,399 differential
+(checksum 3225258874)/210 JS-call checks, zero ordinary-bytecode C fallbacks,
+and directed smoke. The rebuilt runner's non-DWARF sections match the timed
+runner byte-for-byte in both modes, including relocated code, constants, function
+pointers and unwind tables. Added correctness tests require no redundant timing.
+
+Accept 215/250. The remaining 35 descriptions and the source-only 217 draft have
+not been promoted; further migration starts from this verified baseline.
+[Final proof](benchmarks/layered-migration-20261111/layer215/proof.json),
+[all-section equality](benchmarks/layered-migration-20261111/layer215/unchanged-runner-sections.json).

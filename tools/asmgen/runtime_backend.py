@@ -7,7 +7,9 @@ def lower_terminal(f,t):
     spec=f.spec
     size=f.m.c['JS_ASM_VALUE_SIZE']
     raise_symbol=f.m.symbol('qjs_bc_raise')
-    if t.op=='identity':
+    if t.op=='plan_error':
+        f.terminal('error_service',['b '+f.m.symbol('qjs_bc_plan_error_'+spec.name)])
+    elif t.op=='identity':
         bindings=[('x0',f.read(f.p.inputs[0],'bits')),('x1',f.read(f.p.inputs[0],'tag'))] if f.output_cached else []
         f.dispatch(0,bindings)
     elif t.op=='skip_service':

@@ -56,6 +56,7 @@ def audit_object(path,manifest,objdump,profile=False):
         body={a:i for (s,a),i in instructions.items() if s==section and start<=a<end}
         relocs={a:r for (s,a),r in relocations.items() if s==section and start<=a<end}
         tails={}
+        composite_decoders=[]
         for exit in function['exits']:
             commit=exit.get('stack_commit')
             if commit is not None:
@@ -125,11 +126,21 @@ def audit_object(path,manifest,objdump,profile=False):
                     continue
                 decoder=re.fullmatch(r'(ldr|ldrb|ldrh|ldrsb|ldrsh) w\d+, \[x20\], #(1|2|4)',ins)
                 expected={'u8':'ldrb','u16':'ldrh','u32':'ldr','i8':'ldrsb','i16':'ldrsh','i32':'ldr'}
+                if decoder and function.get('decoder_parts'):
+                    part=(decoder[1],int(decoder[2]))
+                    if part not in [tuple(p) for p in function['decoder_parts']]:raise ValueError('invalid composite operand decoder '+ins)
+                    composite_decoders.append((pc,part))
+                    continue
                 if decoder and int(decoder[2])==function['pc_advance'] and decoder[1]==expected.get(function.get('decoder'),'ldr'):
                     continue
                 peek=re.fullmatch(r'(ldr|ldrsb|ldrsh|ldrsw) ([wx])\d+, \[x20\]',ins)
                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
+                    continue
+                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x19, #(\d+)',ins)
+                if state_slot and int(state_slot[1]) in function.get('state_slot_offsets',[]):
+                    continue
+                if function.get('stack_selection') and re.fullmatch(r'(?:sub|add) x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), (?:uxtw|sxtw) #4|x(?:[0-9]|1[0-7])(?:, lsl #4)?)',ins):
                     continue
                 if function.get('call_argv'):
                     dynamic=re.fullmatch(r'sub x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), uxtw #4|x(?:[0-9]|1[0-7]), lsl #4)',ins)
@@ -181,6 +192,8 @@ def audit_object(path,manifest,objdump,profile=False):
                 raise ValueError('undeclared indirect dispatch '+ins)
             if mnemonic=='brk' and pc-4 not in tails:
                 raise ValueError('unexpected trap '+ins)
+        if function.get('decoder_parts') and [part for _,part in sorted(composite_decoders)]!=[tuple(p) for p in function['decoder_parts']]:
+            raise ValueError('composite operand decoder order/width differs from descriptor '+function['name'])
         # A release build may contain only explicit bridge relocations. Profiling
         # data accesses are accepted only in a separately audited training build.
         declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if re.match(r'^b(?:\.[a-z]+)? ',x)}

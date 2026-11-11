@@ -35,6 +35,8 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='error':return ()
+        if self.family=='environment':return ()
         if self.family in ('post','constructor_result'):return (InputEffect.KEEP,)
         if self.family=='constructor_guard':return ()
         if self.family=='throw':return (InputEffect.TRANSFER,)
@@ -94,13 +96,15 @@ def operations():
     from invocation import invocation_operations
     from bindings_ir import binding_operations
     from simple_control import simple_operations
+    from environment_ir import environment_operations
+    from error_ir import error_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations() + plan_operations() + invocation_operations() + binding_operations() + simple_operations()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations() + plan_operations() + invocation_operations() + binding_operations() + simple_operations() + environment_operations() + error_operations()
 
 
 def shuffles():
@@ -376,6 +380,12 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom,from_service=False):
+    if spec.family=='error':
+        from error_ir import describe_error
+        return describe_error(spec)
+    if spec.family=='environment':
+        from environment_ir import describe_environment
+        return describe_environment(spec)
     if spec.family in ('post','constructor_result','constructor_guard','throw'):
         from simple_control import describe_simple
         return describe_simple(spec)

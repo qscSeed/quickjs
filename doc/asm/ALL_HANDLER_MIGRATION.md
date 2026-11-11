@@ -257,3 +257,90 @@ cache+plain native functions), with the C runtime unchanged. This batch adds
 no separate Octane run; the planned ~210-description checkpoint is next.
 
 [Batch 8 smoke evidence](benchmarks/all-handler-migration-20261110/stage8/validation.json).
+
+## Batch 9: this and special environment objects
+
+Coverage reaches 203/250. Shared IR implements object-receiver bypass,
+strict/sloppy this selection, boxing/global-object selection and special-object
+kind dispatch. Argument/mapped-argument objects, current function, home object,
+new.target, null-prototype objects and import.meta keep their existing semantic
+services or rooted state reads. Owned C results, borrowed C results and a
+borrowed current-function pointer have distinct continuation ABIs. Borrowed
+objects require an explicit retain, and the verifier rejects labeling them
+as newly owned C results. Special-object creation preserves its original
+publish-before-exception protocol. No new C calls are introduced.
+
+Both modes pass the raw/differential/call and directed/upstream smoke set used
+for batch 8; the this matrix includes objects, proxies, nullish values, numbers,
+strings, booleans, symbols and BigInts in both strict and sloppy mode. All 88
+compiler checks pass, including instrumented ELF owned/borrowed result ABIs.
+There are 81 continuations (284 plain / 487 cache+plain native functions).
+
+[Batch 9 smoke evidence](benchmarks/all-handler-migration-20261110/stage9/validation.json).
+
+## Batch 10: composite operands, class/spread and fixed checks
+
+Seven more descriptions bring coverage to 210/250. Throw-error kind dispatch
+and class/class-computed operands use typed composite decoders; the native
+audit verifies each component's order and PC increment, and a real machine-code
+mutation test rejects an altered increment. Class definition retains its
+existing pointer-based semantic API, with decode/result/stack completion in IR.
+
+Spread append and copy-data-properties keep their existing semantic services.
+IR computes selected stack operands and releases append's iterable after
+successful enumeration; the decoded-hint selections are rooted borrows.
+Brand checking preserves the additional error-construction call only for a
+zero result. Using-check keeps its receiver rooted while obtaining its owned
+method. No new normal C calls are introduced.
+
+Both modes pass the same 13,644 raw / 16,399 differential / 210 call checks and
+directed plus closure/language smoke suites. All 90 compiler checks pass,
+including real ELF instrumentation for the new composite/class paths. There
+are 88 continuations (298 plain / 508 cache+plain native functions). This is
+the next non-PGO Octane checkpoint; timing is separate from smoke/build work.
+
+[Batch 10 smoke evidence](benchmarks/all-handler-migration-20261110/stage10/validation.json).
+
+### Intermediate non-PGO timing at 210 descriptions
+
+Two alternate-order rounds retain all ten runs. Plain old/new values are
+[7869,7765] / [7107,7087], medians 7817/7097 (-9.21%). Cached old-96, old-168
+and new-210 values are [8224,8191], [8184,8224] and [7852,7739]; medians
+8207.5/8204/7795.5. New-210 is -5.02% relative to old-96 and -4.98% relative
+to old-168. The earlier -5.96% old-168 result is not reproduced in this batch;
+old-168 and old-96 are essentially tied here. Scores are not discarded.
+
+CPU observations were sampled every 30 seconds without changing other tasks.
+The subsequent review identified shared per-kind call-resume dispatch sites,
+a hot taken interrupt-poll branch and a separate sign-extension instruction
+on branch displacement reads. Their corrections are separate from the frozen
+210 timing; no speedup is claimed before another measured checkpoint.
+
+[Timing evidence](benchmarks/all-handler-migration-20261110/stage10/benchmark/summary.json).
+
+## Batch 11: owned atom resources and private invocation exits
+
+Five property descriptions (delete, in, private_in and super reads/writes)
+bring coverage to 215/250. Atom conversion, operation and atom release are
+separate typed stages. The linear resource contract distinguishes a null
+conversion result from a live atom, requires the same atom handle at the
+property call/free boundary and carries the C result across atom release.
+Brand-object private-in preserves its existing one-call alternate path.
+Receiver/key conversion order and before/after-error cleanup match the original
+handlers; no extra semantic C calls are introduced.
+
+Invocation frame code is still authored once but now emits private resume
+and dispatch locations for each call opcode. The assembled-root test checks
+six distinct actual BR instruction addresses. Polling falls through on the hot
+non-expired path and uses a local cold branch to its external poll bridge.
+Signed branch offsets load directly into 64-bit registers, eliminating the
+separate extension. These changes were made after freezing checkpoint 210;
+their performance has not yet been measured.
+
+Both modes pass the raw/differential/call and directed/upstream smoke set.
+All 92 compiler checks pass, including atom ownership misuse tests and real
+ELF profile object checks. There are 115 continuations (330 plain / 545
+cache+plain native functions). The next performance run remains a larger
+coverage checkpoint, not an Octane run after this individual change.
+
+[Batch 11 smoke evidence](benchmarks/all-handler-migration-20261110/stage11/validation.json).

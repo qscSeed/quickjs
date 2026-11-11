@@ -130,6 +130,25 @@ class TypedSemantics(unittest.TestCase):
         copy=b.retain(b.operand_value(b.inputs[0]));b.end('throw_value',copy)
         with self.assertRaisesRegex(CompileError,'original exception owner'):b.build()
 
+    def test_borrowed_environment_result_cannot_be_forged_as_owned(self):
+        from environment_ir import BORROWS,result_lanes
+        b=Builder(next(s for s in operations() if s.name=='push_this'),entry_abi='environment_borrow');b.phase='global'
+        b.borrow_roots.add(FrameRoot(BORROWS['global']).owner)
+        b.finish(JSValue(*result_lanes(b),'runtime','service.result'))
+        with self.assertRaisesRegex(CompileError,'value-result entry ABI'):b.build()
+
+    def test_atom_conversion_error_requires_a_null_handle_proof(self):
+        b=Builder(next(s for s in operations() if s.name=='delete'),entry_abi='atom_result');b.phase='atom'
+        b.emit('atom_result',I32);b.end('atom_raise')
+        with self.assertRaisesRegex(CompileError,'null handle'):b.build()
+
+    def test_atom_release_cannot_substitute_another_integer_handle(self):
+        from atom_ir import describe_atom
+        from ir import verify
+        program=describe_atom(next(s for s in operations() if s.name=='in'),'property')
+        term=program.entry.terminator;term.args=(c(1,I32),term.args[1])
+        with self.assertRaisesRegex(CompileError,'different resource'):verify(program)
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -545,6 +564,8 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
                                   *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack','service_plan') and s.name not in ('invalid',)},
+                                  *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.family=='service_plan' for phase in __import__('atom_ir').phases(__import__('service_plans').PLANS[s.name])},
+                                  *{'qjs_bc_resume_environment_'+phase+'_'+s.name for s in specs if s.family=='environment' for phase in __import__('environment_ir').PHASES[s.name]},
                                   *{'qjs_bc_resume_binding_'+phase+'_'+s.name for s in specs if s.family=='binding' for phase in __import__('bindings_ir').phases(s)},
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
@@ -652,6 +673,33 @@ class NativeObjects(unittest.TestCase):
         result=compile_handlers(self.clang,self.root/'bindings-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
                                 cached=True,profile_generate=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['handlers'],20)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+
+    def test_environment_borrows_and_owned_results_support_ELF_profiles(self):
+        specs=[s for s in operations() if s.family=='environment']
+        result=compile_handlers(self.clang,self.root/'environment-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['handlers'],13)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+
+    def test_composite_operand_PC_increment_is_audited_from_machine_code(self):
+        spec=next(s for s in operations() if s.name=='throw_error')
+        out=self.root/'composite-mutation'
+        result=compile_handlers(self.clang,out,[spec],CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text')
+        address=obj.symbols[('_' if obj.format=='macho' else '')+'qjs_asm_handler_throw_error'][0]
+        offset=section.offset+address-section.address
+        word=struct.unpack_from('<I',obj.data,offset)[0]
+        self.assertEqual(word & 0xffe00c00,0xb8400400) # first composite u32 post-index load
+        struct.pack_into('<I',obj.data,offset,(word & ~(0x1ff<<12)) | (1<<12))
+        path=out/'bad-width.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'composite operand decoder'):audit_object(path,result['functions'],self.objdump)
+
+    def test_composite_error_decoders_support_ELF_profiles(self):
+        specs=[s for s in operations() if s.family=='error']
+        result=compile_handlers(self.clang,self.root/'error-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['handlers'],2)
         self.assertEqual(result['object_audit']['normal_calls'],0)
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):

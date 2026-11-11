@@ -6,90 +6,9 @@ LLVM_plain_fclosure
 
 LLVM_plain_fclosure8
 
-Lcontrol_push_this:
-    // Object receivers need no strict-mode test or boxing in either mode.
-    ldp x1, x2, [JS_ASM_REG_STATE, #JS_ASM_THIS_OBJECT]
-    cmn x2, #1
-    b.eq 3f
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_strict_this
-    ldp x1, x2, [JS_ASM_REG_STATE, #JS_ASM_THIS_OBJECT]
-    cbnz w0, 3f
-    sub x9, x2, #2
-    cmp x9, #1
-    b.ls 2f
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_to_object
-    cmp x1, #6
-    b.eq Lexception
-    b 4f
-2:
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_global_object
-    b 5f
-3:
-    mov x0, x1
-    mov x1, x2
-5:
-    tbz x1, #63, 4f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-4:
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_push_this
 
-Lcontrol_special_object:
-    ldrb w9, [JS_ASM_REG_PC], #1
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    cbz w9, 1f
-    cmp w9, #1
-    b.eq 2f
-    cmp w9, #2
-    b.eq 3f
-    cmp w9, #3
-    b.eq 4f
-    cmp w9, #4
-    b.eq 5f
-    cmp w9, #5
-    b.eq 6f
-    cmp w9, #6
-    b.eq 7f
-    CALL_C js_asm_control_bad_special
-1:
-    CALL_C js_asm_control_arguments
-    b 9f
-2:
-    CALL_C js_asm_control_mapped_arguments
-    b 9f
-3:
-    CALL_C js_asm_control_current_function
-    ldp x0, x1, [x0]
-    b 8f
-4:
-    ldp x0, x1, [JS_ASM_REG_STATE, #JS_ASM_NEW_TARGET]
-    b 8f
-5:
-    CALL_C js_asm_control_home_object
-    b 8f
-6:
-    CALL_C js_asm_control_null_proto
-    b 9f
-7:
-    CALL_C js_asm_control_import_meta
-    b 9f
-8:
-    tbz x1, #63, 9f
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-9:
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    cmp x1, #6
-    b.eq Lexception
-    NEXT
+LLVM_plain_special_object
 
 LLVM_plain_rest
 
@@ -349,62 +268,13 @@ Lcontrol_init_ctor:
     stp x0, x1, [JS_ASM_REG_SP], #16
     NEXT
 
-Lcontrol_check_brand:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_check_brand
-    cmp w0, #0
-    b.lt Lexception
-    b.gt 1f
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_brand_error
-    b Lexception
-1:
-    NEXT
+LLVM_plain_check_brand
 
 LLVM_plain_add_brand
 
 LLVM_plain_throw
 
-Lcontrol_throw_error:
-    ldr w1, [JS_ASM_REG_PC], #4
-    ldrb w2, [JS_ASM_REG_PC], #1
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    cbz w2, 1f
-    cmp w2, #1
-    b.eq 2f
-    cmp w2, #2
-    b.eq 3f
-    cmp w2, #3
-    b.eq 4f
-    cmp w2, #4
-    b.eq 5f
-    cmp w2, #5
-    b.eq 6f
-    mov w1, w2
-    CALL_C js_asm_control_error_kind
-    b Lexception
-1:
-    CALL_C js_asm_control_error_readonly
-    b Lexception
-2:
-    CALL_C js_asm_control_error_redeclare
-    b Lexception
-3:
-    CALL_C js_asm_control_error_uninitialized
-    b Lexception
-4:
-    CALL_C js_asm_control_error_super
-    b Lexception
-5:
-    CALL_C js_asm_control_error_iterator
-    b Lexception
-6:
-    CALL_C js_asm_control_error_assignment
-    b Lexception
+LLVM_plain_throw_error
 
 LLVM_plain_regexp
 
@@ -529,13 +399,4 @@ Lcontrol_using_dispose_end:
     1:
     NEXT
 
-Lcontrol_using_check:
-    ldrb w1, [JS_ASM_REG_PC], #1
-    ldp x2, x3, [JS_ASM_REG_SP, #-16]
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_using_method
-    cmp x1, #6
-    b.eq Lexception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_using_check

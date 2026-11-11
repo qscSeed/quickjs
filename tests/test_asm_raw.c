@@ -235,9 +235,6 @@ static void check_numeric_value(JSValue actual, JSValue expected)
     }
 }
 
-/* Compare both materialized and register-top entry against the unchanged C
- * semantic helpers. Explicit float tags also check representation, not just
- * JavaScript equality, at zero/int32 boundaries and for mixed operands. */
 /* Post-update preserves the coerced old operand below the updated value.
  * Prime a poisoned slot through get_arg0 to test a register-top predecessor. */
 static void post_update_storage_tests(JSContext *ctx)
@@ -267,6 +264,9 @@ static void post_update_storage_tests(JSContext *ctx)
     }
 }
 
+/* Compare both materialized and register-top entry against the unchanged C
+ * semantic helpers. Explicit float tags also check representation, not just
+ * JavaScript equality, at zero/int32 boundaries and for mixed operands. */
 static void numeric_path_tests(JSContext *ctx)
 {
     JSValue values[] = {
@@ -935,6 +935,81 @@ static void indexed_generic_tests(JSContext *ctx)
     }
 }
 
+static JSValue atom_owner_throw(JSContext *ctx, JSValueConst this_val,
+                                int argc, JSValueConst *argv)
+{
+    (void)this_val; (void)argc; (void)argv;
+    return JS_Throw(ctx, JS_NewInt32(ctx, 47));
+}
+
+static void atom_resource_tests(JSContext *ctx)
+{
+    const int opcodes[] = {OP_delete, OP_in, OP_get_super_value, OP_put_super_value};
+    JSRuntime *rt = JS_GetRuntime(ctx);
+    for (int kind = 0; kind < 4; kind++) for (int failure = 0; failure < 3; failure++) {
+        if (failure == 1 && kind < 2) continue; /* Throw after successful atom conversion. */
+        for (int cached = 0; cached < 2; cached++) {
+            JSAtom atom = JS_NewAtom(ctx, "raw-owned-atom-resource");
+            CHECK(atom && !__JS_AtomIsTaggedInt(atom));
+            JSValue object = JS_NewObject(ctx), prototype = JS_NewObject(ctx);
+            JSValue value = JS_NewObject(ctx), key;
+            if (kind >= 2) CHECK(JS_SetPrototype(ctx, object, prototype) == 1);
+            if (failure == 2) {
+                key = JS_NewObject(ctx);
+                CHECK(JS_SetPropertyStr(ctx, key, "toString",
+                      JS_NewCFunction(ctx, atom_owner_throw, "toString", 0)) >= 0);
+            } else key = JS_AtomToString(ctx, atom);
+            JSValue target = kind >= 2 ? prototype : object;
+            if (failure == 1) {
+                JSValue callback = JS_NewCFunction(ctx, atom_owner_throw, "atom_throw", kind == 3);
+                CHECK(JS_DefinePropertyGetSet(ctx, target, atom,
+                      kind == 2 ? callback : JS_UNDEFINED,
+                      kind == 3 ? callback : JS_UNDEFINED, JS_PROP_CONFIGURABLE) >= 0);
+            } else {
+                CHECK(JS_DefinePropertyValue(ctx, target, atom,
+                      kind == 2 ? JS_DupValue(ctx, value) : JS_NewInt32(ctx, 17), JS_PROP_C_W_E) >= 0);
+            }
+            int atom_refs = __js_rc(rt->atom_array[atom])->ref_count;
+            int object_refs = __js_rc(JS_VALUE_GET_PTR(object))->ref_count;
+            int prototype_refs = __js_rc(JS_VALUE_GET_PTR(prototype))->ref_count;
+            int value_refs = __js_rc(JS_VALUE_GET_PTR(value))->ref_count;
+            JSValue operands[4], stack[8]; int count;
+            if (kind == 0) { operands[0] = object; operands[1] = key; count = 2; }
+            else if (kind == 1) { operands[0] = key; operands[1] = object; count = 2; }
+            else {
+                operands[0] = object; operands[1] = prototype; operands[2] = key;
+                operands[3] = value; count = kind == 2 ? 3 : 4;
+            }
+            for (int i = 0; i < count - cached; i++) stack[i] = JS_DupValue(ctx, operands[i]);
+            stack[count - cached] = JS_UNINITIALIZED; /* Reserved cached cell stays poisoned. */
+            uint8_t code[5]; int pc = 0;
+            JSValue top = operands[count - 1];
+            if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+            code[pc++] = opcodes[kind];
+            code[pc++] = kind == 3 ? OP_return_undef : OP_return;
+            JSAsmState state;
+            CHECK(run_raw(ctx, code, pc, stack, count - cached, &top, NULL, NULL, &state) == JS_ASM_DONE);
+            CHECK(state.sp == stack);
+            CHECK(JS_IsException(state.result) == (failure != 0));
+            if (failure) {
+                JSValue error = JS_GetException(ctx);
+                CHECK(JS_VALUE_GET_TAG(error) == JS_TAG_INT && JS_VALUE_GET_INT(error) == 47);
+                JS_FreeValue(ctx, error);
+            } else if (kind < 2) CHECK(JS_IsBool(state.result) && JS_VALUE_GET_BOOL(state.result));
+            else if (kind == 2) CHECK(js_same_value(ctx, state.result, value));
+            else CHECK(JS_IsUndefined(state.result));
+            int atom_delta = failure ? 0 : kind == 0 ? -1 : kind == 3 ? 1 : 0;
+            CHECK(__js_rc(rt->atom_array[atom])->ref_count == atom_refs + atom_delta);
+            CHECK(__js_rc(JS_VALUE_GET_PTR(object))->ref_count == object_refs);
+            CHECK(__js_rc(JS_VALUE_GET_PTR(prototype))->ref_count == prototype_refs);
+            CHECK(__js_rc(JS_VALUE_GET_PTR(value))->ref_count == value_refs + (!failure && kind >= 2));
+            JS_FreeValue(ctx, state.result);
+            JS_FreeValue(ctx, key); JS_FreeValue(ctx, object);
+            JS_FreeValue(ctx, prototype); JS_FreeValue(ctx, value); JS_FreeAtom(ctx, atom);
+        }
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt = JS_NewRuntime();
@@ -946,6 +1021,7 @@ int main(void)
     frame_store_tests(ctx);
     checked_frame_tests(ctx);
     private_completion_tests(ctx);
+    atom_resource_tests(ctx);
     stack_transform_tests(ctx);
     control_boundary_tests(ctx);
     post_update_storage_tests(ctx);

@@ -6,14 +6,16 @@ def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=N
     prefix='_' if apple else ''
     text=['add x20, x20, x10' if immediate is None else f'add x20, x20, #{immediate}']
     if delta:text.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
-    text += ['ldr w9, [x28, #JS_ASM_CTX_INTERRUPT]','subs w9, w9, #1',
-             'str w9, [x28, #JS_ASM_CTX_INTERRUPT]', 'b.le .+8' if trace else 'b.le .+16']
-    if trace:text.append(f'b {prefix}qjs_bc_trace_{op.name}')
+    poll=f'b {prefix}qjs_bc_poll_{mode}_{op.name}'
+    if trace:dispatch=[f'b {prefix}qjs_bc_trace_{op.name}']
     else:
         opcode='w9' if cached else 'w23'
         table='x23' if output_cached else 'x22'
-        text += [f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
-    text.append(f'b {prefix}qjs_bc_poll_{mode}_{op.name}')
+        dispatch=[f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
+    # The hot non-expired path falls through. A local conditional reaches the
+    # external poll jump, avoiding unsupported Mach-O conditional relocations.
+    text += ['ldr w9, [x28, #JS_ASM_CTX_INTERRUPT]','subs w9, w9, #1',
+             'str w9, [x28, #JS_ASM_CTX_INTERRUPT]',f'b.le .+{4*(1+len(dispatch))}',*dispatch,poll]
     return text
 
 
@@ -46,12 +48,23 @@ def generate(operations,apple,cached,trace=False):
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
+    if any(op.family=='error' for op in operations):
+        from error_ir import bridges as error_bridges
+        text.append(error_bridges(export,symbol))
     if any(op.family=='throw' for op in operations):
         text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
     if any(op.family=='invocation' for op in operations):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
     for op in operations:
+        if op.family=='service_plan':
+            from service_plans import PLANS
+            if PLANS[op.name].atom_slot is not None:
+                from atom_backend import bridges as atom_bridges
+                text.append(atom_bridges(op,export,symbol))
+        if op.family=='environment':
+            from environment_backend import bridges as environment_bridges
+            text.append(environment_bridges(op,export,symbol))
         if op.family=='binding':
             from bindings_backend import bridges as binding_bridges
             text.append(binding_bridges(op,export,symbol))
@@ -67,12 +80,15 @@ def generate(operations,apple,cached,trace=False):
             prefixes.update({'runtime':'Lcontrol_' if op.name in ('invalid','fclosure','fclosure8','rest') else 'Lprop_',
                              'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
             prefixes.update({'post':'Larith_','constructor_guard':'Lcontrol_','constructor_result':'Lcontrol_','throw':'Lcontrol_'})
+            if op.name in ('define_class','define_class_computed'):prefixes['runtime_stack']='Lprop_'
+            if op.family=='error':prefixes['error']='Lcontrol_'
+            if op.family=='environment':prefixes['environment']='Lcontrol_'
             if op.family=='binding':prefixes['binding']='Lbind_'
             if op.family=='invocation':prefixes['invocation']='Lcontrol_'
-            if op.family=='service_plan':prefixes['service_plan']='Lcontrol_' if op.name in ('regexp','get_super','import','add_brand') else 'Lprop_'
+            if op.family=='service_plan':prefixes['service_plan']='Lcontrol_' if op.name in ('regexp','get_super','import','add_brand','check_brand','using_check') else 'Lprop_'
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
-            if op.family in ('runtime','runtime_guard','runtime_stack','service_plan'):
+            if op.family in ('runtime','runtime_guard','runtime_stack','service_plan') and (op.family!='service_plan' or PLANS[op.name].atom_slot is None):
                 from runtime_ir import SERVICES
                 service=SERVICES[op.service]
                 text.append(export(f'qjs_bc_service_{mode}_{op.name}'))
@@ -81,6 +97,8 @@ def generate(operations,apple,cached,trace=False):
                 text.append('    b '+symbol('qjs_bc_raise' if service.result=='error' else 'qjs_bc_resume_service_'+op.name)+'\n')
             if op.family=='service_plan' and not inbound:
                 from service_plans import PLANS
+                if PLANS[op.name].zero_error:
+                    text.append(export('qjs_bc_plan_error_'+op.name)+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C '+PLANS[op.name].zero_error+'\n    b '+symbol('qjs_bc_raise')+'\n')
                 for stage in range(1,1+len(PLANS[op.name].release)):
                     text.append(export(f'qjs_bc_release{stage}_{op.name}'))
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')

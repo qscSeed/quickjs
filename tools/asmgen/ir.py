@@ -82,6 +82,9 @@ class Operand:
 
 FRAME_BANKS=frozenset(['locals','args','constants','var_refs'])
 DECODERS={'u8':(I32,1),'u16':(I32,2),'i8':(I32,1),'i16':(I32,2),'i32':(I32,4),'u32':(I32,4)}
+DECODER_COMPONENTS={'atom_u8':('u32','u8'),'atom_u16':('u32','u16'),
+                    'atom_label_u8':('u32','i32','u8'),'npop_u16':('u16','u16')}
+DECODERS.update({kind:(TupleType(tuple(DECODERS[part][0] for part in parts)),sum(DECODERS[part][1] for part in parts)) for kind,parts in DECODER_COMPONENTS.items()})
 
 
 @dataclass(frozen=True)
@@ -143,7 +146,7 @@ class Program:
     @property
     def consumed_slots(self):
         if self.spec.family=='binding' and self.phase=='set':return frozenset([0])
-        if self.spec.family!='service_plan' or self.entry_abi=='stack':return frozenset()
+        if self.spec.family!='service_plan' or self.entry_abi=='stack' or self.phase=='atom':return frozenset()
         from service_plans import PLANS
         plan=PLANS[self.spec.name]
         return frozenset(plan.consumed+plan.release[:self.release_stage])
@@ -179,6 +182,7 @@ FIELDS = {
 }
 
 STATE_FIELDS={'bytecode':(BYTECODE,'JS_ASM_STATE_B'),'argv':(SLOT,'JS_ASM_ARGV')}
+STATE_SLOTS={'this':'JS_ASM_THIS_OBJECT','new_target':'JS_ASM_NEW_TARGET'}
 STATE_SCALARS={'argc':(I32,'JS_ASM_ARGC'),'new_target_tag':(I64,('JS_ASM_NEW_TARGET','JS_ASM_VALUE_TAG'))}
 
 
@@ -369,7 +373,16 @@ def verify(program):
         from bindings_ir import phases
         expected='binding_value' if program.phase=='get' else 'binding_info' if program.phase=='info' else 'binding_int'
         binding_abi=program.phase in phases(program.spec) and program.entry_abi==expected
-    if not service_abi and not complex_abi and not binding_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    environment_abi=False
+    if program.spec.family=='environment' and program.phase:
+        from environment_ir import PHASES,abi
+        environment_abi=program.phase in PHASES[program.spec.name] and program.entry_abi==abi(program.phase)
+    atom_abi=False
+    if program.spec.family=='service_plan' and program.phase in ('atom','property'):
+        from service_plans import PLANS
+        plan=PLANS[program.spec.name]
+        atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
+    if not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -412,10 +425,17 @@ def verify(program):
     if program.spec.family=='invocation':
         roots |= frozenset([FrameRoot('invocation').owner])
         allowed_roots.add(FrameRoot('invocation').owner)
+    if program.spec.family=='service_plan' and program.spec.name=='copy_data_properties' and program.entry_abi=='stack':
+        roots |= frozenset([FrameRoot('operand_selection').owner]);allowed_roots.add(FrameRoot('operand_selection').owner)
+    if program.spec.family=='environment':
+        from environment_ir import BORROWS
+        env_roots=frozenset(FrameRoot('state.'+i.attrs['field']).owner for b in program.blocks for i in b.instructions if i.op=='state_slot')
+        if program.phase in BORROWS:env_roots |= frozenset([FrameRoot(BORROWS[program.phase]).owner])
+        roots |= env_roots;allowed_roots.update(env_roots)
     if program.borrow_roots!=roots or not roots <= allowed_roots:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
-    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi):
+    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
     for b in program.blocks:
@@ -460,8 +480,17 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             fail(b,'unknown terminator')
+        if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
+            from atom_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
+        if t.op=='error_service':
+            from error_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
+        if t.op in ('environment_call','environment_finish','environment_raise'):
+            from environment_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
         if t.op=='guard_noop' and (t.args or program.spec.family!='constructor_guard' or program.spec.pop or program.spec.push):
             fail(b,'no-op guard exit differs from its opcode contract')
         if t.op=='throw_value' and (program.spec.family!='throw' or len(t.args)!=1 or not isinstance(t.args[0],JSValue)):
@@ -474,7 +503,7 @@ def verify(program):
         if t.op=='invoke':
             from invocation import verify_terminal
             verify_terminal(program,b,t,fail)
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service','plan_error'):
             from runtime_ir import verify_terminal
             verify_terminal(program,b,t,fail)
         if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
@@ -536,6 +565,17 @@ def check_types(program,b,i,fail):
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
         return
+    if i.op in ('atom_result','atom_nonzero','atom_aux'):
+        from atom_ir import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
+    if i.op=='state_slot':
+        if program.spec.family!='environment' or i.args or i.result.type!=SLOT or i.attrs.get('field') not in STATE_SLOTS:fail(b,'undeclared read-only VM state value')
+        return
+    if i.op=='environment_pointer':
+        from environment_ir import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
     if i.op in ('binding_index','binding_slot','binding_flags'):
         from bindings_ir import verify_instruction
         verify_instruction(program,b,i,fail)
@@ -545,7 +585,7 @@ def check_types(program,b,i,fail):
         verify_instruction(program,b,i,fail)
         return
     if i.op=='runtime_result':
-        if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void','binding_int') or t!=I32:
+        if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void','binding_int','environment_int','atom_property_bool','atom_property_status') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
         return
     if i.op in ('runtime_lane','runtime_ok','vm_top','current_opcode','state_scalar'):
@@ -655,6 +695,7 @@ def verify_effects(program, definitions, fail):
         if v.constant:
             return {}
         i=definitions[v.id][2]
+        if i.op=='atom_nonzero':return {len(program.inputs):frozenset([1 if truth else 0])}
         if i.op=='runtime_ok':return {len(program.inputs):TAGS-{6} if truth else frozenset([6])}
         if i.op=='tag_in':
             return {i.args[0].slot: i.attrs['tags'] if truth else TAGS-i.attrs['tags']}
@@ -680,7 +721,7 @@ def verify_effects(program, definitions, fail):
         if js.ownership not in ('borrowed','owned','immediate','input','runtime'):
             fail(b,'unknown ownership kind')
         if js.ownership=='runtime':
-            if program.entry_abi not in ('service_value','binding_value') or js.token!='service.result' or js.dependencies:
+            if program.entry_abi not in ('service_value','binding_value','environment_value','atom_property_value') or js.token!='service.result' or js.dependencies:
                 fail(b,'runtime owner requires its value-result entry ABI')
             for lane,value in enumerate((js.payload,js.tag)):
                 if value.constant or value.id not in definitions or definitions[value.id][2].op!='runtime_lane' or definitions[value.id][2].attrs.get('lane')!=lane:
@@ -699,9 +740,13 @@ def verify_effects(program, definitions, fail):
             if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
                 fail(b,'owned result does not match a retain token')
     inputs=frozenset(x.owner for x in program.inputs if x.slot not in program.consumed_slots)
-    runtime=program.entry_abi in ('service_value','binding_value')
+    runtime=program.entry_abi in ('service_value','binding_value','environment_value','atom_property_value')
     initial=inputs | (frozenset(['service.result']) if runtime else frozenset())
-    states={program.entry: (tuple(TAGS for _ in range(len(program.inputs)+int(runtime))),initial)}
+    resource=program.entry_abi=='atom_result' or program.entry_abi.startswith('atom_property_')
+    if resource:initial |= frozenset(['resource.atom'])
+    initial_facts=tuple(TAGS for _ in range(len(program.inputs)+int(runtime)))
+    if program.entry_abi=='atom_result':initial_facts += (frozenset([0,1]),)
+    states={program.entry: (initial_facts,initial)}
     queue=[program.entry]
     while queue:
         b=queue.pop(0)
@@ -730,6 +775,14 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
+            from atom_ir import verify_owners
+            verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
+        if t.op=='error_service':
+            if live:fail(b,'exception-kind dispatch leaks an owner')
+        if t.op in ('environment_call','environment_finish','environment_raise'):
+            from environment_ir import verify_owners
+            verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
         if t.op=='guard_noop':
             if live:fail(b,'guard exit leaked an owner')
         if t.op=='throw_value':
@@ -754,7 +807,7 @@ def verify_effects(program, definitions, fail):
         if t.op=='invoke':
             if live!=set(inputs):fail(b,'invocation must preserve its rooted operand owners')
             live.clear()
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service','plan_error'):
             from runtime_ir import verify_owners
             verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
         if t.op=='return':

@@ -348,3 +348,22 @@ LLVM_cache_set_proto
 LLVM_cache_throw
 LLVM_cache_to_object
 LLVM_cache_to_propkey
+
+LLVM_cache_push_this
+LLVM_cache_special_object
+
+/* Composite decoders, class/spread and resource method IR. */
+LLVM_cache_append
+LLVM_cache_check_brand
+LLVM_cache_copy_data_properties
+LLVM_cache_define_class
+LLVM_cache_define_class_computed
+LLVM_cache_throw_error
+LLVM_cache_using_check
+
+/* Atom-resource property pipelines. */
+LLVM_cache_delete
+LLVM_cache_get_super_value
+LLVM_cache_in
+LLVM_cache_private_in
+LLVM_cache_put_super_value

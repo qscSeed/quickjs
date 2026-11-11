@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,verify)
 from bridges import flow_tail
 
 
@@ -57,6 +57,13 @@ class LLVMModule:
             self.functions.append(resume.lower())
             self.manifest.append(resume.manifest())
             self.source_map[resume.name]=resume.mapping()
+        if not inbound_cached and program.spec.family=='environment':
+            from environment_ir import PHASES,describe_environment
+            for phase in PHASES[program.spec.name]:
+                resume=Function(self,describe_environment(program.spec,phase),False)
+                self.functions.append(resume.lower())
+                self.manifest.append(resume.manifest())
+                self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family=='binding':
             from bindings_ir import phases,describe_binding
             for phase in phases(program.spec):
@@ -66,6 +73,13 @@ class LLVMModule:
                 self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family=='service_plan':
             from service_plans import PLANS,describe_plan
+            if PLANS[program.spec.name].atom_slot is not None:
+                from atom_ir import phases,describe_atom
+                for phase in phases(PLANS[program.spec.name]):
+                    resume=Function(self,describe_atom(program.spec,phase),False)
+                    self.functions.append(resume.lower())
+                    self.manifest.append(resume.manifest())
+                    self.source_map[resume.name]=resume.mapping()
             for stage in range(1+len(PLANS[program.spec.name].release)):
                 resume=Function(self,describe_plan(program.spec,True,stage),False)
                 self.functions.append(resume.lower())
@@ -116,7 +130,7 @@ class Function:
         self.resume=resume
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
-        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw'):self.output_cached=False
+        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):self.output_cached=False
         if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='constructor_guard':self.output_cached=module.cached and cached
@@ -127,7 +141,7 @@ class Function:
             self.output_cached=module.cached and PLANS[self.spec.name].result in ('value','bool')
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
         if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
-        self.name=('qjs_bc_resume_binding_'+program.phase+'_'+self.spec.name if program.phase else
+        self.name=('qjs_bc_resume_'+('environment_' if self.spec.family=='environment' else 'binding_' if self.spec.family=='binding' else '')+program.phase+'_'+self.spec.name if program.phase else
                    'qjs_bc_resume_'+self.spec.name if resume else
                    'qjs_bc_resume_truthy_'+('cached_' if cached else '')+self.spec.name if program.entry_abi=='truthy_complex' else
                    'qjs_bc_resume_release'+str(program.release_stage)+'_'+self.spec.name if program.release_stage else
@@ -271,7 +285,13 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op in ('binding_index','binding_slot','binding_flags'):
+        if op in ('atom_result','atom_nonzero','atom_aux'):
+            from atom_backend import instruction
+            instruction(self,i,lhs)
+        elif op in ('state_slot','environment_pointer'):
+            from environment_backend import instruction
+            instruction(self,i,lhs)
+        elif op in ('binding_index','binding_slot','binding_flags'):
             from bindings_backend import instruction
             instruction(self,i,lhs)
         elif op in ('call_argv','call_is_bytecode'):
@@ -323,8 +343,15 @@ class Function:
         elif op=='decode':
             instructions={'u8':('ldrb',1),'u16':('ldrh',2),'u32':('ldr',4),
                           'i8':('ldrsb',1),'i16':('ldrsh',2),'i32':('ldr',4)}
-            opcode,width=instructions[i.attrs['kind']]
-            self.assign(lhs,f'call i32 asm sideeffect "{opcode} ${{0:w}}, [x20], #{width}", "=r,~{{memory}}"()')
+            kind=i.attrs['kind']
+            if kind in DECODER_COMPONENTS:
+                parts=[instructions[part] for part in DECODER_COMPONENTS[kind]]
+                text='\\0A'.join(f'{op} ${{{n}:w}}, [x20], #{width}' for n,(op,width) in enumerate(parts))
+                constraints=','.join(['=r']*len(parts)+['~{memory}'])
+                self.assign(lhs,f'call {i.result.type.value} asm sideeffect "{text}", "{constraints}"()')
+            else:
+                opcode,width=instructions[kind]
+                self.assign(lhs,f'call i32 asm sideeffect "{opcode} ${{0:w}}, [x20], #{width}", "=r,~{{memory}}"()')
         elif op=='frame_slot':
             bank=i.attrs['bank']
             register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
@@ -610,6 +637,19 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
+            from atom_backend import terminal
+            terminal(self,t)
+            return
+        if t.op=='error_service':
+            bindings=[]
+            if t.args:bindings=[('x1',self.assign(self.temp(),f'zext {self.typed(t.args[0])} to i64'))]
+            self.terminal('error_service',['b '+self.m.symbol('qjs_bc_error_'+t.attrs['role'])],bindings)
+            return
+        if t.op in ('environment_call','environment_finish','environment_raise'):
+            from environment_backend import terminal
+            terminal(self,t)
+            return
         if t.op=='guard_noop':
             self.dispatch(0,[('x0','%entry_payload'),('x1','%entry_tag')] if self.output_cached else [])
             return
@@ -630,7 +670,7 @@ class Function:
             from invocation_backend import terminal
             terminal(self,t)
             return
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service','plan_error'):
             from runtime_backend import lower_terminal
             lower_terminal(self,t)
         elif t.op=='return':
@@ -702,7 +742,7 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
@@ -718,6 +758,7 @@ class Function:
                 offset=(self.spec.physical_push-self.spec.pop-1)*size
                 writes += [offset,offset+tag]
             if self.cached:writes += [-size,tag-size]
+        if self.spec.family=='environment' and self.spec.name=='special_object' and self.p.entry_abi=='environment_value':writes += [0,tag]
         if self.spec.family=='runtime' and self.service_resume:
             from runtime_ir import SERVICES
             if SERVICES[self.spec.service].commit_error:
@@ -750,7 +791,7 @@ class Function:
             reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
         if self.p.consumed_slots:reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
         return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi=='truthy_complex',
-                'entry_abi':self.p.entry_abi,'phase':self.p.phase,
+                'entry_abi':self.p.entry_abi,'phase':self.p.phase,'entry_resources':['owned_atom'] if self.p.entry_abi=='atom_result' or self.p.entry_abi.startswith('atom_property_') else [],
                 'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                 if (not self.resume or e!=InputEffect.RELEASE) and v.slot not in self.p.consumed_slots],
                 'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
@@ -760,10 +801,13 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_')) else self.spec.pc_advance,
-                'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
-                'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_','environment_','atom_')) else self.spec.pc_advance,
+                'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume else [],
+                'decoder':self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
+                'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
                 'call_fixed_argc':self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else None,
+                'stack_selection':self.spec.family=='service_plan' and self.spec.name=='copy_data_properties',
+                'state_slot_offsets':sorted({self.m.c[STATE_SLOTS[i.attrs['field']]] for b in self.p.blocks for i in b.instructions if i.op=='state_slot'}),
                 'vm_read_depth':self.spec.pop+self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else self.spec.pop,
                 'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),

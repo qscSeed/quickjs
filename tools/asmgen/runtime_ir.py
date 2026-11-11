@@ -35,6 +35,9 @@ for _name,_delta,_marker in [('for_in_start',0,False),('for_in_next',2,False),
         ('for_of_next',2,False),('for_await_of_next',1,False),('iterator_get_value_done',1,False)]:
     SERVICES[_name]=Service('js_asm_iter_'+_name,'stack',(SLOT,I32),stack_delta=_delta,marker=_marker)
 
+for _name in ('define_class','define_class_computed'):
+    SERVICES[_name]=Service('js_asm_rt_class','stack',(SLOT,I32,I32,I32))
+
 SUSPENSIONS={'return_async':(0,3),'initial_yield':(3,0),'yield':(1,0),
              'yield_star':(2,0),'async_yield_star':(2,0),'await':(0,0)}
 
@@ -49,6 +52,7 @@ def runtime_operations():
     for n,pop,push in [('for_in_start',1,1),('for_in_next',1,3),('for_of_start',1,3),
                       ('for_await_of_start',1,3),('for_of_next',3,5),('for_await_of_next',3,4),('iterator_get_value_done',2,3)]:
         result.append(Operation(n,'runtime_stack',pop,push_count=push,decoder='u8' if n=='for_of_next' else None,service=n))
+    result += [Operation(n,'runtime_stack',3 if n.endswith('computed') else 2,push_count=3 if n.endswith('computed') else 2,decoder='atom_u8',service=n) for n in ('define_class','define_class_computed')]
     result += [Operation(n,'suspend',pop,push_count=push) for n,pop,push in
                [('return_async',1,0),('initial_yield',0,0),('yield',1,2),('yield_star',1,2),('async_yield_star',1,2),('await',1,1)]]
     result.append(Operation('using_dispose_init','sentinel',0,literal=0,tag=4))
@@ -103,6 +107,9 @@ def describe_runtime(spec,from_service=False):
             start=g.choose(g.compare('ult',decoded,count),decoded,count)
             argv=g.emit('state_field',SLOT,field='argv')
             args=(g.binary('sub',count,start),g.address(argv,g.cast('zext',start,I64),16,0,SLOT))
+        elif spec.name in ('define_class','define_class_computed'):
+            atom=g.emit('extract',I32,decoded,index=0);flags=g.emit('extract',I32,decoded,index=1)
+            args=(g.emit('vm_top',SLOT),atom,flags,c(int(spec.name.endswith('computed')),I32))
         elif spec.family=='runtime_stack':
             offset=g.binary('sub',c(-3,I32),decoded) if decoded is not None else c(0,I32)
             args=(g.emit('vm_top',SLOT),offset)
@@ -117,12 +124,12 @@ def verify_instruction(program,b,i,fail):
     if i.op=='state_scalar':
         if i.args or i.attrs.get('field') not in STATE_SCALARS or i.result.type!=STATE_SCALARS[i.attrs['field']][0]:fail(b,'invalid typed VM-state scalar')
     elif i.op=='vm_top':
-        if i.args or i.result.type!=SLOT or program.spec.family!='runtime_stack':fail(b,'VM top is reserved for explicit iterator services')
+        if i.args or i.result.type!=SLOT or program.spec.family not in ('runtime_stack','service_plan'):fail(b,'VM top is reserved for explicit iterator services')
     elif i.op=='current_opcode':
         if i.args or i.result.type!=I32 or program.spec.name!='invalid':fail(b,'current opcode is only valid at the invalid entry')
     elif i.op=='runtime_ok':
-        if i.args or i.result.type!=I1 or program.entry_abi not in ('service_value','binding_value'):fail(b,'value status requires the C value-result ABI')
-    elif i.args or i.result.type!=I64 or program.entry_abi not in ('service_value','binding_value') or i.attrs.get('lane') not in (0,1):fail(b,'invalid C value-result lane')
+        if i.args or i.result.type!=I1 or program.entry_abi not in ('service_value','binding_value','environment_value','environment_borrow','atom_property_value'):fail(b,'value status requires the C value-result ABI')
+    elif i.args or i.result.type!=I64 or program.entry_abi not in ('service_value','binding_value','environment_value','environment_borrow','atom_property_value') or i.attrs.get('lane') not in (0,1):fail(b,'invalid C value-result lane')
 
 
 def verify_terminal(program,b,t,fail):
@@ -136,6 +143,9 @@ def verify_terminal(program,b,t,fail):
             elif kind in ('borrowed_value','input_value'):
                 if not isinstance(arg,JSValue) or arg.ownership!=('borrowed' if kind=='borrowed_value' else 'input'):fail(b,'C service argument ownership differs from contract')
             elif not hasattr(arg,'type') or arg.type!=kind:fail(b,'C service argument type differs from contract')
+    elif t.op=='plan_error':
+        from service_plans import PLANS
+        if spec.family!='service_plan' or not PLANS[spec.name].zero_error or program.entry_abi!='service_status' or program.release_stage or t.args:fail(b,'undeclared zero-status error service')
     elif t.op in ('identity','skip_service'):
         from service_plans import PLANS
         plan=PLANS.get(spec.name)
@@ -151,7 +161,7 @@ def verify_terminal(program,b,t,fail):
             if not isinstance(t.args[0],JSValue):fail(b,'completion must own the C value result')
         elif not hasattr(t.args[0],'type') or t.args[0].type!=I32:fail(b,'completion must preserve its integer result')
     elif t.op=='runtime_finish':
-        if program.entry_abi not in ('service_value','binding_value') or not service or not service.commit_error or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared commit-before-error result protocol')
+        if program.entry_abi not in ('service_value','binding_value','environment_value','environment_borrow','atom_property_value') or not service or not service.commit_error or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared commit-before-error result protocol')
     elif t.op=='runtime_stack_finish':
         if t.args or program.entry_abi!='service_stack' or spec.family!='runtime_stack':fail(b,'undeclared semantic stack-result protocol')
     elif t.op=='raise':
@@ -176,6 +186,9 @@ def verify_owners(program,b,t,live,inputs,facts,check_owner,fail):
                     consumed.add(arg.token)
         transferred=consumed & set(inputs)
         if live-consumed!=set(inputs)-transferred:fail(b,'C service boundary leaks an owned temporary')
+        live.clear()
+    elif t.op=='plan_error':
+        if live!=set(inputs):fail(b,'error service must preserve its rooted inputs')
         live.clear()
     elif t.op in ('identity','skip_service'):
         from service_plans import PLANS
