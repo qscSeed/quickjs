@@ -82,3 +82,48 @@ The intermediate228 Octane run is preserved in checkpoint228. Its identical
 cached215 control varied8527→7573 (11.2%), so it cannot establish a performance
 change. The final250 checkpoint will compare serially against the frozen215
 control, without concurrent builds/tests. No full-program PGO is run.
+
+## Non-PGO checkpoint results and limits
+
+All21 existing bytecode files were loaded without source compilation, with two
+full rounds in forward/reverse variant order, and no concurrent builds/tests.
+Both C libraries, bytecode files and215 controls were frozen; manifests and
+samples record their SHA256 hashes. HandlerO3/C O2, PGO off, LTO off.
+
+| Mode |215 samples / median |250 samples / median | Measured median ratio |
+|---|---|---|---:|
+| Ordinary |7747,7110 /7428.5 |7373,7843 /7608 |+2.42% |
+| Cached |8203,8188 /8195.5 |7837,7692 /7764.5 |−5.26% |
+
+These are raw checkpoint results, **not an accepted speedup or a new performance
+baseline**. The identical ordinary control dropped8.22%, and some candidate
+suite values varied far more (RayTrace3317→4611; cached RegExp993→675). The
+cached deficit remains a full-run observation; it must not be hidden by selecting
+a favorable run or averaging only selected suites. There is insufficient stable
+evidence to attribute it to a particular handler or to claim no regression.
+
+Separate three-round, rotating/alternating **single-suite diagnostics** then
+examined the largest apparent outliers, preserving every sample:
+
+| Diagnostic | Control |250 | Change |
+|---|---:|---:|---:|
+| Ordinary RayTrace,228 control |4543 |4593 |+1.10% |
+| Cached RayTrace,228 control |4987 |5081 |+1.88% |
+| Cached RegExp,215 control |1119 |1113 |−0.54% |
+| Cached Splay throughput,215 control |10325 |10235 |−0.87% |
+| Cached Splay latency score,215 control |27583 |27563 |−0.07% |
+
+The247 intermediate was included in the RayTrace diagnostic: medians4616
+ordinary/4962 cached. None reproduced the large full-run outliers. These
+measurements narrow the evidence; they do not replace the full-suite result or
+establish an overall score. The source migration is committed and correctness
+checked;215 remains the accepted cumulative performance control pending a stable
+full-suite checkpoint. No cause is assigned to the user's apps or scheduling
+without evidence, and no user process was stopped or changed.
+
+Source/object coverage audit confirms250 distinct native opcode addresses in
+both modes, with zero generic bytecode fallback relocations and zero normal
+calls/returns inside generated handler objects. `make test-asm` includes the new
+protocol smoke. It still reaches the separately recorded pre-existing broader
+interpreter-suite failures; no claim of a wholly passing integration target is
+made.
