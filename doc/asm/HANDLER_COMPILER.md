@@ -5,11 +5,12 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The current set contains 117 opcode descriptions: 25 numeric operations, three
+The current set contains 130 opcode descriptions: 25 numeric operations, three
 property reads, two indexed reads, 35 immediate/frame reads, 32 frame stores
-and 20 stack transformations. It produces 117 plain entries or 234 entries
-with the single-value cache enabled, plus three shared IR destruction
-continuations. Another 133 runtime slots (132 valid instructions plus `invalid`)
+and 20 stack transformations, seven branches, logical-not and five predicates.
+It produces 130 plain entries or 260 entries with the single-value cache enabled,
+plus nine shared IR destruction/service continuations.
+Another 120 runtime slots (119 valid instructions plus `invalid`)
 remain handwritten. The [complete migration work](ALL_HANDLER_MIGRATION.md)
 records the successive batches; this is not yet full opcode coverage.
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
@@ -37,6 +38,7 @@ operations.py + contract.json + opcode/atom registries
 | Source | Responsibility |
 | --- | --- |
 | `tools/asmgen/operations.py` | Shared operation semantics and stack effects |
+| `tools/asmgen/control_flow.py` | Branch, ToBoolean and type-predicate semantics |
 | `tools/asmgen/ir.py` | Typed builder, CFG, layout schema and verifier |
 | `tools/asmgen/contract.json` | Private layout, tags, registers, root frame and ownership contract |
 | `tools/asmgen/backend.py` | Storage-mode lowering, dispatch exits, LLVM/debug metadata |
@@ -249,6 +251,16 @@ The [whole-program PGO experiment](WHOLE_PROGRAM_PGO.md) compares the C+handler
 scope with handler-only PGO using the same profile and identical handler objects.
 The [O3 whole-program follow-up](WHOLE_PROGRAM_O3_PGO.md) measures the current
 96-description compiler with fresh profiles and alternating-order controls.
+
+## Bytecode branch shape
+
+Describe a bytecode branch as control flow with separate terminal paths, rather
+than selecting a PC offset as a value. Conditional-select lowering lengthens the
+condition-to-next-bytecode dependency and removes branch history used by threaded
+dispatch prediction. Both outcomes retain private audited dispatch tails. The
+fallthrough path advances PC immediately; only the taken path reads a signed
+relative offset. Native checks inspect actual BR sites and conditional-select
+instructions; compact source/IR size alone is not performance evidence.
 
 ## Migration procedure
 

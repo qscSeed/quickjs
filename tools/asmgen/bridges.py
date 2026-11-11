@@ -1,6 +1,22 @@
 """Emit only the explicit threaded-VM / C-runtime boundary assembly."""
 
 
+def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=None):
+    """Audited dispatch/poll ABI. Branch selection is already done in IR."""
+    prefix='_' if apple else ''
+    text=['add x20, x20, x10' if immediate is None else f'add x20, x20, #{immediate}']
+    if delta:text.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
+    text += ['ldr w9, [x28, #JS_ASM_CTX_INTERRUPT]','subs w9, w9, #1',
+             'str w9, [x28, #JS_ASM_CTX_INTERRUPT]', 'b.le .+8' if trace else 'b.le .+16']
+    if trace:text.append(f'b {prefix}qjs_bc_trace_{op.name}')
+    else:
+        opcode='w9' if cached else 'w23'
+        table='x23' if output_cached else 'x22'
+        text += [f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
+    text.append(f'b {prefix}qjs_bc_poll_{mode}_{op.name}')
+    return text
+
+
 def generate(operations,apple,cached,trace=False):
     prefix='_' if apple else ''
     def symbol(name):return prefix+name
@@ -34,11 +50,37 @@ def generate(operations,apple,cached,trace=False):
             mode='cached' if inbound else 'plain'
             kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
             base_shuffle=('nop','dup','swap','swap2','perm3','rot3l','rot3r')
-            prefixes={'numeric':'Larith_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
+            prefixes={'numeric':'Larith_','logical':'Larith_','predicate':'Larith_','flow':'Lbase_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
                       'shuffle':'Lbase_' if op.name in base_shuffle else 'Lvalues_'}
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
-            if op.family=='shuffle' and any(e.value=='release_owned_value' for e in op.input_effects):
+            if op.family in ('flow','logical','predicate'):
+                if op.service:
+                    text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                    if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x28\n    ldp x1, x2, [x21, #-16]\n')
+                    text.append('    CALL_C js_asm_'+op.service+'\n    b '+symbol('qjs_bc_resume_int_'+op.name)+'\n')
+                if op.family=='flow':
+                    text.append(export(f'qjs_bc_poll_{mode}_{op.name}'))
+                    preserve=inbound and op.pop==0
+                    if preserve:text.append('    stp x0, x1, [x21, #-16]\n')
+                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_poll\n    ldr x21, [x19, #JS_ASM_SP]\n    cbnz w0, Laction\n')
+                    if preserve:text.append('    ldp x0, x1, [x21, #-16]\n    NEXT_CACHED\n')
+                    else:text.append('    NEXT\n')
+                if op.pop:
+                    text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                    if op.family=='flow':
+                        # The condition is consumed before destruction, as in
+                        # the original branch ABI. Preserve only its chosen PC
+                        # displacement across C, not a dead cached owner.
+                        text.append('    sub x21, x21, #16\n    str x10, [sp, #-16]!\n')
+                        text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
+                        for line in flow_tail(op,mode,apple,cached,False,trace):text.append('    '+line+'\n')
+                    else:
+                        if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
+                        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                        text.append(commit(op,inbound))
+            elif op.family=='shuffle' and any(e.value=='release_owned_value' for e in op.input_effects):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
                 text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')

@@ -360,7 +360,9 @@ static void truthy_path_tests(JSContext *ctx)
         JS_NewBigInt64(ctx, 0), JS_NewBigInt64(ctx, -1),
     };
     JS_VALUE_GET_OBJ(values[16])->is_HTMLDDA = 1;
-    const char *extra[] = { "Symbol('truthy')", "1n << 100n", "-(1n << 100n)" };
+    const char *extra[] = { "Symbol('truthy')", "1n << 100n", "-(1n << 100n)",
+        "(function(){})", "new Proxy(function(){}, {})",
+        "(()=>{let p=Proxy.revocable(function(){},{});p.revoke();return p.proxy})()" };
     JSValue objects[countof(values) + countof(extra) + 1];
     memcpy(objects, values, sizeof(values));
     for (unsigned i = 0; i < countof(extra); i++) {
@@ -419,6 +421,23 @@ static void truthy_path_tests(JSContext *ctx)
                           cached ? sizeof(regs) : sizeof(plain), stack, cached ? 0 : 1,
                           NULL, NULL, args, &state) == JS_ASM_DONE);
             CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_BOOL && JS_VALUE_GET_BOOL(state.result) == !truth);
+            int is_hdd = JS_IsObject(objects[i]) && JS_VALUE_GET_OBJ(objects[i])->is_HTMLDDA;
+            int predicates[] = {OP_is_undefined_or_null, OP_is_undefined, OP_is_null,
+                                OP_typeof_is_undefined, OP_typeof_is_function};
+            int expected[] = {JS_IsUndefined(objects[i]) || JS_IsNull(objects[i]),
+                              JS_IsUndefined(objects[i]), JS_IsNull(objects[i]),
+                              JS_IsUndefined(objects[i]) || is_hdd,
+                              !is_hdd && JS_IsFunction(ctx, objects[i])};
+            for (unsigned pred = 0; pred < countof(predicates); pred++) {
+                uint8_t code[4]; int pc = 0;
+                if (cached) code[pc++] = OP_get_arg0;
+                code[pc++] = predicates[pred]; code[pc++] = OP_return;
+                if (!cached) stack[0] = JS_DupValue(ctx, objects[i]);
+                CHECK(run_raw(ctx, code, pc, stack, cached ? 0 : 1,
+                              NULL, NULL, args, &state) == JS_ASM_DONE);
+                CHECK(JS_VALUE_GET_TAG(state.result) == JS_TAG_BOOL && JS_VALUE_GET_BOOL(state.result) == expected[pred]);
+                CHECK(state.sp == stack && state.pc == code + pc);
+            }
         }
         JS_FreeValue(ctx, objects[i]);
     }
@@ -602,6 +621,50 @@ static void stack_transform_tests(JSContext *ctx)
     }
 }
 
+static void control_boundary_tests(JSContext *ctx)
+{
+    JSValue stack[8], args[1]; JSAsmState s;
+    int saved_counter = ctx->interrupt_counter;
+    for (int width = 1; width <= 4; width *= 2) for (int poll = 0; poll < 2; poll++) {
+        uint8_t code[10] = {OP_get_arg0, width == 1 ? OP_goto8 : width == 2 ? OP_goto16 : OP_goto};
+        for (int i = 0; i < width; i++) code[2 + i] = (width + 1) >> (i * 8);
+        code[2 + width] = OP_invalid; code[3 + width] = OP_return;
+        args[0] = JS_NewObject(ctx); stack[0] = JS_NewInt32(ctx, 0x12345678);
+        ctx->interrupt_counter = poll ? 1 : 10000;
+        CHECK(run_raw(ctx, code, 4 + width, stack, 0, NULL, NULL, args, &s) == JS_ASM_DONE);
+        CHECK(s.pc == code + 4 + width && s.sp == stack);
+        CHECK(JS_VALUE_GET_PTR(s.result) == JS_VALUE_GET_PTR(args[0]));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(args[0]))->ref_count == 2);
+        JS_FreeValue(ctx, s.result); JS_FreeValue(ctx, args[0]);
+    }
+    ctx->interrupt_counter = saved_counter;
+    for (int logical = 0; logical < 2; logical++) for (int cached = 0; cached < 2; cached++) {
+        FrameProbe probe = {0};
+        JSValue dead = JS_NewObjectClass(ctx, frame_probe_class);
+        JS_SetOpaque(dead, &probe);
+        uint8_t code[12]; int len = 0, initial = 1;
+        stack[0] = dead; probe.slot = &stack[0]; probe.expected = dead;
+        if (cached) {
+            stack[1] = JS_NewInt32(ctx, 41); initial = 2;
+            code[len++] = OP_swap;
+            probe.slot = logical ? &stack[1] : &stack[0];
+            probe.expected = logical ? dead : JS_NewInt32(ctx, 41);
+        }
+        if (logical) {
+            code[len++] = OP_lnot; code[len++] = OP_return;
+        } else {
+            code[len++] = OP_if_true8; code[len++] = 3;
+            code[len++] = OP_push_0; code[len++] = OP_return;
+            code[len++] = OP_push_1; code[len++] = OP_return;
+        }
+        CHECK(run_raw(ctx, code, len, stack, initial, NULL, NULL, NULL, &s) == JS_ASM_DONE);
+        CHECK(probe.finalized == 1 && s.sp == stack + cached);
+        CHECK(JS_VALUE_GET_TAG(s.result) == (logical ? JS_TAG_BOOL : JS_TAG_INT));
+        CHECK(JS_VALUE_GET_INT(s.result) == !logical);
+        if (cached) CHECK(JS_VALUE_GET_INT(stack[0]) == 41);
+    }
+}
+
 static void frame_store_tests(JSContext *ctx)
 {
 #define FRAME_VARIANTS(prefix, bank, keep) \
@@ -773,6 +836,7 @@ int main(void)
     frame_load_tests(ctx);
     frame_store_tests(ctx);
     stack_transform_tests(ctx);
+    control_boundary_tests(ctx);
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
     indexed_lifetime_tests(ctx);

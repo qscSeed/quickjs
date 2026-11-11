@@ -17,6 +17,7 @@ class Operation:
     tag: int = 0
     push_count: int | None = None
     stack_map: tuple = ()
+    service: str | None = None
 
     @property
     def push(self):
@@ -30,6 +31,7 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family in ('flow','logical','predicate'):return (InputEffect.RELEASE,)*self.pop
         if self.family=='shuffle':
             return tuple(InputEffect.TRANSFER if i in self.stack_map else InputEffect.RELEASE for i in range(self.pop))
         if self.family=='producer':return ()
@@ -42,6 +44,8 @@ class Operation:
 
     @property
     def ownership(self):
+        if self.family=='flow':return 'consume_condition_before_poll; preserve_register_top_on_unconditional_branch'
+        if self.family in ('logical','predicate'):return 'classify_borrowed_value_then_release_original_owner'
         if self.family=='shuffle':return 'move_each_surviving_input_once; retain_duplicates; release_removed_inputs_before_commit'
         if self.family=='producer':return 'retain_frame_borrow_or_push_immediate; preserve_prior_cached_owner'
         if self.family=='store':return 'install_transferred_or_retained_input_then_release_old_frame_owner'
@@ -50,13 +54,14 @@ class Operation:
 
 
 def operations():
+    from control_flow import control_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations()
 
 
 def shuffles():
@@ -331,7 +336,10 @@ def field_read(spec, constants, length_atom):
     return g.build()
 
 
-def describe(spec, constants, length_atom):
+def describe(spec, constants, length_atom,from_service=False):
+    if spec.family in ('flow','logical','predicate'):
+        from control_flow import describe_control
+        return describe_control(spec,from_service)
     if spec.family=='shuffle':return shuffle(spec)
     if spec.family=='producer':return produce(spec)
     if spec.family=='store':return store(spec)

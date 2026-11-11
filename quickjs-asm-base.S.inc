@@ -82,128 +82,19 @@ LLVM_plain_rot3l
 
 LLVM_plain_rot3r
 
-Lbase_goto:
-    ldrsw x9, [JS_ASM_REG_PC]
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    POLL_NEXT
+LLVM_plain_goto
 
-Lbase_goto16:
-    ldrsh x9, [JS_ASM_REG_PC]
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    POLL_NEXT
+LLVM_plain_goto16
 
-Lbase_goto8:
-    ldrsb x9, [JS_ASM_REG_PC]
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    POLL_NEXT
+LLVM_plain_goto8
 
-Lbase_if_true:
-    ldp x10, x11, [JS_ASM_REG_SP, #-16]
-    cmp x11, #3
-    b.hi Ltruthy_branch_if_true
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-Lbranch_truth_ready_if_true:
-    ldrsw x9, [JS_ASM_REG_PC]
-    cbz w10, Lbranch_not_taken_if_true
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lbranch_truth_end_if_true
-Lbranch_not_taken_if_true:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #4
-Lbranch_truth_end_if_true:
-    POLL_NEXT
-Lbranch_truth_slow_if_true:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    mov x1, x10
-    mov x2, x11
-    CALL_C js_asm_truthy
-    str w0, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    RELEASE_VALUE
-    ldr w10, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    b Lbranch_truth_ready_if_true
+LLVM_plain_if_true
 
+LLVM_plain_if_false
 
-Lbase_if_false:
-    ldp x10, x11, [JS_ASM_REG_SP, #-16]
-    cmp x11, #3
-    b.hi Ltruthy_branch_if_false
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-Lbranch_truth_ready_if_false:
-    ldrsw x9, [JS_ASM_REG_PC]
-    cbnz w10, Lbranch_not_taken_if_false
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lbranch_truth_end_if_false
-Lbranch_not_taken_if_false:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #4
-Lbranch_truth_end_if_false:
-    POLL_NEXT
-Lbranch_truth_slow_if_false:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    mov x1, x10
-    mov x2, x11
-    CALL_C js_asm_truthy
-    str w0, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    RELEASE_VALUE
-    ldr w10, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    b Lbranch_truth_ready_if_false
+LLVM_plain_if_true8
 
-
-Lbase_if_true8:
-    ldp x10, x11, [JS_ASM_REG_SP, #-16]
-    cmp x11, #3
-    b.hi Ltruthy_branch_if_true8
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-Lbranch_truth_ready_if_true8:
-    ldrsb x9, [JS_ASM_REG_PC]
-    cbz w10, Lbranch_not_taken_if_true8
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lbranch_truth_end_if_true8
-Lbranch_not_taken_if_true8:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #1
-Lbranch_truth_end_if_true8:
-    POLL_NEXT
-Lbranch_truth_slow_if_true8:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    mov x1, x10
-    mov x2, x11
-    CALL_C js_asm_truthy
-    str w0, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    RELEASE_VALUE
-    ldr w10, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    b Lbranch_truth_ready_if_true8
-
-
-Lbase_if_false8:
-    ldp x10, x11, [JS_ASM_REG_SP, #-16]
-    cmp x11, #3
-    b.hi Ltruthy_branch_if_false8
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-Lbranch_truth_ready_if_false8:
-    ldrsb x9, [JS_ASM_REG_PC]
-    cbnz w10, Lbranch_not_taken_if_false8
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lbranch_truth_end_if_false8
-Lbranch_not_taken_if_false8:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #1
-Lbranch_truth_end_if_false8:
-    POLL_NEXT
-Lbranch_truth_slow_if_false8:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    mov x1, x10
-    mov x2, x11
-    CALL_C js_asm_truthy
-    str w0, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    RELEASE_VALUE
-    ldr w10, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    b Lbranch_truth_ready_if_false8
-
+LLVM_plain_if_false8
 
 Lbase_catch:
     ldrsw x9, [JS_ASM_REG_PC]

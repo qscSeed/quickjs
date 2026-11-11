@@ -17,7 +17,7 @@ if needed, and committed only after the baseline gate is satisfied.
 |---:|---|---|---|
 | 96 | e05db22 | accepted starting code | accepted |
 | 117 | 2fe7a79 | stack operations and short BigInt | accepted repaired baseline; small plain delta retained for cumulative recheck |
-| 130 | 57b0ade | branches and predicates | pending |
+| 130 | 57b0ade | branches and predicates | accepted repaired baseline; -0.11% plain / -0.06% cached vs parent |
 | 144 | c8920ed | checked cells and return control | pending |
 | 168 | 5069965 | C results, iterators, suspension | pending |
 | 189 | 2dc68c6 | service completions and invocation | pending |
@@ -90,3 +90,41 @@ so small losses cannot silently accumulate.
 The repair changes no C runtime, enables no PGO/LTO/static priors and adds no
 per-bytecode calls. The 210-layer -9.21%/-5.02% regression is **not** declared
 fixed by accepting this first layer.
+
+
+## Layer 130: preserve bytecode branch control flow
+
+The first candidate restores compact int/bool guards, immutable plain operand
+snapshots, register-preserving cached complex entries, signed i64 branch-offset
+loads and fallthrough non-expired polling. Despite smaller primary functions,
+its complete first full-run round regresses 7133 -> 6509 (-8.75%) plain and
+7632 -> 7227 (-5.31%) cached. The failed candidate timing was stopped before
+repeating its second round; all four complete runs and the stop reason remain
+retained. It is not an accepted baseline.
+
+The descriptor selected a relative PC displacement as a value. LLVM emits CSEL /
+CSINC, introducing a condition-to-next-PC dependency and removing the conditional
+branch history before indirect dispatch. The repair models the bytecode branch
+as two CFG exits with independent audited dispatch tails. Only the taken path
+loads its signed displacement; fallthrough advances PC by an immediate. Reference
+release and destruction retain their original before-PC-update ordering. Native
+checks require two actual BR x9 sites and reject conditional-select instructions
+in both ordinary/cached primary functions. No LLVM modification or extra C calls.
+
+Two reverse-order Richards diagnostic rounds compare the same parent, selected-PC
+candidate and split-CFG candidate. Medians plain: 1966 / 1743 / 1972.5; cached:
+2307 / 1980.5 / 2273.5. Split recovers 13.17% / 14.79% versus the selected-PC
+candidate and is +0.33% / -1.45% versus parent. These combined changes establish
+a branch-shape issue; they do not separately quantify data-dependency versus
+indirect-predictor contributions.
+
+The final full-run two-round medians are plain 7038.5 / 7030.5 (-0.11%),
+parent [7061,7016], split [6965,7096]; cached 7507.5 / 7503 (-0.06%), parent
+[7492,7523], split [7428,7578]. Both modes reverse the small delta's sign across
+rounds. The large branch-shape regression is resolved at this layer, which is
+accepted; this does not yet certify the later 210-description aggregate.
+[Complete evidence](benchmarks/layered-migration-20261111/layer130/130-split-proof.json).
+
+Both split modes pass 13,478 raw checks, 16,399 differential cases (checksum
+3225258874), 210 calls with zero ordinary-bytecode C fallback and directed smoke.
+All 73 compiler/native-ABI checks pass, including instrumented Mach-O/ELF builds.

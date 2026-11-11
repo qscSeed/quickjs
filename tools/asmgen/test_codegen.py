@@ -41,6 +41,18 @@ class TypedSemantics(unittest.TestCase):
         b.end('stack_commit',b.move_operand(b.inputs[0]))
         with self.assertRaisesRegex(CompileError,'leaks or loses an owner'):b.build()
 
+    def test_runtime_result_cannot_be_read_at_an_ordinary_entry(self):
+        b=Builder(Operation('test','producer',0));b.finish(b.emit('runtime_result',I32))
+        with self.assertRaisesRegex(CompileError,'declared continuation ABI'):b.build()
+
+    def test_runtime_continuation_requires_a_declared_service(self):
+        b=Builder(Operation('test','producer',0),entry_abi='int_result');b.finish(c(0,I32))
+        with self.assertRaisesRegex(CompileError,'undeclared runtime result ABI'):b.build()
+
+    def test_object_classification_service_rejects_unchecked_primitives(self):
+        b=Builder(Operation('test','predicate',1,service='typeof_object'));b.slow()
+        with self.assertRaisesRegex(CompileError,'object tag guard'):b.build()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -236,6 +248,49 @@ class NativeObjects(unittest.TestCase):
         self.assertNotIn('ret ',ir)
         self.assertIn('llvm.read_register',ir)
 
+    def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
+        specs=[op for op in operations() if op.name=='if_true8']
+        out=self.root/'truthy-cache'
+        result=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
+        entries={f['name']:f for f in result['functions']}
+        for name in ('qjs_bc_cached_if_true8','qjs_bc_resume_truthy_cached_if_true8'):
+            self.assertEqual(entries[name]['vm_writes'],[])
+            self.assertTrue(entries[name]['inbound_cached'])
+        main=entries['qjs_bc_cached_if_true8']
+        self.assertTrue(any(e['kind']=='IR_continuation' for e in main['exits']))
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        ir=(out/'handlers.ll').read_text()
+        self.assertIn('ldrsb $0, [x20]',ir)
+        self.assertNotIn('sext i32',ir)
+        obj=ObjectFile((out/'handlers.o').read_bytes())
+        prefix='_' if obj.format=='macho' else ''
+        section=obj.section('__text','.text')
+        for name in ('qjs_asm_handler_if_true8','qjs_bc_cached_if_true8'):
+            start,sec=obj.symbols[prefix+name]
+            end=min(a for n,(a,s) in obj.symbols.items() if s==sec and a>start and
+                    n.lstrip('_').startswith(('qjs_asm_handler_','qjs_bc_cached_','qjs_bc_resume_')))
+            first=section.offset+start-section.address
+            words=struct.unpack_from('<'+'I'*((end-start)//4),obj.data,first)
+            self.assertEqual(words.count(0xd61f0120),2) # distinct actual BR x9 sites
+            self.assertFalse(any(w & 0x1fe00000 == 0x1a800000 for w in words)) # CSEL/CSINC
+
+    def test_control_services_keep_result_arguments_live_during_instrumentation(self):
+        specs=[o for o in operations() if o.name in ('if_false8','goto8','lnot','typeof_is_function')]
+        result=compile_handlers(self.clang,self.root/'control-training',specs,CONTRACT,self.target,
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['handlers'],15)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        continuations=[f for f in result['functions'] if f.get('entry_abi')=='int_result']
+        self.assertEqual(len(continuations),3)
+
+    def test_consumed_stack_owner_is_not_a_legal_resume_load(self):
+        out=self.root/'stack-resume'
+        result=compile_handlers(self.clang,out,[o for o in operations() if o.name=='nip'],CONTRACT,self.target,objdump=self.objdump)
+        resume=next(f for f in result['functions'] if f.get('continuation'))
+        resume['vm_read_slots']=[]
+        with self.assertRaisesRegex(ValueError,'consumed/nondeclared stack owner'):
+            audit_object(out/'handlers.o',result['functions'],self.objdump)
+
     def test_input_ir_has_no_static_branch_profile_metadata(self):
         ir=(self.root/'release/handlers.ll').read_text()
         self.assertNotIn('!prof',ir)
@@ -393,7 +448,10 @@ class NativeObjects(unittest.TestCase):
                 self.assertEqual(len(set(names)),250)
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
-                                 {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1'})
+                                 {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
+                                  *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
+                                    for n in ('if_true','if_false','if_true8','if_false8','lnot')}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
 
     def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):

@@ -78,11 +78,16 @@ def audit_object(path,manifest,objdump,profile=False):
                 for j,source in enumerate(expected):
                     pc=address+4*j
                     actual=body.get(pc,'')
-                    if source.startswith('b '):
+                    if re.match(r'^b(?:\.[a-z]+)? ',source):
                         target=source.split()[1]
-                        if target not in relocs.get(pc,[]):
+                        local=re.fullmatch(r'\.\+(\d+)',target)
+                        actual_target=re.search(r'\b0x([0-9a-f]+)',actual)
+                        if local:
+                            if not actual_target or int(actual_target[1],16)!=pc+int(local[1]):
+                                raise ValueError(f'{symbol}: invalid local dispatch branch')
+                        elif target not in relocs.get(pc,[]):
                             raise ValueError(f'{symbol}: jump relocation does not target {target}')
-                        if not actual or actual.split()[0]!='b':
+                        if not actual or actual.split()[0]!=source.split()[0]:
                             raise ValueError(f'{symbol}: exit is not a direct jump')
                     elif normalize(source)!=actual:
                         raise ValueError(f'{symbol}: terminal mismatch: {actual} != {source}')
@@ -122,6 +127,10 @@ def audit_object(path,manifest,objdump,profile=False):
                 expected={'u8':'ldrb','u16':'ldrh','u32':'ldr','i8':'ldrsb','i16':'ldrsh','i32':'ldr'}
                 if decoder and int(decoder[2])==function['pc_advance'] and decoder[1]==expected.get(function.get('decoder'),'ldr'):
                     continue
+                peek=re.fullmatch(r'(ldr|ldrsb|ldrsh|ldrsw) ([wx])\d+, \[x20\]',ins)
+                peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
+                if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
+                    continue
                 bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
                 if bank_access:
                     opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
@@ -160,7 +169,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 raise ValueError('unexpected trap '+ins)
         # A release build may contain only explicit bridge relocations. Profiling
         # data accesses are accepted only in a separately audited training build.
-        declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if x.startswith('b ')}
+        declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if re.match(r'^b(?:\.[a-z]+)? ',x)}
         for pc,targets in relocs.items():
             if start<=pc<end:
                 for target in targets:

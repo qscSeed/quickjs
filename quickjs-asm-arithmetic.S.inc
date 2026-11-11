@@ -144,24 +144,8 @@ Larith_post_dec:
     ARITH_SLOW post_dec, 16
 LLVM_plain_plus
     ARITH_SLOW plus
-Larith_lnot:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmp x9, #3
-    b.hi Ltruthy_lnot
-    ldur w11, [JS_ASM_REG_SP, #-16]
-    cmp w11, #0
-    cset w11, eq
-    stur x11, [JS_ASM_REG_SP, #-16]
-    mov x9, #1
-    stur x9, [JS_ASM_REG_SP, #-8]
-    NEXT
-Larith_slow_lnot:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    CALL_C js_asm_truthy
-    eor w11, w0, #1
-    ARITH_BOOL_FINISH 1
+LLVM_plain_lnot
+
 LLVM_plain_lt
     ARITH_SLOW lt, -16
 LLVM_plain_lte
@@ -194,56 +178,16 @@ Larith_slow_strict_neq:
     CALL_C js_asm_strict_compare
     eor w11, w0, #1
     ARITH_BOOL_FINISH 2
-Larith_is_undefined_or_null:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    sub x10, x9, #2
-    cmp x10, #1
-    cset w11, ls
-Larith_finish_is_undefined_or_null:
-    ARITH_BOOL_FINISH 1
-Larith_is_undefined:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmp x9, #3
-    cset w11, eq
-Larith_finish_is_undefined:
-    ARITH_BOOL_FINISH 1
-Larith_is_null:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmp x9, #2
-    cset w11, eq
-Larith_finish_is_null:
-    ARITH_BOOL_FINISH 1
-Larith_typeof_is_undefined:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmn x9, #1
-    b.ne Larith_primitive_typeof_is_undefined
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    CALL_C js_asm_typeof_object
-    cmp w0, #JS_ATOM_undefined
-    cset w11, eq
-    b Larith_finish_typeof_is_undefined
-Larith_primitive_typeof_is_undefined:
-    cmp x9, #3
-    cset w11, eq
-Larith_finish_typeof_is_undefined:
-    ARITH_BOOL_FINISH 1
-Larith_typeof_is_function:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmn x9, #1
-    b.ne Larith_primitive_typeof_is_function
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    CALL_C js_asm_typeof_object
-    cmp w0, #JS_ATOM_function
-    cset w11, eq
-    b Larith_finish_typeof_is_function
-Larith_primitive_typeof_is_function:
-    mov w11, #0
-Larith_finish_typeof_is_function:
-    ARITH_BOOL_FINISH 1
+LLVM_plain_is_undefined_or_null
+
+LLVM_plain_is_undefined
+
+LLVM_plain_is_null
+
+LLVM_plain_typeof_is_undefined
+
+LLVM_plain_typeof_is_function
+
 HIDDEN js_asm_typeof_object
 HIDDEN js_asm_typeof_string
 Larith_typeof:

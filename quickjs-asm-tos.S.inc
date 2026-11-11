@@ -85,34 +85,6 @@ LLVM_cache_push_const
 LLVM_cache_push_const8
 
 
-.macro CACHE_BRANCH name, width, invert
-Lcache_\name:
-    cmp x1, #3
-    b.hi Ltruthy_cached_\name
-    .if \width == 1
-    ldrsb x9, [JS_ASM_REG_PC]
-    .else
-    ldrsw x9, [JS_ASM_REG_PC]
-    .endif
-    .if \invert
-    cbnz w0, Lcache_not_taken\@
-    .else
-    cbz w0, Lcache_not_taken\@
-    .endif
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lcache_branch_done\@
-Lcache_not_taken\@:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #\width
-Lcache_branch_done\@:
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    POLL_NEXT
-    CACHE_MISS \name
-.endm
-CACHE_BRANCH if_true, 4, 0
-CACHE_BRANCH if_false, 4, 1
-CACHE_BRANCH if_true8, 1, 0
-CACHE_BRANCH if_false8, 1, 1
-
 LLVM_cache_put_loc
 LLVM_cache_put_loc8
 LLVM_cache_put_loc0
@@ -175,6 +147,20 @@ LLVM_cache_rot3r
 LLVM_cache_rot4l
 LLVM_cache_rot5l
 LLVM_cache_push_bigint_i32
+
+LLVM_cache_goto
+LLVM_cache_goto16
+LLVM_cache_goto8
+LLVM_cache_if_true
+LLVM_cache_if_false
+LLVM_cache_if_true8
+LLVM_cache_if_false8
+LLVM_cache_lnot
+LLVM_cache_is_undefined_or_null
+LLVM_cache_is_undefined
+LLVM_cache_is_null
+LLVM_cache_typeof_is_undefined
+LLVM_cache_typeof_is_function
 
 /* One slot per byte value. Only listed consumers accept a register-owned top. */
 .macro LEGACY_CACHE_TABLE_ENTRY name

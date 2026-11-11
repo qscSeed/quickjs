@@ -271,7 +271,6 @@ Lexit:
     .cfi_def_cfa sp, 0
     ret
     .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE
-#include "quickjs-asm-truthy.S.inc"
 #include "quickjs-asm-cache-extra.S.inc"
     .cfi_endproc
 #ifndef __APPLE__

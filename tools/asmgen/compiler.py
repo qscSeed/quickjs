@@ -64,6 +64,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
             if op.decoder!=expected:raise CompileError('decoder differs from bytecode format: '+op.name)
     atoms=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
     module=LLVMModule(contract,target,cached,trace)
+    module.atoms={name:index+1 for index,name in enumerate(atoms)}
     module.length_atom=atoms.index('length')+1
     programs=[]
     for op in operations:

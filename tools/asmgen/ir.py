@@ -134,6 +134,7 @@ class Program:
     inputs: tuple
     fields: dict
     borrow_roots: frozenset = frozenset()
+    entry_abi: str = 'stack'
 
     @property
     def entry(self):
@@ -152,6 +153,7 @@ FIELDS = {
     'object.values': Field(OBJECT, SLOT, 'JS_ASM_OBJECT_PROP'),
     'object.flags': Field(OBJECT, I8, 'JS_ASM_OBJECT_FLAGS'),
     'object.class': Field(OBJECT, I16, 'JS_ASM_OBJECT_CLASS'),
+    'object.htmldda': Field(OBJECT, I8, 'JS_ASM_OBJECT_HTMLDDA'),
     'array.count': Field(OBJECT, I32, 'JS_ASM_ARRAY_COUNT'),
     'array.values': Field(OBJECT, SLOT, 'JS_ASM_ARRAY_VALUES'),
     'array.data': Field(OBJECT, BYTES, 'JS_ASM_ARRAY_VALUES'),
@@ -176,8 +178,9 @@ def source():
 
 
 class Builder:
-    def __init__(self, spec, fields=None):
+    def __init__(self, spec, fields=None,entry_abi='stack'):
         self.spec = spec
+        self.entry_abi=entry_abi
         self.fields = fields or FIELDS
         self.blocks = []
         self.serial = 0
@@ -308,7 +311,7 @@ class Builder:
         self.end('slow')
 
     def build(self):
-        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots))
+        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots),self.entry_abi)
         verify(result)
         return result
 
@@ -339,6 +342,10 @@ def value_uses(item):
 def verify(program):
     """Verify types/SSA first, then tag refinements and linear ownership."""
     name = program.spec.name
+    complex_abi=(program.entry_abi=='truthy_complex' and program.spec.family in ('flow','logical') and program.spec.service=='truthy')
+    if not complex_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+        (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
+        raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
         location=block.instructions[0].source if block.instructions else block.terminator.source if block.terminator else ()
         prefix=f'{location[0]}:{location[1]}: ' if location else ''
@@ -376,7 +383,7 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if program.borrow_roots!=roots or not roots <= {FrameRoot(bank).owner for bank in FRAME_BANKS}:
         fail(program.entry,'invalid frame borrow roots')
-    decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom')]
+    decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset')]
     if len(decoders)!=int(program.spec.pc_advance>0 or program.spec.family=='field'):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
@@ -422,8 +429,10 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','truthy_continue'):
             fail(b,'unknown terminator')
+        if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
+            fail(b,'control flow requires a declared relative i64 displacement')
         if t.op=='stack_commit':
             mapping=program.spec.stack_map
             if program.spec.family!='shuffle' or len(t.args)!=program.spec.push or len(mapping)!=len(t.args):
@@ -469,6 +478,18 @@ def check_types(program,b,i,fail):
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
         return
+    if i.op=='runtime_result':
+        if args or program.entry_abi!='int_result' or t!=I32:
+            fail(b,'runtime integer result requires its declared continuation ABI')
+        return
+    if i.op=='named_atom':
+        if args or t!=I32 or i.attrs.get('name') not in ('function','undefined','number','boolean','object','bigint','symbol','string','unknown'):
+            fail(b,'invalid builtin atom')
+        return
+    if i.op=='branch_offset':
+        if args or program.spec.family!='flow' or i.attrs.get('kind') not in ('i8','i16','i32') or i.attrs.get('kind')!=program.spec.decoder or t!=I64:
+            fail(b,'relative branch decoder differs from operation descriptor')
+        return
     if i.op=='decode':
         if args or i.attrs.get('kind') not in DECODERS or i.attrs['kind']!=program.spec.decoder or t!=DECODERS[i.attrs['kind']][0]:
             fail(b,'bytecode decoder/type differs from operation descriptor')
@@ -494,7 +515,7 @@ def check_types(program,b,i,fail):
         if t!=I1 or args[0].type != args[1].type:
             fail(b,'comparison type mismatch')
         pred=i.attrs['predicate']
-        valid={'oeq','une','olt','ole','ogt','oge'} if args[0].type==F64 else {'eq','ne','slt','sle','sgt','sge','ult','ule','ugt','uge'}
+        valid={'oeq','one','une','olt','ole','ogt','oge'} if args[0].type==F64 else {'eq','ne','slt','sle','sgt','sge','ult','ule','ugt','uge'}
         if pred not in valid:
             fail(b,'invalid comparison predicate')
     elif i.op == 'select':
@@ -619,6 +640,15 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='truthy_continue':
+            if t.args or program.entry_abi!='stack' or program.spec.family not in ('flow','logical') or program.spec.service!='truthy' or program.spec.pop!=1:
+                fail(b,'complex truthiness requires its declared owner-preserving continuation')
+            if live!=set(inputs):fail(b,'complex truthiness must preserve its original owner')
+            live.clear()
+        if t.op=='flow':
+            if any(e!=InputEffect.RELEASE for e in program.spec.input_effects) or live!=set(inputs):
+                fail(b,'branch must consume exactly its original condition owner')
+            live.clear()
         if t.op=='stack_commit':
             seen=set()
             for slot,value in zip(program.spec.stack_map,t.args):
@@ -678,6 +708,8 @@ def verify_effects(program, definitions, fail):
                 fail(b,'owned temporary escapes without transfer/release')
         elif t.op=='slow' and live!=set(inputs):
             fail(b,'slow path must preserve exactly the original operand owners')
+        if t.op=='slow' and getattr(program.spec,'service',None)=='typeof_object' and not facts[0]<={-1}:
+            fail(b,'object-classification service requires an object tag guard')
         for target in successors(b):
             nextfacts=list(facts)
             if t.op=='branch':

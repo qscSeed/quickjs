@@ -6,6 +6,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 import struct
 from pathlib import Path
 from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,verify)
+from bridges import flow_tail
 
 
 class LLVMModule:
@@ -48,6 +49,21 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        if program.spec.family in ('flow','logical') and program.spec.service=='truthy':
+            # Same semantics, two storage ABIs. A cached complex condition stays
+            # in x0/x1 until an actual C/destructor boundary requires a spill.
+            from control_flow import describe_control
+            resume=Function(self,describe_control(program.spec,complex_entry=True),inbound_cached)
+            self.functions.append(resume.lower())
+            self.manifest.append(resume.manifest())
+            self.source_map[resume.name]=resume.mapping()
+        if not inbound_cached and program.spec.family in ('flow','logical','predicate') and program.spec.service:
+            from operations import describe
+            continuation=describe(program.spec,self.c,self.length_atom,from_service=True)
+            resume=Function(self,continuation,False)
+            self.functions.append(resume.lower())
+            self.manifest.append(resume.manifest())
+            self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family=='shuffle' and InputEffect.RELEASE in program.spec.input_effects:
             # Destruction is a C boundary. Its continuation is another audited
             # IR entry reading only surviving, materialized stack owners.
@@ -61,7 +77,9 @@ class LLVMModule:
         for op in ('add','sub','mul'):
             declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
         features=','.join(f'+reserve-x{i}' for i in self.contract['handler_abi']['preserved'] if i not in (19,29,30))
-        attributes=f'attributes #0 = {{ nounwind noreturn noinline uwtable "frame-pointer"="none" "target-features"="{features}" }}'
+        # Only the explicit threaded dispatch may branch indirectly. Some
+        # instrumentation CFGs otherwise synthesize selector jump tables.
+        attributes=f'attributes #0 = {{ nounwind noreturn noinline uwtable "frame-pointer"="none" "no-jump-tables"="true" "target-features"="{features}" }}'
         return ('target triple = "'+self.target+'"\n'+'\n'.join(declarations)+'\n'+
                 '\n'.join(self.functions)+'\n'+attributes+'\n'+
                 '!llvm.dbg.cu = !{'+self.unit+'}\n!llvm.module.flags = !{'+self.debug_version+', '+self.dwarf_version+'}\n'+
@@ -75,9 +93,13 @@ class Function:
         self.spec=program.spec
         self.cached=cached
         self.resume=resume
+        self.service_resume=program.entry_abi=='int_result'
         self.output_cached=module.cached and (self.spec.family!='store' or self.spec.keep)
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
+        if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
         self.name=('qjs_bc_resume_'+self.spec.name if resume else
+                   'qjs_bc_resume_truthy_'+('cached_' if cached else '')+self.spec.name if program.entry_abi=='truthy_complex' else
+                   'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
         self.lines=[]
         self.serial=0
@@ -179,6 +201,12 @@ class Function:
                 self.root_cfi()
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
+                if not self.cached and self.spec.family in ('flow','logical'):
+                    # Decode asm has a memory clobber; retain the classified
+                    # immutable owner across it, rather than reloading its tag.
+                    for operand in self.p.inputs:
+                        payload=self.read(operand,'bits');tag=self.read(operand,'tag')
+                        self.operand_snapshots[operand.slot]=(payload,tag)
                 if self.spec.family=='shuffle':
                     # VM owners are immutable within this no-call region.
                     # Retain-counter stores cannot invalidate/reload their
@@ -187,7 +215,7 @@ class Function:
                         operand=self.p.inputs[slot]
                         payload=self.read(operand,'bits');tag=self.read(operand,'tag')
                         self.operand_snapshots[slot]=(payload,tag)
-                if self.cached and self.spec.pop==0 and self.spec.family!='shuffle':
+                if self.cached and self.spec.pop==0 and self.spec.family not in ('shuffle','flow'):
                     # A producer preserves the previous cached owner in its
                     # reserved stack cell before installing a new top value.
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
@@ -221,6 +249,13 @@ class Function:
                 for cmp in comparisons[1:]:
                     result=self.assign(self.temp(),f'or i1 {result}, {cmp}')
                 self.assign(lhs,f'or i1 {result}, false')
+        elif op=='runtime_result':
+            self.assign(lhs,'trunc i64 %entry_payload to i32')
+        elif op=='named_atom':
+            self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
+        elif op=='branch_offset':
+            opcode={'i8':'ldrsb','i16':'ldrsh','i32':'ldrsw'}[i.attrs['kind']]
+            self.assign(lhs,f'call i64 asm sideeffect "{opcode} $0, [x20]", "=r,~{{memory}}"()')
         elif op=='decode':
             instructions={'u8':('ldrb',1),'u16':('ldrh',2),'u32':('ldr',4),
                           'i8':('ldrsb',1),'i16':('ldrsh',2),'i32':('ldr',4)}
@@ -476,8 +511,42 @@ class Function:
             bindings=[('x0','%entry_payload'),('x1','%entry_tag')]
         self.dispatch(delta,bindings,commit)
 
+    def flow(self,displacement):
+        region='flow_'+str(self.serial);self.serial+=1
+        if self.spec.pop:
+            payload=self.read(self.p.inputs[0],'bits');tag=self.read(self.p.inputs[0],'tag')
+            ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
+            self.out(f'br i1 {ref}, label %{region}_release_condition, label %{region}_branch_ready')
+            self.lines.append(region+'_release_condition:')
+            ptr=self.assign(self.temp(),f'inttoptr i64 {payload} to ptr')
+            counter=self.gep(ptr,self.m.c['JS_ASM_REFCOUNT'])
+            old=self.assign(self.temp(),f'load i32, ptr {counter}, align 1')
+            new=self.assign(self.temp(),f'sub i32 {old}, 1')
+            self.out(f'store i32 {new}, ptr {counter}, align 1')
+            dead=self.assign(self.temp(),f'icmp sle i32 {new}, 0')
+            self.out(f'br i1 {dead}, label %{region}_destroy_condition, label %{region}_branch_ready')
+            self.lines.append(region+'_destroy_condition:')
+            self.terminal('destroy',['b '+self.m.symbol(f'qjs_bc_destroy_{"cached" if self.cached else "plain"}_{self.spec.name}')],
+                          [('x4',payload),('x5',tag),('x10',self.v(displacement))])
+            self.lines.append(region+'_branch_ready:')
+        mode='cached' if self.cached else 'plain'
+        instructions=flow_tail(self.spec,mode,self.m.apple,self.m.cached,self.output_cached,self.m.trace,
+                               -self.spec.pop*self.m.c['JS_ASM_VALUE_SIZE'],
+                               immediate=displacement.literal if displacement.constant else None)
+        instructions=[line.replace('JS_ASM_CTX_INTERRUPT',str(self.m.c['JS_ASM_CTX_INTERRUPT'])) for line in instructions]
+        bindings=[] if displacement.constant else [('x10',self.v(displacement))]
+        if self.output_cached:bindings += [('x0','%entry_payload'),('x1','%entry_tag')]
+        self.terminal('dispatch',instructions,bindings)
+
     def terminator(self,t):
-        if t.op=='stack_commit':
+        if t.op=='truthy_continue':
+            bindings=[('x0','%entry_payload'),('x1','%entry_tag')] if self.cached else []
+            name='qjs_bc_resume_truthy_'+('cached_' if self.cached else '')+self.spec.name
+            self.terminal('IR_continuation',['b '+self.m.symbol(name)],bindings)
+            return
+        if t.op=='flow':
+            self.flow(t.args[0])
+        elif t.op=='stack_commit':
             self.stack_commit(t.args)
         elif t.op=='write_frame':
             self.write_frame(*t.args)
@@ -531,10 +600,10 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family!='store':
+        elif not self.output_cached and self.spec.family not in ('store','flow'):
             offset=(self.spec.push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
-        if self.cached and self.spec.family!='shuffle' and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
+        if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
                             self.spec.family=='store' or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
         banks=[]
@@ -548,17 +617,20 @@ class Function:
         if self.spec.family=='shuffle':
             reads=self.shuffle_read_slots()
             if self.cached:reads=[slot for slot in reads if slot!=0]
-        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume,
+        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi=='truthy_complex',
+                'entry_abi':self.p.entry_abi,
                 'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                 if not self.resume or e!=InputEffect.RELEASE],
                 'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                       if self.resume and e==InputEffect.RELEASE],
                 'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.push,
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
-                'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family=='shuffle' else
+                'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':self.spec.pc_advance,
-                'decoder':self.spec.decoder,'bank_reads':banks,'value_size':size,
+                'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
+                'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
+                'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}
 
     def mapping(self):

@@ -47,3 +47,45 @@ C flags, no PGO/LTO, and default LLVM tail duplication. No performance gain is
 claimed before the combined migration benchmark.
 
 [Batch 1 evidence](benchmarks/all-handler-migration-20261110/stage1/validation.json).
+
+## Batch 2: branches, truthiness and predicates
+
+Thirteen more descriptions are generated: all seven if/goto widths, logical
+not, null/undefined predicates and the two optimized typeof predicates.
+Coverage is now 130 descriptions, leaving 119 valid opcodes and `invalid`.
+The old separate plain/cache truthiness assembly is removed.
+
+Branch displacement decoding, ToBoolean decisions and object HTMLDDA handling
+are shared typed IR. Float truthiness uses an ordered nonzero comparison so
+NaN and both zero signs remain false. Unconditional cached branches preserve
+the register-owned top; a poll materializes it before entering C. Conditional
+branches consume their condition before destruction/polling, as before.
+
+Only complex truthiness and object-callability classification use their
+existing borrowed C services. Their integer results enter explicit IR
+continuations as formal ABI arguments. Verification rejects reading a runtime
+result at an ordinary entry and rejects object classification without a
+dominating object guard. The post-call condition release remains generated IR.
+Polling and fixed VM-register updates remain audited dispatch-boundary code.
+
+The compiler explicitly disables internal selector jump tables. A new PGO
+instrumentation check exposed LLVM synthesizing one in a truthiness CFG;
+the existing no-unverified-indirect-branch audit rejected it. The function
+attribute preserves that audit contract instead of permitting arbitrary
+indirect branches. Default tail duplication remains enabled.
+
+Both modes pass 13,478 raw checks, 16,399 differential cases (the same checksum),
+210 call, 244 ownership and 34 interrupt checks, all 11 directed JS suites and
+ten upstream suites. The identical expanded raw tests also pass against both
+frozen historical 96-description assembly/IR libraries. New cases exercise
+revoked callable proxies, heap BigInts, HTMLDDA, poisoned cached cells,
+last-owner destruction and forced polling across each goto width. All 70
+compiler checks pass. Full cached ELF profile-generation compilation audits
+all 269 native functions; ELF runtime execution is not claimed.
+
+The plain and cached native modules contain 139 and 269 functions respectively,
+including nine shared continuations. All native audits report zero normal
+calls/returns. The known for-await integration failure persists unchanged.
+No new performance conclusion is made at this intermediate checkpoint.
+
+[Batch 2 evidence](benchmarks/all-handler-migration-20261110/stage2/validation.json).
