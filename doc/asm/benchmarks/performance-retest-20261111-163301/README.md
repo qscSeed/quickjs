@@ -75,3 +75,12 @@ python3 tools/bench-asm-codegen.py OUTPUT --bytecode-dir ../quickjs-ic-bench/arm
 - [Metadata](metadata.json): exact execution order, code/bytecode/binary hashes, start/end environment.
 - [Provenance](provenance.json): source and shared C-library checks.
 - [Logs](logs/): unmodified output from all16 runs.
+
+## Follow-up: SplayLatency mechanism
+
+The [subsequent diagnosis](../splay-latency-diagnosis-20261111/README.md) locates a
+large setup-GC / inherited-heap-state effect in this RMS-based score. A new
+full-suite recording with the original C libraries reproduced−14.00%; a
+separate, diagnostic-only heap/threshold control reduced the gap to+0.43%.
+Product GC policy and all measurements above are unchanged. This does not turn
+the control into an official score or dismiss the remaining component findings.

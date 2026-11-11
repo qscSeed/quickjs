@@ -1,0 +1,678 @@
+{
+  "1-base215-natural.json": {
+    "samples": 2970,
+    "reported_RMS_ms": 1.0537,
+    "predicted_latency_score": 25999,
+    "thread_CPU_RMS_ms": 1.0529169878083542,
+    "wall_square_sum_ms2": 3297.4783100350523,
+    "phases": {
+      "setup": {
+        "samples": 400,
+        "mean_wall_ms": 0.3238175000064075,
+        "RMS_wall_ms": 2.0855012461295424,
+        "RMS_cpu_ms": 2.0838926837835583,
+        "square_share_percent": 52.75929105428008,
+        "max_wall_ms": 35.453000001609325
+      },
+      "warmup": {
+        "samples": 1284,
+        "mean_wall_ms": 0.778531152644772,
+        "RMS_wall_ms": 0.7788029035704397,
+        "RMS_cpu_ms": 0.7782909626716975,
+        "square_share_percent": 23.617732544922706,
+        "max_wall_ms": 0.8990000039339066
+      },
+      "measurement": {
+        "samples": 1286,
+        "mean_wall_ms": 0.777993001553634,
+        "RMS_wall_ms": 0.7782834538434109,
+        "RMS_cpu_ms": 0.777719458384222,
+        "square_share_percent": 23.622976400797217,
+        "max_wall_ms": 0.8839999958872795
+      }
+    },
+    "GC_overlap_sample_count": 4,
+    "GC_overlap_square_share_percent": 52.47784274351995,
+    "top_intervals": [
+      {
+        "wall_ms": 35.453000001609325,
+        "cpu_ms": 35.42404200000237,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 35.28099999576807,
+        "GC_heap_bytes": [
+          150343040
+        ]
+      },
+      {
+        "wall_ms": 18.83399999886751,
+        "cpu_ms": 18.82312499999898,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 18.619000002741814,
+        "GC_heap_bytes": [
+          100228480
+        ]
+      },
+      {
+        "wall_ms": 9.498999997973442,
+        "cpu_ms": 9.490249999998923,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 9.315999999642372,
+        "GC_heap_bytes": [
+          66817408
+        ]
+      },
+      {
+        "wall_ms": 5.346000000834465,
+        "cpu_ms": 5.34204200000022,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 5.192999996244907,
+        "GC_heap_bytes": [
+          49147264
+        ]
+      },
+      {
+        "wall_ms": 0.8990000039339066,
+        "cpu_ms": 0.8708750000005239,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8929999992251396,
+        "cpu_ms": 0.8777919999993173,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8839999958872795,
+        "cpu_ms": 0.8756659999999101,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8839999958872795,
+        "cpu_ms": 0.8748340000020107,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8759999945759773,
+        "cpu_ms": 0.8578330000018468,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8740000054240227,
+        "cpu_ms": 0.8592079999980342,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      }
+    ],
+    "setup_GC": [
+      {
+        "begin": 57409844.262,
+        "end": 57409849.455,
+        "cpu_begin": 18209.270958,
+        "cpu_end": 18214.461166,
+        "phase": 1,
+        "size": 49147264,
+        "threshold": 49144896,
+        "after": 44543360,
+        "wall_ms": 5.192999996244907,
+        "cpu_ms": 5.190207999999984
+      },
+      {
+        "begin": 57409858.501,
+        "end": 57409867.817,
+        "cpu_begin": 18223.4965,
+        "cpu_end": 18232.805333,
+        "phase": 1,
+        "size": 66817408,
+        "threshold": 66815040,
+        "after": 66817408,
+        "wall_ms": 9.315999999642372,
+        "cpu_ms": 9.30883299999914
+      },
+      {
+        "begin": 57409881.378,
+        "end": 57409899.997,
+        "cpu_begin": 18246.365708,
+        "cpu_end": 18264.975666,
+        "phase": 1,
+        "size": 100228480,
+        "threshold": 100226112,
+        "after": 100228480,
+        "wall_ms": 18.619000002741814,
+        "cpu_ms": 18.609957999997278
+      },
+      {
+        "begin": 57409921.6,
+        "end": 57409956.881,
+        "cpu_begin": 18286.561416,
+        "cpu_end": 18321.813958,
+        "phase": 1,
+        "size": 150343040,
+        "threshold": 150342720,
+        "after": 150343040,
+        "wall_ms": 35.28099999576807,
+        "cpu_ms": 35.25254199999836
+      }
+    ],
+    "run_GC_count": 0,
+    "last_GC_before_setup": {
+      "begin": 57405817.396,
+      "end": 57405823.309,
+      "cpu_begin": 14184.960666,
+      "cpu_end": 14190.865333,
+      "phase": 0,
+      "size": 44248448,
+      "threshold": 44248128,
+      "after": 32763264
+    }
+  },
+  "1-base215-reset.json": {
+    "samples": 2970,
+    "reported_RMS_ms": 1.0615,
+    "predicted_latency_score": 25808,
+    "thread_CPU_RMS_ms": 1.060852634178281,
+    "wall_square_sum_ms2": 3346.842331267357,
+    "phases": {
+      "setup": {
+        "samples": 400,
+        "mean_wall_ms": 0.31301500000059607,
+        "RMS_wall_ms": 2.1156486536477392,
+        "RMS_cpu_ms": 2.1140048279819696,
+        "square_share_percent": 53.49483223473591,
+        "max_wall_ms": 36.33600000292063
+      },
+      "warmup": {
+        "samples": 1284,
+        "mean_wall_ms": 0.7785202492190949,
+        "RMS_wall_ms": 0.7787778257418724,
+        "RMS_cpu_ms": 0.778361608119654,
+        "square_share_percent": 23.267885873268686,
+        "max_wall_ms": 0.8650000020861626
+      },
+      "measurement": {
+        "samples": 1286,
+        "mean_wall_ms": 0.7774051321934022,
+        "RMS_wall_ms": 0.7776600798821567,
+        "RMS_cpu_ms": 0.7772768379449785,
+        "square_share_percent": 23.237281891995405,
+        "max_wall_ms": 0.8840000033378601
+      }
+    },
+    "GC_overlap_sample_count": 3,
+    "GC_overlap_square_share_percent": 53.21644804222427,
+    "top_intervals": [
+      {
+        "wall_ms": 36.33600000292063,
+        "cpu_ms": 36.30912499999977,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 36.125,
+        "GC_heap_bytes": [
+          151006592
+        ]
+      },
+      {
+        "wall_ms": 19.725000001490116,
+        "cpu_ms": 19.708082999997714,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 19.543000005185604,
+        "GC_heap_bytes": [
+          100670848
+        ]
+      },
+      {
+        "wall_ms": 8.467000000178814,
+        "cpu_ms": 8.457958999999391,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 8.268999993801117,
+        "GC_heap_bytes": [
+          67112320
+        ]
+      },
+      {
+        "wall_ms": 0.8840000033378601,
+        "cpu_ms": 0.8778329999986454,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8650000020861626,
+        "cpu_ms": 0.8527500000018335,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8629999980330467,
+        "cpu_ms": 0.8560829999987618,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8609999939799309,
+        "cpu_ms": 0.8530420000024606,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8589999973773956,
+        "cpu_ms": 0.8546669999996084,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8580000028014183,
+        "cpu_ms": 0.8485000000000582,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8579999953508377,
+        "cpu_ms": 0.8555420000011509,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      }
+    ],
+    "setup_GC": [
+      {
+        "begin": 57452359.788,
+        "end": 57452368.057,
+        "cpu_begin": 18393.998916,
+        "cpu_end": 18402.260083,
+        "phase": 1,
+        "size": 67112320,
+        "threshold": 67108864,
+        "after": 67112320,
+        "wall_ms": 8.268999993801117,
+        "cpu_ms": 8.261167000000569
+      },
+      {
+        "begin": 57452381.966,
+        "end": 57452401.509,
+        "cpu_begin": 18416.16775,
+        "cpu_end": 18435.695166,
+        "phase": 1,
+        "size": 100670848,
+        "threshold": 100668480,
+        "after": 100670848,
+        "wall_ms": 19.543000005185604,
+        "cpu_ms": 19.527416000000812
+      },
+      {
+        "begin": 57452422.675,
+        "end": 57452458.8,
+        "cpu_begin": 18456.854083,
+        "cpu_end": 18492.952416,
+        "phase": 1,
+        "size": 151006592,
+        "threshold": 151006272,
+        "after": 151006592,
+        "wall_ms": 36.125,
+        "cpu_ms": 36.09833300000173
+      }
+    ],
+    "run_GC_count": 0,
+    "last_GC_before_setup": {
+      "begin": 57452338.628,
+      "end": 57452342.812,
+      "cpu_begin": 18372.857458,
+      "cpu_end": 18377.042583,
+      "phase": 0,
+      "size": 35769728,
+      "threshold": 49218624,
+      "after": 25382272
+    }
+  },
+  "1-final250-natural.json": {
+    "samples": 2970,
+    "reported_RMS_ms": 0.9847,
+    "predicted_latency_score": 27821,
+    "thread_CPU_RMS_ms": 0.9840343839879346,
+    "wall_square_sum_ms2": 2879.5333087345066,
+    "phases": {
+      "setup": {
+        "samples": 400,
+        "mean_wall_ms": 0.3032424999959767,
+        "RMS_wall_ms": 1.8184214711756728,
+        "RMS_cpu_ms": 1.8171895595874035,
+        "square_share_percent": 45.933230038389844,
+        "max_wall_ms": 30.752999998629093
+      },
+      "warmup": {
+        "samples": 1284,
+        "mean_wall_ms": 0.7785225856666252,
+        "RMS_wall_ms": 0.7787967019415767,
+        "RMS_cpu_ms": 0.7783123772889651,
+        "square_share_percent": 27.045257737844157,
+        "max_wall_ms": 0.8830000013113022
+      },
+      "measurement": {
+        "samples": 1286,
+        "mean_wall_ms": 0.7775933126025307,
+        "RMS_wall_ms": 0.7778491724963603,
+        "RMS_cpu_ms": 0.7774230956794086,
+        "square_share_percent": 27.02151222376601,
+        "max_wall_ms": 0.8640000000596046
+      }
+    },
+    "GC_overlap_sample_count": 4,
+    "GC_overlap_square_share_percent": 45.60802786159458,
+    "top_intervals": [
+      {
+        "wall_ms": 30.752999998629093,
+        "cpu_ms": 30.729291999999987,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 30.57599999755621,
+        "GC_heap_bytes": [
+          134454656
+        ]
+      },
+      {
+        "wall_ms": 16.69999999552965,
+        "cpu_ms": 16.69170799999847,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 16.502999998629093,
+        "GC_heap_bytes": [
+          89636224
+        ]
+      },
+      {
+        "wall_ms": 7.5429999977350235,
+        "cpu_ms": 7.542833999999857,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 7.375999994575977,
+        "GC_heap_bytes": [
+          59755904
+        ]
+      },
+      {
+        "wall_ms": 5.635999999940395,
+        "cpu_ms": 5.632874999999331,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 5.464999996125698,
+        "GC_heap_bytes": [
+          49323392
+        ]
+      },
+      {
+        "wall_ms": 0.8830000013113022,
+        "cpu_ms": 0.871541000000434,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.869999997317791,
+        "cpu_ms": 0.8703329999989364,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8690000027418137,
+        "cpu_ms": 0.8607499999998254,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8680000007152557,
+        "cpu_ms": 0.8538339999977325,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8640000000596046,
+        "cpu_ms": 0.8525000000008731,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8620000034570694,
+        "cpu_ms": 0.8557079999991402,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      }
+    ],
+    "setup_GC": [
+      {
+        "begin": 57431798.832,
+        "end": 57431804.297,
+        "cpu_begin": 19397.159083,
+        "cpu_end": 19402.624333,
+        "phase": 1,
+        "size": 49323392,
+        "threshold": 49323072,
+        "after": 39837056,
+        "wall_ms": 5.464999996125698,
+        "cpu_ms": 5.465250000001106
+      },
+      {
+        "begin": 57431812.229,
+        "end": 57431819.605,
+        "cpu_begin": 19410.535458,
+        "cpu_end": 19417.9125,
+        "phase": 1,
+        "size": 59755904,
+        "threshold": 59755584,
+        "after": 59755904,
+        "wall_ms": 7.375999994575977,
+        "cpu_ms": 7.377042000000074
+      },
+      {
+        "begin": 57431832.139,
+        "end": 57431848.642,
+        "cpu_begin": 19430.44525,
+        "cpu_end": 19446.939833,
+        "phase": 1,
+        "size": 89636224,
+        "threshold": 89633856,
+        "after": 89636224,
+        "wall_ms": 16.502999998629093,
+        "cpu_ms": 16.494582999999693
+      },
+      {
+        "begin": 57431867.623,
+        "end": 57431898.199,
+        "cpu_begin": 19465.913291,
+        "cpu_end": 19496.464958,
+        "phase": 1,
+        "size": 134454656,
+        "threshold": 134454336,
+        "after": 134454656,
+        "wall_ms": 30.57599999755621,
+        "cpu_ms": 30.551666999999725
+      }
+    ],
+    "run_GC_count": 0,
+    "last_GC_before_setup": {
+      "begin": 57426827.081,
+      "end": 57426831.841,
+      "cpu_begin": 14428.55175,
+      "cpu_end": 14433.308625,
+      "phase": 0,
+      "size": 40156544,
+      "threshold": 40156224,
+      "after": 32882048
+    }
+  },
+  "1-final250-reset.json": {
+    "samples": 2954,
+    "reported_RMS_ms": 1.0807,
+    "predicted_latency_score": 25349,
+    "thread_CPU_RMS_ms": 1.0801440386500458,
+    "wall_square_sum_ms2": 3449.8324544486513,
+    "phases": {
+      "setup": {
+        "samples": 400,
+        "mean_wall_ms": 0.3167325000092387,
+        "RMS_wall_ms": 2.169558140182797,
+        "RMS_cpu_ms": 2.168654386944111,
+        "square_share_percent": 54.576360861393795,
+        "max_wall_ms": 37.311000004410744
+      },
+      "warmup": {
+        "samples": 1275,
+        "mean_wall_ms": 0.7839968627457525,
+        "RMS_wall_ms": 0.7842667153354889,
+        "RMS_cpu_ms": 0.7838176515361701,
+        "square_share_percent": 22.73210998949243,
+        "max_wall_ms": 0.869999997317791
+      },
+      "measurement": {
+        "samples": 1279,
+        "mean_wall_ms": 0.7820664581677427,
+        "RMS_wall_ms": 0.7823401359688599,
+        "RMS_cpu_ms": 0.7818894582161742,
+        "square_share_percent": 22.69152914911378,
+        "max_wall_ms": 0.8969999998807907
+      }
+    },
+    "GC_overlap_sample_count": 3,
+    "GC_overlap_square_share_percent": 54.3048760248736,
+    "top_intervals": [
+      {
+        "wall_ms": 37.311000004410744,
+        "cpu_ms": 37.296000000002095,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 37.12099999934435,
+        "GC_heap_bytes": [
+          151006592
+        ]
+      },
+      {
+        "wall_ms": 20.296000003814697,
+        "cpu_ms": 20.288625000001048,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 20.107999995350838,
+        "GC_heap_bytes": [
+          100670848
+        ]
+      },
+      {
+        "wall_ms": 8.32999999821186,
+        "cpu_ms": 8.321874999997817,
+        "phase": "setup",
+        "GC_overlap_wall_ms": 8.144999995827675,
+        "GC_heap_bytes": [
+          67112320
+        ]
+      },
+      {
+        "wall_ms": 0.8969999998807907,
+        "cpu_ms": 0.8747499999990396,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8889999985694885,
+        "cpu_ms": 0.8650000000016007,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8840000033378601,
+        "cpu_ms": 0.8687500000014552,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8709999993443489,
+        "cpu_ms": 0.8667090000017197,
+        "phase": "measurement",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.869999997317791,
+        "cpu_ms": 0.8615000000027067,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8669999986886978,
+        "cpu_ms": 0.8598749999982829,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      },
+      {
+        "wall_ms": 0.8669999986886978,
+        "cpu_ms": 0.8587090000000899,
+        "phase": "warmup",
+        "GC_overlap_wall_ms": 0,
+        "GC_heap_bytes": []
+      }
+    ],
+    "setup_GC": [
+      {
+        "begin": 57473863.596,
+        "end": 57473871.741,
+        "cpu_begin": 19344.568041,
+        "cpu_end": 19352.705625,
+        "phase": 1,
+        "size": 67112320,
+        "threshold": 67108864,
+        "after": 67112320,
+        "wall_ms": 8.144999995827675,
+        "cpu_ms": 8.13758400000006
+      },
+      {
+        "begin": 57473885.383,
+        "end": 57473905.491,
+        "cpu_begin": 19366.339832999998,
+        "cpu_end": 19386.441166,
+        "phase": 1,
+        "size": 100670848,
+        "threshold": 100668480,
+        "after": 100670848,
+        "wall_ms": 20.107999995350838,
+        "cpu_ms": 20.10133300000234
+      },
+      {
+        "begin": 57473927.098,
+        "end": 57473964.219,
+        "cpu_begin": 19408.021708,
+        "cpu_end": 19445.128625,
+        "phase": 1,
+        "size": 151006592,
+        "threshold": 151006272,
+        "after": 151006592,
+        "wall_ms": 37.12099999934435,
+        "cpu_ms": 37.106917000000976
+      }
+    ],
+    "run_GC_count": 0,
+    "last_GC_before_setup": {
+      "begin": 57473841.777,
+      "end": 57473847.194,
+      "cpu_begin": 19322.761291,
+      "cpu_end": 19328.171041,
+      "phase": 0,
+      "size": 40430976,
+      "threshold": 49310784,
+      "after": 25394560
+    }
+  }
+}

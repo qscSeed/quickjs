@@ -1,0 +1,14 @@
+{
+  "production_native_inputs_unchanged": true,
+  "production_libraries_unchanged": true,
+  "production_binaries_unchanged": true,
+  "shared_frozen_C_library_source_sha256": "35fa03cfb88f95a3a3b639efb7de422bb0c94ca5992f44b1aaaee027db417f63",
+  "quickjs_source_sha256": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+  "workload_sources_match_frozen_bytecode_manifest": true,
+  "original_official_score_artifact": "../performance-retest-20261111-163301",
+  "diagnostic_only_reset": "JS_RunGC before SplaySetup; JS_SetGCThreshold to 67108864 bytes; excluded from official scores",
+  "preliminary_prefix_limit": "initial/context/controlled-gc truncated the suite array before execution; final prefix uses existing skip argument to retain roots; full-original-C runs all suites with no filter",
+  "recordings_validated": 22,
+  "validation": "all samples+1 == points; no overflow; independently reconstructed wall squared-sum and original JS integer RMS match exactly",
+  "source_commit_before_diagnosis": "cfac33af35a4bfbddc6de45ddef70141db6ea9af"
+}

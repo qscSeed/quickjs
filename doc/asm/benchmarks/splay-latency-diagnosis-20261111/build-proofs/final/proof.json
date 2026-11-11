@@ -1,0 +1,47 @@
+{
+  "production_runner_source_sha256": "5f9f6627efc42d574bd25bc051d1035dc274f161001f5f06033fb092c3cb5986",
+  "quickjs_source_sha256": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+  "probe_sha256": "d2fed09cffef28f47d849f31e648c227d687f058a03b485fedd152af764bcf67",
+  "instrumented_C_sha256": "d93c325831dd11d1449869e14bfe500b8938d67c41a694cfff573a77149336f2",
+  "runner_C_sha256": "247e73aa60d760ab7836f9dffbf406fcbbda2cc4e9ada6e6c7502baeae0d2523",
+  "gc_object_sha256": "7603f67df43d32d3ba6e19a0a2cca2fc3be662080365d4d253920926185229a8",
+  "compile_C": [
+    "clang",
+    "-O2",
+    "-g",
+    "-fwrapv",
+    "-funsigned-char",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL",
+    "-DCONFIG_ASM_AARCH64",
+    "-DCONFIG_ASM_TOS_CACHE",
+    "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines"
+  ],
+  "variants": {
+    "base215-clock": {
+      "binary_sha256": "e6fd7eaa281cfa103c0287e3cfe492d639d3cc1d1d18892d4ba0eca434dc8aa8",
+      "source_library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "GC_probed": false
+    },
+    "base215-gc": {
+      "binary_sha256": "559d852e810f68831c81b4fcaa9f2ae5d318e22ba9ad17220ae129fae65db3a6",
+      "source_library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "library_sha256": "2ae0ec86f8b85968c467bd13e88f7f2c8f2248d90ca4b768ff0db04e9d4a8450",
+      "GC_probed": true
+    },
+    "final250-clock": {
+      "binary_sha256": "ab1c1f633bfecf19d81af848f2589ced94bfa3aedbfd408f1cf69b562323894b",
+      "source_library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "GC_probed": false
+    },
+    "final250-gc": {
+      "binary_sha256": "27a204fed2b02ebddfd621bb42b2cf37d0be095bfda3557ea3e03af540c0e453",
+      "source_library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "library_sha256": "686288a17f2ff52339d2e61870993b8f32d026acb3e9fe13c9db5333580c921f",
+      "GC_probed": true
+    }
+  }
+}

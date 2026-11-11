@@ -143,3 +143,23 @@ latency score−4.52%. Cached SplayLatency is−16.38%, with substantial variabi
 observations remain open performance findings, without an assigned root cause.
 See the [complete retest report](benchmarks/performance-retest-20261111-163301/README.md)
 for every component and every untrimmed sample. Earlier samples remain intact.
+
+## SplayLatency diagnosis
+
+A follow-up [diagnosis](benchmarks/splay-latency-diagnosis-20261111/README.md)
+found strong sensitivity to the heap/automatic-GC state inherited from preceding
+suites, amplified because the Splay RMS includes setup and warmup. Six unprobed
+standalone pairs show−0.21% latency score. A new full-suite clock recording using
+the original C libraries reproduced−14.00% despite essentially equal Splay
+throughput and measurement-phase interval RMS (0.792/0.790 ms). Its longest setup
+intervals were24.087/34.217 ms with almost identical thread CPU times.
+
+In a separate diagnostic-only control, collecting preceding garbage and setting
+the same initial64 MiB threshold before Splay's clock reduced the full-suite
+score gap to+0.43%. This made the215 score worse; it is a causal control, **not a
+performance fix or an official score**. GC probes confirm the long setup events
+and demonstrate matched allocation trigger points under control. Product GC
+rules, runtime/generator sources and frozen production binaries remain unchanged.
+The earlier−16.38% observation is preserved; its original processes lacked GC
+records, so their exact pauses cannot be retrospectively reconstructed. No
+specific handler or preceding suite is assigned as the sole cause.

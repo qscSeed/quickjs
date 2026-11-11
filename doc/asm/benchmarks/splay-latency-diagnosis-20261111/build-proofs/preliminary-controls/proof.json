@@ -1,0 +1,44 @@
+{
+  "production_runner_source_sha256": "5f9f6627efc42d574bd25bc051d1035dc274f161001f5f06033fb092c3cb5986",
+  "quickjs_source_sha256": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+  "probe_sha256": "d2fed09cffef28f47d849f31e648c227d687f058a03b485fedd152af764bcf67",
+  "compile_C": [
+    "clang",
+    "-O2",
+    "-g",
+    "-fwrapv",
+    "-funsigned-char",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL",
+    "-DCONFIG_ASM_AARCH64",
+    "-DCONFIG_ASM_TOS_CACHE",
+    "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines"
+  ],
+  "variants": {
+    "base215-clock": {
+      "binary_sha256": "9390908598f93d9feb08925612930584e5d77c75e1ea77c1e6d681829aa2847e",
+      "source_library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "GC_probed": false
+    },
+    "base215-gc": {
+      "binary_sha256": "97e352c8c5aaa0c6b82823800a8aaccb9683ae3570d769b972b13c370fb098fd",
+      "source_library_sha256": "897be0b3446b7cb8c8b046cc707b5c7a43f74e4c2994ef34b9e4a123c6b6b9fb",
+      "library_sha256": "3c3f7af9225db4df72e743aa0e1517739080038826e166192a39fe89f867b1ca",
+      "GC_probed": true
+    },
+    "final250-clock": {
+      "binary_sha256": "17dc8ef87fecf859880a508bed4b48f3bf3d529ca662636e9f0274f0293cd9f1",
+      "source_library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "GC_probed": false
+    },
+    "final250-gc": {
+      "binary_sha256": "6a1953093e0ff2b3c914a06a48b0017c0af0aac5aab531fae66347e0e1d570a8",
+      "source_library_sha256": "9c64cc8a0495ccd33f826e6da6c0d2d1d5b8f9be581f4cc034748b16dd0d96c6",
+      "library_sha256": "47915c6d439c5899e84c6fc7bfe680480dc5331de4beb2dc4d48be720f05f4ac",
+      "GC_probed": true
+    }
+  }
+}
