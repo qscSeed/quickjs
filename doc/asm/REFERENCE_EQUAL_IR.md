@@ -55,3 +55,15 @@ source-equality gate passes. HandlerO3/C O2, no PGO/LTO, no static handler weigh
 The pre-change250 binary is the performance control for this batch; no GC policy
 is changed, and Splay's diagnosed GC-sensitive latency remains recorded without
 blocking this migration by itself.
+
+## Non-PGO batch result
+
+Two complete forward/reverse rounds compare the pre-cleanup250 control to this
+batch. Cached total medians8591.5→8594.5 (+0.03%); ordinary8155→7982 (−2.12%).
+The ordinary control itself varied8352→7958 (4.72%), so the ordinary performance
+gate remains open; no no-regression or speedup claim is made. A three-round
+Crypto diagnostic did not consistently reproduce its full-run component loss.
+Every sample/component is retained in the [batch report](benchmarks/reference-equality-ir-20261111/README.md).
+The user-approved GC-sensitive SplayLatency finding is not independently blocking;
+its score is still recorded in the unchanged official total. Product GC policy
+is unchanged.

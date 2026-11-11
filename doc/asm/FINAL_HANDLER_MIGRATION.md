@@ -174,3 +174,10 @@ scratch allocation confined to actual C destructor calls. Numeric entry paths
 remain unchanged; opcode coverage remains250/250.115 compiler checks and both
 native modes' smoke pass, including265 ownership/finalizer checks. Required
 dispatch, native/JS frames and fixed C ABI bridges remain. No GC policy changes.
+
+The equality batch's serial two-round non-PGO comparison to the pre-cleanup250
+control measured cached+0.03%, ordinary−2.12%. Ordinary control variation4.72%
+prevents a settled performance conclusion; source/ownership migration is complete,
+but ordinary no-regression acceptance remains open. See the [untrimmed batch
+report](benchmarks/reference-equality-ir-20261111/README.md). Splay GC latency
+remains recorded and is not independently blocking at the user's direction.
