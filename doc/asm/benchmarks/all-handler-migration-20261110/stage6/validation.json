@@ -1,0 +1,136 @@
+{
+  "plain": {
+    "smoke": {
+      "C_source_sha256": {
+        "quickjs.c": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+        "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+        "quickjs-opcode.h": "a67d4798afe0a35a61c91c87e978b703791d6a7803afe610e4660c10a142140e",
+        "quickjs-interpreter.inc": "676afc219eb2c2d29343b2ad26cea141b8c6ea7db1305dc86f7b6be807d3a42f",
+        "quickjs-asm.h": "a134c5ea748c5b8a8d8409ffac318c65d362779653119f79a165a830c723ada1",
+        "quickjs-asm-layout.h": "e0c1f1a5e89cb9e18f6ef2e9033ac8a6b4c2b550a8fcef05457bdcc80dba7fd4",
+        "quickjs-asm-bridge.inc": "f6be0ec17722660e453ea879771782f4a3179f016d17c527c7e85f310ba1cecb",
+        "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+        "quickjs-asm-properties-runtime.inc": "6ce70d2f41305148f60c8591340f5c3463b3e70e1d6ca24bc0fd8feda9d90bae",
+        "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+        "quickjs-asm-control-runtime.inc": "e135d7b7ba7bf14ea4d2b89246ce2d6924e8f17fac664ca048f9064a2a6344eb",
+        "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac"
+      },
+      "tests": [
+        {
+          "name": "raw",
+          "returncode": 0,
+          "output": "raw bytecode: 13644 checks passed (AArch64 backend)\n"
+        },
+        {
+          "name": "calls",
+          "returncode": 0,
+          "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+        },
+        {
+          "name": "codegen",
+          "returncode": 0,
+          "output": "codegen differential: cases=16399 checksum=3225258874\n"
+        },
+        {
+          "name": "truthy_paths",
+          "returncode": 0,
+          "output": "asm truthy paths: 122 checks passed\n"
+        },
+        {
+          "name": "bindings",
+          "returncode": 0,
+          "output": "asm bindings: 45 checks passed\n"
+        },
+        {
+          "name": "tos",
+          "returncode": 0,
+          "output": "asm top cache: 1738 checks passed\n"
+        },
+        {
+          "name": "constructors",
+          "returncode": 0,
+          "output": "asm constructors: 40 checks passed\n"
+        }
+      ]
+    },
+    "handlers": 189,
+    "remaining": 61,
+    "audit": {
+      "format": "macho",
+      "handlers": 243,
+      "dispatch_sites": 288,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "6d54240055e44279b6e7b3fa6fedb6df6829d089c394b0fbb84c05baedc35dd4",
+    "object_sha256": "79946449972e93f917e2f3bf7bfb2e621cbde47cfd4841a5e3ff08b8ad86b361"
+  },
+  "tos": {
+    "smoke": {
+      "C_source_sha256": {
+        "quickjs.c": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+        "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+        "quickjs-opcode.h": "a67d4798afe0a35a61c91c87e978b703791d6a7803afe610e4660c10a142140e",
+        "quickjs-interpreter.inc": "676afc219eb2c2d29343b2ad26cea141b8c6ea7db1305dc86f7b6be807d3a42f",
+        "quickjs-asm.h": "a134c5ea748c5b8a8d8409ffac318c65d362779653119f79a165a830c723ada1",
+        "quickjs-asm-layout.h": "e0c1f1a5e89cb9e18f6ef2e9033ac8a6b4c2b550a8fcef05457bdcc80dba7fd4",
+        "quickjs-asm-bridge.inc": "f6be0ec17722660e453ea879771782f4a3179f016d17c527c7e85f310ba1cecb",
+        "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+        "quickjs-asm-properties-runtime.inc": "6ce70d2f41305148f60c8591340f5c3463b3e70e1d6ca24bc0fd8feda9d90bae",
+        "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+        "quickjs-asm-control-runtime.inc": "e135d7b7ba7bf14ea4d2b89246ce2d6924e8f17fac664ca048f9064a2a6344eb",
+        "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac"
+      },
+      "tests": [
+        {
+          "name": "raw",
+          "returncode": 0,
+          "output": "raw bytecode: 13644 checks passed (AArch64 backend)\n"
+        },
+        {
+          "name": "calls",
+          "returncode": 0,
+          "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+        },
+        {
+          "name": "codegen",
+          "returncode": 0,
+          "output": "codegen differential: cases=16399 checksum=3225258874\n"
+        },
+        {
+          "name": "truthy_paths",
+          "returncode": 0,
+          "output": "asm truthy paths: 122 checks passed\n"
+        },
+        {
+          "name": "bindings",
+          "returncode": 0,
+          "output": "asm bindings: 45 checks passed\n"
+        },
+        {
+          "name": "tos",
+          "returncode": 0,
+          "output": "asm top cache: 1738 checks passed\n"
+        },
+        {
+          "name": "constructors",
+          "returncode": 0,
+          "output": "asm constructors: 40 checks passed\n"
+        }
+      ]
+    },
+    "handlers": 189,
+    "remaining": 61,
+    "audit": {
+      "format": "macho",
+      "handlers": 432,
+      "dispatch_sites": 507,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "dee2b41f16a573dc01e7e4be3126fa1c31171e5c47e6af12d72242a12e484fd0",
+    "object_sha256": "969ae0b35131955825cb5ca05f67fcc6123a637441b1f17b5027c85cd99cb4c3"
+  }
+}

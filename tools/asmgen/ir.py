@@ -137,6 +137,14 @@ class Program:
     fields: dict
     borrow_roots: frozenset = frozenset()
     entry_abi: str = 'stack'
+    release_stage: int = 0
+
+    @property
+    def consumed_slots(self):
+        if self.spec.family!='service_plan' or self.entry_abi=='stack':return frozenset()
+        from service_plans import PLANS
+        plan=PLANS[self.spec.name]
+        return frozenset(plan.consumed+plan.release[:self.release_stage])
 
     @property
     def entry(self):
@@ -318,7 +326,7 @@ class Builder:
         self.end('slow')
 
     def build(self):
-        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots),self.entry_abi)
+        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots),self.entry_abi,getattr(self,'release_stage',0))
         verify(result)
         return result
 
@@ -351,7 +359,7 @@ def verify(program):
     name = program.spec.name
     complex_abi=(program.entry_abi=='truthy_complex' and program.spec.family in ('flow','logical') and program.spec.service=='truthy')
     service_abi=False
-    if program.spec.family in ('runtime','runtime_stack') and program.spec.service:
+    if program.spec.family in ('runtime','runtime_stack','service_plan') and program.spec.service:
         from runtime_ir import SERVICES
         service_abi=program.entry_abi=='service_'+SERVICES[program.spec.service].result
     if not service_abi and not complex_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
@@ -392,7 +400,11 @@ def verify(program):
                 dom[b] = new
                 changed = True
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
-    if program.borrow_roots!=roots or not roots <= {FrameRoot(bank).owner for bank in FRAME_BANKS}:
+    allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
+    if program.spec.family=='invocation':
+        roots |= frozenset([FrameRoot('invocation').owner])
+        allowed_roots.add(FrameRoot('invocation').owner)
+    if program.borrow_roots!=roots or not roots <= allowed_roots:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
     if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi):
@@ -440,9 +452,12 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','truthy_continue'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue'):
             fail(b,'unknown terminator')
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+        if t.op=='invoke':
+            from invocation import verify_terminal
+            verify_terminal(program,b,t,fail)
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
             from runtime_ir import verify_terminal
             verify_terminal(program,b,t,fail)
         if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
@@ -504,8 +519,12 @@ def check_types(program,b,i,fail):
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
         return
+    if i.op in ('call_argv','call_is_bytecode'):
+        from invocation import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
     if i.op=='runtime_result':
-        if args or program.entry_abi not in ('int_result','service_bool','service_stack') or t!=I32:
+        if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
         return
     if i.op in ('runtime_lane','runtime_ok','vm_top','current_opcode','state_scalar'):
@@ -658,7 +677,7 @@ def verify_effects(program, definitions, fail):
             origin=retained.get(js.token)
             if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
                 fail(b,'owned result does not match a retain token')
-    inputs=frozenset(x.owner for x in program.inputs)
+    inputs=frozenset(x.owner for x in program.inputs if x.slot not in program.consumed_slots)
     runtime=program.entry_abi=='service_value'
     initial=inputs | (frozenset(['service.result']) if runtime else frozenset())
     states={program.entry: (tuple(TAGS for _ in range(len(program.inputs)+int(runtime))),initial)}
@@ -695,7 +714,10 @@ def verify_effects(program, definitions, fail):
                 fail(b,'complex truthiness requires its declared owner-preserving continuation')
             if live!=set(inputs):fail(b,'complex truthiness must preserve its original owner')
             live.clear()
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+        if t.op=='invoke':
+            if live!=set(inputs):fail(b,'invocation must preserve its rooted operand owners')
+            live.clear()
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
             from runtime_ir import verify_owners
             verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
         if t.op=='return':

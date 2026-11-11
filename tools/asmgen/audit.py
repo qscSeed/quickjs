@@ -115,7 +115,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     width=sum(widths[r] for r in regs)
                     if opcode=='ldursw':width=4
                     if opcode.startswith(('ld','ldr')):
-                        if not -function['value_size']*function['pop']<=offset or offset+width>0:
+                        if not -function['value_size']*function.get('vm_read_depth',function['pop'])<=offset or offset+width>0:
                             raise ValueError('VM load exceeds operand cells '+ins)
                         slots=function.get('vm_read_slots')
                         if slots is not None and any((-byte-1)//function['value_size'] not in slots for byte in range(offset,offset+width)):
@@ -131,6 +131,12 @@ def audit_object(path,manifest,objdump,profile=False):
                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
                     continue
+                if function.get('call_argv'):
+                    dynamic=re.fullmatch(r'sub x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), uxtw #4|x(?:[0-9]|1[0-7]), lsl #4)',ins)
+                    fixed=re.fullmatch(r'sub x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
+                    same=re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x21',ins)
+                    if dynamic or fixed and function.get('call_fixed_argc') is not None and int(fixed[1])==16*function['call_fixed_argc'] or same:
+                        continue
                 if function.get('vm_top') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x21',ins):
                     continue
                 if function.get('current_opcode') and re.fullmatch(r'ldurb w(?:[0-9]|1[0-7]), \[x20, #-1\]',ins):

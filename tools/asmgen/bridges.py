@@ -46,6 +46,9 @@ def generate(operations,apple,cached,trace=False):
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
+    if any(op.family=='invocation' for op in operations):
+        from invocation_backend import bridges as invocation_bridges
+        text.append(invocation_bridges(export,cached))
     for op in operations:
         text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
         for inbound in ((False,True) if cached else (False,)):
@@ -58,15 +61,23 @@ def generate(operations,apple,cached,trace=False):
                              'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
             prefixes.update({'runtime':'Lcontrol_' if op.name in ('invalid','fclosure','fclosure8','rest') else 'Lprop_',
                              'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
+            if op.family=='invocation':prefixes['invocation']='Lcontrol_'
+            if op.family=='service_plan':prefixes['service_plan']='Lcontrol_' if op.name in ('regexp','get_super','import','add_brand') else 'Lprop_'
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
             text.append(f'.macro LLVM_{"cache" if inbound else "plain"}_{op.name}\n.set {local}, {symbol(kernel)}\n')
-            if op.family in ('runtime','runtime_guard','runtime_stack'):
+            if op.family in ('runtime','runtime_guard','runtime_stack','service_plan'):
                 from runtime_ir import SERVICES
                 service=SERVICES[op.service]
                 text.append(export(f'qjs_bc_service_{mode}_{op.name}'))
                 text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
                 text.append('    CALL_C '+service.symbol+'\n')
                 text.append('    b '+symbol('qjs_bc_raise' if service.result=='error' else 'qjs_bc_resume_service_'+op.name)+'\n')
+            if op.family=='service_plan' and not inbound:
+                from service_plans import PLANS
+                for stage in range(1,1+len(PLANS[op.name].release)):
+                    text.append(export(f'qjs_bc_release{stage}_{op.name}'))
+                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                    text.append('    b '+symbol(f'qjs_bc_resume_release{stage}_{op.name}')+'\n')
             if op.family in ('checked_producer','checked_store'):
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')

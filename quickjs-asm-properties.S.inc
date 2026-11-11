@@ -152,71 +152,17 @@ Lprop_put_field_slow:
     NEXT
 
 
-Lprop_get_private_field:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_get_private
-    PROPS_KEEP_RESULT_FREE -16
-    PROPS_KEEP_RESULT_FREE -32
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    cmp x1, #6
-    b.eq Lexception
-    NEXT
+LLVM_plain_get_private_field
 
+LLVM_plain_put_private_field
 
-Lprop_put_private_field:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    ldp x5, x6, [JS_ASM_REG_SP, #-32]
-    PROPS_CALL js_asm_rt_set_private
-    str w0, [sp, #-16]!
-    PROPS_FREE -48
-    PROPS_FREE -16
-    ldr w0, [sp], #16
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #48
-    tbnz w0, #31, Lexception
-    NEXT
+LLVM_plain_define_private_field
 
+LLVM_plain_define_field
 
-Lprop_define_private_field:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_define_private
-    str w0, [sp, #-16]!
-    PROPS_FREE -32
-    ldr w0, [sp], #16
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    tbnz w0, #31, Lexception
-    NEXT
+LLVM_plain_set_name
 
-
-Lprop_define_field:
-    ldr w3, [JS_ASM_REG_PC], #4
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x4, x5, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_define
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    tbnz w0, #31, Lexception
-    NEXT
-
-
-Lprop_set_name:
-    ldr w3, [JS_ASM_REG_PC], #4
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_name
-    tbnz w0, #31, Lexception
-    NEXT
-
-
-Lprop_set_name_computed:
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    PROPS_CALL js_asm_rt_name_key
-    tbnz w0, #31, Lexception
-    NEXT
-
+LLVM_plain_set_name_computed
 
 Lprop_set_proto:
     ldp x3, x4, [JS_ASM_REG_SP, #-16]
@@ -234,12 +180,7 @@ Lprop_set_proto_drop:
     NEXT
 
 
-Lprop_set_home_object:
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    PROPS_CALL js_asm_rt_home
-    NEXT
-
+LLVM_plain_set_home_object
 
 Lprop_define_method:
     ldr w9, [JS_ASM_REG_PC], #4
@@ -625,16 +566,7 @@ Lprop_put_super_bad:
     PROPS_CALL js_asm_rt_bad_object
     b Lexception
 
-Lprop_define_array_el:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-32]
-    PROPS_DUP x3, x4
-    ldp x5, x6, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_define_key
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    tbnz w0, #31, Lexception
-    NEXT
-
+LLVM_plain_define_array_el
 
 Lprop_append:
     mov x1, JS_ASM_REG_SP
@@ -736,19 +668,7 @@ Lprop_private_in_brand:
     sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
     NEXT
 
-Lprop_instanceof:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_instance
-    tbnz w0, #31, Lexception
-    str w0, [sp, #-16]!
-    PROPS_FREE -32
-    PROPS_FREE -16
-    ldr w0, [sp], #16
-    mov x1, #1
-    stp x0, x1, [JS_ASM_REG_SP, #-32]
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
+LLVM_plain_instanceof
 
 Lprop_delete:
     ldp x1, x2, [JS_ASM_REG_SP, #-16]

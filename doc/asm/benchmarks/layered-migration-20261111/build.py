@@ -36,6 +36,11 @@ cache=root/'.obj-layered/test-cache';cache.mkdir(parents=True,exist_ok=True)
 proof={'accepted_parent':run(['git','rev-parse','HEAD']).strip(),'C_source_commit':a.C_commit,
        'C_source_sha256':C_hashes,'profile':'off','LTO':False,'handler_optimization':'O3',
        'C_optimization':'O2','started':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'modes':{}}
+# Candidate groups may be frozen before their parent is accepted. Retain the
+# exact native generator/ABI inputs independently of the current Git HEAD.
+inputs=[*root.glob('quickjs-asm*'),*root.glob('tools/asmgen/*.py'),root/'tools/asmgen/contract.json',
+        root/'tests/test_asm_raw.c',root/'tests/test_asm_js_calls.c',root/'tools/octane-bytecode.c']
+proof['native_source_sha256']={str(f.relative_to(root)):digest(f) for f in inputs if f.is_file()}
 version=(root/'VERSION').read_text().strip()
 for mode in ('plain','tos'):
     path=out/mode;path.mkdir()

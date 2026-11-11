@@ -1,0 +1,104 @@
+{
+  "plain": {
+    "smoke": [
+      {
+        "name": "raw",
+        "code": 0,
+        "output": "raw bytecode: 13606 checks passed (AArch64 backend)\n"
+      },
+      {
+        "name": "codegen",
+        "code": 0,
+        "output": "codegen differential: cases=16399 checksum=3225258874\n"
+      },
+      {
+        "name": "bindings",
+        "code": 0,
+        "output": "asm bindings: 45 checks passed\n"
+      },
+      {
+        "name": "tos",
+        "code": 0,
+        "output": "asm top cache: 1738 checks passed\n"
+      },
+      {
+        "name": "constructors",
+        "code": 0,
+        "output": "asm constructors: 40 checks passed\n"
+      },
+      {
+        "name": "truthy_paths",
+        "code": 0,
+        "output": "asm truthy paths: 122 checks passed\n"
+      },
+      {
+        "name": "indexed_paths",
+        "code": 0,
+        "output": "asm indexed paths: 149 checks passed\n"
+      }
+    ],
+    "handlers": 168,
+    "remaining": 82,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 192,
+      "dispatch_sites": 242,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "47d298d6c6137c09b9c7f6ad62bcc56bc8604dd71dd61e0a8cbec97a813ba16b",
+    "object_sha256": "0e452846f2c46402eead9f28232966cb1affe1886e732a857e1c5fe450402e50"
+  },
+  "tos": {
+    "smoke": [
+      {
+        "name": "raw",
+        "code": 0,
+        "output": "raw bytecode: 13606 checks passed (AArch64 backend)\n"
+      },
+      {
+        "name": "codegen",
+        "code": 0,
+        "output": "codegen differential: cases=16399 checksum=3225258874\n"
+      },
+      {
+        "name": "bindings",
+        "code": 0,
+        "output": "asm bindings: 45 checks passed\n"
+      },
+      {
+        "name": "tos",
+        "code": 0,
+        "output": "asm top cache: 1738 checks passed\n"
+      },
+      {
+        "name": "constructors",
+        "code": 0,
+        "output": "asm constructors: 40 checks passed\n"
+      },
+      {
+        "name": "truthy_paths",
+        "code": 0,
+        "output": "asm truthy paths: 122 checks passed\n"
+      },
+      {
+        "name": "indexed_paths",
+        "code": 0,
+        "output": "asm indexed paths: 149 checks passed\n"
+      }
+    ],
+    "handlers": 168,
+    "remaining": 82,
+    "object_audit": {
+      "format": "macho",
+      "handlers": 360,
+      "dispatch_sites": 479,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "15ca57ab5f5fff25ba17cce3f528b36a12e8df6f041eb8685c878206152b9bda",
+    "object_sha256": "0c4aca93b2f459e558e6b13e2f8f6dc8667e69f533b521da9283d50a396a44c6"
+  }
+}

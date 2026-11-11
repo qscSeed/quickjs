@@ -7,7 +7,10 @@ def lower_terminal(f,t):
     spec=f.spec
     size=f.m.c['JS_ASM_VALUE_SIZE']
     raise_symbol=f.m.symbol('qjs_bc_raise')
-    if t.op=='raise':
+    if t.op=='complete_service':
+        from service_completion import complete
+        complete(f,t.args[0])
+    elif t.op=='raise':
         f.terminal('exception',['b '+raise_symbol])
     elif t.op=='guard_pass':
         f.dispatch(0,[('x0','%entry_payload'),('x1','%entry_tag')] if f.output_cached else [])

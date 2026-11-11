@@ -57,6 +57,13 @@ class LLVMModule:
             self.functions.append(resume.lower())
             self.manifest.append(resume.manifest())
             self.source_map[resume.name]=resume.mapping()
+        if not inbound_cached and program.spec.family=='service_plan':
+            from service_plans import PLANS,describe_plan
+            for stage in range(1+len(PLANS[program.spec.name].release)):
+                resume=Function(self,describe_plan(program.spec,True,stage),False)
+                self.functions.append(resume.lower())
+                self.manifest.append(resume.manifest())
+                self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family in ('runtime','runtime_stack'):
             from runtime_ir import SERVICES,describe_runtime
             if SERVICES[program.spec.service].result!='error':
@@ -102,12 +109,17 @@ class Function:
         self.resume=resume
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
-        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend'):self.output_cached=False
+        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation'):self.output_cached=False
+        if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='runtime_guard':self.output_cached=module.cached and cached
+        if self.spec.family=='service_plan':
+            from service_plans import PLANS
+            self.output_cached=module.cached and PLANS[self.spec.name].result in ('value','bool')
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
         if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
         self.name=('qjs_bc_resume_'+self.spec.name if resume else
                    'qjs_bc_resume_truthy_'+('cached_' if cached else '')+self.spec.name if program.entry_abi=='truthy_complex' else
+                   'qjs_bc_resume_release'+str(program.release_stage)+'_'+self.spec.name if program.release_stage else
                    'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
                    'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
@@ -128,6 +140,7 @@ class Function:
             for i in b.instructions:
                 if i.op=='retain':
                     self.end_labels[b]=f'retain_done_{i.result.id}'
+                if i.op=='call_is_bytecode':self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
 
     def block(self,b):
@@ -225,6 +238,8 @@ class Function:
                         operand=self.p.inputs[slot]
                         payload=self.read(operand,'bits');tag=self.read(operand,'tag')
                         self.operand_snapshots[slot]=(payload,tag)
+                if self.cached and self.spec.family=='invocation':
+                    self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
                 if self.cached and self.spec.pop==0 and self.spec.family not in ('shuffle','flow'):
                     # A producer preserves the previous cached owner in its
                     # reserved stack cell before installing a new top value.
@@ -241,7 +256,10 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op=='operand':
+        if op in ('call_argv','call_is_bytecode'):
+            from invocation_backend import instruction
+            instruction(self,i,lhs)
+        elif op=='operand':
             value=self.read(args[0],i.attrs['kind'],lhs)
             if value!=lhs:self.assign(lhs,f'add {i.result.type.value} {value}, 0')
         elif op=='operand_pointer':
@@ -578,7 +596,11 @@ class Function:
             name='qjs_bc_resume_truthy_'+('cached_' if self.cached else '')+self.spec.name
             self.terminal('IR_continuation',['b '+self.m.symbol(name)],bindings)
             return
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend'):
+        if t.op=='invoke':
+            from invocation_backend import terminal
+            terminal(self,t)
+            return
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
             from runtime_backend import lower_terminal
             lower_terminal(self,t)
         elif t.op=='return':
@@ -650,12 +672,20 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
                             self.spec.family in ('store','checked_store') or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
+        if self.cached and self.spec.family=='invocation':writes += [-size,tag-size]
+        if self.spec.family=='service_plan':
+            from service_plans import PLANS
+            plan=PLANS[self.spec.name]
+            if self.service_resume and plan.result in ('value','bool'):
+                offset=(self.spec.physical_push-self.spec.pop-1)*size
+                writes += [offset,offset+tag]
+            if self.cached:writes += [-size,tag-size]
         if self.spec.family=='runtime' and self.service_resume:
             from runtime_ir import SERVICES
             if SERVICES[self.spec.service].commit_error:
@@ -684,12 +714,14 @@ class Function:
         if self.spec.family=='shuffle':
             reads=self.shuffle_read_slots()
             if self.cached:reads=[slot for slot in reads if slot!=0]
+        if self.spec.family=='service_plan':
+            reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
         return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi=='truthy_complex',
                 'entry_abi':self.p.entry_abi,
                 'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
-                                if not self.resume or e!=InputEffect.RELEASE],
+                                if (not self.resume or e!=InputEffect.RELEASE) and v.slot not in self.p.consumed_slots],
                 'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
-                                      if self.resume and e==InputEffect.RELEASE],
+                                      if self.resume and e==InputEffect.RELEASE or v.slot in self.p.consumed_slots],
                 'output_cached':self.output_cached,'pop':self.spec.pop,'push':self.spec.physical_push,
                 'registry_push':self.spec.push,'transient_push':self.spec.transient_push,
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
@@ -698,6 +730,9 @@ class Function:
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith('service_') else self.spec.pc_advance,
                 'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
+                'call_fixed_argc':self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else None,
+                'vm_read_depth':self.spec.pop+self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else self.spec.pop,
+                'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),

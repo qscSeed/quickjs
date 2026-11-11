@@ -309,3 +309,26 @@ LLVM_cache_yield_star
 LLVM_cache_async_yield_star
 LLVM_cache_await
 LLVM_cache_using_dispose_init
+
+/* Shared fixed-service and invocation IR entries. */
+LLVM_cache_add_brand
+LLVM_cache_call
+LLVM_cache_call0
+LLVM_cache_call1
+LLVM_cache_call2
+LLVM_cache_call3
+LLVM_cache_call_method
+LLVM_cache_define_array_el
+LLVM_cache_define_field
+LLVM_cache_define_private_field
+LLVM_cache_get_private_field
+LLVM_cache_get_super
+LLVM_cache_import
+LLVM_cache_instanceof
+LLVM_cache_put_private_field
+LLVM_cache_regexp
+LLVM_cache_set_home_object
+LLVM_cache_set_name
+LLVM_cache_set_name_computed
+LLVM_cache_tail_call
+LLVM_cache_tail_call_method

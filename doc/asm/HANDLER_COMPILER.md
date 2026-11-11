@@ -5,11 +5,11 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The current set contains 168 opcode descriptions, including numeric/property
+The current set contains 189 opcode descriptions, including numeric/property
 reads, frame accesses, stack transformations, branches, checked accesses,
 return/exception markers, C-result producers, basic iterator services and
-generator suspension. It produces 168 plain entries or 336 cache/plain entries,
-plus 24 shared IR destruction/service continuations. Another 82 valid runtime
+generator suspension. It produces 189 plain entries or 378 cache/plain entries,
+plus 54 shared IR destruction/service continuations. Another 61 valid runtime
 slots remain handwritten. The [complete migration work](ALL_HANDLER_MIGRATION.md)
 records the successive batches; this is not yet full opcode coverage.
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
@@ -252,6 +252,11 @@ The [O3 whole-program follow-up](WHOLE_PROGRAM_O3_PGO.md) measures the current
 96-description compiler with fresh profiles and alternating-order controls.
 
 ## Bytecode branch shape
+
+The repair branch also emits five cached-only complex-truthiness continuations;
+the shared-continuation count above describes ordinary storage. Per-mode native
+counts and accepted performance evidence are in
+[LAYERED_MIGRATION_BASELINES.md](LAYERED_MIGRATION_BASELINES.md).
 
 Describe a bytecode branch as control flow with separate terminal paths, rather
 than selecting a PC offset as a value. Conditional-select lowering lengthens the

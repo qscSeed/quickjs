@@ -764,6 +764,34 @@ static void checked_frame_tests(JSContext *ctx)
     }
 }
 
+static void private_completion_tests(JSContext *ctx)
+{
+    for (int missing = 0; missing < 2; missing++) for (int cached = 0; cached < 2; cached++) {
+        JSAtom atom = JS_NewAtom(ctx, "completion-private");
+        JSValue key = JS_NewSymbolFromAtom(ctx, atom, JS_ATOM_TYPE_PRIVATE);
+        JS_FreeAtom(ctx, atom);
+        JSValue object = JS_NewObjectClass(ctx, frame_probe_class), value = JS_NewObject(ctx);
+        FrameProbe probe = {0}; JS_SetOpaque(object, &probe);
+        CHECK(JS_DefinePrivateField(ctx, object, key, JS_DupValue(ctx, value)) == 0);
+        JSValue query = missing ? JS_NewSymbolFromAtom(ctx, JS_ATOM_empty_string, JS_ATOM_TYPE_PRIVATE) : JS_DupValue(ctx, key);
+        JSValue stack[8] = {object, JS_NewInt32(ctx, 0x12345678)};
+        JSAsmState state; uint8_t code[5]; int pc = 0;
+        probe.slot = &stack[0]; probe.expected = object;
+        if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
+        else stack[1] = JS_DupValue(ctx, query);
+        code[pc++] = OP_get_private_field; code[pc++] = OP_return;
+        CHECK(run_raw(ctx, code, pc, stack, cached ? 1 : 2, &query, NULL, NULL, &state) == JS_ASM_DONE);
+        CHECK(probe.finalized == 1 && state.sp == stack);
+        CHECK(JS_IsException(state.result) == missing);
+        if (missing) JS_FreeValue(ctx, JS_GetException(ctx));
+        else CHECK(JS_VALUE_GET_PTR(state.result) == JS_VALUE_GET_PTR(value));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(value))->ref_count == 2 - missing);
+        CHECK(__js_rc(JS_VALUE_GET_PTR(query))->ref_count == (missing ? 1 : 2));
+        JS_FreeValue(ctx, state.result); JS_FreeValue(ctx, value);
+        JS_FreeValue(ctx, query); JS_FreeValue(ctx, key);
+    }
+}
+
 typedef struct IndexedLifetimeProbe {
     void *array, *element;
     JSValue *key_cell;
@@ -888,6 +916,7 @@ int main(void)
     frame_load_tests(ctx);
     frame_store_tests(ctx);
     checked_frame_tests(ctx);
+    private_completion_tests(ctx);
     stack_transform_tests(ctx);
     control_boundary_tests(ctx);
     numeric_path_tests(ctx);

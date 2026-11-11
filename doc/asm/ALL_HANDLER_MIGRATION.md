@@ -136,3 +136,81 @@ normal calls/returns. Per user instruction, subsequent batches use correctness
 smoke tests; non-PGO Octane comparisons run at larger migration checkpoints.
 
 [Batch 4 smoke evidence](benchmarks/all-handler-migration-20261110/stage4/validation.json).
+
+### Intermediate non-PGO timing at 168 descriptions
+
+Two alternate-order rounds compare frozen 96-description and 168-description
+binaries using the same 21 bytecode files. Plain scores are old [7884,5841],
+new [7666,6268]; medians 6862.5/6967 (+1.52%), with CV 21.05%/14.19%.
+This is too variable for a stable plain-performance conclusion. Cached scores
+are old [8186,7894], new [7629,7492]; medians 8040/7560.5 (-5.96%), with CV
+2.57%/1.28%; both paired cached comparisons regress. All eight runs are kept.
+Immediately after timing a separate region4web Python process was observed
+at 399.7% CPU; it was not modified and its contribution is not quantified.
+Byte-for-byte object comparison finds all 96/192 common native handler bodies
+unchanged. New handlers and overall layout remain performance investigation
+targets. This checkpoint does not justify a speedup claim.
+
+[Timing evidence](benchmarks/all-handler-migration-20261110/stage4/benchmark/summary.json).
+
+## Batch 5: multi-owner completions and invocation preparation
+
+Coverage reaches 189/250 slots (61 valid opcodes remain). Thirteen fixed
+property/control services now declare exactly which arguments C consumes,
+which inputs remain rooted, their release order and whether failure is checked
+before or after stack publication. Generated destruction continuations carry
+the result ABI and exclude already-dead inputs from both the owner verifier
+and native operand-read audit. No old opcode body is hidden behind a wrapper.
+
+Eight ordinary/method/tail/fixed-argc call entries decode the argument span
+and perform their bytecode-function guard in IR. Four shared assembly frame
+boundaries retain the existing JS-frame entry/return cleanup and C-call bridge.
+Ordinary bytecode calls still execute the same single internal frame BL, with
+no added per-bytecode C call or bytecode-function C fallback. The source now
+shares frame preparation across call0/call1/call2/call3 and variable argc.
+
+Both modes pass 13,644 raw checks, 16,399 differential cases (checksum
+3225258874), 210 call checks with zero ordinary-bytecode C fallbacks, and the
+bindings/constructors/cache/indexed/comparison smoke suites. New raw checks
+exercise successful and exceptional private reads with last-owner receiver
+destruction, retained results and clobbered caller-saved registers. All 81
+compiler checks pass, including real ELF-profile object auditing of calls and
+multi-owner continuations. The 49 continuations are counted separately from
+189 opcode descriptions (238 plain / 427 cache+plain native functions).
+The known comprehensive for-await close-order failure remains unchanged.
+No Octane run is added for this smaller batch; the next larger migration
+checkpoint supplies the next non-PGO comparison.
+
+[Batch 5 smoke evidence](benchmarks/all-handler-migration-20261110/stage5/validation.json).
+
+## Checkpoint 6: keep primitive truthiness entries compact
+
+Historical candidate checkpoint: its code changes are superseded by the repaired
+130 layer. This is not a separate accepted code baseline on the repair branch;
+its cached complex-value entries additionally keep their owner in registers.
+
+Coverage stays at 189/250. The previous type-classification CFG let LLVM place
+several comparisons before its integer/boolean path and duplicate dispatch
+across complex cases. The integer/boolean entry now tail-jumps to a separately
+audited IR continuation for complex values. This introduces five IR entries,
+no C calls, no branch weights and no per-bytecode function call. Nullish,
+floating, HTMLDDA, string/rope, symbol and BigInt behavior is unchanged.
+
+Ordinary control handlers also snapshot their owned operand once per no-call
+IR region. The opaque PC decoder invalidates LLVM memory knowledge; reloading
+the tag for a later release prevented LLVM from using its earlier type proof.
+The snapshot preserves that proof and the identity of the classified owner.
+The cached if_true8 primary shrinks from 492 bytes at checkpoint 4 to 80 bytes;
+its complex classification remains generated IR elsewhere. This is a native
+code observation, not a measured speedup claim. The next larger coverage
+checkpoint supplies the next non-PGO Octane comparison.
+
+Both modes pass the same 13,644 raw / 16,399 differential / 210 call checks
+and truthiness/bindings/cache/constructor smoke suites. All 81 compiler checks
+pass. There are 54 continuations (243 plain / 432 cache+plain native functions),
+with zero native handler calls/returns. C artifacts were reused after checking
+all runtime-source/ABI hashes against the frozen checkpoint-4 corpus; only
+IR and assembly objects were rebuilt. This avoids blocking further adaptation
+on unchanged C compilation.
+
+[Checkpoint 6 smoke evidence](benchmarks/all-handler-migration-20261110/stage6/validation.json).

@@ -133,7 +133,16 @@ def verify_terminal(program,b,t,fail):
         for arg,kind in zip(t.args,service.arguments):
             if kind=='owned_value':
                 if not isinstance(arg,JSValue) or arg.ownership!='owned':fail(b,'C service must consume a retained value')
+            elif kind in ('borrowed_value','input_value'):
+                if not isinstance(arg,JSValue) or arg.ownership!=('borrowed' if kind=='borrowed_value' else 'input'):fail(b,'C service argument ownership differs from contract')
             elif not hasattr(arg,'type') or arg.type!=kind:fail(b,'C service argument type differs from contract')
+    elif t.op=='complete_service':
+        from service_plans import verify_plan
+        plan=verify_plan(spec)
+        if program.entry_abi!='service_'+plan.result or len(t.args)!=1 or not 0<=program.release_stage<=len(plan.release):fail(b,'undeclared ownership completion stage')
+        if plan.result=='value':
+            if not isinstance(t.args[0],JSValue):fail(b,'completion must own the C value result')
+        elif not hasattr(t.args[0],'type') or t.args[0].type!=I32:fail(b,'completion must preserve its integer result')
     elif t.op=='runtime_finish':
         if program.entry_abi!='service_value' or not service or not service.commit_error or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared commit-before-error result protocol')
     elif t.op=='runtime_stack_finish':
@@ -153,9 +162,23 @@ def verify_owners(program,b,t,live,inputs,facts,check_owner,fail):
         for arg in t.args:
             if isinstance(arg,JSValue):
                 check_owner(b,arg)
-                if arg.token not in live or arg.token in consumed:fail(b,'C service consumed a dead or duplicate owner')
-                consumed.add(arg.token)
-        if live-consumed!=set(inputs):fail(b,'C service boundary leaks an owned temporary')
+                if arg.ownership=='borrowed':
+                    if not arg.dependencies<=live|program.borrow_roots:fail(b,'C service borrowed a dead owner')
+                else:
+                    if arg.token not in live or arg.token in consumed:fail(b,'C service consumed a dead or duplicate owner')
+                    consumed.add(arg.token)
+        transferred=consumed & set(inputs)
+        if live-consumed!=set(inputs)-transferred:fail(b,'C service boundary leaks an owned temporary')
+        live.clear()
+    elif t.op=='complete_service':
+        from service_plans import PLANS
+        plan=PLANS[program.spec.name]
+        expected=set(inputs)
+        if plan.result=='value':
+            check_owner(b,t.args[0])
+            if t.args[0].ownership!='runtime':fail(b,'completion must transfer its C result owner')
+            expected.add('service.result')
+        if live!=expected:fail(b,'completion leaks or loses an owner')
         live.clear()
     elif t.op=='runtime_finish':
         value=t.args[0];check_owner(b,value)
@@ -172,3 +195,7 @@ def verify_owners(program,b,t,live,inputs,facts,check_owner,fail):
         if live!=set(inputs):fail(b,'boundary must preserve exactly its declared VM owners')
         if t.op=='guard_pass' and facts[0]!={-1}:fail(b,'iterator result requires an object guard')
         live.clear()
+
+
+from service_plans import PLANS
+SERVICES.update({name:plan.service for name,plan in PLANS.items()})

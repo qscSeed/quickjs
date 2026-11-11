@@ -35,6 +35,10 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='invocation':return (InputEffect.KEEP,)*self.pop
+        if self.family=='service_plan':
+            from service_plans import effects
+            return effects(self)
         if self.family in ('runtime_guard','suspend'):return (InputEffect.KEEP,)*self.pop
         if self.family=='runtime_stack':return (InputEffect.SERVICE,)*self.pop
         if self.family in ('runtime','sentinel'):return ()
@@ -54,6 +58,13 @@ class Operation:
 
     @property
     def ownership(self):
+        if self.family=='service_plan':return 'explicit_C_consumes; ordered_IR_release_continuations; prefix_owners_preserved'
+        if self.family=='invocation':return 'borrow_rooted_function_receiver_arguments; transfer_to_existing_frame_protocol'
+        if self.family=='runtime':return 'C_result_owner_checked_and_transferred_once'
+        if self.family=='runtime_stack':return 'existing_semantic_stack_API_owns_operand_replacement; IR_commits_VM_SP'
+        if self.family=='runtime_guard':return 'guard_borrowed_owner_without_copying'
+        if self.family=='suspend':return 'defer_operand_stack_effect_to_existing_generator_continuation'
+        if self.family=='sentinel':return 'internal_immediate_marker_without_reference_owner'
         if self.family=='checked_producer':return 'guard_initialized_frame_borrow_then_retain_or_raise'
         if self.family=='checked_store':return 'guard_frame_initialization_then_install_input_and_release_old_owner'
         if self.family=='clear_frame':return 'install_uninitialized_before_releasing_old_frame_owner'
@@ -72,13 +83,15 @@ def operations():
     from control_flow import control_operations
     from frame_control import frame_control_operations
     from runtime_ir import runtime_operations
+    from service_plans import plan_operations
+    from invocation import invocation_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations() + plan_operations() + invocation_operations()
 
 
 def shuffles():
@@ -354,6 +367,12 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom,from_service=False):
+    if spec.family=='invocation':
+        from invocation import describe_invocation
+        return describe_invocation(spec)
+    if spec.family=='service_plan':
+        from service_plans import describe_plan
+        return describe_plan(spec,from_service)
     if spec.family in ('runtime','runtime_guard','runtime_stack','sentinel','suspend'):
         from runtime_ir import describe_runtime
         return describe_runtime(spec,from_service)

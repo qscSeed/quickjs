@@ -20,7 +20,7 @@ if needed, and committed only after the baseline gate is satisfied.
 | 130 | 57b0ade | branches and predicates | accepted repaired baseline; -0.11% plain / -0.06% cached vs parent |
 | 144 | c8920ed | checked cells and return control | accepted; cached -0.06%, plain comparison has baseline drift |
 | 168 | 5069965 | C results, iterators, suspension | accepted; -0.13% plain / +2.43% cached vs original96 |
-| 189 | 2dc68c6 | service completions and invocation | pending |
+| 189 | 2dc68c6 | service completions and invocation | accepted with private call dispatch; +0.99% / -0.19% vs parent |
 | 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
 | 193 | 783612b | closure/global bindings | pending |
 | 201 | 0525894 | post updates, conversion, checks | pending |
@@ -171,3 +171,37 @@ cached -5.96% 168 result is not reproduced after the earlier repairs; no
 cumulative large loss versus96 remains through this layer. Accept168. The
 later 189..215 candidates still require their own gates.
 [Full evidence](benchmarks/layered-migration-20261111/layer168/proof.json).
+
+
+## Layer 189: multi-owner completions and call guards
+
+The original per-kind invocation template merged call/call0..3 return dispatch
+sites. Before acceptance this layer restores per-opcode fast, slow and resume
+sites from one shared source template. Actual root-object instructions confirm
+six distinct BR x9 return sites for call/call_method/call0..3. Existing frame and
+C algorithms stay intact, with no new per-bytecode C dispatch call. Compact
+truthiness from original f5474be was already superseded by the repaired130;
+its historical documentation is retained without replaying its code.
+
+All 84 compiler/native checks pass, including the six-site check, as do both
+modes' 13,644 raw / 16,399 differential / 210 call and directed smoke checks.
+Native counts are 243 plain functions (54 continuations), 437 cache/plain
+functions (59 continuations, including five cached-only complex entries).
+
+Two full alternate-order rounds: plain parent [7757,7760] median7758.5,
+candidate [7815,7856] median7835.5 (+0.99%). Cached parent [8305,8317] median8311,
+candidate [8314,8276] median8295 (-0.19%), with the small sign reversing between
+rounds. Accept189. No separate performance benefit is attributed specifically
+to the private-site correction; this experiment compares the whole layer.
+[All evidence](benchmarks/layered-migration-20261111/layer189/proof.json).
+
+## Remaining small-layer measurement cohort
+
+For 193/201/203/210/215, freeze each source revision and run compiler/native and
+correctness smoke before timing. Keep Git HEAD at accepted189 while candidates
+are prepared. Compare all frozen variants serially in one alternate-order cohort,
+including the original96 anchor. Each layer is still assessed against its
+adjacent parent. Restore exact validated source snapshots and commit in order
+only after those comparisons pass. A regression blocks that baseline; fixing a
+layer requires rebuilding affected descendants and repeating affected timing.
+This batches measurement setup without accepting an unvalidated code baseline.

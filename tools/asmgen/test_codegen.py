@@ -87,6 +87,25 @@ class TypedSemantics(unittest.TestCase):
         b.end('suspend',b.immediate(c(2),0))
         with self.assertRaisesRegex(CompileError,'suspension protocol'):b.build()
 
+    def test_completed_C_service_cannot_reload_a_consumed_input(self):
+        from service_plans import describe_plan
+        from ir import verify
+        spec=next(s for s in operations() if s.name=='put_private_field')
+        program=describe_plan(spec,True,1)
+        # The first C destructor has already consumed receiver slot 2.
+        from ir import Instruction,Value
+        v=Value(I64,10000,scope=object())
+        program.entry.instructions.insert(0,Instruction('operand',v,(program.inputs[2],),{'kind':'bits'},('',1)))
+        with self.assertRaisesRegex(CompileError,'read after ownership transfer'):verify(program)
+
+    def test_native_call_requires_the_bytecode_guard(self):
+        from invocation import describe_invocation
+        from ir import verify
+        program=describe_invocation(next(s for s in operations() if s.name=='call0'))
+        fast=next(b for b in program.blocks if b.name=='native_frame')
+        fast.terminator.attrs['proof']=c(True,I1)
+        with self.assertRaisesRegex(CompileError,'requires its function guard'):verify(program)
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -477,6 +496,17 @@ class NativeObjects(unittest.TestCase):
                 if cached:command.append('-DCONFIG_ASM_TOS_CACHE')
                 subprocess.run([*command,'-c',str(ROOT/'quickjs-asm-aarch64.S'),'-o',str(root_object)],check=True,capture_output=True)
                 objects=[ObjectFile(root_object.read_bytes()),ObjectFile((output/'handlers.o').read_bytes())]
+                # Calls retain a distinct actual dispatch PC for each opcode,
+                # even though their frame algorithms share one source template.
+                root=objects[0];section=root.section('__text','.text');dispatches=[]
+                prefix='_' if root.format=='macho' else ''
+                for opcode in ('call','call_method','call0','call1','call2','call3'):
+                    start=root.symbols[prefix+'qjs_bc_invoke_fast_'+opcode][0]
+                    end=root.symbols[prefix+'qjs_bc_invoke_slow_'+opcode][0]
+                    pcs=[address for address in range(start,end,4) if struct.unpack_from('<I',root.data,section.offset+address-section.address)[0]==0xd61f0120]
+                    self.assertEqual(len(pcs),1,opcode)
+                    dispatches.extend(pcs)
+                self.assertEqual(len(set(dispatches)),6)
                 names=[n.lstrip('_') for obj in objects for n in obj.symbols if n.lstrip('_').startswith('qjs_asm_handler_')]
                 self.assertEqual(len(names),250)
                 self.assertEqual(len(set(names)),250)
@@ -486,7 +516,9 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
-                                  *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack') and s.name not in ('invalid',)}})
+                                  *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack','service_plan') and s.name not in ('invalid',)},
+                                  *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
+                                    for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
 
     def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):
@@ -541,6 +573,13 @@ class NativeObjects(unittest.TestCase):
     def test_runtime_service_continuations_support_real_ELF_profiles(self):
         specs=[s for s in operations() if s.family in ('runtime','runtime_stack','runtime_guard','suspend','sentinel')]
         result=compile_handlers(self.clang,self.root/'runtime-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
+
+    def test_completion_and_call_profiles_preserve_native_ABI(self):
+        specs=[s for s in operations() if s.family in ('service_plan','invocation')]
+        result=compile_handlers(self.clang,self.root/'completion-call-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
                                 cached=True,profile_generate=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['normal_calls'],0)
         self.assertTrue(result['object_audit']['profile_instrumentation'])
