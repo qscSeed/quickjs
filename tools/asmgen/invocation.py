@@ -3,15 +3,15 @@ from operations import Operation
 from ir import Builder,JSValue,FrameRoot,I1,I32,I64,SLOT,c
 
 
-CALLS=('call','tail_call','call_method','tail_call_method','call0','call1','call2','call3')
+CALLS=('call','tail_call','call_method','tail_call_method','call0','call1','call2','call3','call_constructor')
 
 
 def invocation_operations():
-    return [Operation(n,'invocation',2 if 'method' in n else 1,push_count=0 if n.startswith('tail') else 1,
+    return [Operation(n,'invocation',2 if 'method' in n or n=='call_constructor' else 1,push_count=0 if n.startswith('tail') else 1,
                       decoder=None if n[-1].isdigit() else 'u16',literal=int(n[-1]) if n[-1].isdigit() else 0) for n in CALLS]
 
 
-def kind(spec):return ('tail_' if spec.name.startswith('tail') else '')+('method' if 'method' in spec.name else 'call')
+def kind(spec):return 'constructor' if spec.name=='call_constructor' else ('tail_' if spec.name.startswith('tail') else '')+('method' if 'method' in spec.name else 'call')
 
 
 def describe_invocation(spec):
@@ -19,9 +19,9 @@ def describe_invocation(spec):
     argc=g.decode('u16') if spec.decoder else c(spec.literal,I32)
     argv=g.emit('call_argv',SLOT,argc)
     g.borrow_roots.add(FrameRoot('invocation').owner)
-    function=g.load_value(g.address(argv,c(0),offset=-16,kind=SLOT),FrameRoot('invocation'))
-    receiver=(g.load_value(g.address(argv,c(0),offset=-32,kind=SLOT),FrameRoot('invocation'))
-              if 'method' in spec.name else g.immediate(c(0),3))
+    function=g.load_value(g.address(argv,c(0),offset=-32 if spec.name=='call_constructor' else -16,kind=SLOT),FrameRoot('invocation'))
+    receiver=(g.load_value(g.address(argv,c(0),offset=-16 if spec.name=='call_constructor' else -32,kind=SLOT),FrameRoot('invocation'))
+              if 'method' in spec.name or spec.name=='call_constructor' else g.immediate(c(0),3))
     eligible=g.emit('call_is_bytecode',I1,function)
     fast,slow=g.block('native_frame'),g.block('C_callable')
     g.branch(eligible,fast,slow)

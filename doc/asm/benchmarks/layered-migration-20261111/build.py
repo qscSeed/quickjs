@@ -67,7 +67,7 @@ for mode in ('plain','tos'):
     manifest=json.loads((path/'generated/manifest.json').read_text())
     assert manifest['profile']=='off' and '-O3' in manifest['command']
     tests=[]
-    jobs=[('raw',[path/'raw']),('calls',[path/'js_calls'])]+[(n,[path/'qjs','tests/test_asm_'+n+'.js']) for n in ('codegen','tos','bindings','numeric_paths')]
+    jobs=[('raw',[path/'raw']),('calls',[path/'js_calls'])]+[(n,[path/'qjs','tests/test_asm_'+n+'.js']) for n in ('codegen','tos','bindings','numeric_paths','protocols')]
     for name,cmd in jobs:
         text=run(cmd);tests.append({'name':name,'output':text,'returncode':0});print(mode,name,text[-110:].strip(),flush=True)
     proof['modes'][mode]={'tests':tests,'handlers':manifest['generated_runtime_handlers'],

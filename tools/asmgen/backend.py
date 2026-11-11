@@ -52,6 +52,15 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        if not inbound_cached and program.spec.family=='local_numeric':
+            from local_numeric import slow_graph
+            from protocol_backend import add
+            add(self,slow_graph(program.spec,self.c),False,aux_only=True)
+        if not inbound_cached and program.spec.name=='get_array_el3':
+            from dataclasses import replace
+            from protocol_ops import describe_protocol
+            from protocol_backend import add
+            add(self,describe_protocol(replace(program.spec,family='protocol'),self.c),False,aux_only=True)
         if program.spec.family in ('flow','logical') and program.spec.service=='truthy':
             # Same semantics, two storage ABIs. A cached complex condition stays
             # in x0/x1 until an actual C/destructor boundary requires a spill.
@@ -134,6 +143,7 @@ class Function:
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
         if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):self.output_cached=False
+        if self.spec.family=='local_numeric':self.output_cached=False
         if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='constructor_guard':self.output_cached=module.cached and cached
@@ -648,6 +658,13 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='local_number_store':
+            payload,tag=self.pack(t.args[1]);self.store_value(self.v(t.args[0]),0,payload,tag)
+            self.dispatch(-16*self.spec.pop);return
+        if t.op=='local_coerce':
+            if self.cached and self.spec.pop:self.store_value('%vmsp',-16,'%entry_payload','%entry_tag')
+            index=self.assign(self.temp(),f'zext {self.typed(t.args[0])} to i64')
+            self.terminal('local_coerce',['b '+self.m.symbol('qjs_bc_local_entry_'+self.spec.name)],[('x3',index)]);return
         if t.op=='heap_complete':
             from heap_backend import complete
             complete(self,t.args[0])
@@ -757,7 +774,7 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error','local_numeric'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
@@ -765,6 +782,7 @@ class Function:
             writes += [-size,tag-size]
         if self.spec.family=='binding' and not self.spec.pop and not self.output_cached:writes += [0,tag]
         if self.cached and self.spec.family=='binding' and self.spec.pop:writes += [-size,tag-size]
+        if self.cached and self.spec.family=='local_numeric' and self.spec.pop:writes += [-size,tag-size]
         if self.cached and self.spec.family=='invocation':writes += [-size,tag-size]
         if self.spec.family=='service_plan':
             from service_plans import PLANS
@@ -790,7 +808,7 @@ class Function:
             register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
             banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
                     'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
-                    'writable':self.spec.family in ('store','checked_store','clear_frame','binding') and bank!='var_refs'}]
+                    'indexed':self.spec.family=='local_numeric','writable':self.spec.family in ('store','checked_store','clear_frame','binding','local_numeric') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
                 if i.op in ('state_field','state_scalar'):

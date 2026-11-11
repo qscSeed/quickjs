@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "plain",
+    "test": "refcount",
+    "returncode": 0,
+    "stdout": "asm ownership: 244 checks passed (aarch64-asm)\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "interrupt",
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "refcount",
+    "returncode": 0,
+    "stdout": "asm ownership: 244 checks passed (aarch64-asm-tos)\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "interrupt",
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  }
+]

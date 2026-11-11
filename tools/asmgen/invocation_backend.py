@@ -36,6 +36,9 @@ def bridges(export,cached):
     text=[]
     from invocation import invocation_operations
     for op in invocation_operations():
+        if op.name=='call_constructor':
+            from constructor_frame import bridges as constructor_bridges
+            text.append(constructor_bridges(export));continue
         mode=op.name;method='method' in mode;tail=mode.startswith('tail')
         resume='Lhc_invoke_resume_'+mode;slow='Lhc_invoke_C_'+mode
         text.append(export('qjs_bc_invoke_fast_'+mode))

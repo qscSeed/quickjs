@@ -206,6 +206,40 @@ class TypedSemantics(unittest.TestCase):
         branch.args=(branch.args[0],branch.args[1],branch.args[1])
         with self.assertRaisesRegex(CompileError,'previous value is an integer'):verify(program)
 
+    def test_local_numeric_update_requires_the_guard_edge(self):
+        spec=next(s for s in operations() if s.name=='inc_loc')
+        b=Builder(spec);idx=b.decode('u8');slot=b.frame_slot('locals',b.cast('zext',idx,I64))
+        old=b.load_value(slot,FrameRoot('locals'));yes,no=b.block('yes'),b.block('no')
+        b.branch(b.compare('eq',old.tag,c(0)),yes,no)
+        b.at(no).jump(yes)  # True block dominates, but its false edge bypasses the proof.
+        b.at(yes).end('local_number_store',slot,b.immediate(c(1,I32),0))
+        with self.assertRaisesRegex(CompileError,'numeric guards'):b.build()
+
+    def test_scratch_coercion_cannot_consume_unowned_cells(self):
+        from protocol_ir import Graph,V
+        spec=next(s for s in operations() if s.name=='add_loc')
+        g=Graph(spec);g.declare('cell0',V);g.declare('cell1',V)
+        g.cell('cell0',g.value(),False);g.cell('cell1',g.value(),False)
+        g.call('local_add',g.addptr(g.fieldptr('cell0'),32),out='status');g.finish()
+        with self.assertRaisesRegex(CompileError,'already consumed'):g.verify()
+
+    def test_consumed_scratch_cells_require_a_declared_C_result(self):
+        from protocol_ir import Graph,V
+        spec=next(s for s in operations() if s.name=='inc_loc')
+        g=Graph(spec);g.declare('cell0',V);g.cell('cell0',g.value(),True)
+        g.call('local_inc',g.addptr(g.fieldptr('cell0'),16),out='status')
+        g.putvm(0,g.load(g.fieldptr('cell0')));g.finish()
+        with self.assertRaisesRegex(CompileError,'uninitialized scratch cell'):g.verify()
+
+    def test_protocol_layout_agrees_with_C(self):
+        clang=shutil.which('clang')
+        if not clang:self.skipTest('clang unavailable')
+        offset=CONTRACT['protocol_layout']['stack_frame.current_function']
+        source='#include "quickjs.c"\n_Static_assert(offsetof(JSStackFrame,cur_func)=='+str(offset)+',"current function offset");\n'
+        command=[clang,'-fsyntax-only','-x','c','-I'+str(ROOT),'-D_GNU_SOURCE','-DCONFIG_VERSION="layout-test"','-DCONFIG_TEMPORAL_INTL','-']
+        result=subprocess.run(command,input=source,text=True,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+
     def test_protocol_owning_result_cannot_leak(self):
         from protocol_ir import Graph
         from protocol_ops import protocol_operations
@@ -631,6 +665,8 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
+                                  *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
@@ -644,7 +680,7 @@ class NativeObjects(unittest.TestCase):
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
 
     def test_protocol_boundaries_support_real_ELF_instrumentation(self):
-        specs=[s for s in operations() if s.family=='protocol']
+        specs=[s for s in operations() if s.family in ('protocol','local_numeric')]
         result=compile_handlers(self.clang,self.root/'protocol-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,profile_generate=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['normal_calls'],0)
         self.assertTrue(result['object_audit']['profile_instrumentation'])
@@ -663,7 +699,7 @@ class NativeObjects(unittest.TestCase):
                     out=self.root/f'indexed-{target}-{cached}'
                     result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=cached,
                                             profile_generate=True,objdump=self.objdump)
-                    self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1))
+                    self.assertEqual(result['object_audit']['handlers'],len(result['functions']))
                     self.assertEqual(result['object_audit']['normal_calls'],0)
                     self.assertEqual(result['unwind_audit']['root_frame_fdes'],len(result['functions']))
 

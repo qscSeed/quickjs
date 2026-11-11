@@ -12,20 +12,22 @@ LLVM={V:'{i64,i64}',P:'ptr',N:'i64',W:'i32',B:'i1'}
 
 def phase_name(spec,b):return 'qjs_bc_resume_protocol_'+str(b.id)+'_'+spec.name
 
-def add(module,graph,cached):
+def add(module,graph,cached,aux_only=False):
     from backend import Function
     graph.verify()
-    primary=copy(graph);primary.phase='entry';primary.entry_abi='stack'
-    f=Function(module,primary,cached);f.output_cached=False
-    f.lines.append(f'define hidden void @{f.name}(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) #0 !dbg {f.subprogram} {{')
-    f.lines.append('entry:');f.root_cfi();f.locate(graph.entry.instructions[0].source if graph.entry.instructions else graph.entry.terminator.source)
     offsets,size=graph.offsets()
-    if cached:
-        f.asm(['stp x0, x1, [x21, #-16]'])
-    f.terminal('protocol_enter',[f'sub sp, sp, #{size}','mov x2, sp','b '+module.symbol(phase_name(graph.spec,graph.entry))])
-    f.lines.append('}')
-    publish(module,f,graph,cached,[],{'frame_bytes':size,'primary':True})
-    if cached:return
+    if not aux_only:
+        primary=copy(graph);primary.phase='entry';primary.entry_abi='stack'
+        f=Function(module,primary,cached);f.output_cached=False
+        f.lines.append(f'define hidden void @{f.name}(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) #0 !dbg {f.subprogram} {{')
+        f.lines.append('entry:');f.root_cfi();f.locate(graph.entry.instructions[0].source if graph.entry.instructions else graph.entry.terminator.source)
+        offsets,size=graph.offsets()
+        if cached:
+            f.asm(['stp x0, x1, [x21, #-16]'])
+        f.terminal('protocol_enter',[f'sub sp, sp, #{size}','mov x2, sp','b '+module.symbol(phase_name(graph.spec,graph.entry))])
+        f.lines.append('}')
+        publish(module,f,graph,cached,[],{'frame_bytes':size,'primary':True})
+        if cached:return
     entries=[graph.entry,*[b.terminator.args[3] for b in graph.calls]]
     for entry in entries:
         program=copy(graph);program.phase=str(entry.id);program.entry_abi='protocol';program.blocks=graph.blocks
@@ -55,7 +57,7 @@ def publish(module,f,g,cached,decoders,extra):
       'vm_read_slots':None,'vm_writes':sorted({o+k for o in g.stack_writes for k in (0,8)}|({-16,-8} if cached else set())),
       'bank_reads':[],'vm_top':True,'pc_snapshot':True,'stack_selection':True,
       'protocol_frame_bytes':extra['frame_bytes'],'protocol_vm_addresses':sorted(addresses),'exits':f.exits}
-    metadata['bank_reads']=[{'register':'x25','bank':'locals','fixed_index':None,'root_offset':None,'writable':False}]
+    metadata['bank_reads']=[{'register':'x25','bank':'locals','fixed_index':None,'root_offset':None,'indexed':g.spec.name in ('inc_loc','dec_loc','add_loc'),'writable':g.spec.name in ('inc_loc','dec_loc','add_loc')}]
     module.functions.append('\n'.join(f.lines));module.manifest.append(metadata)
     module.source_map[f.name]={'opcode':g.spec.name,'blocks':[{'id':b.id,'name':b.name} for b in g.blocks]}
 
@@ -67,6 +69,7 @@ class Region:
     def store(self,p,t,v):self.f.out(f'store {LLVM[t]} {v}, ptr {p}, align {min(SIZES[t],8)}')
     def expr(self,e):
         t,op,a=e.type,e.op,e.args
+        if op=='entry_word':return self.assign('trunc i64 %entry_payload to i32')
         if op=='const':return 'null' if t==P and a[0]==0 else str(int(a[0]))
         if op=='var':return self.load(self.f.gep('%work',self.offsets[a[0]]),t)
         if op=='local_address':return self.f.gep('%work',self.offsets[a[0]])
@@ -113,7 +116,7 @@ class Region:
             seen.add(b);f.lines.append(f'b{b.id}:')
             for i in b.instructions:
                 f.locate(i.source);a=i.args
-                if i.op=='set':self.store(f.gep('%work',self.offsets[a[0]]),a[1].type,self.expr(a[1]))
+                if i.op in ('set','cell_store'):self.store(f.gep('%work',self.offsets[a[0]]),a[1].type,self.expr(a[1]))
                 elif i.op=='result':
                     sig=SIG[a[1]];v='%entry_payload'
                     if sig.result==V:
@@ -132,7 +135,7 @@ class Region:
                     value=a[0];tag=self.expr(self.g.tag(value));payload=self.expr(self.g.bits(value));label=f.temp()[1:]
                     ref=self.assign(f'icmp slt i64 {tag}, 0');f.out(f'br i1 {ref}, label %{label}_retain, label %{label}_done');f.lines.append(label+'_retain:')
                     ptr=self.assign(f'inttoptr i64 {payload} to ptr');ptr=f.gep(ptr,-4);count=self.load(ptr,W);count=self.assign(f'add i32 {count}, 1');self.store(ptr,W,count);f.out('br label %'+label+'_done');f.lines.append(label+'_done:')
-                elif i.op in ('consume','null_resource'):pass
+                elif i.op in ('consume','null_resource','external_result','external_cell'):pass
                 else:raise ValueError('unlowered protocol statement '+i.op)
             t=b.terminator;a=t.args;f.locate(t.source)
             if t.op=='branch':f.out(f'br i1 {self.expr(a[0])}, label %b{a[1].id}, label %b{a[2].id}');todo+=list(a[1:])

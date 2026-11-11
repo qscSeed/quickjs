@@ -166,6 +166,9 @@ def audit_object(path,manifest,objdump,profile=False):
                     continue
                 if function.get('pc_snapshot') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x20',ins):
                     continue
+                indexed_bank=re.fullmatch(r'(ldr|str) ([xwdsqhb](?:[0-9]|1[0-7])|[xw]zr), \[(x(?:25|26|27)), x(?:[0-9]|1[0-7])(?:, lsl #(4))?\]',ins)
+                if indexed_bank and not re.search(r'\b[bhsdqv](?:[89]|1[0-5])\b',indexed_bank[2]) and any(bank['register']==indexed_bank[3] and bank.get('indexed') and bank['fixed_index'] is None and (indexed_bank[1]=='ldr' or bank.get('writable')) for bank in function.get('bank_reads',[])):
+                    continue
                 bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
                 if bank_access:
                     opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
@@ -210,7 +213,11 @@ def audit_object(path,manifest,objdump,profile=False):
         for pc,targets in relocs.items():
             if start<=pc<end:
                 for target in targets:
-                    if target not in declared and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
+                    constant=False
+                    section_name=symbols[target][1] if target in symbols else target
+                    if section_name in ('__literal8','__literal16','.rodata.cst8','.rodata.cst16'):
+                        constant=body.get(pc,'').split()[0] in ('adrp','adr','add','ldr','ldur')
+                    if target not in declared and not constant and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
                         raise ValueError('unexpected handler relocation '+target)
     return {'format':obj.format,'handlers':len(functions),'dispatch_sites':private_dispatch,
             'normal_calls':0,'returns':0,'profile_instrumentation':profile}

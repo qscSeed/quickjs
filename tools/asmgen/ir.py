@@ -482,8 +482,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce'):
             fail(b,'unknown terminator')
+        if t.op in ('local_number_store','local_coerce'):
+            from local_numeric import verify_terminal
+            verify_terminal(program,b,t,fail,definitions,dom)
         if t.op=='heap_complete':
             if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared replaced-owner completion')
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
@@ -666,8 +669,8 @@ def check_types(program,b,i,fail,definitions,dom):
         if args[0].type!=F32 or t!=F64:
             fail(b,'floating extension requires float to double')
     elif i.op=='bitcast':
-        if args[0].type!=F64 or t!=I64:
-            fail(b,'value bitcast requires double bits to i64')
+        if (args[0].type,t) not in ((F64,I64),(I64,F64)):
+            fail(b,'value bitcast requires double bits to i64, or i64 bits to double')
     elif i.op=='fneg':
         if args[0].type!=F64 or t!=F64:
             fail(b,'fneg requires double')
@@ -835,6 +838,10 @@ def verify_effects(program, definitions, fail):
             if t.args or program.entry_abi!='stack' or program.spec.family not in ('flow','logical') or program.spec.service!='truthy' or program.spec.pop!=1:
                 fail(b,'complex truthiness requires its declared owner-preserving continuation')
             if live!=set(inputs):fail(b,'complex truthiness must preserve its original owner')
+            live.clear()
+        if t.op in ('local_number_store','local_coerce'):
+            if live!=set(inputs):fail(b,'local arithmetic must preserve original owners until its boundary')
+            if t.op=='local_number_store' and any(not facts[v.slot]<={0,8} for v in program.inputs):fail(b,'numeric local update could discard a reference')
             live.clear()
         if t.op=='invoke':
             if live!=set(inputs):fail(b,'invocation must preserve its rooted operand owners')

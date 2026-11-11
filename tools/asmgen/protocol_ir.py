@@ -82,6 +82,9 @@ class Graph:
         self.locals[name]=e.type
         if not borrow and e.op=='var' and e.args[0] in self.resources:self.resources[name]=self.resources[e.args[0]]
         self.emit('set',name,e,borrow);return self.var(name)
+    def cell(self,name,e,owning):
+        assert self.locals[name]==V and e.type==V
+        self.emit('cell_store',name,e,owning)
     def declare(self,name,t):
         assert name not in self.locals;self.locals[name]=t;return self.var(name)
     def value(self,payload=0,tag=3):return E(V,'pair',(self.const(payload),self.const(tag)))
@@ -173,12 +176,25 @@ class Graph:
             if b in reached:continue
             reached.add(b);todo.extend(successors(b))
         if reached!=blocks:raise CompileError(f'{self.spec.name}: unreachable protocol blocks')
+        dom={b:({b} if b is self.entry else set(blocks)) for b in blocks}
+        changed=True
+        while changed:
+            changed=False
+            for b in self.blocks[1:]:
+                new={b}|set.intersection(*(dom[p] for p in pred[b]))
+                if new!=dom[b]:dom[b]=new;changed=True
         # Definite initialization uses intersection across loops/call continuations.
         initialized={b:set(self.locals) for b in blocks};initialized[self.entry]=set()
         def defs(b,values):
             values=set(values)
             for i in b.instructions:
-                if i.op in ('set','result'):values.add(i.args[0])
+                if i.op in ('set','result','external_result','cell_store','external_cell'):values.add(i.args[0])
+            # A consuming coercion call invalidates its input cells. Only the
+            # declared external result makes the C-written output readable.
+            term=b.terminator
+            if term.op=='call':
+                cells={'local_add':('cell0','cell1'),'local_concat':('cell0','cell1'),'local_inc':('cell0',),'local_dec':('cell0',)}
+                values-=set(cells.get(term.args[0],()))
             return values
         changed=True
         while changed:
@@ -190,12 +206,13 @@ class Graph:
             if not isinstance(e,E):return
             if e.op in ('var','local_address') and e.args[0] not in self.locals:raise CompileError('unknown protocol local')
             if e.op=='var' and e.args[0] not in live:raise CompileError(f'{self.spec.name}: uninitialized protocol local {e.args[0]}')
+            if e.op=='load' and e.args[0].op=='local_address' and e.args[0].args[0] not in live:raise CompileError('read from uninitialized scratch cell')
             for a in e.args:check_expr(a,live)
         for b in self.blocks:
             live=set(initialized[b])
             for i in b.instructions:
                 for e in i.args:check_expr(e,live)
-                if i.op in ('set','result'):live.add(i.args[0])
+                if i.op in ('set','result','external_result','cell_store','external_cell'):live.add(i.args[0])
             t=b.terminator
             for e in t.args:
                 if isinstance(e,tuple):
@@ -207,6 +224,15 @@ class Graph:
         # Owning C results/resources survive calls in named scratch cells.
         # Require equal ownership at joins and consume every temporary on exit.
         def field(e):return e.args[0] if isinstance(e,E) and e.op=='var' else None
+        def cell_field(e):
+            if isinstance(e,E) and e.op=='load' and e.args[0].op=='local_address':return 'cell:'+e.args[0].args[0]
+            return None
+        cell_services={'local_add':('cell0','cell1'),'local_inc':('cell0',),'local_dec':('cell0',)}
+        def check_cell_call(key,args):
+            names=cell_services[key];offsets,_=self.offsets()
+            if any(self.locals.get(n)!=V or offsets[n]!=16*j for j,n in enumerate(names)):raise CompileError('invalid C scratch cell layout')
+            end=E(P,'address',(E(P,'local_address',('cell0',)),E(N,'const',(16*len(names),))))
+            if args!=(end,):raise CompileError('invalid C scratch cell boundary')
         def owned_reads(e,live):
             if not isinstance(e,E):return
             name=field(e)
@@ -236,8 +262,8 @@ class Graph:
         while pending:
             block=pending.pop(0);live=set(states[block])
             def take(e):
-                name=field(e)
-                if name in self.resources:
+                name=cell_field(e) or field(e)
+                if name in self.resources or name and name.startswith('cell:'):
                     if name not in live:raise CompileError(f'{self.spec.name}: temporary already consumed: {name}')
                     live.remove(name)
             for node in block.instructions:
@@ -247,6 +273,25 @@ class Graph:
                     if not borrow and name in self.resources:
                         if name in live and field(e)!=name:raise CompileError(f'{self.spec.name}: overwrites owning temporary: {name}')
                         take(e);live.add(name)
+                elif node.op=='cell_store':
+                    name,e,owning=a;owned_reads(e,live)
+                    if self.locals.get(name)!=V or e.type!=V:raise CompileError('invalid owning scratch cell')
+                    token='cell:'+name
+                    if token in live:raise CompileError('overwrites owning scratch cell')
+                    if owning:take(e);live.add(token)
+                elif node.op=='external_cell':
+                    name,key=a
+                    if key not in cell_services or name!='cell0':raise CompileError('invalid external value cell')
+                    writers=[p for p in self.blocks if p.terminator.op=='call' and p.terminator.args[0]==key and p.terminator.args[3] in dom[block]]
+                    if not writers:raise CompileError('external cell has no matching C writer')
+                    for writer in writers:check_cell_call(key,writer.terminator.args[1])
+                    token='cell:'+name
+                    if token in live:raise CompileError('external cell overwrites an owner')
+                    live.add(token)
+                elif node.op=='external_result':
+                    name,key=a
+                    if key!='build_args' or self.locals.get(name)!=W:raise CompileError('invalid external out-parameter')
+                    if not any(p.terminator.op=='call' and p.terminator.args[0]==key and any(e.op=='local_address' and e.args==(name,) for e in p.terminator.args[1]) for p in self.blocks if p.terminator.op=='call' and p.terminator.args[3] in dom[block]):raise CompileError('external result has no matching C writer')
                 elif node.op=='result':
                     name,key=a
                     if SIG[key].resource:
@@ -258,7 +303,8 @@ class Graph:
                     live.add(name)
                 elif node.op in ('consume','null_resource'):
                     e=a[0];name=field(e)
-                    if name in self.resources:
+                    if cell_field(e):take(e)
+                    elif name in self.resources:
                         if node.op=='null_resource' and not guard_proof(block,name,0):raise CompileError('null resource discard needs a zero guard')
                         if node.op=='consume' and a[1]=='exception' and not guard_proof(block,name,6):raise CompileError('exception discard needs its tag guard')
                         take(e)
@@ -273,6 +319,9 @@ class Graph:
                 key,args,_,_=term.args
                 for e in args:owned_reads(e,live)
                 for index in SIG[key].consumes:take(args[index])
+                if key in cell_services:
+                    check_cell_call(key,args)
+                    for name in cell_services[key]:take(self.load(self.fieldptr(name)))
             elif term.op=='branch':owned_reads(term.args[0],live)
             if term.op in ('finish','error') and live:raise CompileError(f'{self.spec.name}: owning temporaries escape: {sorted(live)}')
             for target in successors(block):

@@ -57,6 +57,20 @@ def generate(operations,apple,cached,trace=False):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
     for op in operations:
+        if op.family=='local_numeric':
+            from local_numeric import slow_graph
+            from protocol_backend import bridges as protocol_bridges,phase_name
+            from generate import C
+            graph=slow_graph(op,C)
+            text.append(protocol_bridges(graph,export,symbol))
+            text.append(export('qjs_bc_local_entry_'+op.name)+f'    sub sp, sp, #{graph.offsets()[1]}\n    mov x0, x3\n    mov x2, sp\n    b '+symbol(phase_name(op,graph.entry))+'\n')
+        if op.name=='get_array_el3':
+            from dataclasses import replace
+            from protocol_ops import describe_protocol
+            from protocol_backend import bridges as protocol_bridges
+            from generate import C
+            graph=describe_protocol(replace(op,family='protocol'),C)
+            text.append(protocol_bridges(graph,export,symbol))
         if op.family=='protocol':
             from protocol_ops import describe_protocol,PREFIX
             from protocol_backend import bridges as protocol_bridges
@@ -80,7 +94,7 @@ def generate(operations,apple,cached,trace=False):
             mode='cached' if inbound else 'plain'
             kernel='qjs_bc_cached_'+op.name if inbound else 'qjs_asm_handler_'+op.name
             base_shuffle=('nop','dup','swap','swap2','perm3','rot3l','rot3r')
-            prefixes={'numeric':'Larith_','logical':'Larith_','predicate':'Larith_','flow':'Lbase_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
+            prefixes={'local_numeric':'Larith_','numeric':'Larith_','logical':'Larith_','predicate':'Larith_','flow':'Lbase_','field':'Lprop_','indexed':'Lprop_','producer':'Lvalues_' if op.bank=='var_refs' else 'Lbase_','store':'Lvalues_',
                       'shuffle':'Lbase_' if op.name in base_shuffle else 'Lvalues_'}
             prefixes.update({'checked_producer':'Lbind_','checked_store':'Lbind_','clear_frame':'Lvalues_',
                              'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
@@ -176,6 +190,10 @@ def generate(operations,apple,cached,trace=False):
                     if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append(commit(op,inbound))
+            elif op.family=='indexed' and op.name=='get_array_el3':
+                text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append(f'    sub sp, sp, #{graph.offsets()[1]}\n    mov x2, sp\n    b '+symbol('qjs_bc_resume_protocol_0_get_array_el3')+'\n')
             elif op.family=='indexed':
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')

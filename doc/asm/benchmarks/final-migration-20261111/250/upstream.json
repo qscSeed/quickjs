@@ -1,0 +1,198 @@
+[
+  {
+    "mode": "plain",
+    "test": "test_language",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_closure",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_loop",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_builtin",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_bigint",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_interpreter",
+    "returncode": 1,
+    "stdout": "ok test_branches\nok test_loops_and_switch\nok test_exception_completion\nok test_with_and_unscopables\nok test_closures\nok test_recursion_and_native_callbacks\nok test_classes_and_proxies\nok test_destructuring_and_spread\nok test_generator_next_throw_return\nok test_generator_delegation\nok test_iterator_close_and_nested_exceptions\nok test_bigint\nok test_async_await\nok test_async_generator_throw_return\n",
+    "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (tests/test_asm_interpreter.js:16:20)\n    at test_for_await (tests/test_asm_interpreter.js:568:11)\n"
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_constructors",
+    "returncode": 0,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_truthy_paths",
+    "returncode": 0,
+    "stdout": "asm truthy paths: 122 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_apply_paths",
+    "returncode": 0,
+    "stdout": "asm apply paths: 44 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_cached_properties",
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_indexed_paths",
+    "returncode": 0,
+    "stdout": "asm indexed paths: 149 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_fast_paths",
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_compare",
+    "returncode": 0,
+    "stdout": "asm comparisons: 3153 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "plain",
+    "test": "test_asm_protocols",
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_language",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_closure",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_loop",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_builtin",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_bigint",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_interpreter",
+    "returncode": 1,
+    "stdout": "ok test_branches\nok test_loops_and_switch\nok test_exception_completion\nok test_with_and_unscopables\nok test_closures\nok test_recursion_and_native_callbacks\nok test_classes_and_proxies\n",
+    "stderr": "TypeError: not an object\n    at test_destructuring_and_spread (tests/test_asm_interpreter.js:302:18)\n    at <anonymous> (tests/test_asm_interpreter.js:622:15)\n"
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_constructors",
+    "returncode": 0,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_truthy_paths",
+    "returncode": 0,
+    "stdout": "asm truthy paths: 122 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_apply_paths",
+    "returncode": 0,
+    "stdout": "asm apply paths: 44 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_cached_properties",
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_indexed_paths",
+    "returncode": 0,
+    "stdout": "asm indexed paths: 149 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_fast_paths",
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_compare",
+    "returncode": 0,
+    "stdout": "asm comparisons: 3153 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "mode": "tos",
+    "test": "test_asm_protocols",
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  }
+]
