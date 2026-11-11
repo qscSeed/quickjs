@@ -506,7 +506,7 @@ class NativeObjects(unittest.TestCase):
 
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],8)
+        self.assertEqual(a['handlers'],9)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
@@ -544,7 +544,7 @@ class NativeObjects(unittest.TestCase):
         specs=[o for o in operations() if o.name in ('if_false8','goto8','lnot','typeof_is_function')]
         result=compile_handlers(self.clang,self.root/'control-training',specs,CONTRACT,self.target,
                                 cached=True,profile_generate=True,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],15)
+        self.assertEqual(result['object_audit']['handlers'],19)
         self.assertEqual(result['object_audit']['normal_calls'],0)
         continuations=[f for f in result['functions'] if f.get('entry_abi')=='int_result']
         self.assertEqual(len(continuations),3)
@@ -568,11 +568,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],8)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],9)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,8,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,9,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -600,13 +600,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],8)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],9)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],5)
+        self.assertEqual(result['object_audit']['handlers'],6)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -684,7 +684,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],8)
+        self.assertEqual(result['handlers'],9)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 
@@ -736,7 +736,7 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
-                                  *{__import__('native_ir').symbol(p.spec.service) for p in __import__('native_ir').programs(specs,CONTRACT['constants'],re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M).index('length')+1)},
+                                  *{__import__('native_ir').symbol(p.spec.service) for p in __import__('native_ir').programs(specs,CONTRACT['constants'],re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M).index('length')+1,cached)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.name in __import__('reference_ir').NAMES for phase in __import__('reference_ir').phases(s)},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
@@ -751,6 +751,19 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
+
+    def test_interrupt_tick_cannot_write_another_context_field(self):
+        out=self.root/'interrupt-address-mutation'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='goto8'],CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text');found=False
+        for offset in range(section.offset,section.offset+section.size,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word&0xffc003e0==0xb9000380 and ((word>>10)&0xfff)*4==CONTRACT['constants']['JS_ASM_CTX_INTERRUPT']:
+                struct.pack_into('<I',obj.data,offset,word+(1<<10));found=True;break
+        self.assertTrue(found,'expected a real context-counter store')
+        path=self.root/'bad-interrupt-address.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'protected register'):
+            audit_object(path,result['functions'],self.objdump)
 
     def test_native_SP_permission_cannot_be_widened_by_manifest(self):
         out=self.root/'native-SP-mutation'

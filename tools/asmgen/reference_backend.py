@@ -29,7 +29,7 @@ def bridges(spec,export,symbol):
         text.append('    mov x0, x28\n    ldp x1, x2, [x21, #-32]\n    ldp x3, x4, [x21, #-16]\n    CALL_C js_asm_strict_compare\n')
         text.append('    b '+symbol('qjs_bc_resume_reference_value_'+spec.name)+'\n')
     else:
-        text.append('    mov x0, x19\n    CALL_C js_asm_arith_'+spec.name+'\n    ldr x21, [x19, #JS_ASM_SP]\n    cbnz w0, Laction\n    sub x21, x21, #16\n    NEXT\n')
+        text.append('    mov x0, x19\n    CALL_C js_asm_arith_'+spec.name+'\n    b '+symbol('qjs_bc_resume_native_arith_result_'+spec.name)+'\n')
     for slot,phase in ((1,'reference_second'),(0,'reference_commit')):
         text.append(export(f'qjs_bc_compare_destroy_{slot}_{spec.name}'))
         text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')

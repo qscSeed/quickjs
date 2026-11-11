@@ -62,6 +62,8 @@ def audit_object(path,manifest,objdump,profile=False):
         for exit in function['exits']:
             from native_entry import audit_boundary
             native_boundary_returns+=audit_boundary(function,exit)
+            from native_control import audit_boundary as audit_root
+            audit_root(function,exit)
             if exit['kind']=='native_frame_return':
                 expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
                 if function.get('native_role') not in ('frame_return_start','frame_return_init','frame_return_range') or exit['instructions']!=expected:
@@ -107,7 +109,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     elif normalize(source)!=actual:
                         raise ValueError(f'{symbol}: terminal mismatch: {actual} != {source}')
                     tails[pc]=symbol
-                if exit['kind']=='dispatch':
+                if exit['kind'] in ('dispatch','native_dispatch','native_frame_commit','native_root_rebase'):
                     private_dispatch+=1
         if not tails:
             raise ValueError('handler has no verified exit '+function['name'])
@@ -118,6 +120,7 @@ def audit_object(path,manifest,objdump,profile=False):
             if mnemonic in ('bl','blr','ret','retaa','retab'):
                 raise ValueError(f'{function["name"]}: unexpected call/return: {ins}')
             if re.search(r'\b(?:sp|wsp|fp|lr|[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',ins):
+                if function.get('family')=='flow' and re.fullmatch(r'(?:ldr|str) w(?:[0-9]|1[0-7]), \[x28, #552\]',ins):continue
                 native_read=re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (sp|x(?:19|2[0-8]))',ins)
                 if native_read and native_read[1] in function.get('native_registers',[]):continue
                 if function.get('protocol_frame_bytes'):

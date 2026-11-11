@@ -180,9 +180,14 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
     p.put(final,-16,result);p.dispatch(final)
 
 
-def programs(ops,C,length_atom):
+def programs(ops,C,length_atom,cached=False):
     result=[]
+    from native_control import arithmetic
     for op in ops:
+        if op.family in ('numeric','post') and not op.name.startswith('strict'):result.append(arithmetic(op,C))
+        if op.family=='flow':
+            from native_control import flow_programs
+            result+=flow_programs(op,C,cached)
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
         if op.family=='invocation' and op.name!='call_constructor':result+=invoke_programs(op,C)
     from native_frame import constructor,cleanup
@@ -190,5 +195,6 @@ def programs(ops,C,length_atom):
     if ctor:result+=constructor(C,ctor)
     if any(o.family=='invocation' for o in ops):
         from native_entry import programs as entries
-        result+=cleanup(C)+entries(C)
+        from native_control import root_programs
+        result+=cleanup(C)+entries(C)+root_programs(C)
     return result

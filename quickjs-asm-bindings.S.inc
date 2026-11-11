@@ -18,23 +18,7 @@ HIDDEN js_asm_binding_tdz
 HIDDEN js_asm_binding_tdz_this
 HIDDEN js_asm_binding_undefined
 HIDDEN js_asm_binding_uninitialized
-/* Binding handlers: operands, TDZ checks, refcounts and stack movement
- * live in assembly; C services perform binding resolution/object creation. */
-.macro BIND_SYNC
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-.endm
-.macro BIND_DUP
-    tbz x4, #63, Lbind_dup_done\@
-    ldur w9, [x3, #-4]
-    add w9, w9, #1
-    stur w9, [x3, #-4]
-Lbind_dup_done\@:
-.endm
-.macro BIND_FREE
-    RELEASE_VALUE
-.endm
-
+/* Binding semantics and ownership are generated from typed IR. */
 LLVM_plain_get_loc_check
 
 LLVM_plain_get_loc_checkthis
@@ -68,7 +52,3 @@ LLVM_plain_make_arg_ref
 LLVM_plain_make_var_ref_ref
 
 LLVM_plain_make_var_ref
-
-.purgem BIND_SYNC
-.purgem BIND_DUP
-.purgem BIND_FREE

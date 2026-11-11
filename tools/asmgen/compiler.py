@@ -76,7 +76,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
         if module.cached:module.add(program,True)
     from native_ir import programs as native_programs
     from native_backend import add as add_native
-    natives=native_programs(operations,contract['constants'],module.length_atom)
+    natives=native_programs(operations,contract['constants'],module.length_atom,module.cached)
     for program in natives:add_native(module,program)
     ir=module.text()
     ir_path=output/'handlers.ll'

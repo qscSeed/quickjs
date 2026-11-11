@@ -283,6 +283,7 @@ class Function:
                 if self.spec.family=='native':
                     self.native_banks={}
                     for bank in dict.fromkeys(i.attrs['bank'] for block in self.p.blocks for i in block.instructions if i.op=='native_register'):
+                        if sum(i.op=='native_register' and i.attrs['bank']==bank for block in self.p.blocks for i in block.instructions)<2:continue
                         reg='sp' if bank=='native_sp' else self.m.contract['registers'][bank]
                         self.native_banks[bank]=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
@@ -678,13 +679,23 @@ class Function:
                           [('x4',payload),('x5',tag),('x10',self.v(displacement))])
             self.lines.append(region+'_branch_ready:')
         mode='cached' if self.cached else 'plain'
-        instructions=flow_tail(self.spec,mode,self.m.apple,self.m.cached,self.output_cached,self.m.trace,
-                               -self.spec.pop*self.m.c['JS_ASM_VALUE_SIZE'],
-                               immediate=displacement.literal if displacement.constant else None)
-        instructions=[line.replace('JS_ASM_CTX_INTERRUPT',str(self.m.c['JS_ASM_CTX_INTERRUPT'])) for line in instructions]
+        # Tick the caller-context counter in LLVM IR; each bytecode branch
+        # outcome keeps its own hot dispatch PC and cold poll exit.
+        md=self.m.md('!{!"x28"}')
+        ctx=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+        ptr=self.assign(self.temp(),f'inttoptr i64 {ctx} to ptr');ptr=self.gep(ptr,self.m.c['JS_ASM_CTX_INTERRUPT'])
+        old=self.assign(self.temp(),f'load i32, ptr {ptr}, align 4')
+        new=self.assign(self.temp(),f'sub i32 {old}, 1');self.out(f'store i32 {new}, ptr {ptr}, align 4')
+        hot=self.assign(self.temp(),f'icmp sgt i32 {old}, 1')
+        self.out(f'br i1 {hot}, label %{region}_dispatch, label %{region}_poll')
         bindings=[] if displacement.constant else [('x10',self.v(displacement))]
         if self.output_cached:bindings += [('x0','%entry_payload'),('x1','%entry_tag')]
-        self.terminal('dispatch',instructions,bindings)
+        for cold in (False,True):
+            self.lines.append(region+('_poll:' if cold else '_dispatch:'))
+            instructions=flow_tail(self.spec,mode,self.m.apple,self.m.cached,self.output_cached,self.m.trace,
+                                  -self.spec.pop*self.m.c['JS_ASM_VALUE_SIZE'],
+                                  immediate=displacement.literal if displacement.constant else None,poll=cold)
+            self.terminal('poll' if cold else 'dispatch',instructions,bindings)
 
     def terminator(self,t):
         if t.op.startswith('native_'):
@@ -744,7 +755,7 @@ class Function:
             payload,tag=self.pack(t.args[0])
             instructions=['sub x21, x21, #16'] if self.spec.pop else []
             instructions += [f'stp x0, x1, [x19, #{self.m.c["JS_ASM_RESULT"]}]',
-                             f'mov w0, #{self.m.c["JS_ASM_DONE"]}','b '+self.m.symbol('qjs_bc_leave_frame')]
+                             f'mov w0, #{self.m.c["JS_ASM_DONE"]}','b '+self.m.symbol('qjs_bc_resume_native_root_exit')]
             self.terminal('frame_return',instructions,[('x0',payload),('x1',tag)])
         elif t.op=='push_jump':
             self.next(t.args[0],t.args[1])

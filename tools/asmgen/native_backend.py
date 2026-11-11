@@ -11,7 +11,8 @@ def instruction(f,i,lhs):
         f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
     elif op=='native_register':
         bank=i.attrs['bank'];reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
-        bits=f.native_banks[bank]
+        bits=f.native_banks.get(bank)
+        if bits is None:bits=f.assign(f.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
         f.assign(lhs,f'inttoptr i64 {bits} to ptr')
     elif op=='native_store':
         f.out(f'store {f.typed(a[1])}, ptr {f.v(a[0])}, align {1 if a[1].type==I8 else 2 if a[1].type==I16 else 4 if a[1].type==I32 else 8}')
@@ -53,7 +54,7 @@ def terminal(f,t):
         regs=bindings(f,a);inst=[]
         if a:inst=['mov x21, x0']
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
-    elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_leave_frame')])
+    elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
     else:
         from native_frame import terminal as frame_terminal
         frame_terminal(f,t)

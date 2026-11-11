@@ -59,3 +59,25 @@ opcode retains disjoint real dispatch PCs (LLVM may clone an exit).
 runs compare the pre-batch baseline with `.obj-native-ir/snapshots`: plain median
 2034 -> 2067 (+1.62%), cached 2341 -> 2354 (+0.56%). This isolates the observed
 regression repair; the final broader migration still needs full Octane timing.
+
+Stage 4 moves root-state loading, NEXT/REBASE/action selection, cursor adjustment,
+child/root return selection, arithmetic C-return stack/status handling and branch
+interrupt ticks/poll continuations into IR. Normal branch outcomes keep separate
+hot dispatch exits; counter reads/stores are ordinary LLVM memory operations.
+The audit permits only the declared context-counter address through x28, and a
+real-object mutation test rejects a store to the adjacent context field.
+Root/frame terminals have narrow fixed-register/SP restoration templates.
+
+Final freeze `.obj-native-ir/final`: 122 compiler/native tests; both-mode standard
+and extended correctness suites pass. Trace handlers and the real trace root
+assemble. Native continuations compile/audit with standard ELF instrumentation.
+C sources/GC rules are unchanged. Generated code contains no ordinary C calls;
+six canonical native ABI return sites are counted separately from opcode returns.
+
+Remaining handwritten assembly contains machine boundaries: root register saves,
+CFI and epilogue, dispatch-table relocation/fetch/BR, bytecode decoder/register
+commits, native-SP switching and internal JS-call BL/RET continuations, TOS
+materialization and fixed C argument/save/restore bridges. There are no remaining
+handwritten handler algorithms, ownership loops, constructor-result choices,
+reference/boolean finish macros or interrupt/status policy branches in .S files
+or C bridges. C runtime semantic services remain C by design.

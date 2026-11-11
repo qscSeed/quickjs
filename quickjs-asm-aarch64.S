@@ -76,74 +76,6 @@
     ldr x9, [JS_ASM_REG_CACHE_DISPATCH, w9, uxtw #3]
     br x9
 .endm
-.macro PUSH_VALUE
-#ifdef JS_ASM_TOS_CACHE
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT_CACHED
-#else
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
-#endif
-.endm
-.macro POLL_NEXT
-    ldr w9, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_INTERRUPT]
-    subs w9, w9, #1
-    str w9, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_INTERRUPT]
-    b.gt Lpoll_done\@
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_poll
-    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
-    cbnz w0, Laction
-Lpoll_done\@:
-    NEXT
-.endm
-
-/* Owned value x1/x2. Only actual destruction crosses the C ABI. On that
- * cold path all caller-saved registers may be clobbered, as with the old
- * free helper. Optional x10/x11 preservation supports ranges and live boolean results. */
-.macro RELEASE_VALUE keep_range=0
-    tbz x2, #63, Lrelease_done\@
-    ldur w9, [x1, #-4]
-    subs w9, w9, #1
-    stur w9, [x1, #-4]
-    b.gt Lrelease_done\@
-    .if \keep_range
-    stp x10, x11, [sp, #-16]!
-    .endif
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_destroy_value
-    .if \keep_range
-    ldp x10, x11, [sp], #16
-    .endif
-Lrelease_done\@:
-.endm
-
-/* Explicit owned range x1/count=w2, in original left-to-right order. */
-.macro RELEASE_RANGE
-    mov x10, x1
-    mov w11, w2
-Lrelease_range\@:
-    cbz w11, Lrelease_range_done\@
-    ldp x1, x2, [x10], #16
-    RELEASE_VALUE 1
-    sub w11, w11, #1
-    b Lrelease_range\@
-Lrelease_range_done\@:
-.endm
-
-/* w1 = closure index (or macro constant), x10 = address of the current value (attached or closed). */
-.macro LOAD_VAR_REF_SLOT index=-1
-    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_STATE_VAR_REFS]
-    .if \index < 0
-    ldr x9, [x9, w1, uxtw #3]
-    .else
-    ldr x9, [x9, #(\index * 8)]
-    .endif
-    ldr x10, [x9, #JS_ASM_VAR_REF_PVALUE]
-.endm
-
 .text
 .p2align 4
 .global C_SYMBOL(js_asm_run)
@@ -178,13 +110,10 @@ C_SYMBOL(js_asm_run):
     .cfi_offset 28, (JS_ASM_ROOT_SAVE_X28 - JS_ASM_ROOT_FRAME_SIZE)
     mov x29, sp
     .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE
-    mov JS_ASM_REG_STATE, x0
-    ldp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
+    // The root prologue preserves the C ABI. Field loading and control are IR.
+    b C_SYMBOL(qjs_bc_resume_native_root_init)
+Lnative_root_tables:
 #ifdef JS_ASM_TOS_CACHE
-    // Pair realm/pool reads so the invariant runtime needs no extra code slot.
-    ldp JS_ASM_REG_CONTEXT, JS_ASM_REG_CONSTANTS, [x10, #JS_ASM_B_REALM]
-    ldr JS_ASM_REG_RUNTIME, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_RT]
 #ifdef __APPLE__
     adrp JS_ASM_REG_CACHE_DISPATCH, Lcache_table@PAGE
     add JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_CACHE_DISPATCH, Lcache_table@PAGEOFF
@@ -192,16 +121,6 @@ C_SYMBOL(js_asm_run):
     adrp JS_ASM_REG_CACHE_DISPATCH, Lcache_table
     add JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_CACHE_DISPATCH, :lo12:Lcache_table
 #endif
-    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_SF]
-    ldp JS_ASM_REG_ARGS, JS_ASM_REG_LOCALS, [x10, #24]
-    nop // preserve the preceding cache ABI's following handler addresses
-#else
-    ldr JS_ASM_REG_CONTEXT, [x10, #JS_ASM_B_REALM]
-    ldr JS_ASM_REG_RUNTIME, [JS_ASM_REG_CONTEXT, #JS_ASM_CTX_RT]
-    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_SF]
-    ldp JS_ASM_REG_ARGS, JS_ASM_REG_LOCALS, [x10, #24]
-    ldr x10, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr JS_ASM_REG_CONSTANTS, [x10, #JS_ASM_B_CPOOL]
 #endif
 #ifdef __APPLE__
     adrp JS_ASM_REG_DISPATCH, Ltable@PAGE
@@ -210,9 +129,7 @@ C_SYMBOL(js_asm_run):
     adrp JS_ASM_REG_DISPATCH, Ltable
     add JS_ASM_REG_DISPATCH, JS_ASM_REG_DISPATCH, :lo12:Ltable
 #endif
-    mov w0, w1
-    cbnz w0, Laction
-    NEXT
+    b C_SYMBOL(qjs_bc_resume_native_root_action)
 
 /* Error/suspension continuations are cold shared paths, not normal dispatch. */
 Lexception:
@@ -221,17 +138,7 @@ Lexception:
     CALL_C js_asm_raise_exception
     ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
 Laction:
-    cmp w0, #JS_ASM_REBASE
-    b.eq Lrebase
-    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_CURSOR_DELTA]
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, x9
-    b Lexit
-Lrebase:
-    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_JUMP_OFFSET]
-    ldr x12, [JS_ASM_REG_STATE, #JS_ASM_STATE_B]
-    ldr x12, [x12, #JS_ASM_B_CODE]
-    add JS_ASM_REG_PC, x12, x9
-    NEXT
+    b C_SYMBOL(qjs_bc_resume_native_root_action)
 Lbad_ret:
     stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
     mov x0, JS_ASM_REG_STATE
@@ -260,9 +167,8 @@ Ljs_constructor_enter:
     b C_SYMBOL(qjs_bc_resume_native_frame_enter_ctor)
 
 Lexit:
-    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_PARENT]
-    cbnz x9, Ljs_call_return
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    b C_SYMBOL(qjs_bc_resume_native_root_exit)
+Lnative_root_epilogue:
     ldp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
     ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
     ldp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]

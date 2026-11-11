@@ -1,22 +1,18 @@
 """Emit only the explicit threaded-VM / C-runtime boundary assembly."""
 
 
-def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=None):
+def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=None,poll=False):
     """Audited dispatch/poll ABI. Branch selection is already done in IR."""
     prefix='_' if apple else ''
     text=['add x20, x20, x10' if immediate is None else f'add x20, x20, #{immediate}']
     if delta:text.append(f'{"add" if delta>0 else "sub"} x21, x21, #{abs(delta)}')
-    poll=f'b {prefix}qjs_bc_poll_{mode}_{op.name}'
+    if poll:return text+[f'b {prefix}qjs_bc_poll_{mode}_{op.name}']
     if trace:dispatch=[f'b {prefix}qjs_bc_trace_{op.name}']
     else:
         opcode='w9' if cached else 'w23'
         table='x23' if output_cached else 'x22'
         dispatch=[f'ldrb {opcode}, [x20], #1',f'ldr x9, [{table}, {opcode}, uxtw #3]','br x9']
-    # The hot non-expired path falls through. A local conditional reaches the
-    # external poll jump, avoiding unsupported Mach-O conditional relocations.
-    text += ['ldr w9, [x28, #JS_ASM_CTX_INTERRUPT]','subs w9, w9, #1',
-             'str w9, [x28, #JS_ASM_CTX_INTERRUPT]',f'b.le .+{4*(1+len(dispatch))}',*dispatch,poll]
-    return text
+    return text+dispatch
 
 
 def generate(operations,apple,cached,trace=False,natives=()):
@@ -43,7 +39,10 @@ def generate(operations,apple,cached,trace=False,natives=()):
     if any(op.family=='invocation' for op in operations):
         from native_entry import bridges as entry_bridges
         text.append(entry_bridges(export,symbol))
+    text.append(export('qjs_bc_native_next')+'    NEXT\n')
     text.append(export('qjs_bc_native_action','Laction'))
+    text.append(export('qjs_bc_native_root_tables','Lnative_root_tables'))
+    text.append(export('qjs_bc_native_root_epilogue','Lnative_root_epilogue'))
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
     if any(op.family=='error' for op in operations):
@@ -151,9 +150,9 @@ def generate(operations,apple,cached,trace=False,natives=()):
                     text.append(export(f'qjs_bc_poll_{mode}_{op.name}'))
                     preserve=inbound and op.pop==0
                     if preserve:text.append('    stp x0, x1, [x21, #-16]\n')
-                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_poll\n    ldr x21, [x19, #JS_ASM_SP]\n    cbnz w0, Laction\n')
-                    if preserve:text.append('    ldp x0, x1, [x21, #-16]\n    NEXT_CACHED\n')
-                    else:text.append('    NEXT\n')
+                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_poll\n')
+                    resume_mode='cached' if preserve else 'plain'
+                    text.append('    b '+symbol(native_symbol('poll_result_'+resume_mode+'_'+op.name))+'\n')
                 if op.pop:
                     text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                     if op.family=='flow':
@@ -162,7 +161,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
                         # displacement across C, not a dead cached owner.
                         text.append('    sub x21, x21, #16\n    str x10, [sp, #-16]!\n')
                         text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
-                        for line in flow_tail(op,mode,apple,cached,False,trace):text.append('    '+line+'\n')
+                        text.append('    mov x0, x10\n    b '+symbol(native_symbol('flow_destroyed_'+op.name))+'\n')
                     else:
                         if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
                         text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')

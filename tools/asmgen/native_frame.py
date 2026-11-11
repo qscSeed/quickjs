@@ -68,7 +68,10 @@ def verify_terminal(p,b,t,fail):
     expected={'native_ctor_enter':(I64,I64,I64,I64,I32,P,I64),
               'native_frame_return':(I64,I64,P,P,P,P,P,P,P,P,I64)}
     if t.op not in expected:
-        from native_entry import verify_terminal
+        if t.op.startswith('native_frame_'):
+            from native_entry import verify_terminal
+        else:
+            from native_control import verify_terminal
         return verify_terminal(p,b,t,fail)
     if tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid native frame terminal ABI')
     if t.op=='native_ctor_enter' and p.spec.service!='ctor_prepared':fail(b,'constructor entry needs its prepared-receiver role')
@@ -83,5 +86,8 @@ def terminal(f,t):
         f.terminal('native_frame_return',['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5',
                    'mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10'],bindings(f,t.args))
     else:
-        from native_entry import terminal
+        if t.op.startswith('native_frame_'):
+            from native_entry import terminal
+        else:
+            from native_control import terminal
         terminal(f,t)

@@ -41,7 +41,7 @@ HIDDEN js_asm_rt_set_key
 HIDDEN js_asm_rt_set_private
 HIDDEN js_asm_rt_strict
 HIDDEN js_asm_rt_undefined_ref
-/* Native property handlers own stack values and ownership transitions. */
+/* Handler algorithms and ownership transitions are generated from typed IR. */
 LLVM_plain_put_field
 
 LLVM_plain_get_private_field

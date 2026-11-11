@@ -2,45 +2,38 @@
  * Included inside js_asm_run. NEXT must expand a private dispatch tail.
  * Calls only fixed semantic helpers, never an opcode interpreter.
  */
-.macro ARITH_SLOW name, delta=0
+.macro ARITH_SLOW name
 Larith_slow_\name:
     stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
     mov x0, JS_ASM_REG_STATE
     CALL_C js_asm_arith_\name
-    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
-    cbnz w0, Laction
-    .if \delta < 0
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #(-\delta)
-    .elseif \delta > 0
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #\delta
-    .endif
-    NEXT
+    b C_SYMBOL(qjs_bc_resume_native_arith_result_\name)
 .endm
 
 LLVM_plain_add
-    ARITH_SLOW add, -16
+    ARITH_SLOW add
 LLVM_plain_sub
-    ARITH_SLOW sub, -16
+    ARITH_SLOW sub
 LLVM_plain_mul
-    ARITH_SLOW mul, -16
+    ARITH_SLOW mul
 LLVM_plain_div
-    ARITH_SLOW div, -16
+    ARITH_SLOW div
 LLVM_plain_mod
-    ARITH_SLOW mod, -16
+    ARITH_SLOW mod
 LLVM_plain_pow
-    ARITH_SLOW pow, -16
+    ARITH_SLOW pow
 LLVM_plain_shl
-    ARITH_SLOW shl, -16
+    ARITH_SLOW shl
 LLVM_plain_sar
-    ARITH_SLOW sar, -16
+    ARITH_SLOW sar
 LLVM_plain_shr
-    ARITH_SLOW shr, -16
+    ARITH_SLOW shr
 LLVM_plain_and
-    ARITH_SLOW and, -16
+    ARITH_SLOW and
 LLVM_plain_or
-    ARITH_SLOW or, -16
+    ARITH_SLOW or
 LLVM_plain_xor
-    ARITH_SLOW xor, -16
+    ARITH_SLOW xor
 LLVM_plain_neg
     ARITH_SLOW neg
 LLVM_plain_not
@@ -50,23 +43,23 @@ LLVM_plain_inc
 LLVM_plain_dec
     ARITH_SLOW dec
 LLVM_plain_post_inc
-    ARITH_SLOW post_inc, 16
+    ARITH_SLOW post_inc
 
 LLVM_plain_post_dec
-    ARITH_SLOW post_dec, 16
+    ARITH_SLOW post_dec
 
 LLVM_plain_plus
     ARITH_SLOW plus
 LLVM_plain_lnot
 
 LLVM_plain_lt
-    ARITH_SLOW lt, -16
+    ARITH_SLOW lt
 LLVM_plain_lte
-    ARITH_SLOW lte, -16
+    ARITH_SLOW lte
 LLVM_plain_gt
-    ARITH_SLOW gt, -16
+    ARITH_SLOW gt
 LLVM_plain_gte
-    ARITH_SLOW gte, -16
+    ARITH_SLOW gte
 LLVM_plain_eq
 LLVM_plain_neq
 LLVM_plain_strict_eq
