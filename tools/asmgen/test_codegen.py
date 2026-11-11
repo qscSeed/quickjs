@@ -124,6 +124,13 @@ class TypedSemantics(unittest.TestCase):
         p=N('test_jump',CONTRACT['constants']);p.jump_native('test_target',c(0))
         with self.assertRaisesRegex(CompileError,'jump ABI mismatch'):p.build()
 
+    def test_native_frame_restore_requires_cleanup_role(self):
+        from native_ir import N,define,P
+        define('test_restore','return')
+        p=N('test_restore',CONTRACT['constants'])
+        p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
+        with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
+
     def test_binding_index_cannot_escape_its_declared_result_phase(self):
         from bindings_ir import describe_binding
         from ir import verify

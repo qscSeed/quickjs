@@ -17,3 +17,13 @@ base-constructor entries, with zero ordinary-bytecode/base-constructor C
 fallbacks. Top-cache, bindings, numeric and protocol smoke tests pass. C/GC
 sources unchanged, handler O3, C O2, PGO/LTO off. Frozen build and proof:
 `.obj-native-ir/batch1`. Performance gate follows the larger frame migration.
+
+Stage 2 moves prepared-constructor result selection/abandonment, constructor
+operand cleanup, capture-close selection and child argument/local release into
+IR. The child release loop reads tags first and preserves left-to-right order.
+Parent restoration is a canonical fixed-register/SP/RET terminal, separately
+reported as `native_frame_return_sites`, not an ordinary handler return.
+Frozen smoke build: `.obj-native-ir/batch2`. Both modes pass the stage-1 checks;
+ownership and interrupt/reentry suites additionally exercise destructor
+clobbering, closure close ordering, nested reentry and stack limits. Native
+constructor entry itself is the next stage.

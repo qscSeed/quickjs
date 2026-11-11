@@ -49,6 +49,7 @@ def audit_object(path,manifest,objdump,profile=False):
                                   '_qjs_bc_resume_','qjs_bc_resume_')) or
                     n.startswith(('___llvm_profile_runtime_user','__llvm_profile_runtime_user')))]
     private_dispatch=0
+    native_returns=0
     for section,start,function in functions:
         ends=sorted({a for s,a in all_functions if s==section}|
                     {obj.sections[section].address+obj.sections[section].size})
@@ -58,6 +59,11 @@ def audit_object(path,manifest,objdump,profile=False):
         tails={}
         composite_decoders=[]
         for exit in function['exits']:
+            if exit['kind']=='native_frame_return':
+                expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
+                if function.get('native_role')!='frame_return_range' or exit['instructions']!=expected:
+                    raise ValueError('invalid native parent-frame restoration')
+                native_returns+=1
             if function.get('protocol_frame_bytes'):
                 size=function['protocol_frame_bytes']
                 native_sp=[x for x in exit['instructions'] if re.search(r'\bsp\b',x)]
@@ -222,4 +228,4 @@ def audit_object(path,manifest,objdump,profile=False):
                     if target not in declared and not constant and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
                         raise ValueError('unexpected handler relocation '+target)
     return {'format':obj.format,'handlers':len(functions),'dispatch_sites':private_dispatch,
-            'normal_calls':0,'returns':0,'profile_instrumentation':profile}
+            'normal_calls':0,'returns':0,'native_frame_return_sites':native_returns,'profile_instrumentation':profile}

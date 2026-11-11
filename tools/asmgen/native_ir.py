@@ -89,11 +89,18 @@ def verify_terminal(p,b,t,fail):
         frame_terminal(p,b,t,fail)
 
 
-def range_release(p,start,end,done,callback):
+def range_release(p,start,end,done,callback,tag_first=False):
     """Consume [start,end) left-to-right, carrying cursor across destruction."""
     state=p.reg('state');entry=p.current;loop=p.block('owned_range');inspect=p.block('release_slot');p.jump(loop);p.at(loop)
     cursor=p.merge(P,[(start,entry)]);p.branch(p.compare('ult',cursor,end),inspect,done);p.at(inspect)
-    value=p.value(cursor);next_=p.address(cursor,16);dead=p.dec(value)
+    next_=p.address(cursor,16)
+    if tag_first:
+        tag=p.load(cursor,8);ref,skip=p.block('reference_slot'),p.block('immediate_slot')
+        p.branch(p.compare('slt',tag,c(0)),ref,skip)
+        p.at(skip);p.jump(loop);p.add_incoming(cursor,next_,skip);p.at(ref)
+        value=(p.load(cursor),tag)
+    else:value=p.value(cursor)
+    dead=p.dec(value)
     destroy,advance=p.block('destroy_slot'),p.block('advance_slot');p.branch(dead,destroy,advance)
     p.at(destroy);p.store(state,p.C['JS_ASM_SCRATCH'],next_);p.service('destroy',value,callback)
     p.at(advance);p.jump(loop);p.add_incoming(cursor,next_,advance)
@@ -153,4 +160,8 @@ def programs(ops,C,length_atom):
     for op in ops:
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
         if op.family=='invocation' and op.name!='call_constructor':result+=invoke_programs(op,C)
+    from native_frame import constructor,cleanup
+    ctor=next((o for o in ops if o.name=='call_constructor'),None)
+    if ctor:result+=constructor(C,ctor)
+    if any(o.family=='invocation' for o in ops):result+=cleanup(C)
     return result
