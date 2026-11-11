@@ -127,3 +127,19 @@ calls/returns inside generated handler objects. `make test-asm` includes the new
 protocol smoke. It still reaches the separately recorded pre-existing broader
 interpreter-suite failures; no claim of a wholly passing integration target is
 made.
+
+## Four-round full-suite retest (16:33–16:48)
+
+A later independent full-suite batch ran four rotating rounds /16 serial runs,
+with the same frozen215/250 binaries and identical C libraries. No PGO or LTO,
+no concurrent compilation/tests. All16 runs were valid. Ordinary total medians
+were7958→7939.5 (−0.23%); cached8504.5→8466 (−0.45%). The earlier cached−5.26%
+result was not reproduced at that magnitude, but the small overall changes do
+not establish a speedup or absence of component regressions.
+
+Ordinary PdfJS remains−3.57% (cached+4.62%); cached Mandreel is−2.76% and its
+latency score−4.52%. Cached SplayLatency is−16.38%, with substantial variability
+(CV11.53% control/4.02% candidate); cached Splay throughput is−0.53%. These
+observations remain open performance findings, without an assigned root cause.
+See the [complete retest report](benchmarks/performance-retest-20261111-163301/README.md)
+for every component and every untrimmed sample. Earlier samples remain intact.
