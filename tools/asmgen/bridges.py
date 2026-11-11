@@ -56,7 +56,10 @@ def generate(operations,apple,cached,trace=False):
     if any(op.family=='invocation' for op in operations):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
+    from reference_ir import NAMES as reference_names
+    from reference_backend import bridges as reference_bridges
     for op in operations:
+        if op.name in reference_names:text.append(reference_bridges(op,export,symbol))
         if op.family=='local_numeric':
             from local_numeric import slow_graph
             from protocol_backend import bridges as protocol_bridges,phase_name
@@ -171,6 +174,9 @@ def generate(operations,apple,cached,trace=False):
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
                 text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
                 text.append('    b '+symbol('qjs_bc_resume_'+op.name)+'\n')
+            elif op.name in reference_names:
+                if inbound:
+                    text.append(export(f'qjs_bc_slow_{mode}_{op.name}')+'    stp x0, x1, [x21, #-16]\n    b '+symbol('qjs_bc_resume_reference_'+op.name)+'\n')
             elif op.family in ('numeric','post'):
                 if inbound:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))

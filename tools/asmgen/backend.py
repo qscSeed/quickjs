@@ -7,6 +7,7 @@ import struct
 from pathlib import Path
 from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,verify)
 from bridges import flow_tail
+from reference_ir import NAMES as REFERENCE_NAMES
 
 
 class LLVMModule:
@@ -52,6 +53,12 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        if not inbound_cached and program.spec.family=='numeric' and program.spec.name in REFERENCE_NAMES:
+            from reference_ir import phases,describe_reference
+            for phase in phases(program.spec):
+                resume=Function(self,describe_reference(program.spec,phase),False)
+                self.functions.append(resume.lower());self.manifest.append(resume.manifest())
+                self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family=='local_numeric':
             from local_numeric import slow_graph
             from protocol_backend import add
@@ -143,7 +150,7 @@ class Function:
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
         if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):self.output_cached=False
-        if self.spec.family=='local_numeric':self.output_cached=False
+        if self.spec.family in ('local_numeric','reference'):self.output_cached=False
         if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='constructor_guard':self.output_cached=module.cached and cached
@@ -285,6 +292,10 @@ class Function:
                         operand=self.p.inputs[slot]
                         payload=self.read(operand,'bits');tag=self.read(operand,'tag')
                         self.operand_snapshots[slot]=(payload,tag)
+                if self.spec.family=='reference':
+                    for operand in self.p.inputs:
+                        if operand.slot in self.p.consumed_slots:continue
+                        self.operand_snapshots[operand.slot]=(self.read(operand,'bits'),self.read(operand,'tag'))
                 if self.cached and self.spec.family=='invocation':
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
                 if self.cached and self.spec.pop==0 and self.spec.family not in ('shuffle','flow','constructor_guard'):
@@ -336,6 +347,8 @@ class Function:
                 for cmp in comparisons[1:]:
                     result=self.assign(self.temp(),f'or i1 {result}, {cmp}')
                 self.assign(lhs,f'or i1 {result}, false')
+        elif op=='reference_result':
+            self.assign(lhs,f'trunc i64 %entry_payload to {i.result.type.value}')
         elif op=='runtime_result':
             self.assign(lhs,'trunc i64 %entry_payload to i32')
         elif op=='runtime_lane':
@@ -658,6 +671,9 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op in ('reference_finish','reference_service'):
+            from reference_backend import terminal
+            terminal(self,t);return
         if t.op=='local_number_store':
             payload,tag=self.pack(t.args[1]);self.store_value(self.v(t.args[0]),0,payload,tag)
             self.dispatch(-16*self.spec.pop);return
@@ -739,7 +755,8 @@ class Function:
             if t.args:
                 arg=self.assign(self.temp(),f'zext {self.typed(t.args[0])} to i64')
                 bindings.append(('x3',arg))
-            self.terminal('slow',['b '+self.m.symbol(f'qjs_bc_slow_{"cached" if self.cached else "plain"}_{self.spec.name}')],bindings)
+            target='qjs_bc_resume_reference_'+self.spec.name if not self.cached and self.spec.family=='numeric' and self.spec.name in REFERENCE_NAMES else f'qjs_bc_slow_{"cached" if self.cached else "plain"}_{self.spec.name}'
+            self.terminal('slow',['b '+self.m.symbol(target)],bindings)
         else:
             result=t.args[0]
             if InputEffect.RELEASE in self.spec.input_effects:

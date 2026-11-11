@@ -169,9 +169,13 @@ int main(void)
         "makeToken()==null", "null==makeToken()", "makeToken()!=null",
         "undefined!=makeToken()", "makeToken()===null",
         "makeToken()!==undefined", "makeToken()===makeToken()",
-        "(function(t){return t===t;})(makeToken())"
+        "(function(t){return t===t;})(makeToken())",
+        "('x'+countFinalized())===makeToken()",
+        "makeToken()===('x'+countFinalized())",
+        "('x'+countFinalized())!==makeToken()",
+        "makeToken()!==('x'+countFinalized())"
     };
-    const int expected[] = {0,0,1,1,0,1,0,1};
+    const int expected[] = {0,0,1,1,0,1,0,1,0,0,1,1};
     for (unsigned j=0;j<countof(comparisons);j++) {
         start=token_count;
         value=evaluate(ctx,comparisons[j]);
@@ -179,6 +183,7 @@ int main(void)
         JS_FreeValue(ctx,value);
         CHECK(token_count>start);
         for (i=start;i<token_count;i++) CHECK(tokens[i].finalized==1);
+        if (token_count==start+2) CHECK(tokens[start].order<tokens[start+1].order);
     }
     JSValue html=JS_NewObject(ctx);
     JS_VALUE_GET_OBJ(html)->is_HTMLDDA=1;

@@ -35,6 +35,7 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='reference':return (InputEffect.RELEASE,)*self.pop
         if self.family=='local_numeric':return (InputEffect.DISCARD_NUMBER,)*self.pop
         if self.family=='protocol':return (InputEffect.SERVICE,)*self.pop
         if self.family=='error':return ()
@@ -67,6 +68,7 @@ class Operation:
 
     @property
     def ownership(self):
+        if self.family=='reference':return 'compare_rooted_operands; release_left_then_right; preserve_boolean_across_C_destruction'
         if self.family in ('post','constructor_result'):return 'preserve_original_stack_owner_and_push_numeric_result'
         if self.family=='constructor_guard':return 'preserve_hidden_cached_top_across_no_op_guard; materialize_only_for_C_error'
         if self.family=='throw':return 'pop_then_transfer_exception_owner_to_existing_throw_service'

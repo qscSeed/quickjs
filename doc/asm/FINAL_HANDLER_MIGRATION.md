@@ -58,8 +58,9 @@ constructor fallbacks. There is no new per-bytecode C dispatcher.
 
 The250 count describes opcode handlers, not elimination of every assembly
 instruction: dispatch, native/JS call frames, exception and C bridge machinery
-remain. Existing arithmetic C bridges still contain the legacy reference-equality
-shortcut and boolean finalizer-preservation convention. Complex language
+remain. At the initial250 checkpoint, arithmetic C bridges still contained the legacy
+reference-equality shortcut and boolean finalizer-preservation convention; the
+subsequent reference-cleanup batch below migrates both to IR. Complex language
 algorithms continue in their existing fixed C services. No C runtime/ABI source
 was changed. The additional current-function offset is checked against the real
 C struct with a compiler static assertion, without changing the generated header.
@@ -163,3 +164,13 @@ rules, runtime/generator sources and frozen production binaries remain unchanged
 The earlier−16.38% observation is preserved; its original processes lacked GC
 records, so their exact pauses cannot be retrospectively reconstructed. No
 specific handler or preceding suite is assigned as the sole cause.
+
+## Final equality semantic cleanup
+
+The [reference-equality cleanup](REFERENCE_EQUAL_IR.md) removes both
+REFERENCE_EQUAL and ARITH_BOOL_FINISH from production assembly. Their identity,
+nullish/HTMLDDA, boolean and ordered-release behavior is shared typed IR, with
+scratch allocation confined to actual C destructor calls. Numeric entry paths
+remain unchanged; opcode coverage remains250/250.115 compiler checks and both
+native modes' smoke pass, including265 ownership/finalizer checks. Required
+dispatch, native/JS frames and fixed C ABI bridges remain. No GC policy changes.

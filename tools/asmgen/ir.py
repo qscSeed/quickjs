@@ -145,6 +145,9 @@ class Program:
 
     @property
     def consumed_slots(self):
+        if self.spec.family=='reference':
+            from reference_ir import release_order
+            return frozenset({0,1}-set(release_order(self.phase)))
         if self.spec.family=='binding' and self.phase=='set':return frozenset([0])
         if self.spec.family!='service_plan' or self.entry_abi=='stack' or self.phase=='atom':return frozenset()
         from service_plans import PLANS
@@ -384,7 +387,10 @@ def verify(program):
         from service_plans import PLANS
         plan=PLANS[program.spec.name]
         atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
-    if not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    from reference_ir import valid as reference_valid
+    reference_abi=reference_valid(program)
+    if program.spec.family=='reference' and not reference_abi:raise CompileError(f'{name}: undeclared comparison continuation ABI')
+    if not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -482,8 +488,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service'):
             fail(b,'unknown terminator')
+        if t.op in ('reference_finish','reference_service'):
+            from reference_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
         if t.op in ('local_number_store','local_coerce'):
             from local_numeric import verify_terminal
             verify_terminal(program,b,t,fail,definitions,dom)
@@ -593,6 +602,10 @@ def check_types(program,b,i,fail,definitions,dom):
         return
     if i.op in ('call_argv','call_is_bytecode'):
         from invocation import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
+    if i.op=='reference_result':
+        from reference_ir import verify_instruction
         verify_instruction(program,b,i,fail)
         return
     if i.op=='runtime_result':
@@ -771,6 +784,8 @@ def verify_effects(program, definitions, fail):
         facts, owners=states[b]
         live=set(owners)
         for i in b.instructions:
+            if i.op in ('tag_in','operand_pointer') and i.args[0].owner not in live:
+                fail(b,'read after ownership transfer')
             if i.op=='operand':
                 operand=i.args[0]
                 if operand.owner not in live:
@@ -804,6 +819,9 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op in ('reference_finish','reference_service'):
+            from reference_ir import verify_owners
+            verify_owners(program,b,t,live,inputs,fail)
         if t.op=='heap_complete':
             check_owner(b,t.args[0])
             from service_plans import PLANS

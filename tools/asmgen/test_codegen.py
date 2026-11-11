@@ -231,6 +231,33 @@ class TypedSemantics(unittest.TestCase):
         g.putvm(0,g.load(g.fieldptr('cell0')));g.finish()
         with self.assertRaisesRegex(CompileError,'uninitialized scratch cell'):g.verify()
 
+    def test_reference_continuation_cannot_reread_destroyed_left_owner(self):
+        from dataclasses import replace
+        spec=replace(next(s for s in operations() if s.name=='eq'),family='reference')
+        b=Builder(spec,entry_abi='reference_bool');b.phase='reference_second'
+        b.read(b.inputs[1],'bits');b.end('reference_finish',c(False,I1))
+        with self.assertRaisesRegex(CompileError,'read after ownership transfer'):b.build()
+
+    def test_reference_continuation_cannot_reclassify_destroyed_left_owner(self):
+        from dataclasses import replace
+        spec=replace(next(s for s in operations() if s.name=='eq'),family='reference')
+        b=Builder(spec,entry_abi='reference_bool');b.phase='reference_second'
+        result=b.tag_in(b.inputs[1],{-1});b.end('reference_finish',result)
+        with self.assertRaisesRegex(CompileError,'read after ownership transfer'):b.build()
+
+    def test_reference_completion_cannot_leak_a_retained_copy(self):
+        from dataclasses import replace
+        spec=replace(next(s for s in operations() if s.name=='strict_eq'),family='reference')
+        b=Builder(spec,entry_abi='reference_stack');b.phase='reference'
+        b.retain(b.operand_value(b.inputs[0]));b.end('reference_finish',c(False,I1))
+        with self.assertRaisesRegex(CompileError,'loses or leaks'):b.build()
+
+    def test_reference_service_cannot_consume_an_already_destroyed_operand(self):
+        from dataclasses import replace
+        spec=replace(next(s for s in operations() if s.name=='eq'),family='reference')
+        b=Builder(spec,entry_abi='reference_bool');b.phase='reference_second';b.end('reference_service')
+        with self.assertRaisesRegex(CompileError,'both original operands'):b.build()
+
     def test_protocol_layout_agrees_with_C(self):
         clang=shutil.which('clang')
         if not clang:self.skipTest('clang unavailable')
@@ -665,6 +692,7 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.name in __import__('reference_ir').NAMES for phase in __import__('reference_ir').phases(s)},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
@@ -678,6 +706,17 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
+
+    def test_reference_continuations_support_real_ELF_instrumentation(self):
+        from reference_ir import NAMES
+        specs=[s for s in operations() if s.name in NAMES]
+        result=compile_handlers(self.clang,self.root/'reference-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
+        for f in result['functions']:
+            if f.get('family')=='reference':
+                self.assertFalse(f['output_cached'])
+                self.assertEqual(f['consumed_by_bridge'], ['input.1'] if f['phase']=='reference_second' else ['input.0','input.1'] if f['phase']=='reference_commit' else [])
 
     def test_protocol_boundaries_support_real_ELF_instrumentation(self):
         specs=[s for s in operations() if s.family in ('protocol','local_numeric')]
