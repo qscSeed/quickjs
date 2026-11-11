@@ -57,6 +57,13 @@ class LLVMModule:
             self.functions.append(resume.lower())
             self.manifest.append(resume.manifest())
             self.source_map[resume.name]=resume.mapping()
+        if not inbound_cached and program.spec.family=='binding':
+            from bindings_ir import phases,describe_binding
+            for phase in phases(program.spec):
+                resume=Function(self,describe_binding(program.spec,phase),False)
+                self.functions.append(resume.lower())
+                self.manifest.append(resume.manifest())
+                self.source_map[resume.name]=resume.mapping()
         if not inbound_cached and program.spec.family=='service_plan':
             from service_plans import PLANS,describe_plan
             for stage in range(1+len(PLANS[program.spec.name].release)):
@@ -109,7 +116,8 @@ class Function:
         self.resume=resume
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
-        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation'):self.output_cached=False
+        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding'):self.output_cached=False
+        if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='runtime_guard':self.output_cached=module.cached and cached
         if self.spec.family=='service_plan':
@@ -117,7 +125,8 @@ class Function:
             self.output_cached=module.cached and PLANS[self.spec.name].result in ('value','bool')
         if self.spec.family=='shuffle':self.output_cached=module.cached and (self.spec.push>0 or cached and self.spec.pop==0)
         if self.spec.family=='flow':self.output_cached=module.cached and cached and self.spec.pop==0
-        self.name=('qjs_bc_resume_'+self.spec.name if resume else
+        self.name=('qjs_bc_resume_binding_'+program.phase+'_'+self.spec.name if program.phase else
+                   'qjs_bc_resume_'+self.spec.name if resume else
                    'qjs_bc_resume_truthy_'+('cached_' if cached else '')+self.spec.name if program.entry_abi=='truthy_complex' else
                    'qjs_bc_resume_release'+str(program.release_stage)+'_'+self.spec.name if program.release_stage else
                    'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
@@ -217,7 +226,7 @@ class Function:
         self.asm(rules)
 
     def lower(self):
-        self.lines.append(f'define hidden void @{self.name}(i64 %entry_payload, i64 %entry_tag) #0 !dbg {self.subprogram} {{')
+        self.lines.append(f'define hidden void @{self.name}(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) #0 !dbg {self.subprogram} {{')
         for b in self.p.blocks:
             self.lines.append(self.block(b)+':')
             if b==self.p.entry:
@@ -256,7 +265,10 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op in ('call_argv','call_is_bytecode'):
+        if op in ('binding_index','binding_slot','binding_flags'):
+            from bindings_backend import instruction
+            instruction(self,i,lhs)
+        elif op in ('call_argv','call_is_bytecode'):
             from invocation_backend import instruction
             instruction(self,i,lhs)
         elif op=='operand':
@@ -591,6 +603,10 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op in ('binding_call','binding_set_finish','binding_raise'):
+            from bindings_backend import terminal
+            terminal(self,t)
+            return
         if t.op=='truthy_continue':
             bindings=[('x0','%entry_payload'),('x1','%entry_tag')] if self.cached else []
             name='qjs_bc_resume_truthy_'+('cached_' if self.cached else '')+self.spec.name
@@ -672,12 +688,14 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
                             self.spec.family in ('store','checked_store') or self.spec.family=='indexed' and not self.spec.keep):
             writes += [-size,tag-size]
+        if self.spec.family=='binding' and not self.spec.pop and not self.output_cached:writes += [0,tag]
+        if self.cached and self.spec.family=='binding' and self.spec.pop:writes += [-size,tag-size]
         if self.cached and self.spec.family=='invocation':writes += [-size,tag-size]
         if self.spec.family=='service_plan':
             from service_plans import PLANS
@@ -702,7 +720,7 @@ class Function:
             register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
             banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
                     'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
-                    'writable':self.spec.family in ('store','checked_store','clear_frame') and bank!='var_refs'}]
+                    'writable':self.spec.family in ('store','checked_store','clear_frame','binding') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
                 if i.op in ('state_field','state_scalar'):
@@ -716,8 +734,9 @@ class Function:
             if self.cached:reads=[slot for slot in reads if slot!=0]
         if self.spec.family=='service_plan':
             reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
+        if self.p.consumed_slots:reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
         return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi=='truthy_complex',
-                'entry_abi':self.p.entry_abi,
+                'entry_abi':self.p.entry_abi,'phase':self.p.phase,
                 'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                 if (not self.resume or e!=InputEffect.RELEASE) and v.slot not in self.p.consumed_slots],
                 'consumed_by_bridge':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
@@ -727,7 +746,7 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith('service_') else self.spec.pc_advance,
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_')) else self.spec.pc_advance,
                 'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder':self.spec.decoder,'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
                 'call_fixed_argc':self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else None,
@@ -735,6 +754,7 @@ class Function:
                 'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
+                'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}

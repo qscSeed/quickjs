@@ -332,3 +332,9 @@ LLVM_cache_set_name
 LLVM_cache_set_name_computed
 LLVM_cache_tail_call
 LLVM_cache_tail_call_method
+
+/* Shared cell/global binding resolution. */
+LLVM_cache_get_var
+LLVM_cache_get_var_undef
+LLVM_cache_put_var
+LLVM_cache_put_var_init

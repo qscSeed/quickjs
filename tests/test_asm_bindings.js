@@ -38,4 +38,28 @@ for(const value of [undefined,null,0,1,'','x',true,Symbol('s'),1n]){
     if(value==null)same(boxed,globalThis);
     else {same(typeof boxed,'object');same(boxed.valueOf(),value)}
 }
+function typeError(fn){checks++;try{fn()}catch(e){if(e instanceof TypeError)return;throw e}throw Error('missing TypeError')}
+{
+    const owned = {value: 41};
+    const read = () => owned;
+    const write = v => { owned = v };
+    same(read(), owned); typeError(() => write({})); same(read(), owned);
+}
+{
+    let cell = {value: 43};
+    const read = () => cell, write = v => {cell = v; return cell};
+    same(write(cell), cell);
+    const replacement = {value: 47}; same(write(replacement), replacement); same(read(), replacement);
+}
+const writeMissingStrict = Function('v', '"use strict"; asmMissingWrite = v');
+referenceError(() => writeMissingStrict({value: 53}));
+same('asmMissingWrite' in globalThis, false);
+const assigned = {value: 59};
+Function('v', 'asmSloppyWrite = v')(assigned); same(globalThis.asmSloppyWrite, assigned);
+delete globalThis.asmSloppyWrite;
+const thrown = {value: 61};
+Object.defineProperty(globalThis, 'asmThrowingWrite', {configurable:true,set(v){same(v,assigned);throw thrown}});
+try { Function('v','asmThrowingWrite = v')(assigned); throw Error('setter did not throw') }
+catch(e){same(e,thrown)}
+delete globalThis.asmThrowingWrite;
 print('asm bindings: '+checks+' checks passed');

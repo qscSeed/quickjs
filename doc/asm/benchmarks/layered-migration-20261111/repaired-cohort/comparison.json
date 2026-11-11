@@ -1,0 +1,208 @@
+{
+  "kind": "standard full-run Octane; unchanged 21-file bytecode corpus",
+  "scores": [
+    {
+      "mode": "plain",
+      "variant": "base96",
+      "values": [
+        7785.0,
+        7821.0
+      ],
+      "median": 7803.0,
+      "vs_parent_percent": 0.0,
+      "vs_96_percent": 0.0,
+      "vs_189_percent": -0.44019138755980736
+    },
+    {
+      "mode": "plain",
+      "variant": "parent189",
+      "values": [
+        7839.0,
+        7836.0
+      ],
+      "median": 7837.5,
+      "vs_parent_percent": 0.4421376393694665,
+      "vs_96_percent": 0.4421376393694665,
+      "vs_189_percent": 0.0
+    },
+    {
+      "mode": "plain",
+      "variant": "layer193",
+      "values": [
+        7836.0,
+        7797.0
+      ],
+      "median": 7816.5,
+      "vs_parent_percent": -0.2679425837320615,
+      "vs_96_percent": 0.17301038062282892,
+      "vs_189_percent": -0.2679425837320615
+    },
+    {
+      "mode": "plain",
+      "variant": "layer201",
+      "values": [
+        7808.0,
+        7788.0
+      ],
+      "median": 7798.0,
+      "vs_parent_percent": -0.2366788204439363,
+      "vs_96_percent": -0.06407791874919466,
+      "vs_189_percent": -0.5039872408293511
+    },
+    {
+      "mode": "plain",
+      "variant": "layer203",
+      "values": [
+        7781.0,
+        7702.0
+      ],
+      "median": 7741.5,
+      "vs_parent_percent": -0.7245447550654038,
+      "vs_96_percent": -0.7881584006151465,
+      "vs_189_percent": -1.2248803827751176
+    },
+    {
+      "mode": "plain",
+      "variant": "layer210",
+      "values": [
+        7819.0,
+        7791.0
+      ],
+      "median": 7805.0,
+      "vs_parent_percent": 0.8202544726474192,
+      "vs_96_percent": 0.025631167499673424,
+      "vs_189_percent": -0.41467304625198986
+    },
+    {
+      "mode": "plain",
+      "variant": "layer215",
+      "values": [
+        7781.0,
+        7827.0
+      ],
+      "median": 7804.0,
+      "vs_parent_percent": -0.012812299807818395,
+      "vs_96_percent": 0.012815583749836712,
+      "vs_189_percent": -0.4274322169058986
+    },
+    {
+      "mode": "cached",
+      "variant": "base96",
+      "values": [
+        8181.0,
+        8231.0
+      ],
+      "median": 8206.0,
+      "vs_parent_percent": 0.0,
+      "vs_96_percent": 0.0,
+      "vs_189_percent": -1.5299694006119857
+    },
+    {
+      "mode": "cached",
+      "variant": "parent189",
+      "values": [
+        8357.0,
+        8310.0
+      ],
+      "median": 8333.5,
+      "vs_parent_percent": 1.5537411650012212,
+      "vs_96_percent": 1.5537411650012212,
+      "vs_189_percent": 0.0
+    },
+    {
+      "mode": "cached",
+      "variant": "layer193",
+      "values": [
+        8358.0,
+        8350.0
+      ],
+      "median": 8354.0,
+      "vs_parent_percent": 0.24599508009839344,
+      "vs_96_percent": 1.8035583719229864,
+      "vs_189_percent": 0.24599508009839344
+    },
+    {
+      "mode": "cached",
+      "variant": "layer201",
+      "values": [
+        8369.0,
+        8395.0
+      ],
+      "median": 8382.0,
+      "vs_parent_percent": 0.3351687814220794,
+      "vs_96_percent": 2.144772117962468,
+      "vs_189_percent": 0.5819883602327991
+    },
+    {
+      "mode": "cached",
+      "variant": "layer203",
+      "values": [
+        8400.0,
+        8353.0
+      ],
+      "median": 8376.5,
+      "vs_parent_percent": -0.06561679790025865,
+      "vs_96_percent": 2.0777479892761352,
+      "vs_189_percent": 0.5159896802063857
+    },
+    {
+      "mode": "cached",
+      "variant": "layer210",
+      "values": [
+        8309.0,
+        8357.0
+      ],
+      "median": 8333.0,
+      "vs_parent_percent": -0.5193099743329599,
+      "vs_96_percent": 1.5476480623933808,
+      "vs_189_percent": -0.005999880002405256
+    },
+    {
+      "mode": "cached",
+      "variant": "layer215",
+      "values": [
+        8420.0,
+        8411.0
+      ],
+      "median": 8415.5,
+      "vs_parent_percent": 0.9900396015840585,
+      "vs_96_percent": 2.553009992688282,
+      "vs_189_percent": 0.983980320393596
+    }
+  ],
+  "review_flags": [
+    {
+      "mode": "plain",
+      "variant": "layer203",
+      "parent": "layer201",
+      "suite": "SplayLatency",
+      "round_deltas_percent": [
+        -9.350273889227022,
+        -18.404247133953987
+      ],
+      "median_delta_percent": -13.85180368004284
+    },
+    {
+      "mode": "plain",
+      "variant": "layer210",
+      "parent": "layer203",
+      "suite": "Box2D",
+      "round_deltas_percent": [
+        -5.27426160337553,
+        -5.361260568793236
+      ],
+      "median_delta_percent": -5.3177193319255185
+    },
+    {
+      "mode": "cached",
+      "variant": "layer201",
+      "parent": "layer193_tos",
+      "suite": "zlib",
+      "round_deltas_percent": [
+        -2.3527692532514966,
+        -2.1469256608733778
+      ],
+      "median_delta_percent": -2.249817384952524
+    }
+  ]
+}

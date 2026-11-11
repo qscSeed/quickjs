@@ -138,9 +138,11 @@ class Program:
     borrow_roots: frozenset = frozenset()
     entry_abi: str = 'stack'
     release_stage: int = 0
+    phase: str = ''
 
     @property
     def consumed_slots(self):
+        if self.spec.family=='binding' and self.phase=='set':return frozenset([0])
         if self.spec.family!='service_plan' or self.entry_abi=='stack':return frozenset()
         from service_plans import PLANS
         plan=PLANS[self.spec.name]
@@ -326,7 +328,7 @@ class Builder:
         self.end('slow')
 
     def build(self):
-        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots),self.entry_abi,getattr(self,'release_stage',0))
+        result = Program(self.spec, self.blocks, self.inputs, self.fields, frozenset(self.borrow_roots),self.entry_abi,getattr(self,'release_stage',0),getattr(self,'phase',''))
         verify(result)
         return result
 
@@ -362,7 +364,12 @@ def verify(program):
     if program.spec.family in ('runtime','runtime_stack','service_plan') and program.spec.service:
         from runtime_ir import SERVICES
         service_abi=program.entry_abi=='service_'+SERVICES[program.spec.service].result
-    if not service_abi and not complex_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    binding_abi=False
+    if program.spec.family=='binding' and program.phase:
+        from bindings_ir import phases
+        expected='binding_value' if program.phase=='get' else 'binding_info' if program.phase=='info' else 'binding_int'
+        binding_abi=program.phase in phases(program.spec) and program.entry_abi==expected
+    if not service_abi and not complex_abi and not binding_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -400,6 +407,7 @@ def verify(program):
                 dom[b] = new
                 changed = True
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
+    if any(i.op=='binding_slot' for b in program.blocks for i in b.instructions):roots |= frozenset([FrameRoot('var_refs').owner])
     allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
     if program.spec.family=='invocation':
         roots |= frozenset([FrameRoot('invocation').owner])
@@ -407,7 +415,7 @@ def verify(program):
     if program.borrow_roots!=roots or not roots <= allowed_roots:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
-    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi):
+    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
     for b in program.blocks:
@@ -452,8 +460,13 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise'):
             fail(b,'unknown terminator')
+        if t.op in ('binding_call','binding_set_finish','binding_raise'):
+            from bindings_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
+        if t.op=='truthy_continue' and (t.args or program.entry_abi!='stack' or program.spec.family not in ('flow','logical') or program.spec.service!='truthy' or program.spec.pop!=1):
+            fail(b,'complex truthiness requires its declared owner-preserving continuation')
         if t.op=='invoke':
             from invocation import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -483,10 +496,10 @@ def verify(program):
         if t.op=='write_frame':
             if len(t.args)!=2 or t.args[0].type!=SLOT or not isinstance(t.args[1],JSValue):
                 fail(b,'frame write requires a slot and owned JSValue')
-            if program.spec.family not in ('store','checked_store','clear_frame') or program.spec.bank=='constants' or program.spec.pop!=(0 if program.spec.family=='clear_frame' else 1):
+            if program.spec.family not in ('store','checked_store','clear_frame','binding') or program.spec.bank=='constants' or program.spec.pop!=(0 if program.spec.family=='clear_frame' else 1):
                 fail(b,'frame write is not permitted by the operation descriptor')
             pointer=t.args[0]
-            if pointer.constant or definitions[pointer.id][2].op!='frame_slot':
+            if pointer.constant or definitions[pointer.id][2].op not in ('frame_slot','binding_slot'):
                 fail(b,'frame destination must be a declared frame slot')
             if t.args[1].payload.type!=I64 or t.args[1].tag.type!=I64:
                 fail(b,'frame value must contain two i64 values')
@@ -519,12 +532,16 @@ def check_types(program,b,i,fail):
         elif not isinstance(t,Pointer):
             fail(b,'operand pointer must have a pointer type')
         return
+    if i.op in ('binding_index','binding_slot','binding_flags'):
+        from bindings_ir import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
     if i.op in ('call_argv','call_is_bytecode'):
         from invocation import verify_instruction
         verify_instruction(program,b,i,fail)
         return
     if i.op=='runtime_result':
-        if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void') or t!=I32:
+        if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void','binding_int') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
         return
     if i.op in ('runtime_lane','runtime_ok','vm_top','current_opcode','state_scalar'):
@@ -659,7 +676,7 @@ def verify_effects(program, definitions, fail):
         if js.ownership not in ('borrowed','owned','immediate','input','runtime'):
             fail(b,'unknown ownership kind')
         if js.ownership=='runtime':
-            if program.entry_abi!='service_value' or js.token!='service.result' or js.dependencies:
+            if program.entry_abi not in ('service_value','binding_value') or js.token!='service.result' or js.dependencies:
                 fail(b,'runtime owner requires its value-result entry ABI')
             for lane,value in enumerate((js.payload,js.tag)):
                 if value.constant or value.id not in definitions or definitions[value.id][2].op!='runtime_lane' or definitions[value.id][2].attrs.get('lane')!=lane:
@@ -678,7 +695,7 @@ def verify_effects(program, definitions, fail):
             if origin is None or (js.payload,js.tag,js.dependencies)!=(origin.payload,origin.tag,origin.dependencies):
                 fail(b,'owned result does not match a retain token')
     inputs=frozenset(x.owner for x in program.inputs if x.slot not in program.consumed_slots)
-    runtime=program.entry_abi=='service_value'
+    runtime=program.entry_abi in ('service_value','binding_value')
     initial=inputs | (frozenset(['service.result']) if runtime else frozenset())
     states={program.entry: (tuple(TAGS for _ in range(len(program.inputs)+int(runtime))),initial)}
     queue=[program.entry]
@@ -709,6 +726,16 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op in ('binding_call','binding_set_finish','binding_raise'):
+            expected=set(inputs)
+            if program.entry_abi=='binding_value':
+                if t.op!='binding_raise' or facts[-1]!={6}:fail(b,'binding exception requires an exception result')
+                expected.add('service.result')
+            if live!=expected:fail(b,'binding boundary loses or leaks a live owner')
+            if t.op=='binding_call' and t.attrs['role']=='set':
+                check_owner(b,t.args[1])
+                if t.args[1].token not in live:fail(b,'global setter lost its input owner')
+            live.clear()
         if t.op=='truthy_continue':
             if t.args or program.entry_abi!='stack' or program.spec.family not in ('flow','logical') or program.spec.service!='truthy' or program.spec.pop!=1:
                 fail(b,'complex truthiness requires its declared owner-preserving continuation')

@@ -106,6 +106,15 @@ class TypedSemantics(unittest.TestCase):
         fast.terminator.attrs['proof']=c(True,I1)
         with self.assertRaisesRegex(CompileError,'requires its function guard'):verify(program)
 
+    def test_binding_index_cannot_escape_its_declared_result_phase(self):
+        from bindings_ir import describe_binding
+        from ir import verify
+        spec=next(s for s in operations() if s.name=='put_var')
+        program=describe_binding(spec,'has')
+        instruction=next(i for b in program.blocks for i in b.instructions if i.op=='binding_index')
+        program.phase='set'
+        with self.assertRaisesRegex(CompileError,'index is not live'):verify(program)
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -517,6 +526,7 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
                                   *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack','service_plan') and s.name not in ('invalid',)},
+                                  *{'qjs_bc_resume_binding_'+phase+'_'+s.name for s in specs if s.family=='binding' for phase in __import__('bindings_ir').phases(s)},
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
@@ -583,6 +593,47 @@ class NativeObjects(unittest.TestCase):
                                 cached=True,profile_generate=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['normal_calls'],0)
         self.assertTrue(result['object_audit']['profile_instrumentation'])
+
+    def test_binding_index_read_is_confined_to_the_prior_u16_operand(self):
+        specs=[s for s in operations() if s.family=='binding']
+        out=self.root/'binding-index-offset'
+        result=compile_handlers(self.clang,out,specs,CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text')
+        text=subprocess.check_output([self.objdump,'-d','--no-show-raw-insn',str(out/'handlers.o')],text=True)
+        addresses=[int(m[1],16) for m in re.finditer(r'^\s*([0-9a-f]+):\s+(.+)$',text,re.M)
+                   if re.fullmatch(r'ldurh w\d+, \[x20, #-2\]',normalize(m[2]))]
+        self.assertTrue(addresses)
+        offset=section.offset+addresses[0]-section.address
+        instruction=struct.unpack_from('<I',obj.data,offset)[0]
+        struct.pack_into('<I',obj.data,offset,(instruction & ~(0x1ff<<12)) | ((-4 & 0x1ff)<<12))
+        mutated=out/'bad-index.o';mutated.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'touches protected register'):
+            audit_object(mutated,result['functions'],self.objdump)
+
+    def test_binding_reference_path_pairs_value_before_classification(self):
+        specs=[op for op in operations() if op.name in ('get_var','get_var_undef')]
+        for cached in (False,True):
+            out=self.root/('binding-reference-'+str(cached))
+            result=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=cached,objdump=self.objdump)
+            obj=ObjectFile((out/'handlers.o').read_bytes());prefix='_' if obj.format=='macho' else ''
+            text=subprocess.check_output([self.objdump,'-d','--no-show-raw-insn',str(out/'handlers.o')],text=True)
+            instructions=[(int(m[1],16),normalize(m[2])) for m in re.finditer(r'^\s*([0-9a-f]+):\s+(.+)$',text,re.M)]
+            for f in result['functions']:
+                if f['continuation']:continue
+                start,section=obj.symbols[prefix+f['name']]
+                end=min([a for n,(a,sec) in obj.symbols.items() if sec==section and a>start and n.lstrip('_').startswith(('qjs_asm_handler_','qjs_bc_cached_','qjs_bc_resume_'))]+[obj.sections[section].address+obj.sections[section].size])
+                body=[i for pc,i in instructions if start<=pc<end]
+                first_branch=next(n for n,i in enumerate(body) if i.startswith(('tbz ','tbnz ','b.')))
+                self.assertRegex(body[first_branch],r'^tbn?z x\d+, #63,')
+                self.assertTrue(any(re.fullmatch(r'ldp x\d+, x\d+, \[x\d+\]',i) for i in body[:first_branch]))
+                self.assertFalse(any(re.match(r'cmp x\d+, #4$',i) for i in body[:first_branch]))
+
+    def test_binding_metadata_and_index_ABI_supports_ELF_profiles(self):
+        specs=[s for s in operations() if s.family=='binding']
+        result=compile_handlers(self.clang,self.root/'bindings-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',
+                                cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['handlers'],20)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
 
     def test_unsigned_bank_index_decoder_cannot_be_replaced_with_signed(self):
         with self.assertRaisesRegex(CompileError,'decoder differs'):

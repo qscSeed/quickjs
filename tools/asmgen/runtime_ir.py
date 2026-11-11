@@ -121,8 +121,8 @@ def verify_instruction(program,b,i,fail):
     elif i.op=='current_opcode':
         if i.args or i.result.type!=I32 or program.spec.name!='invalid':fail(b,'current opcode is only valid at the invalid entry')
     elif i.op=='runtime_ok':
-        if i.args or i.result.type!=I1 or program.entry_abi!='service_value':fail(b,'value status requires the C value-result ABI')
-    elif i.args or i.result.type!=I64 or program.entry_abi!='service_value' or i.attrs.get('lane') not in (0,1):fail(b,'invalid C value-result lane')
+        if i.args or i.result.type!=I1 or program.entry_abi not in ('service_value','binding_value'):fail(b,'value status requires the C value-result ABI')
+    elif i.args or i.result.type!=I64 or program.entry_abi not in ('service_value','binding_value') or i.attrs.get('lane') not in (0,1):fail(b,'invalid C value-result lane')
 
 
 def verify_terminal(program,b,t,fail):
@@ -144,7 +144,7 @@ def verify_terminal(program,b,t,fail):
             if not isinstance(t.args[0],JSValue):fail(b,'completion must own the C value result')
         elif not hasattr(t.args[0],'type') or t.args[0].type!=I32:fail(b,'completion must preserve its integer result')
     elif t.op=='runtime_finish':
-        if program.entry_abi!='service_value' or not service or not service.commit_error or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared commit-before-error result protocol')
+        if program.entry_abi not in ('service_value','binding_value') or not service or not service.commit_error or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared commit-before-error result protocol')
     elif t.op=='runtime_stack_finish':
         if t.args or program.entry_abi!='service_stack' or spec.family!='runtime_stack':fail(b,'undeclared semantic stack-result protocol')
     elif t.op=='raise':

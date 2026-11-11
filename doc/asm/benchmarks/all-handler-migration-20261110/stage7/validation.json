@@ -1,0 +1,166 @@
+{
+  "plain": {
+    "smoke": {
+      "C_source_sha256": {
+        "quickjs.c": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+        "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+        "quickjs-opcode.h": "a67d4798afe0a35a61c91c87e978b703791d6a7803afe610e4660c10a142140e",
+        "quickjs-interpreter.inc": "676afc219eb2c2d29343b2ad26cea141b8c6ea7db1305dc86f7b6be807d3a42f",
+        "quickjs-asm.h": "a134c5ea748c5b8a8d8409ffac318c65d362779653119f79a165a830c723ada1",
+        "quickjs-asm-layout.h": "e0c1f1a5e89cb9e18f6ef2e9033ac8a6b4c2b550a8fcef05457bdcc80dba7fd4",
+        "quickjs-asm-bridge.inc": "f6be0ec17722660e453ea879771782f4a3179f016d17c527c7e85f310ba1cecb",
+        "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+        "quickjs-asm-properties-runtime.inc": "6ce70d2f41305148f60c8591340f5c3463b3e70e1d6ca24bc0fd8feda9d90bae",
+        "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+        "quickjs-asm-control-runtime.inc": "e135d7b7ba7bf14ea4d2b89246ce2d6924e8f17fac664ca048f9064a2a6344eb",
+        "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac"
+      },
+      "tests": [
+        {
+          "name": "raw",
+          "returncode": 0,
+          "output": "raw bytecode: 13644 checks passed (AArch64 backend)\n"
+        },
+        {
+          "name": "calls",
+          "returncode": 0,
+          "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+        },
+        {
+          "name": "codegen",
+          "returncode": 0,
+          "output": "codegen differential: cases=16399 checksum=3225258874\n"
+        },
+        {
+          "name": "truthy_paths",
+          "returncode": 0,
+          "output": "asm truthy paths: 122 checks passed\n"
+        },
+        {
+          "name": "bindings",
+          "returncode": 0,
+          "output": "asm bindings: 56 checks passed\n"
+        },
+        {
+          "name": "tos",
+          "returncode": 0,
+          "output": "asm top cache: 1738 checks passed\n"
+        },
+        {
+          "name": "constructors",
+          "returncode": 0,
+          "output": "asm constructors: 40 checks passed\n"
+        },
+        {
+          "name": "indexed_paths",
+          "returncode": 0,
+          "output": "asm indexed paths: 149 checks passed\n"
+        },
+        {
+          "name": "closure",
+          "returncode": 0,
+          "output": ""
+        },
+        {
+          "name": "language",
+          "returncode": 0,
+          "output": ""
+        }
+      ]
+    },
+    "handlers": 193,
+    "remaining": 57,
+    "audit": {
+      "format": "macho",
+      "handlers": 259,
+      "dispatch_sites": 298,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "0fa02d60596b70b4a9f13e925ce8eca08711c60b83cb7f72b9ed01f065debf19",
+    "object_sha256": "7c381845ef4a3fcded9f385ed87b4f4c628601b3b419e37bc8a3862e710c3055"
+  },
+  "tos": {
+    "smoke": {
+      "C_source_sha256": {
+        "quickjs.c": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+        "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+        "quickjs-opcode.h": "a67d4798afe0a35a61c91c87e978b703791d6a7803afe610e4660c10a142140e",
+        "quickjs-interpreter.inc": "676afc219eb2c2d29343b2ad26cea141b8c6ea7db1305dc86f7b6be807d3a42f",
+        "quickjs-asm.h": "a134c5ea748c5b8a8d8409ffac318c65d362779653119f79a165a830c723ada1",
+        "quickjs-asm-layout.h": "e0c1f1a5e89cb9e18f6ef2e9033ac8a6b4c2b550a8fcef05457bdcc80dba7fd4",
+        "quickjs-asm-bridge.inc": "f6be0ec17722660e453ea879771782f4a3179f016d17c527c7e85f310ba1cecb",
+        "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+        "quickjs-asm-properties-runtime.inc": "6ce70d2f41305148f60c8591340f5c3463b3e70e1d6ca24bc0fd8feda9d90bae",
+        "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+        "quickjs-asm-control-runtime.inc": "e135d7b7ba7bf14ea4d2b89246ce2d6924e8f17fac664ca048f9064a2a6344eb",
+        "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac"
+      },
+      "tests": [
+        {
+          "name": "raw",
+          "returncode": 0,
+          "output": "raw bytecode: 13644 checks passed (AArch64 backend)\n"
+        },
+        {
+          "name": "calls",
+          "returncode": 0,
+          "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+        },
+        {
+          "name": "codegen",
+          "returncode": 0,
+          "output": "codegen differential: cases=16399 checksum=3225258874\n"
+        },
+        {
+          "name": "truthy_paths",
+          "returncode": 0,
+          "output": "asm truthy paths: 122 checks passed\n"
+        },
+        {
+          "name": "bindings",
+          "returncode": 0,
+          "output": "asm bindings: 56 checks passed\n"
+        },
+        {
+          "name": "tos",
+          "returncode": 0,
+          "output": "asm top cache: 1738 checks passed\n"
+        },
+        {
+          "name": "constructors",
+          "returncode": 0,
+          "output": "asm constructors: 40 checks passed\n"
+        },
+        {
+          "name": "indexed_paths",
+          "returncode": 0,
+          "output": "asm indexed paths: 149 checks passed\n"
+        },
+        {
+          "name": "closure",
+          "returncode": 0,
+          "output": ""
+        },
+        {
+          "name": "language",
+          "returncode": 0,
+          "output": ""
+        }
+      ]
+    },
+    "handlers": 193,
+    "remaining": 57,
+    "audit": {
+      "format": "macho",
+      "handlers": 452,
+      "dispatch_sites": 521,
+      "normal_calls": 0,
+      "returns": 0,
+      "profile_instrumentation": false
+    },
+    "ir_sha256": "0bdbd4f0a314e8208329dd11e0aac267d8847ddd3f7e8a7d7832d4f393edc10e",
+    "object_sha256": "56800a8c9190f7d2a44190b811734949da802f2718f708c0bedfaf6e0e204c57"
+  }
+}

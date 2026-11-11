@@ -5,11 +5,11 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The current set contains 189 opcode descriptions, including numeric/property
+The current set contains 193 opcode descriptions, including numeric/property
 reads, frame accesses, stack transformations, branches, checked accesses,
 return/exception markers, C-result producers, basic iterator services and
-generator suspension. It produces 189 plain entries or 378 cache/plain entries,
-plus 54 shared IR destruction/service continuations. Another 61 valid runtime
+generator suspension. It produces 193 plain entries or 386 cache/plain entries,
+plus 66 shared IR destruction/service continuations. Another 57 valid runtime
 slots remain handwritten. The [complete migration work](ALL_HANDLER_MIGRATION.md)
 records the successive batches; this is not yet full opcode coverage.
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
@@ -279,3 +279,13 @@ The compiler's runtime and benchmark validation is recorded in
 [HANDLER_COMPILER_VALIDATION.md](HANDLER_COMPILER_VALIDATION.md).
 The prior string-generator/extracted-fragment design and its old measurements
 remain in [LLVM_HANDLERS.md](LLVM_HANDLERS.md) as historical evidence.
+
+## Repaired binding lowering
+
+The repair branch emits direct C ABI binding arguments. Continuations reread the
+immutable u16 operand at PC-2 only on paths that need another service; ordinary
+cell assignment neither saves an index on the native stack nor reloads it after
+metadata lookup. The native audit permits exactly this declared read, and an
+object-mutation check rejects an altered offset. Reference-first getter CFG
+exposes disjoint reference/TDZ cases and allows LLVM to form LDP without extra
+inline assembly, volatile memory accesses or branch weights.

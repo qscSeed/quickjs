@@ -139,6 +139,8 @@ def audit_object(path,manifest,objdump,profile=False):
                         continue
                 if function.get('vm_top') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x21',ins):
                     continue
+                if function.get('binding_index') and re.fullmatch(r'ldurh w(?:[0-9]|1[0-7]), \[x20, #-2\]',ins):
+                    continue
                 if function.get('current_opcode') and re.fullmatch(r'ldurb w(?:[0-9]|1[0-7]), \[x20, #-1\]',ins):
                     continue
                 if function.get('pc_snapshot') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x20',ins):

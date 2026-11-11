@@ -50,6 +50,9 @@ def generate(operations,apple,cached,trace=False):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
     for op in operations:
+        if op.family=='binding':
+            from bindings_backend import bridges as binding_bridges
+            text.append(binding_bridges(op,export,symbol))
         text.append(f'.equ HC_GENERATED_{op.name}, 1\n')
         for inbound in ((False,True) if cached else (False,)):
             mode='cached' if inbound else 'plain'
@@ -61,6 +64,7 @@ def generate(operations,apple,cached,trace=False):
                              'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
             prefixes.update({'runtime':'Lcontrol_' if op.name in ('invalid','fclosure','fclosure8','rest') else 'Lprop_',
                              'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
+            if op.family=='binding':prefixes['binding']='Lbind_'
             if op.family=='invocation':prefixes['invocation']='Lcontrol_'
             if op.family=='service_plan':prefixes['service_plan']='Lcontrol_' if op.name in ('regexp','get_super','import','add_brand') else 'Lprop_'
             local='Lcache_'+op.name if inbound else prefixes[op.family]+op.name
@@ -156,7 +160,7 @@ def generate(operations,apple,cached,trace=False):
                     # retaining the result and before publishing the VM state.
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append(indexed_commit(op))
-            elif op.family in ('store','checked_store','clear_frame'):
+            elif op.family in ('store','checked_store','clear_frame','binding'):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 save=cached and op.keep
                 if save:text.append('    stp x0, x1, [sp, #-16]!\n')

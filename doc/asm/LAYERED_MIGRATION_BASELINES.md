@@ -22,7 +22,7 @@ if needed, and committed only after the baseline gate is satisfied.
 | 168 | 5069965 | C results, iterators, suspension | accepted; -0.13% plain / +2.43% cached vs original96 |
 | 189 | 2dc68c6 | service completions and invocation | accepted with private call dispatch; +0.99% / -0.19% vs parent |
 | 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
-| 193 | 783612b | closure/global bindings | pending |
+| 193 | 783612b | closure/global bindings | accepted repaired baseline; -0.27% / +0.25% vs parent |
 | 201 | 0525894 | post updates, conversion, checks | pending |
 | 203 | 0a56828 | receiver/environment objects | pending |
 | 210 | fa0cf31 | class/spread/composite operands | pending |
@@ -205,3 +205,29 @@ adjacent parent. Restore exact validated source snapshots and commit in order
 only after those comparisons pass. A regression blocks that baseline; fixing a
 layer requires rebuilding affected descendants and repeating affected timing.
 This batches measurement setup without accepting an unvalidated code baseline.
+
+
+## Layer 193: closure/global bindings
+
+Reference-first getter CFG allows LLVM to form paired reads and eliminate
+redundant TDZ/reference checks. C closure indices bind directly in x1. Only
+branches which need another semantic service rematerialize the immutable u16
+operand at PC-2; ordinary cell assignment never saves/reloads an unused index
+around metadata lookup. Existing C algorithms and call counts remain unchanged.
+The native audit/mutation checks enforce the index read offset and paired getter
+shape. Volatile/forced-pair experiments were discarded for lack of benefit.
+
+All 88 compiler/native checks pass, with both modes' 13,644 raw / 16,399
+differential / 210 call checks and directed smoke. Source hashes match the
+frozen binaries. Two full alternate-order rounds compare all later candidates
+without accepting them: parent189 plain [7839,7836],193 [7836,7797] medians
+7837.5/7816.5 (-0.27%); cached parent [8357,8310],193 [8358,8350] medians
+8333.5/8354 (+0.25%). Versus the same-batch96 anchor,193 is +0.17% plain
+and +1.80% cached. Small deltas are descriptive, not claimed significant gains.
+
+The final isolated repair checks give plain Mandreel -0.44%, its latency
++1.32%, and zlib -0.15% versus189, after the earlier repeated 2–4% losses.
+Accept193. Later 201/203/210/215 correctness and total scores do not by
+themselves accept their per-suite regressions; those layers remain pending.
+[Binding repair and rejected experiments](benchmarks/layered-migration-20261111/layer193/README.md).
+[All 28 whole-run samples and per-suite review](benchmarks/layered-migration-20261111/repaired-cohort/comparison.md).

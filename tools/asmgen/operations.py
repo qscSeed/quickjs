@@ -35,6 +35,7 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='binding':return (InputEffect.TRANSFER,)*self.pop
         if self.family=='invocation':return (InputEffect.KEEP,)*self.pop
         if self.family=='service_plan':
             from service_plans import effects
@@ -85,13 +86,14 @@ def operations():
     from runtime_ir import runtime_operations
     from service_plans import plan_operations
     from invocation import invocation_operations
+    from bindings_ir import binding_operations
     binary = ('add','sub','mul','div','mod','pow','and','or','xor','shl','sar','shr',
               'lt','lte','gt','gte','eq','neq','strict_eq','strict_neq')
     return [Operation(n,'numeric') for n in binary] + [
         Operation(n,'numeric',1) for n in ('neg','not','inc','dec','plus')] + [
         Operation('get_field','field',1), Operation('get_field2','field',1,keep=True),
         Operation('get_length','field',1,length=True),
-        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations() + plan_operations() + invocation_operations()
+        Operation('get_array_el','indexed'),Operation('get_array_el2','indexed',keep=True)] + producers() + stores() + shuffles() + control_operations() + frame_control_operations() + runtime_operations() + plan_operations() + invocation_operations() + binding_operations()
 
 
 def shuffles():
@@ -367,6 +369,9 @@ def field_read(spec, constants, length_atom):
 
 
 def describe(spec, constants, length_atom,from_service=False):
+    if spec.family=='binding':
+        from bindings_ir import describe_binding
+        return describe_binding(spec)
     if spec.family=='invocation':
         from invocation import describe_invocation
         return describe_invocation(spec)

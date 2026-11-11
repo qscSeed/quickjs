@@ -214,3 +214,25 @@ IR and assembly objects were rebuilt. This avoids blocking further adaptation
 on unchanged C compilation.
 
 [Checkpoint 6 smoke evidence](benchmarks/all-handler-migration-20261110/stage6/validation.json).
+
+## Batch 7: closure/global binding resolution
+
+The four get_var/get_var_undef/put_var/put_var_init descriptions move to IR;
+coverage reaches 193/250 (57 valid opcodes remain). Initialized cells retain
+the existing no-C read path. IR handles initialization/const/lexical flags,
+global lookup/existence/strictness branches, ownership transfer and global-set
+completion. C services still perform only the existing metadata/property/error
+operations. Their decoded closure index is preserved in an explicit third
+continuation argument across C, rather than rereading the bytecode operand.
+The metadata cell pointer remains tied to the var_refs frame root.
+
+Both modes pass 13,644 raw, 16,399 differential and 210 call checks plus the
+truthiness/cache/constructor/indexed and closure/language smoke suites. The
+expanded binding suite passes 56 checks, including const assignment, same-owner
+cell assignment, missing strict/sloppy globals and a throwing accessor setter.
+All 83 compiler checks pass, including real instrumented ELF metadata/index
+ABI verification. There are 66 continuations (259 plain / 452 cache+plain native
+functions), and no added ordinary-bytecode C call. C runtime sources remain
+unchanged and their verified objects are reused for the fast smoke cycle.
+
+[Batch 7 smoke evidence](benchmarks/all-handler-migration-20261110/stage7/validation.json).
