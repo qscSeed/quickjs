@@ -238,6 +238,35 @@ static void check_numeric_value(JSValue actual, JSValue expected)
 /* Compare both materialized and register-top entry against the unchanged C
  * semantic helpers. Explicit float tags also check representation, not just
  * JavaScript equality, at zero/int32 boundaries and for mixed operands. */
+/* Post-update preserves the coerced old operand below the updated value.
+ * Prime a poisoned slot through get_arg0 to test a register-top predecessor. */
+static void post_update_storage_tests(JSContext *ctx)
+{
+    const int32_t values[] = {0, -1, 1, 31, INT32_MIN, INT32_MAX};
+    for (int decrement = 0; decrement < 2; decrement++)
+    for (int cached = 0; cached < 2; cached++)
+    for (int old_result = 0; old_result < 2; old_result++)
+    for (unsigned i = 0; i < countof(values); i++) {
+        JSValue args[1] = {JS_NewInt32(ctx, values[i])};
+        JSValue stack[4] = {JS_NewInt32(ctx, 0x12345678), JS_UNDEFINED, JS_UNDEFINED, JS_UNDEFINED};
+        int64_t updated = (int64_t)values[i] + (decrement ? -1 : 1);
+        JSValue next = updated < INT32_MIN || updated > INT32_MAX ?
+            __JS_NewFloat64(ctx, (double)updated) : JS_NewInt32(ctx, (int32_t)updated);
+        uint8_t code[5]; int length = 0;
+        JSAsmState state;
+        if (cached) code[length++] = OP_get_arg0;
+        else stack[0] = args[0];
+        code[length++] = decrement ? OP_post_dec : OP_post_inc;
+        if (old_result) code[length++] = OP_drop;
+        code[length++] = OP_return;
+        CHECK(run_raw(ctx, code, length, stack, !cached, NULL, NULL, args, &state) == JS_ASM_DONE);
+        CHECK(state.pc == code + length);
+        CHECK(state.sp == stack + !old_result);
+        check_numeric_value(stack[0], args[0]);
+        check_numeric_value(state.result, old_result ? args[0] : next);
+    }
+}
+
 static void numeric_path_tests(JSContext *ctx)
 {
     JSValue values[] = {
@@ -919,6 +948,7 @@ int main(void)
     private_completion_tests(ctx);
     stack_transform_tests(ctx);
     control_boundary_tests(ctx);
+    post_update_storage_tests(ctx);
     numeric_path_tests(ctx);
     indexed_path_tests(ctx);
     indexed_lifetime_tests(ctx);

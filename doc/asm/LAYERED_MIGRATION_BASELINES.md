@@ -23,7 +23,7 @@ if needed, and committed only after the baseline gate is satisfied.
 | 189 | 2dc68c6 | service completions and invocation | accepted with private call dispatch; +0.99% / -0.19% vs parent |
 | 189 | f5474be | compact primitive truthiness | superseded by the repaired 130 branch layer |
 | 193 | 783612b | closure/global bindings | accepted repaired baseline; -0.27% / +0.25% vs parent |
-| 201 | 0525894 | post updates, conversion, checks | pending |
+| 201 | 0525894 | post updates, conversion, checks | accepted; -0.24% / +0.34% vs193, zlib context sensitivity retained |
 | 203 | 0a56828 | receiver/environment objects | pending |
 | 210 | fa0cf31 | class/spread/composite operands | pending |
 | 215 | 29ca2b4 | atom resources and dispatch corrections | preserved candidate |
@@ -231,3 +231,30 @@ Accept193. Later 201/203/210/215 correctness and total scores do not by
 themselves accept their per-suite regressions; those layers remain pending.
 [Binding repair and rejected experiments](benchmarks/layered-migration-20261111/layer193/README.md).
 [All 28 whole-run samples and per-suite review](benchmarks/layered-migration-20261111/repaired-cohort/comparison.md).
+
+
+## Layer 201: conversion, post updates and fixed checks
+
+The unchanged repaired201 product passes all 91 compiler/native checks. Added
+48 direct post-update cases verify the old/new numeric stack values, exact
+PC/SP, int32 boundaries/overflow and a poisoned slot primed through get_arg0.
+Both modes now pass 13,980 raw checks and the differential/call/directed smoke.
+The whole runner __text in both modes is byte-identical to the timed 201 binary,
+so the additional tests require no redundant performance rerun.
+
+Whole-suite medians versus 193 are plain 7798/7816.5 (-0.24%) and cached
+8382/8354 (+0.34%). The cached zlib full-run -2.25% flag was investigated
+instead of ignored. Isolating the same suite changes the result to +1.74%
+for the unchanged 201 binary versus 193; restoring handwritten stack output
+for post updates is -0.96% versus the current 201 binary. That candidate's
+new kept-owner publication is correct but has no demonstrated performance
+advantage, so both it and the environment storage-policy experiment are
+rejected. The 48 directed correctness cases are retained and pass with the
+existing result storage.
+
+Accept 201 with the zlib cross-suite/launch sensitivity explicitly retained
+for the later cumulative anchor check. This does not claim that the full-run
+subtest loss did not occur or establish its physical cause. Later 203/210
+remain pending, including plain DeltaBlue's repeat loss.
+[Proof](benchmarks/layered-migration-20261111/layer201/proof.json),
+[all focused repeats](benchmarks/layered-migration-20261111/storage-and-layout-focus/zlib/summary.json).

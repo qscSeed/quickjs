@@ -179,7 +179,7 @@ FIELDS = {
 }
 
 STATE_FIELDS={'bytecode':(BYTECODE,'JS_ASM_STATE_B'),'argv':(SLOT,'JS_ASM_ARGV')}
-STATE_SCALARS={'argc':(I32,'JS_ASM_ARGC')}
+STATE_SCALARS={'argc':(I32,'JS_ASM_ARGC'),'new_target_tag':(I64,('JS_ASM_NEW_TARGET','JS_ASM_VALUE_TAG'))}
 
 
 def c(value, type=I64):
@@ -460,8 +460,12 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service'):
             fail(b,'unknown terminator')
+        if t.op=='guard_noop' and (t.args or program.spec.family!='constructor_guard' or program.spec.pop or program.spec.push):
+            fail(b,'no-op guard exit differs from its opcode contract')
+        if t.op=='throw_value' and (program.spec.family!='throw' or len(t.args)!=1 or not isinstance(t.args[0],JSValue)):
+            fail(b,'throw requires its original owned operand')
         if t.op in ('binding_call','binding_set_finish','binding_raise'):
             from bindings_ir import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -470,7 +474,7 @@ def verify(program):
         if t.op=='invoke':
             from invocation import verify_terminal
             verify_terminal(program,b,t,fail)
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
             from runtime_ir import verify_terminal
             verify_terminal(program,b,t,fail)
         if t.op=='flow' and (program.spec.family!='flow' or len(t.args)!=1 or t.args[0].type!=I64):
@@ -726,6 +730,12 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='guard_noop':
+            if live:fail(b,'guard exit leaked an owner')
+        if t.op=='throw_value':
+            check_owner(b,t.args[0])
+            if t.args[0].ownership!='input' or t.args[0].token!='input.0' or live!=set(inputs):fail(b,'throw must transfer exactly its original exception owner')
+            live.clear()
         if t.op in ('binding_call','binding_set_finish','binding_raise'):
             expected=set(inputs)
             if program.entry_abi=='binding_value':
@@ -744,7 +754,7 @@ def verify_effects(program, definitions, fail):
         if t.op=='invoke':
             if live!=set(inputs):fail(b,'invocation must preserve its rooted operand owners')
             live.clear()
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
             from runtime_ir import verify_owners
             verify_owners(program,b,t,live,inputs,facts,check_owner,fail)
         if t.op=='return':

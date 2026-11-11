@@ -236,3 +236,24 @@ functions), and no added ordinary-bytecode C call. C runtime sources remain
 unchanged and their verified objects are reused for the fast smoke cycle.
 
 [Batch 7 smoke evidence](benchmarks/all-handler-migration-20261110/stage7/validation.json).
+
+## Batch 8: post updates, guards, conversions and throw transfer
+
+Eight more descriptions bring coverage to 201/250. Integer post-inc/dec use
+checked IR arithmetic and preserve the original stack value; their existing
+coercion services remain fixed C boundaries. Constructor-return checks and
+new-target guards are generated; a successful constructor guard preserves a
+cached top without materializing it. Throw pops and transfers its original
+owned value exactly once to the existing exception service.
+
+Object/property-key conversions retain their existing no-call identity paths.
+Prototype updates skip the C service for inapplicable values while releasing
+the ignored operand in the same order. The verifier requires dominating type
+proofs for those shortcuts and rejects throwing a copy while leaking its input.
+Both storage modes pass raw 13,644 / differential 16,399 / call 210 and the
+binding/cache/constructor/indexed/truthiness/closure/language smoke suites.
+All 86 compiler checks pass. There are 72 continuations (273 plain / 474
+cache+plain native functions), with the C runtime unchanged. This batch adds
+no separate Octane run; the planned ~210-description checkpoint is next.
+
+[Batch 8 smoke evidence](benchmarks/all-handler-migration-20261110/stage8/validation.json).

@@ -311,36 +311,9 @@ Lcontrol_apply_eval:
     add sp, sp, #64
     b Lexception
 
-Lcontrol_check_ctor_return:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmn x9, #1
-    b.eq 1f
-    cmp x9, #3
-    b.ne 2f
-    mov x0, #1
-    b 3f
-    1:
-    mov x0, #0
-    3:
-    mov x1, #1
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
-    2:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_ctor_return_error
-    b Lexception
+LLVM_plain_check_ctor_return
 
-Lcontrol_check_ctor:
-    ldr x9, [JS_ASM_REG_STATE, #JS_ASM_NEW_TARGET + 8]
-    cmp x9, #3
-    b.ne 1f
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_not_ctor
-    b Lexception
-    1:
-    NEXT
+LLVM_plain_check_ctor
 
 Lcontrol_init_ctor:
     ldr x9, [JS_ASM_REG_STATE, #JS_ASM_NEW_TARGET + 8]
@@ -393,12 +366,7 @@ Lcontrol_check_brand:
 
 LLVM_plain_add_brand
 
-Lcontrol_throw:
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_throw
-    b Lexception
+LLVM_plain_throw
 
 Lcontrol_throw_error:
     ldr w1, [JS_ASM_REG_PC], #4

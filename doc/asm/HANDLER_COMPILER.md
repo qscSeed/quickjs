@@ -5,11 +5,11 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The current set contains 193 opcode descriptions, including numeric/property
+The current set contains 201 opcode descriptions, including numeric/property
 reads, frame accesses, stack transformations, branches, checked accesses,
 return/exception markers, C-result producers, basic iterator services and
-generator suspension. It produces 193 plain entries or 386 cache/plain entries,
-plus 66 shared IR destruction/service continuations. Another 57 valid runtime
+generator suspension. It produces 201 plain entries or 402 cache/plain entries,
+plus 72 shared IR destruction/service continuations. Another 49 valid runtime
 slots remain handwritten. The [complete migration work](ALL_HANDLER_MIGRATION.md)
 records the successive batches; this is not yet full opcode coverage.
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured

@@ -7,7 +7,14 @@ def lower_terminal(f,t):
     spec=f.spec
     size=f.m.c['JS_ASM_VALUE_SIZE']
     raise_symbol=f.m.symbol('qjs_bc_raise')
-    if t.op=='complete_service':
+    if t.op=='identity':
+        bindings=[('x0',f.read(f.p.inputs[0],'bits')),('x1',f.read(f.p.inputs[0],'tag'))] if f.output_cached else []
+        f.dispatch(0,bindings)
+    elif t.op=='skip_service':
+        from service_completion import complete
+        if f.cached:f.store_value('%vmsp',-16,'%entry_payload','%entry_tag')
+        complete(f,t.args[0])
+    elif t.op=='complete_service':
         from service_completion import complete
         complete(f,t.args[0])
     elif t.op=='raise':

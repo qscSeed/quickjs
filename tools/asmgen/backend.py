@@ -116,9 +116,11 @@ class Function:
         self.resume=resume
         self.service_resume=program.entry_abi not in ('stack','truthy_complex')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
-        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding'):self.output_cached=False
+        if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw'):self.output_cached=False
         if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
+        if self.spec.family=='constructor_guard':self.output_cached=module.cached and cached
+        if self.spec.family=='throw':self.output_cached=False
         if self.spec.family=='runtime_guard':self.output_cached=module.cached and cached
         if self.spec.family=='service_plan':
             from service_plans import PLANS
@@ -151,6 +153,10 @@ class Function:
                     self.end_labels[b]=f'retain_done_{i.result.id}'
                 if i.op=='call_is_bytecode':self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
+
+    def layout_offset(self,reference):
+        if isinstance(reference,tuple):return sum(self.layout_offset(part) for part in reference)
+        return self.m.c[reference] if isinstance(reference,str) else reference
 
     def block(self,b):
         return f'b{b.id}_{b.name}'
@@ -249,7 +255,7 @@ class Function:
                         self.operand_snapshots[slot]=(payload,tag)
                 if self.cached and self.spec.family=='invocation':
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
-                if self.cached and self.spec.pop==0 and self.spec.family not in ('shuffle','flow'):
+                if self.cached and self.spec.pop==0 and self.spec.family not in ('shuffle','flow','constructor_guard'):
                     # A producer preserves the previous cached owner in its
                     # reserved stack cell before installing a new top value.
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
@@ -300,8 +306,9 @@ class Function:
         elif op=='current_opcode':
             self.assign(lhs,'call i32 asm sideeffect "ldurb ${0:w}, [x20, #-1]", "=r,~{memory}"()')
         elif op=='state_scalar':
-            offset=self.m.c[STATE_SCALARS[i.attrs['field']][1]]
-            self.assign(lhs,f'call i32 asm sideeffect "ldr ${{0:w}}, [x19, #{offset}]", "=r,~{{memory}}"()')
+            offset=self.layout_offset(STATE_SCALARS[i.attrs['field']][1])
+            register='${0:w}' if i.result.type==I32 else '$0'
+            self.assign(lhs,f'call {i.result.type.value} asm sideeffect "ldr {register}, [x19, #{offset}]", "=r,~{{memory}}"()')
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
         elif op=='state_field':
@@ -603,6 +610,13 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='guard_noop':
+            self.dispatch(0,[('x0','%entry_payload'),('x1','%entry_tag')] if self.output_cached else [])
+            return
+        if t.op=='throw_value':
+            payload,tag=self.pack(t.args[0])
+            self.terminal('owned_throw',['sub x21, x21, #16','b '+self.m.symbol('qjs_bc_throw_value')],[('x1',payload),('x2',tag)])
+            return
         if t.op in ('binding_call','binding_set_finish','binding_raise'):
             from bindings_backend import terminal
             terminal(self,t)
@@ -616,7 +630,7 @@ class Function:
             from invocation_backend import terminal
             terminal(self,t)
             return
-        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service'):
+        if t.op in ('service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','identity','skip_service'):
             from runtime_backend import lower_terminal
             lower_terminal(self,t)
         elif t.op=='return':
@@ -688,7 +702,7 @@ class Function:
         writes=[]
         if self.spec.family=='shuffle':
             writes=[(i-self.spec.pop)*size+lane for i in self.shuffle_write_indices() for lane in (0,tag)]
-        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding'):
+        elif not self.output_cached and self.spec.family not in ('store','checked_store','clear_frame','flow','return','ret','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw'):
             offset=(self.spec.physical_push-self.spec.pop-1)*size
             writes=[offset,offset+tag]
         if self.cached and self.spec.family not in ('shuffle','flow') and (self.spec.pop==0 or self.spec.pop and self.spec.input_effects[0]==InputEffect.KEEP or
@@ -725,8 +739,8 @@ class Function:
             for i in b.instructions:
                 if i.op in ('state_field','state_scalar'):
                     field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
-                    offset=self.m.c[field[1]]
-                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if i.op=='state_scalar' else 8,'writable':False}
+                    offset=self.layout_offset(field[1])
+                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if field[0]==I32 else 8,'writable':False}
                     if record not in banks:banks.append(record)
         reads=None
         if self.spec.family=='shuffle':

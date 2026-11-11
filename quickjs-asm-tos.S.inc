@@ -338,3 +338,13 @@ LLVM_cache_get_var
 LLVM_cache_get_var_undef
 LLVM_cache_put_var
 LLVM_cache_put_var_init
+
+/* Shared post-update, conversion and constructor checks. */
+LLVM_cache_check_ctor
+LLVM_cache_check_ctor_return
+LLVM_cache_post_dec
+LLVM_cache_post_inc
+LLVM_cache_set_proto
+LLVM_cache_throw
+LLVM_cache_to_object
+LLVM_cache_to_propkey

@@ -46,6 +46,8 @@ def generate(operations,apple,cached,trace=False):
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
+    if any(op.family=='throw' for op in operations):
+        text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
     if any(op.family=='invocation' for op in operations):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
@@ -64,6 +66,7 @@ def generate(operations,apple,cached,trace=False):
                              'marker':'Lbase_','return':'Lbase_','ret':'Lbase_'})
             prefixes.update({'runtime':'Lcontrol_' if op.name in ('invalid','fclosure','fclosure8','rest') else 'Lprop_',
                              'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
+            prefixes.update({'post':'Larith_','constructor_guard':'Lcontrol_','constructor_result':'Lcontrol_','throw':'Lcontrol_'})
             if op.family=='binding':prefixes['binding']='Lbind_'
             if op.family=='invocation':prefixes['invocation']='Lcontrol_'
             if op.family=='service_plan':prefixes['service_plan']='Lcontrol_' if op.name in ('regexp','get_super','import','add_brand') else 'Lprop_'
@@ -82,6 +85,10 @@ def generate(operations,apple,cached,trace=False):
                     text.append(export(f'qjs_bc_release{stage}_{op.name}'))
                     text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append('    b '+symbol(f'qjs_bc_resume_release{stage}_{op.name}')+'\n')
+            if op.family in ('constructor_guard','constructor_result'):
+                text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_'+op.service+'\n    b '+symbol('qjs_bc_raise')+'\n')
             if op.family in ('checked_producer','checked_store'):
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
@@ -124,7 +131,7 @@ def generate(operations,apple,cached,trace=False):
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
                 text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
                 text.append('    b '+symbol('qjs_bc_resume_'+op.name)+'\n')
-            elif op.family=='numeric':
+            elif op.family in ('numeric','post'):
                 if inbound:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                     text.append('    stp x0, x1, [x21, #-16]\n    b Larith_slow_'+op.name+'\n')

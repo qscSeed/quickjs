@@ -124,24 +124,12 @@ LLVM_plain_inc
     ARITH_SLOW inc
 LLVM_plain_dec
     ARITH_SLOW dec
-Larith_post_inc:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cbnz x9, Larith_slow_post_inc
-    ldur w11, [JS_ASM_REG_SP, #-16]
-    adds w11, w11, #1
-    b.vs Larith_slow_post_inc
-    stp x11, xzr, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_post_inc
     ARITH_SLOW post_inc, 16
-Larith_post_dec:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cbnz x9, Larith_slow_post_dec
-    ldur w11, [JS_ASM_REG_SP, #-16]
-    subs w11, w11, #1
-    b.vs Larith_slow_post_dec
-    stp x11, xzr, [JS_ASM_REG_SP], #16
-    NEXT
+
+LLVM_plain_post_dec
     ARITH_SLOW post_dec, 16
+
 LLVM_plain_plus
     ARITH_SLOW plus
 LLVM_plain_lnot

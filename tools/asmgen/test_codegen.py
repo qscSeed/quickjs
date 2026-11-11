@@ -115,6 +115,21 @@ class TypedSemantics(unittest.TestCase):
         program.phase='set'
         with self.assertRaisesRegex(CompileError,'index is not live'):verify(program)
 
+    def test_conversion_identity_requires_a_dominating_tag_guard(self):
+        b=Builder(next(s for s in operations() if s.name=='to_object'))
+        b.end('identity')
+        with self.assertRaisesRegex(CompileError,'already-converted tag proof'):b.build()
+
+    def test_ignored_prototype_requires_an_inapplicable_type(self):
+        b=Builder(next(s for s in operations() if s.name=='set_proto'))
+        b.end('skip_service',c(0,I32))
+        with self.assertRaisesRegex(CompileError,'inapplicable value proof'):b.build()
+
+    def test_throw_cannot_transfer_a_copy_and_leak_the_original(self):
+        b=Builder(next(s for s in operations() if s.name=='throw'))
+        copy=b.retain(b.operand_value(b.inputs[0]));b.end('throw_value',copy)
+        with self.assertRaisesRegex(CompileError,'original exception owner'):b.build()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -505,6 +520,10 @@ class NativeObjects(unittest.TestCase):
                 if cached:command.append('-DCONFIG_ASM_TOS_CACHE')
                 subprocess.run([*command,'-c',str(ROOT/'quickjs-asm-aarch64.S'),'-o',str(root_object)],check=True,capture_output=True)
                 objects=[ObjectFile(root_object.read_bytes()),ObjectFile((output/'handlers.o').read_bytes())]
+                undefined=subprocess.check_output([tool('llvm-nm',self.clang),'--undefined-only',str(output/'handlers.o')],text=True)
+                required={line.split()[-1].lstrip('_') for line in undefined.splitlines() if line.split() and line.split()[-1].lstrip('_').startswith('qjs_bc_')}
+                defined={name.lstrip('_') for obj in objects for name in obj.symbols}
+                self.assertFalse(required-defined,'unresolved generated/native bridge symbols: '+str(sorted(required-defined)))
                 # Calls retain a distinct actual dispatch PC for each opcode,
                 # even though their frame algorithms share one source template.
                 root=objects[0];section=root.section('__text','.text');dispatches=[]

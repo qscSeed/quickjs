@@ -164,21 +164,7 @@ LLVM_plain_set_name
 
 LLVM_plain_set_name_computed
 
-Lprop_set_proto:
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    cmn x4, #1
-    b.eq Lprop_set_proto_apply
-    cmp x4, #2
-    b.ne Lprop_set_proto_drop
-Lprop_set_proto_apply:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    PROPS_CALL js_asm_rt_prototype
-    tbnz w0, #31, Lexception
-Lprop_set_proto_drop:
-    PROPS_FREE -16
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    NEXT
-
+LLVM_plain_set_proto
 
 LLVM_plain_set_home_object
 
@@ -695,36 +681,9 @@ Lprop_delete:
 
 LLVM_plain_delete_var
 
-Lprop_to_object:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmn x9, #1
-    b.eq Lprop_to_object_done
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_object
-    cmp x1, #6
-    b.eq Lexception
-    PROPS_KEEP_RESULT_FREE -16
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-Lprop_to_object_done:
-    NEXT
+LLVM_plain_to_object
 
-
-Lprop_to_propkey:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cbz x9, Lprop_to_propkey_done
-    cmn x9, #-JS_ASM_TAG_STRING
-    b.eq Lprop_to_propkey_done
-    cmn x9, #-JS_ASM_TAG_SYMBOL
-    b.eq Lprop_to_propkey_done
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    PROPS_CALL js_asm_rt_key
-    cmp x1, #6
-    b.eq Lexception
-    PROPS_KEEP_RESULT_FREE -16
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-Lprop_to_propkey_done:
-    NEXT
-
+LLVM_plain_to_propkey
 
 LLVM_plain_get_field
 LLVM_plain_get_field2

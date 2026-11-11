@@ -136,6 +136,13 @@ def verify_terminal(program,b,t,fail):
             elif kind in ('borrowed_value','input_value'):
                 if not isinstance(arg,JSValue) or arg.ownership!=('borrowed' if kind=='borrowed_value' else 'input'):fail(b,'C service argument ownership differs from contract')
             elif not hasattr(arg,'type') or arg.type!=kind:fail(b,'C service argument type differs from contract')
+    elif t.op in ('identity','skip_service'):
+        from service_plans import PLANS
+        plan=PLANS.get(spec.name)
+        if spec.family!='service_plan' or program.entry_abi!='stack' or not plan:fail(b,'undeclared guarded service shortcut')
+        if t.op=='identity':
+            if t.args or not plan.fast_tags or (spec.pop,spec.push)!=(1,1):fail(b,'identity path differs from its service descriptor')
+        elif len(t.args)!=1 or t.args[0].type!=I32 or not t.args[0].constant or t.args[0].literal or not plan.call_tags:fail(b,'skipped service must produce success for an ignored value')
     elif t.op=='complete_service':
         from service_plans import verify_plan
         plan=verify_plan(spec)
@@ -169,6 +176,13 @@ def verify_owners(program,b,t,live,inputs,facts,check_owner,fail):
                     consumed.add(arg.token)
         transferred=consumed & set(inputs)
         if live-consumed!=set(inputs)-transferred:fail(b,'C service boundary leaks an owned temporary')
+        live.clear()
+    elif t.op in ('identity','skip_service'):
+        from service_plans import PLANS
+        plan=PLANS[program.spec.name]
+        if live!=set(inputs):fail(b,'shortcut must preserve its original input owners')
+        if t.op=='identity' and not facts[0]<=plan.fast_tags:fail(b,'identity path requires the already-converted tag proof')
+        if t.op=='skip_service' and facts[0] & plan.call_tags:fail(b,'skipped service requires an inapplicable value proof')
         live.clear()
     elif t.op=='complete_service':
         from service_plans import PLANS

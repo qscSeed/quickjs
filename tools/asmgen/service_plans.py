@@ -20,6 +20,8 @@ class Plan:
     keep: tuple = ()
     decoder: str | None = None
     error_after: bool = False
+    fast_tags: frozenset = frozenset()
+    call_tags: frozenset = frozenset()
 
     @property
     def consumed(self):return tuple(a[1] for a in self.args if a[0]=='move')
@@ -31,6 +33,9 @@ class Plan:
 
 
 PLANS={
+ 'to_object':Plan('js_asm_rt_object','value',1,1,(('borrow',0),),(0,),fast_tags=frozenset([-1])),
+ 'to_propkey':Plan('js_asm_rt_key','value',1,1,(('borrow',0),),(0,),fast_tags=frozenset([0,-7,-8])),
+ 'set_proto':Plan('js_asm_rt_prototype','status',2,1,(('borrow',1),('borrow',0)),(0,),(1,),call_tags=frozenset([-1,2])),
  'get_private_field':Plan('js_asm_rt_get_private','value',2,1,(('borrow',1),('borrow',0)),(0,1),error_after=True),
  'put_private_field':Plan('js_asm_rt_set_private','status',3,0,(('borrow',2),('borrow',0),('move',1)),(2,0),error_after=True),
  'define_private_field':Plan('js_asm_rt_define_private','status',3,1,(('borrow',2),('borrow',1),('move',0)),(1,),(2,),error_after=True),
@@ -71,6 +76,16 @@ def describe_plan(spec,from_service=False,release_stage=0):
         g.end('complete_service',result)
         if error:g.at(error).end('raise')
     else:
+        if plan.fast_tags:
+            identity,convert=g.block('already_converted'),g.block('convert_value')
+            g.branch(g.tag_in(g.inputs[0],plan.fast_tags),identity,convert)
+            g.at(identity).end('identity')
+            g.at(convert)
+        if plan.call_tags:
+            invoke,skip=g.block('applicable_value'),g.block('ignore_value')
+            g.branch(g.tag_in(g.inputs[0],plan.call_tags),invoke,skip)
+            g.at(skip).end('skip_service',c(0,I32))
+            g.at(invoke)
         decoded=g.decode(spec.decoder) if spec.decoder else None
         args=[]
         for arg in plan.args:
