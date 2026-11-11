@@ -74,6 +74,10 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
         programs.append(program)
         module.add(program,False)
         if module.cached:module.add(program,True)
+    from native_ir import programs as native_programs
+    from native_backend import add as add_native
+    natives=native_programs(operations,contract['constants'],module.length_atom)
+    for program in natives:add_native(module,program)
     ir=module.text()
     ir_path=output/'handlers.ll'
     object_path=output/'handlers.o'
@@ -91,7 +95,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     object_path.write_bytes(obj.data)
     objdump=objdump or tool('llvm-objdump',clang)
     audit=audit_object(object_path,module.manifest,objdump,profile_generate)
-    bridge=bridges(operations,module.apple,module.cached,trace)
+    bridge=bridges(operations,module.apple,module.cached,trace,natives)
     (output/'quickjs-asm-generated.S.inc').write_text(bridge)
     (output/'source-map.json').write_text(json.dumps(module.source_map,indent=2)+'\n')
     manifest={'schema':2,'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],

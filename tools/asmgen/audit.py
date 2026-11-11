@@ -109,6 +109,8 @@ def audit_object(path,manifest,objdump,profile=False):
             if mnemonic in ('bl','blr','ret','retaa','retab'):
                 raise ValueError(f'{function["name"]}: unexpected call/return: {ins}')
             if re.search(r'\b(?:sp|wsp|fp|lr|[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',ins):
+                native_read=re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (sp|x(?:19|2[0-8]))',ins)
+                if native_read and native_read[1] in function.get('native_registers',[]):continue
                 if function.get('protocol_frame_bytes'):
                     address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
                     if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue

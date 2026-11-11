@@ -387,10 +387,13 @@ def verify(program):
         from service_plans import PLANS
         plan=PLANS[program.spec.name]
         atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
+    from native_ir import valid as native_valid
+    native_abi=native_valid(program)
+    if program.spec.family=='native' and not native_abi:raise CompileError(f'{name}: undeclared native continuation ABI')
     from reference_ir import valid as reference_valid
     reference_abi=reference_valid(program)
     if program.spec.family=='reference' and not reference_abi:raise CompileError(f'{name}: undeclared comparison continuation ABI')
-    if not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    if not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -488,8 +491,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done'):
             fail(b,'unknown terminator')
+        if t.op.startswith('native_'):
+            from native_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
         if t.op in ('reference_finish','reference_service'):
             from reference_ir import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -602,6 +608,10 @@ def check_types(program,b,i,fail,definitions,dom):
         return
     if i.op in ('call_argv','call_is_bytecode'):
         from invocation import verify_instruction
+        verify_instruction(program,b,i,fail)
+        return
+    if i.op.startswith('native_'):
+        from native_ir import verify_instruction
         verify_instruction(program,b,i,fail)
         return
     if i.op=='reference_result':

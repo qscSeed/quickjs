@@ -106,6 +106,24 @@ class TypedSemantics(unittest.TestCase):
         fast.terminator.attrs['proof']=c(True,I1)
         with self.assertRaisesRegex(CompileError,'requires its function guard'):verify(program)
 
+    def test_native_parameter_must_match_declared_lane(self):
+        from native_ir import N,define
+        define('test_lane','call',(I32,))
+        p=N('test_lane',CONTRACT['constants']);p.param(0,I64);p.raise_()
+        with self.assertRaisesRegex(CompileError,'differs from its ABI lane'):p.build()
+
+    def test_native_C_service_rejects_wrong_arguments(self):
+        from native_ir import N,define
+        define('test_service','call')
+        p=N('test_service',CONTRACT['constants']);p.service('destroy',(c(0,I32),c(0)),'test_service')
+        with self.assertRaisesRegex(CompileError,'C service signature'):p.build()
+
+    def test_native_jump_rejects_wrong_continuation_lanes(self):
+        from native_ir import N,define
+        define('test_jump','call');define('test_target','call',(I32,))
+        p=N('test_jump',CONTRACT['constants']);p.jump_native('test_target',c(0))
+        with self.assertRaisesRegex(CompileError,'jump ABI mismatch'):p.build()
+
     def test_binding_index_cannot_escape_its_declared_result_phase(self):
         from bindings_ir import describe_binding
         from ir import verify
@@ -468,7 +486,7 @@ class NativeObjects(unittest.TestCase):
 
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],4)
+        self.assertEqual(a['handlers'],8)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
@@ -530,11 +548,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],4)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],8)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,4,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,8,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -562,13 +580,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],4)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],8)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],2)
+        self.assertEqual(result['object_audit']['handlers'],5)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -646,7 +664,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],4)
+        self.assertEqual(result['handlers'],8)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 
@@ -677,12 +695,16 @@ class NativeObjects(unittest.TestCase):
                 self.assertFalse(required-defined,'unresolved generated/native bridge symbols: '+str(sorted(required-defined)))
                 # Calls retain a distinct actual dispatch PC for each opcode,
                 # even though their frame algorithms share one source template.
-                root=objects[0];section=root.section('__text','.text');dispatches=[]
-                prefix='_' if root.format=='macho' else ''
+                native=objects[1];dispatches=[]
+                prefix='_' if native.format=='macho' else ''
                 for opcode in ('call','call_method','call0','call1','call2','call3'):
-                    start=root.symbols[prefix+'qjs_bc_invoke_fast_'+opcode][0]
-                    end=root.symbols[prefix+'qjs_bc_invoke_slow_'+opcode][0]
-                    pcs=[address for address in range(start,end,4) if struct.unpack_from('<I',root.data,section.offset+address-section.address)[0]==0xd61f0120]
+                    name='qjs_bc_resume_native_invoke_cleanup_'+opcode
+                    start,section_name=native.symbols[prefix+name]
+                    section=native.sections[section_name]
+                    starts=[native.symbols[prefix+f['name']][0] for f in result['functions']
+                            if native.symbols[prefix+f['name']][1]==section_name]
+                    end=min([a for a in starts if a>start]+[section.address+section.size])
+                    pcs=[address for address in range(start,end,4) if struct.unpack_from('<I',native.data,section.offset+address-section.address)[0]==0xd61f0120]
                     self.assertEqual(len(pcs),1,opcode)
                     dispatches.extend(pcs)
                 self.assertEqual(len(set(dispatches)),6)
@@ -692,6 +714,7 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{__import__('native_ir').symbol(p.spec.service) for p in __import__('native_ir').programs(specs,CONTRACT['constants'],re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M).index('length')+1)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.name in __import__('reference_ir').NAMES for phase in __import__('reference_ir').phases(s)},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},

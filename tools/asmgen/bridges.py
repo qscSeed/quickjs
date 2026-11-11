@@ -19,7 +19,7 @@ def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=N
     return text
 
 
-def generate(operations,apple,cached,trace=False):
+def generate(operations,apple,cached,trace=False,natives=()):
     prefix='_' if apple else ''
     def symbol(name):return prefix+name
     def export(name,target=None):
@@ -36,16 +36,10 @@ def generate(operations,apple,cached,trace=False):
                 return text+'    add x21, x21, #16\n'+dispatch()
             return dispatch()
         return ('    stp x0, x1, [x21], #16\n' if op.keep else '    stp x0, x1, [x21, #-16]\n')+dispatch()
-    def slow_finish(op,inbound):
-        if not op.keep:
-            return '    PROPS_KEEP_RESULT_FREE -16\n'+commit(op,inbound)
-        return commit(op,inbound)
-    def indexed_commit(op):
-        delta=16*(op.push-op.pop)
-        text='' if cached else f'    stp x0, x1, [x21, #{delta-16}]\n'
-        if delta:text+=f'    sub x21, x21, #{-delta}\n'
-        return text+dispatch()
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
+    from native_backend import bridges as native_bridges
+    from native_ir import symbol as native_symbol
+    text.append(native_bridges(natives,export,symbol))
     text.append(export('qjs_bc_leave_frame','Lexit'))
     text.append(export('qjs_bc_raise','Lexception'))
     if any(op.family=='error' for op in operations):
@@ -186,16 +180,11 @@ def generate(operations,apple,cached,trace=False):
             elif op.family=='field':
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                text.append('    ldp x1, x2, [x21, #-16]\n    mov x4, x1\n    mov x5, x2\n')
-                text.append('    mov w3, #JS_ATOM_length\n' if op.length else '    ldur w3, [x20, #-4]\n')
-                text.append('    PROPS_CALL js_asm_rt_get\n    cmp x1, #6\n    b.eq Lexception\n')
-                if inbound and op.keep:text.append('    ldp x4, x5, [x21, #-16]\n')
-                text.append(slow_finish(op,inbound))
+                text.append('    b '+symbol(native_symbol('property_start_'+op.name))+'\n')
                 if not op.keep:
                     text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                     if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
-                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
-                    text.append(commit(op,inbound))
+                    text.append('    b '+symbol(native_symbol('property_destroy_'+op.name))+'\n')
             elif op.family=='indexed' and op.name=='get_array_el3':
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
@@ -203,20 +192,9 @@ def generate(operations,apple,cached,trace=False):
             elif op.family=='indexed':
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                text.append('    ldp x1, x2, [x21, #-32]\n    ldp x3, x4, [x21, #-16]\n')
-                error=f'Lhc_indexed_error_{mode}_{op.name}'
-                text.append(f'    PROPS_CALL js_asm_rt_get_key\n    cmp x1, #6\n    b.eq {error}\n')
-                if not op.keep:text.append('    PROPS_KEEP_RESULT_FREE -32\n')
-                text.append(indexed_commit(op))
-                text.append(error+':\n')
-                text.append('    mov x9, #3\n    stp xzr, x9, [x21, #-16]\n' if op.keep else '    sub x21, x21, #16\n')
-                text.append('    b Lexception\n')
+                text.append('    b '+symbol(native_symbol('property_start_'+op.name))+'\n')
                 if not op.keep:
-                    text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
-                    # The LLVM exit has materialized a cached key, after
-                    # retaining the result and before publishing the VM state.
-                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
-                    text.append(indexed_commit(op))
+                    text.append(export(f'qjs_bc_destroy_{mode}_{op.name}')+'    b '+symbol(native_symbol('property_destroy_'+op.name))+'\n')
             elif op.family in ('store','checked_store','clear_frame','binding'):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 save=cached and op.keep

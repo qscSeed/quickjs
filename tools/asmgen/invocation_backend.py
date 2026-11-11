@@ -43,15 +43,9 @@ def bridges(export,cached):
         resume='Lhc_invoke_resume_'+mode;slow='Lhc_invoke_C_'+mode
         text.append(export('qjs_bc_invoke_fast_'+mode))
         text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n')
-        text.append('    adr x16, '+slow+'\n    bl Ljs_call_enter\n'+resume+':\n    cmp x1, #6\n    b.eq Lexception\n')
-        if tail:
-            text.append('    stp x0, x1, [x19, #JS_ASM_RESULT]\n    mov w0, #JS_ASM_DONE\n    b Lexit\n')
-        else:
-            slots=2 if method else 1
-            text.append('    stp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]\n    ldp x2, x1, [x19, #JS_ASM_SCRATCH]\n')
-            text.append(f'    sub x1, x1, #{slots*16}\n    add w2, w2, #{slots}\n    RELEASE_RANGE\n')
-            text.append(f'    ldr x21, [x19, #(JS_ASM_SCRATCH + 8)]\n    sub x21, x21, #{slots*16}\n')
-            text.append('    ldp x0, x1, [x19, #(JS_ASM_SCRATCH + 16)]\n    stp x0, x1, [x21], #16\n    NEXT\n')
+        from native_ir import symbol as native_symbol
+        # The local alias resolves the generated helper without adding a C call.
+        text.append('    adr x16, '+slow+'\n    bl Ljs_call_enter\n'+resume+':\n    b '+('C_SYMBOL('+native_symbol('invoke_result_'+mode)+')')+'\n')
         text.append(export('qjs_bc_invoke_slow_'+mode))
         text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n'+slow+':\n')
         if not method:text.append('    mov w3, w5\n    mov x4, x6\n')

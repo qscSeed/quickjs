@@ -1,0 +1,77 @@
+"""LLVM lowering and narrow fixed-register/stack/C ABI terminals."""
+from ir import I1,I8,I16,I32,I64,Pointer
+from native_ir import P,ROLES,SERVICES,symbol
+
+def signature():return ', '.join(f'i64 %native{i}' for i in range(8))
+
+def instruction(f,i,lhs):
+    op,a=i.op,i.args
+    if op=='native_parameter':
+        value='%native'+str(i.attrs['index']);t=i.result.type
+        f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
+    elif op=='native_register':
+        bank=i.attrs['bank'];reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
+        bits=f.assign(f.temp(),f'call i64 asm sideeffect "mov $0, {reg}", "=r,~{{memory}}"()')
+        f.assign(lhs,f'inttoptr i64 {bits} to ptr')
+    elif op=='native_store':
+        f.out(f'store {f.typed(a[1])}, ptr {f.v(a[0])}, align {1 if a[1].type==I8 else 2 if a[1].type==I16 else 4 if a[1].type==I32 else 8}')
+        f.assign(lhs,'or i1 true, false')
+    else:
+        payload,tag=map(f.v,a);n=i.result.id;ref=f.assign(f.temp(),f'icmp slt i64 {tag}, 0')
+        f.out(f'br i1 {ref}, label %native_ref_{n}, label %native_rc_done_{n}');f.lines.append(f'native_ref_{n}:')
+        ptr=f.assign(f.temp(),f'inttoptr i64 {payload} to ptr');ptr=f.gep(ptr,-4);count=f.assign(f.temp(),f'load i32, ptr {ptr}, align 1')
+        count=f.assign(f.temp(),f'{"add" if op=="native_retain" else "sub"} i32 {count}, 1');f.out(f'store i32 {count}, ptr {ptr}, align 1')
+        dead=f.assign(f.temp(),f'icmp sle i32 {count}, 0') if op=='native_decref' else 'false'
+        f.out(f'br label %native_rc_done_{n}');f.lines.append(f'native_rc_done_{n}:')
+        f.assign(lhs,f'phi i1 [false, %{f.current_native_predecessor}], [{dead}, %native_ref_{n}]')
+
+def bindings(f,args):
+    out=[]
+    for n,v in enumerate(args):
+        value=f.v(v)
+        if v.type==P:value=f.assign(f.temp(),f'ptrtoint ptr {value} to i64')
+        elif v.type!=I64:value=f.assign(f.temp(),f'zext {f.typed(v)} to i64')
+        out.append(('x'+str(n),value))
+    return out
+
+def terminal(f,t):
+    op,a=t.op,t.args
+    if op=='native_service':
+        f.terminal('native_C_boundary',['b '+f.m.symbol('qjs_bc_native_service_'+f.p.spec.service+'_'+str(f.p.blocks.index(f.current_native_block)))],[(f'x{i+1}',v) for i,(_,v) in enumerate(bindings(f,a))])
+    elif op=='native_jump':f.terminal('native_continuation',['b '+f.m.symbol(symbol(t.attrs['target']))],bindings(f,a))
+    elif op in ('native_dispatch','native_property_commit'):
+        sp=bindings(f,a[:1])[0][1];regs=[('x10',sp)];inst=['mov x21, x10']
+        cached=t.attrs.get('cached',False) if op=='native_dispatch' else f.m.cached
+        if op=='native_property_commit':
+            if cached:regs += [('x0',f.v(a[1])),('x1',f.v(a[2]))]
+            else:f.store_value(f.v(a[0]),-16,f.v(a[1]),f.v(a[2]))
+        elif cached:regs += [('x0',f.v(a[1])),('x1',f.v(a[2]))]
+        if f.m.trace:inst+=['b '+f.m.symbol('qjs_bc_trace_'+f.spec.name)]
+        else:inst+=['ldrb w9, [x20], #1',f'ldr x9, [{"x23" if cached else "x22"}, w9, uxtw #3]','br x9']
+        f.terminal('native_dispatch',inst,regs)
+    elif op in ('native_raise','native_raise_sp'):
+        regs=bindings(f,a);inst=[]
+        if a:inst=['mov x21, x0']
+        f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
+    elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_leave_frame')])
+    else:
+        from native_frame import terminal as frame_terminal
+        frame_terminal(f,t)
+
+def add(module,program):
+    from backend import Function
+    f=Function(module,program,False);f.output_cached=False
+    module.functions.append(f.lower());metadata=f.manifest();metadata['native_registers']=sorted({'sp' if i.attrs['bank']=='native_sp' else module.contract['registers'][i.attrs['bank']] for b in program.blocks for i in b.instructions if i.op=='native_register'})
+    metadata['native_role']=program.spec.service;metadata['ownership_contract']=ROLES[program.spec.service][2]
+    module.manifest.append(metadata);module.source_map[f.name]=f.mapping()
+
+def bridges(programs,export,sym):
+    out=[]
+    for p in programs:
+        for n,b in enumerate(p.blocks):
+            t=b.terminator
+            if t.op!='native_service':continue
+            target,args,ctx=SERVICES[t.attrs['key']]
+            out.append(export('qjs_bc_native_service_'+p.spec.service+'_'+str(n)))
+            out.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x19')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
+    return ''.join(out)

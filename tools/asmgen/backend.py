@@ -168,6 +168,9 @@ class Function:
                    'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
                    'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
+        if self.spec.family=='native':
+            from native_ir import symbol
+            self.name=symbol(self.spec.service);self.output_cached=False
         if self.spec.family=='protocol':
             self.name=('qjs_bc_cached_' if cached else 'qjs_asm_handler_')+self.spec.name if program.phase=='entry' else 'qjs_bc_resume_protocol_'+program.phase+'_'+self.spec.name
         self.lines=[]
@@ -187,6 +190,7 @@ class Function:
             for i in b.instructions:
                 if i.op=='retain' and hasattr(i,'result'):
                     self.end_labels[b]=f'retain_done_{i.result.id}'
+                if i.op in ('native_decref','native_retain'):self.end_labels[b]=f'native_rc_done_{i.result.id}'
                 if i.op=='call_is_bytecode':self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
 
@@ -268,8 +272,11 @@ class Function:
         self.asm(rules)
 
     def lower(self):
-        self.lines.append(f'define hidden void @{self.name}(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) #0 !dbg {self.subprogram} {{')
+        from native_backend import signature
+        args=signature() if self.spec.family=='native' else 'i64 %entry_payload, i64 %entry_tag, i64 %entry_aux'
+        self.lines.append(f'define hidden void @{self.name}({args}) #0 !dbg {self.subprogram} {{')
         for b in self.p.blocks:
+            self.current_native_block=b;self.current_native_predecessor=self.block(b)
             self.lines.append(self.block(b)+':')
             if b==self.p.entry:
                 self.root_cfi()
@@ -314,7 +321,11 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op in ('heap_replace','array_length_store','array_count_store'):
+        if op.startswith('native_'):
+            from native_backend import instruction
+            instruction(self,i,lhs)
+            if op in ('native_decref','native_retain'):self.current_native_predecessor=f'native_rc_done_{i.result.id}'
+        elif op in ('heap_replace','array_length_store','array_count_store'):
             from heap_backend import instruction
             instruction(self,i,lhs)
         elif op in ('atom_result','atom_nonzero','atom_aux'):
@@ -671,6 +682,9 @@ class Function:
         self.terminal('dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op.startswith('native_'):
+            from native_backend import terminal
+            terminal(self,t);return
         if t.op in ('reference_finish','reference_service'):
             from reference_backend import terminal
             terminal(self,t);return
