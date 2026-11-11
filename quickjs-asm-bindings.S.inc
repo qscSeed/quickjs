@@ -59,137 +59,15 @@ LLVM_plain_put_var
 
 LLVM_plain_put_var_init
 
-Lbind_close_loc:
-    ldrh w1, [JS_ASM_REG_PC], #2
-    BIND_SYNC
-    CALL_C js_asm_binding_close_slot
-    ldr x1, [x0]
-    cbz x1, Lbind_close_loc_done
-    str x0, [sp, #-16]!
-    BIND_SYNC
-    CALL_C js_asm_binding_close
-    ldr x10, [sp], #16
-    str xzr, [x10]
-Lbind_close_loc_done:
-    NEXT
+LLVM_plain_close_loc
 
-Lbind_make_loc_ref:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #6
-    BIND_SYNC
-    CALL_C js_asm_binding_null_object
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    str JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
-    cmp x1, #6
-    b.eq Lexception
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    BIND_SYNC
-    mov w2, #0
-    CALL_C js_asm_binding_capture
-    cbz x0, Lexception
-    str x0, [sp, #-16]!
-    ldr x1, [JS_ASM_REG_SP, #-16]
-    ldur w2, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_add_ref_property
-    cbnz x0, Lbind_make_loc_ref_attach
-    ldr x1, [sp]
-    BIND_SYNC
-    CALL_C js_asm_binding_free_ref
-    mov x0, #0
-    b Lbind_make_loc_ref_cleanup
-Lbind_make_loc_ref_attach:
-    ldr x9, [sp]
-    str x9, [x0]
-Lbind_make_loc_ref_cleanup:
-    add sp, sp, #16
-    cbz x0, Lexception
-    ldur w1, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_atom_value
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_make_loc_ref
 
-Lbind_make_arg_ref:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #6
-    BIND_SYNC
-    CALL_C js_asm_binding_null_object
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    str JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
-    cmp x1, #6
-    b.eq Lexception
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    BIND_SYNC
-    mov w2, #1
-    CALL_C js_asm_binding_capture
-    cbz x0, Lexception
-    str x0, [sp, #-16]!
-    ldr x1, [JS_ASM_REG_SP, #-16]
-    ldur w2, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_add_ref_property
-    cbnz x0, Lbind_make_arg_ref_attach
-    ldr x1, [sp]
-    BIND_SYNC
-    CALL_C js_asm_binding_free_ref
-    mov x0, #0
-    b Lbind_make_arg_ref_cleanup
-Lbind_make_arg_ref_attach:
-    ldr x9, [sp]
-    str x9, [x0]
-Lbind_make_arg_ref_cleanup:
-    add sp, sp, #16
-    cbz x0, Lexception
-    ldur w1, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_atom_value
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_make_arg_ref
 
-Lbind_make_var_ref_ref:
-    add JS_ASM_REG_PC, JS_ASM_REG_PC, #6
-    BIND_SYNC
-    CALL_C js_asm_binding_null_object
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    str JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
-    cmp x1, #6
-    b.eq Lexception
-    ldurh w1, [JS_ASM_REG_PC, #-2]
-    BIND_SYNC
-    CALL_C js_asm_binding_existing_ref
-    ldur w9, [x0, #-4]
-    add w9, w9, #1
-    stur w9, [x0, #-4]
-    str x0, [sp, #-16]!
-    ldr x1, [JS_ASM_REG_SP, #-16]
-    ldur w2, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_add_ref_property
-    cbnz x0, Lbind_make_var_ref_ref_attach
-    ldr x1, [sp]
-    BIND_SYNC
-    CALL_C js_asm_binding_free_ref
-    mov x0, #0
-    b Lbind_make_var_ref_ref_cleanup
-Lbind_make_var_ref_ref_attach:
-    ldr x9, [sp]
-    str x9, [x0]
-Lbind_make_var_ref_ref_cleanup:
-    add sp, sp, #16
-    cbz x0, Lexception
-    ldur w1, [JS_ASM_REG_PC, #-6]
-    BIND_SYNC
-    CALL_C js_asm_binding_atom_value
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_make_var_ref_ref
 
-Lbind_make_var_ref:
-    ldr w1, [JS_ASM_REG_PC], #4
-    mov x2, JS_ASM_REG_SP
-    BIND_SYNC
-    CALL_C js_asm_binding_global_ref
-    cbnz w0, Lexception
-    add JS_ASM_REG_SP, JS_ASM_REG_SP, #32
-    NEXT
+LLVM_plain_make_var_ref
 
 .purgem BIND_SYNC
 .purgem BIND_DUP

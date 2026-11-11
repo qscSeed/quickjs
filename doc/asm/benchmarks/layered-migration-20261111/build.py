@@ -54,7 +54,7 @@ for mode in ('plain','tos'):
     run(['ar','r',path/'libquickjs.a',path/'quickjs-asm-aarch64.o',path/'generated/handlers.o'])
     base=origin/'.obj-handlerc-all-ir/stage1'/mode
     run(['clang','-g','-rdynamic','-o',path/'qjs',base/'qjs.o',base/'repl.o',path/'libquickjs.a','-lm','-lpthread','-ldl'])
-    test_flags=['-g','-O2','-fwrapv','-funsigned-char','-D_GNU_SOURCE',
+    test_flags=['-Werror=incompatible-pointer-types','-g','-O2','-fwrapv','-funsigned-char','-D_GNU_SOURCE',
                 '-DCONFIG_VERSION="'+version+'"','-DCONFIG_TEMPORAL_INTL',*flags]
     for test in ('raw','js_calls'):
         source=Path('tests/test_asm_'+test+'.c')

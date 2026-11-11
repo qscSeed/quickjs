@@ -178,72 +178,8 @@ LLVM_plain_typeof_is_function
 
 HIDDEN js_asm_typeof_object
 HIDDEN js_asm_typeof_string
-Larith_typeof:
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cbz x9, Larith_typeof_number
-    cmp x9, #8
-    b.eq Larith_typeof_number
-    cmp x9, #3
-    b.eq Larith_typeof_undefined
-    cmp x9, #1
-    b.eq Larith_typeof_boolean
-    cmp x9, #2
-    b.eq Larith_typeof_object_atom
-    cmp x9, #7
-    b.eq Larith_typeof_bigint
-    cmn x9, #-JS_ASM_TAG_BIG_INT
-    b.eq Larith_typeof_bigint
-    cmn x9, #-JS_ASM_TAG_SYMBOL
-    b.eq Larith_typeof_symbol
-    cmn x9, #-JS_ASM_TAG_STRING
-    b.eq Larith_typeof_string_atom
-    cmn x9, #-JS_ASM_TAG_STRING_ROPE
-    b.eq Larith_typeof_string_atom
-    cmn x9, #1
-    b.eq Larith_typeof_object_class
-    mov w3, #JS_ATOM_unknown
-    b Larith_typeof_replace
-Larith_typeof_number:
-    mov w3, #JS_ATOM_number
-    b Larith_typeof_replace
-Larith_typeof_undefined:
-    mov w3, #JS_ATOM_undefined
-    b Larith_typeof_replace
-Larith_typeof_boolean:
-    mov w3, #JS_ATOM_boolean
-    b Larith_typeof_replace
-Larith_typeof_object_atom:
-    mov w3, #JS_ATOM_object
-    b Larith_typeof_replace
-Larith_typeof_bigint:
-    mov w3, #JS_ATOM_bigint
-    b Larith_typeof_replace
-Larith_typeof_symbol:
-    mov w3, #JS_ATOM_symbol
-    b Larith_typeof_replace
-Larith_typeof_string_atom:
-    mov w3, #JS_ATOM_string
-    b Larith_typeof_replace
-Larith_typeof_object_class:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    CALL_C js_asm_typeof_object
-    mov w3, w0
-Larith_typeof_replace:
-    /* Save the selected atom across reference release and possible finalizers. */
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    tbz x2, #63, Larith_typeof_make_string
-    str x3, [sp, #-16]!
-    RELEASE_VALUE
-    ldr x3, [sp], #16
-Larith_typeof_make_string:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_CONTEXT
-    mov w1, w3
-    CALL_C js_asm_typeof_string
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_typeof
+
 .purgem ARITH_SLOW
 .purgem ARITH_BOOL_FINISH
 .purgem REFERENCE_EQUAL

@@ -363,6 +363,7 @@ def value_uses(item):
 
 def verify(program):
     """Verify types/SSA first, then tag refinements and linear ownership."""
+    if getattr(program,'dialect',None)=='protocol':return program.verify()
     name = program.spec.name
     complex_abi=(program.entry_abi=='truthy_complex' and program.spec.family in ('flow','logical') and program.spec.service=='truthy')
     service_abi=False

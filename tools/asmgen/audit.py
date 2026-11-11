@@ -58,6 +58,11 @@ def audit_object(path,manifest,objdump,profile=False):
         tails={}
         composite_decoders=[]
         for exit in function['exits']:
+            if function.get('protocol_frame_bytes'):
+                size=function['protocol_frame_bytes']
+                native_sp=[x for x in exit['instructions'] if re.search(r'\bsp\b',x)]
+                expected=([f'sub sp, sp, #{size}','mov x2, sp'] if exit['kind']=='protocol_enter' else [f'add sp, sp, #{size}'] if exit['kind'] in ('dispatch','exception') else [])
+                if size%16 or not 16<=size<=4096 or native_sp!=expected:raise ValueError('invalid protocol scratch frame boundary')
             commit=exit.get('stack_commit')
             if commit is not None:
                 size=function['value_size']
@@ -104,6 +109,11 @@ def audit_object(path,manifest,objdump,profile=False):
             if mnemonic in ('bl','blr','ret','retaa','retab'):
                 raise ValueError(f'{function["name"]}: unexpected call/return: {ins}')
             if re.search(r'\b(?:sp|wsp|fp|lr|[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',ins):
+                if function.get('protocol_frame_bytes'):
+                    address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
+                    if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue
+                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x19|x25|x26|x27)',ins):
+                    continue
                 # Read/write only declared operand cells through the live VM SP.
                 load=re.fullmatch(r'(ldur\w*|ldr\w*|ldp|stur\w*|str\w*|stp) (.+), \[x21(?:, #(-?\d+))?\]',ins)
                 if load:

@@ -344,17 +344,7 @@ Liter_nip_missing:
     RELEASE_VALUE
     b Lexception
 
-Liter_iterator_next:
-    ldp x1, x2, [JS_ASM_REG_SP, #-48]
-    ldp x3, x4, [JS_ASM_REG_SP, #-64]
-    mov w5, #1
-    sub x6, JS_ASM_REG_SP, #16
-    PROPS_CALL js_asm_rt_call
-    cmp x1, #6
-    b.eq Lexception
-    PROPS_KEEP_RESULT_FREE -16
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_iterator_next
 
 Liter_iterator_call:
     ldrb w9, [JS_ASM_REG_PC], #1

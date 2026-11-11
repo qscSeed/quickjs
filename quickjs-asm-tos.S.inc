@@ -370,3 +370,15 @@ LLVM_cache_put_super_value
 
 LLVM_cache_put_field
 LLVM_cache_put_array_el
+
+LLVM_cache_close_loc
+LLVM_cache_make_loc_ref
+LLVM_cache_make_arg_ref
+LLVM_cache_make_var_ref_ref
+LLVM_cache_make_var_ref
+LLVM_cache_typeof
+LLVM_cache_iterator_next
+LLVM_cache_using_dispose
+LLVM_cache_using_dispose_async
+LLVM_cache_using_dispose_merge
+LLVM_cache_using_dispose_end

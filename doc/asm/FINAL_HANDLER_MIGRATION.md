@@ -20,3 +20,20 @@ fixture was corrected and both modes pass. No new semantic C call is introduced.
 Each small source batch receives correctness smoke. Performance is measured
 serially at coverage checkpoints, preserving the215 binary as the cumulative
 control. No full-program PGO, LTO or static branch weights are used.
+
+## Typed multi-service protocols:228
+
+Eleven closure-reference, typeof, iterator-next and disposal operations use one
+typed graph in both modes. LLVM regions are split only at existing fixed C
+semantic calls. Bounded scratch cells persist values/resources across those
+boundaries; only the thin bridges touch the native scratch-frame SP. The graph
+checks definite initialization, C signatures, owning temporary transfers, equal
+owner sets at joins and guarded disposal of null/exception results. Normal
+calls remain absent from generated handler objects. No opcode C dispatcher is
+introduced. Native audit checks exact scratch-frame entry/exit and protected
+register access. Profiled ELF compilation also passes.
+
+106 compiler/native checks and both modes'14292 raw/16399 differential/210 call
+checks pass, plus upstream language (including resource disposal), closure and
+constructor suites. Count228 is a correctness checkpoint; frozen215 remains
+the cumulative performance control while the next batch is prepared.

@@ -296,107 +296,12 @@ LLVM_plain_await
 
 LLVM_plain_using_dispose_init
 
-Lcontrol_using_dispose:
-    ldrh w9, [JS_ASM_REG_PC], #2
-    add x9, JS_ASM_REG_LOCALS, x9, lsl #4
-    ldp x1, x2, [x9]
-    sub x10, x2, #2
-    cmp x10, #2
-    b.ls 5f
-    ldp x3, x4, [x9, #16]
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_dispose_call
-    cmp x1, #6
-    b.eq 1f
-    mov x2, x1
-    mov x1, x0
-    RELEASE_VALUE
-    NEXT
-1:
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_get_exception
-    ldur x9, [JS_ASM_REG_SP, #-8]
-    cmp x9, #4
-    b.eq 4f
-    stp x0, x1, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    mov x3, x0
-    mov x4, x1
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_suppressed
-    stp x0, x1, [JS_ASM_REG_STATE, #JS_ASM_SCRATCH]
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]
-    RELEASE_VALUE
-    ldp x1, x2, [JS_ASM_REG_STATE, #(JS_ASM_SCRATCH + 16)]
-    RELEASE_VALUE
-    ldp x0, x1, [JS_ASM_REG_STATE, #JS_ASM_SCRATCH]
-    cmp x1, #6
-    b.ne 4f
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_get_exception
-4:
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-5:
-    NEXT
+LLVM_plain_using_dispose
 
-Lcontrol_using_dispose_async:
-    ldrh w9, [JS_ASM_REG_PC], #2
-    add x9, JS_ASM_REG_LOCALS, x9, lsl #4
-    ldp x1, x2, [x9]
-    sub x10, x2, #2
-    cmp x10, #2
-    b.ls 1f
-    ldp x3, x4, [x9, #16]
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_dispose_call
-    cmp x1, #6
-    b.eq Lexception
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
-1:
-    mov x0, #0
-    mov x1, #3
-    stp x0, x1, [JS_ASM_REG_SP], #16
-    NEXT
+LLVM_plain_using_dispose_async
 
-Lcontrol_using_dispose_merge:
-    ldp x1, x2, [JS_ASM_REG_SP, #-32]
-    ldp x3, x4, [JS_ASM_REG_SP, #-16]
-    cmp x2, #4
-    b.ne 1f
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    stp x3, x4, [JS_ASM_REG_SP, #-16]
-    NEXT
-1:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_suppressed
-    stp x0, x1, [JS_ASM_REG_STATE, #JS_ASM_SCRATCH]
-    mov x0, JS_ASM_REG_STATE
-    sub x1, JS_ASM_REG_SP, #32
-    mov w2, #2
-    RELEASE_RANGE
-    ldp x0, x1, [JS_ASM_REG_STATE, #JS_ASM_SCRATCH]
-    cmp x1, #6
-    b.ne 2f
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_get_exception
-2:
-    sub JS_ASM_REG_SP, JS_ASM_REG_SP, #16
-    stp x0, x1, [JS_ASM_REG_SP, #-16]
-    NEXT
+LLVM_plain_using_dispose_merge
 
-Lcontrol_using_dispose_end:
-    ldp x1, x2, [JS_ASM_REG_SP, #-16]!
-    cmp x2, #4
-    b.eq 1f
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
-    CALL_C js_asm_control_throw
-    b Lexception
-    1:
-    NEXT
+LLVM_plain_using_dispose_end
 
 LLVM_plain_using_check

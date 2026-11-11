@@ -44,6 +44,9 @@ class LLVMModule:
         return ('_' if self.apple else '')+name
 
     def add(self, program, inbound_cached):
+        if program.spec.family=='protocol':
+            from protocol_backend import add
+            return add(self,program,inbound_cached)
         verify(program)
         function=Function(self,program,inbound_cached)
         self.functions.append(function.lower())
@@ -148,6 +151,8 @@ class Function:
                    'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
                    'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
+        if self.spec.family=='protocol':
+            self.name=('qjs_bc_cached_' if cached else 'qjs_asm_handler_')+self.spec.name if program.phase=='entry' else 'qjs_bc_resume_protocol_'+program.phase+'_'+self.spec.name
         self.lines=[]
         self.serial=0
         self.exits=[]
@@ -163,7 +168,7 @@ class Function:
         self.end_labels={b:self.block(b) for b in program.blocks}
         for b in program.blocks:
             for i in b.instructions:
-                if i.op=='retain':
+                if i.op=='retain' and hasattr(i,'result'):
                     self.end_labels[b]=f'retain_done_{i.result.id}'
                 if i.op=='call_is_bytecode':self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')

@@ -206,6 +206,20 @@ class TypedSemantics(unittest.TestCase):
         branch.args=(branch.args[0],branch.args[1],branch.args[1])
         with self.assertRaisesRegex(CompileError,'previous value is an integer'):verify(program)
 
+    def test_protocol_owning_result_cannot_leak(self):
+        from protocol_ir import Graph
+        from protocol_ops import protocol_operations
+        g=Graph(next(s for s in protocol_operations() if s.name=='make_loc_ref'))
+        g.call('null_object',out='leaked');g.finish()
+        with self.assertRaisesRegex(CompileError,'temporaries escape'):g.verify()
+
+    def test_protocol_local_must_be_initialized_on_every_edge(self):
+        from protocol_ir import Graph,W
+        from protocol_ops import protocol_operations
+        g=Graph(protocol_operations()[0]);v=g.declare('unset',W)
+        g.call('close_slot',v,out='slot');g.finish()
+        with self.assertRaisesRegex(CompileError,'uninitialized protocol local'):g.verify()
+
     def test_all_production_programs_verify(self):
         for spec in operations():
             with self.subTest(op=spec.name):
@@ -617,6 +631,7 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
@@ -627,6 +642,12 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_release'+str(stage)+'_'+s.name for s in specs if s.family=='service_plan'
                                     for stage in range(1,1+len(__import__('service_plans').PLANS[s.name].release))}})
                 self.assertEqual(result['object_audit']['handlers'],len(specs)*(2 if cached else 1)+len(continuations))
+
+    def test_protocol_boundaries_support_real_ELF_instrumentation(self):
+        specs=[s for s in operations() if s.family=='protocol']
+        result=compile_handlers(self.clang,self.root/'protocol-elf-profile',specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,profile_generate=True,objdump=self.objdump)
+        self.assertEqual(result['object_audit']['normal_calls'],0)
+        self.assertTrue(result['object_audit']['profile_instrumentation'])
 
     def test_all_frame_handlers_are_audited_with_real_profile_instrumentation(self):
         specs=[s for s in operations() if s.family in ('producer','store')]

@@ -57,6 +57,11 @@ def generate(operations,apple,cached,trace=False):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
     for op in operations:
+        if op.family=='protocol':
+            from protocol_ops import describe_protocol,PREFIX
+            from protocol_backend import bridges as protocol_bridges
+            from generate import C
+            text.append(protocol_bridges(describe_protocol(op,C),export,symbol))
         if op.family=='service_plan':
             from service_plans import PLANS
             if PLANS[op.name].fast_store:
@@ -83,6 +88,7 @@ def generate(operations,apple,cached,trace=False):
                              'runtime_stack':'Liter_','runtime_guard':'Liter_','suspend':'Lcontrol_','sentinel':'Lcontrol_'})
             prefixes.update({'post':'Larith_','constructor_guard':'Lcontrol_','constructor_result':'Lcontrol_','throw':'Lcontrol_'})
             if op.name in ('define_class','define_class_computed'):prefixes['runtime_stack']='Lprop_'
+            if op.family=='protocol':prefixes['protocol']=PREFIX[op.name]
             if op.family=='error':prefixes['error']='Lcontrol_'
             if op.family=='environment':prefixes['environment']='Lcontrol_'
             if op.family=='binding':prefixes['binding']='Lbind_'
