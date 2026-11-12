@@ -1,0 +1,110 @@
+[
+  {
+    "round": 1,
+    "variant": "before",
+    "reset": false,
+    "suffix": "gc",
+    "full": false,
+    "name": "1-before-natural",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-cause/before-gc",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "scores": {
+      "Richards": 2503.0,
+      "DeltaBlue": 2316.0,
+      "Crypto": 3588.0,
+      "RayTrace": 5202.0,
+      "EarleyBoyer": 6315.0,
+      "RegExp": 1073.0,
+      "Splay": 10358.0,
+      "SplayLatency": 29755.0,
+      "Score (version 9)": 683.0
+    },
+    "elapsed_seconds": 22.316749584002537
+  },
+  {
+    "round": 1,
+    "variant": "after",
+    "reset": false,
+    "suffix": "gc",
+    "full": false,
+    "name": "1-after-natural",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-cause/after-gc",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "scores": {
+      "Richards": 2457.0,
+      "DeltaBlue": 2365.0,
+      "Crypto": 3423.0,
+      "RayTrace": 5180.0,
+      "EarleyBoyer": 6296.0,
+      "RegExp": 1079.0,
+      "Splay": 10415.0,
+      "SplayLatency": 29178.0,
+      "Score (version 9)": 681.0
+    },
+    "elapsed_seconds": 21.9520093750034
+  },
+  {
+    "round": 1,
+    "variant": "after",
+    "reset": true,
+    "suffix": "gc",
+    "full": false,
+    "name": "1-after-reset",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-cause/after-gc",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "scores": {
+      "Richards": 2439.0,
+      "DeltaBlue": 2360.0,
+      "Crypto": 3460.0,
+      "RayTrace": 5119.0,
+      "EarleyBoyer": 6292.0,
+      "RegExp": 1071.0,
+      "Splay": 10374.0,
+      "SplayLatency": 25465.0,
+      "Score (version 9)": 674.0
+    },
+    "elapsed_seconds": 21.41681325000536
+  },
+  {
+    "round": 1,
+    "variant": "before",
+    "reset": true,
+    "suffix": "gc",
+    "full": false,
+    "name": "1-before-reset",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-cause/before-gc",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "scores": {
+      "Richards": 2469.0,
+      "DeltaBlue": 2270.0,
+      "Crypto": 3562.0,
+      "RayTrace": 5144.0,
+      "EarleyBoyer": 6258.0,
+      "RegExp": 1069.0,
+      "Splay": 10439.0,
+      "SplayLatency": 25820.0,
+      "Score (version 9)": 675.0
+    },
+    "elapsed_seconds": 21.442865291995986
+  }
+]

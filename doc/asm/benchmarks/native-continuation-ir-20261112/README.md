@@ -96,3 +96,8 @@ python3 tools/bench-asm-codegen.py .obj-native-ir/reproduce-bench \
 Output directories must not already exist. The builder verifies C/ABI source
 identity against e05db22 and refuses stale-C reuse. For diagnostics, add
 `--suite RayTrace` or `--suite Splay` and use fresh output directories.
+
+Further contribution accounting and buffered GC/thread-CPU diagnostics are in
+[the cached-score cause analysis](../native-continuation-causes-20261112/README.md).
+That analysis preserves the original full scores and distinguishes observed GC
+mechanisms from unproven attribution of the original run.

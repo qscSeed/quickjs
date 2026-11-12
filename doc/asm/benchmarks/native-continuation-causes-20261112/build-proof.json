@@ -1,0 +1,47 @@
+{
+  "production_runner_source_sha256": "5f9f6627efc42d574bd25bc051d1035dc274f161001f5f06033fb092c3cb5986",
+  "quickjs_source_sha256": "bf1b4442e9e8939db85885cfcebdbe5d2a84e08d3100e8f8461166fad90638b7",
+  "probe_sha256": "caac643e1c8e559a5cdc20777d913612c7e3032bd3931d4e1a5f2dbdce6ce5a9",
+  "instrumented_C_sha256": "d93c325831dd11d1449869e14bfe500b8938d67c41a694cfff573a77149336f2",
+  "runner_C_sha256": "89a9d6e840faecb53cfdcec54b5cbb348976ca20b1d0db1609d95104d8eb87d3",
+  "gc_object_sha256": "7603f67df43d32d3ba6e19a0a2cca2fc3be662080365d4d253920926185229a8",
+  "compile_C": [
+    "clang",
+    "-O2",
+    "-g",
+    "-fwrapv",
+    "-funsigned-char",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL",
+    "-DCONFIG_ASM_AARCH64",
+    "-DCONFIG_ASM_TOS_CACHE",
+    "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines"
+  ],
+  "variants": {
+    "before-clock": {
+      "binary_sha256": "00472bd99f97b5abdb507b8b2592803a86477891ecc8785852abd848efd8fa71",
+      "source_library_sha256": "8aac0a9c463d9ccf5abd7704c3f25adbf1b30c334086acf14d5fa2f49ee4e516",
+      "library_sha256": "8aac0a9c463d9ccf5abd7704c3f25adbf1b30c334086acf14d5fa2f49ee4e516",
+      "GC_probed": false
+    },
+    "before-gc": {
+      "binary_sha256": "e2e11488d2f54da8f7868cd204fde4bf0aecd56c53af26df3a9a347c09244757",
+      "source_library_sha256": "8aac0a9c463d9ccf5abd7704c3f25adbf1b30c334086acf14d5fa2f49ee4e516",
+      "library_sha256": "013122c67fa807aca7d15c97507e40460d568a0aba48d9d741e206bc95770bbd",
+      "GC_probed": true
+    },
+    "after-clock": {
+      "binary_sha256": "c818b2461ef9bd9c11abc41b64a47fb7de035c9b1b335458571b39b2d5cf7822",
+      "source_library_sha256": "00a399492ef145aa1df668050527712a50e23843d7cdec8923b52d6cefe18147",
+      "library_sha256": "00a399492ef145aa1df668050527712a50e23843d7cdec8923b52d6cefe18147",
+      "GC_probed": false
+    },
+    "after-gc": {
+      "binary_sha256": "50b64dd662a9542385d5f74360ef040c3311e066bc32068320707bc35f0e7f56",
+      "source_library_sha256": "00a399492ef145aa1df668050527712a50e23843d7cdec8923b52d6cefe18147",
+      "library_sha256": "d6faae9344b46c021d5bf161095f9a12d9c1ee45c9969c58fe3bf38b59b3e21f",
+      "GC_probed": true
+    }
+  }
+}
