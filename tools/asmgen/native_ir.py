@@ -171,7 +171,11 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
         # Compact call opcodes declare their arity. Remove the generic range
         # loop, retaining its continuation only after an actual C destructor.
         for index in range(op.literal+1):
-            slot=p.address(cursor,index*16);value=p.value(slot);dead=p.dec(value)
+            slot=p.address(cursor,index*16)
+            # This path follows a successful invocation, so its function slot
+            # is an object even for a C callable/proxy. Argument slots and the
+            # post-destructor range continuation retain generic tag handling.
+            value=(p.load(slot),c(-1)) if index==0 else p.value(slot);dead=p.dec(value)
             destroy,advance=p.block('destroy_argument_'+str(index)),p.block('argument_'+str(index)+'_released')
             p.branch(dead,destroy,advance);p.at(destroy)
             p.put(state,C['JS_ASM_SCRATCH']+16,result);p.store(state,C['JS_ASM_SCRATCH'],p.address(slot,16));p.service('destroy',value,'invoke_cleanup_'+op.name);p.at(advance)

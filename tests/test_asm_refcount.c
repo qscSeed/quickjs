@@ -9,7 +9,7 @@ typedef struct Token {
     JSValue *watched_slot;
     int expected;
 } Token;
-static Token tokens[128];
+static Token tokens[256];
 static unsigned token_count, checks;
 static unsigned finalization_order;
 static JSClassID token_class;
@@ -201,6 +201,38 @@ int main(void)
     CHECK(JS_VALUE_GET_INT(value) == 1 && token_count == start + 48);
     JS_FreeValue(ctx, value);
     for (i = start; i < token_count; i++) CHECK(tokens[i].finalized == 1);
+
+    // Compact calls must destroy their last callee owner before releasing
+    // argument owners, while protecting a result aliased to the last argument.
+    // Arrow/proxy and bound-C callees have no prototype cycle to delay release.
+    for (unsigned flavor = 0; flavor < 3; flavor++) {
+        for (unsigned argc = 0; argc <= 3; argc++) {
+            const char *returned = argc == 0 ? "17" : argc == 1 ? "a" : argc == 2 ? "b" : "c";
+            char callee[256];
+            if (flavor == 0)
+                snprintf(callee, sizeof(callee), "(a,b,c)=>%s", returned);
+            else if (flavor == 1)
+                snprintf(callee, sizeof(callee), "Boolean.bind(null)");
+            else
+                snprintf(callee, sizeof(callee), "new Proxy((a,b,c)=>%s,{})", returned);
+            start = token_count;
+            pos = snprintf(source, sizeof(source), "(Object.assign(%s,{marker:makeToken()}))(", callee);
+            for (i = 0; i < argc; i++)
+                pos += snprintf(source + pos, sizeof(source) - pos, "%smakeToken()", i ? "," : "");
+            snprintf(source + pos, sizeof(source) - pos, ");");
+            value = evaluate(ctx, source);
+            CHECK(token_count == start + argc + 1);
+            CHECK(tokens[start].finalized == 1);
+            for (i = 0; i < argc; i++) {
+                int result_owner = flavor != 1 && i + 1 == argc;
+                CHECK(tokens[start + i + 1].finalized == !result_owner);
+            }
+            if (argc && flavor != 1) CHECK(JS_IsObject(value));
+            JS_FreeValue(ctx, value);
+            for (i = start; i < token_count; i++) CHECK(tokens[i].finalized == 1);
+            for (i = start + 1; i < token_count; i++) CHECK(tokens[i - 1].order < tokens[i].order);
+        }
+    }
 
     value = evaluate(ctx,
         "var closed = (function(a){let b=2,c=3,d=4;"
