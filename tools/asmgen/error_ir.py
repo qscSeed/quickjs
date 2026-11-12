@@ -28,4 +28,4 @@ def verify_terminal(program,b,t,fail):
 
 
 def bridges(export,symbol):
-    return ''.join(export('qjs_bc_error_'+role)+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))
+    return ''.join(export('qjs_bc_error_'+role)+'    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))

@@ -6,7 +6,7 @@ from environment_ir import SERVICES,PHASES
 def instruction(f,i,lhs):
     if i.op=='state_slot':
         offset=f.m.c[STATE_SLOTS[i.attrs['field']]]
-        bits=f.assign(f.temp(),f'call i64 asm sideeffect "add $0, x19, #{offset}", "=r,~{{memory}}"()')
+        bits=f.assign(f.temp(),f'call i64 asm sideeffect "add $0, x27, #{offset}", "=r,~{{memory}}"()')
         f.assign(lhs,f'inttoptr i64 {bits} to ptr')
     else:f.assign(lhs,'inttoptr i64 %entry_payload to ptr')
 
@@ -29,6 +29,6 @@ def bridges(op,export,symbol):
     text=[]
     for phase in (*PHASES[op.name],*(['bad'] if op.name=='special_object' else [])):
         text.append(export('qjs_bc_environment_'+phase+'_'+op.name))
-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C '+SERVICES[phase]+'\n')
+        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C '+SERVICES[phase]+'\n')
         text.append('    brk #1\n' if phase=='bad' else '    b '+symbol('qjs_bc_resume_environment_'+phase+'_'+op.name)+'\n')
     return ''.join(text)

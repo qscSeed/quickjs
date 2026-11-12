@@ -61,7 +61,7 @@ def verify_instruction(p,b,i,fail):
         n=i.attrs.get('index');params=ROLES[p.spec.service][1]
         if a or not isinstance(n,int) or not 0<=n<len(params) or t!=params[n]:fail(b,'native parameter differs from its ABI lane')
     elif op=='native_register':
-        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','constants','native_sp'):fail(b,'undeclared native register read')
+        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','native_sp'):fail(b,'undeclared native register read')
     elif op=='native_interrupt_tick':
         origin=next((i for block in p.blocks for i in block.instructions if a and i.result==a[0]),None)
         if len(a)!=1 or a[0].type!=P or t!=I1 or not p.spec.service.startswith('flow_destroyed_') or not origin or origin.op!='native_register' or origin.attrs.get('bank')!='context':fail(b,'interrupt tick requires its declared caller context')

@@ -35,7 +35,7 @@ def bridges(op,export,symbol):
     from service_plans import PLANS
     plan=PLANS[op.name];text=[]
     def entry(role):text.append(export('qjs_bc_'+role+'_'+op.name))
-    def sync():text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+    def sync():text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
     entry('atom_convert');sync();text.append('    CALL_C js_asm_rt_atom\n    b '+symbol('qjs_bc_resume_atom_'+op.name)+'\n')
     entry('atom_property');text.append('    str x8, [sp, #-16]!\n');sync()
     text.append('    CALL_C '+plan.symbol+'\n    ldr x2, [sp], #16\n    b '+symbol('qjs_bc_resume_property_'+op.name)+'\n')

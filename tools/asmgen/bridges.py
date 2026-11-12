@@ -49,7 +49,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
         from error_ir import bridges as error_bridges
         text.append(error_bridges(export,symbol))
     if any(op.family=='throw' for op in operations):
-        text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
+        text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
     if any(op.family=='invocation' for op in operations):
         from invocation_backend import bridges as invocation_bridges
         text.append(invocation_bridges(export,cached))
@@ -79,7 +79,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
         if op.family=='service_plan':
             from service_plans import PLANS
             if PLANS[op.name].fast_store:
-                text.append(export('qjs_bc_heap_destroy_'+op.name)+'    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    mov w0, #0\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
+                text.append(export('qjs_bc_heap_destroy_'+op.name)+'    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n    mov w0, #0\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
             if PLANS[op.name].atom_slot is not None:
                 from atom_backend import bridges as atom_bridges
                 text.append(atom_bridges(op,export,symbol))
@@ -114,25 +114,25 @@ def generate(operations,apple,cached,trace=False,natives=()):
                 from runtime_ir import SERVICES
                 service=SERVICES[op.service]
                 text.append(export(f'qjs_bc_service_{mode}_{op.name}'))
-                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+                text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
                 text.append('    CALL_C '+service.symbol+'\n')
                 text.append('    b '+symbol('qjs_bc_raise' if service.result=='error' else 'qjs_bc_resume_service_'+op.name)+'\n')
             if op.family=='service_plan' and not inbound:
                 from service_plans import PLANS
                 if PLANS[op.name].zero_error:
-                    text.append(export('qjs_bc_plan_error_'+op.name)+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C '+PLANS[op.name].zero_error+'\n    b '+symbol('qjs_bc_raise')+'\n')
+                    text.append(export('qjs_bc_plan_error_'+op.name)+'    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C '+PLANS[op.name].zero_error+'\n    b '+symbol('qjs_bc_raise')+'\n')
                 for stage in range(1,1+len(PLANS[op.name].release)):
                     text.append(export(f'qjs_bc_release{stage}_{op.name}'))
-                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                     text.append('    b '+symbol(f'qjs_bc_resume_release{stage}_{op.name}')+'\n')
             if op.family in ('constructor_guard','constructor_result'):
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_'+op.service+'\n    b '+symbol('qjs_bc_raise')+'\n')
+                text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_control_'+op.service+'\n    b '+symbol('qjs_bc_raise')+'\n')
             if op.family in ('checked_producer','checked_store'):
                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                text.append('    mov w1, w3\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+                text.append('    mov w1, w3\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
                 if op.service=='tdz':text.append(f'    mov w2, #{int(op.bank=="var_refs")}\n')
                 text.append('    CALL_C js_asm_binding_'+op.service+'\n    b Lexception\n')
             if op.family=='ret':
@@ -144,13 +144,13 @@ def generate(operations,apple,cached,trace=False,natives=()):
                 if op.service:
                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
                     if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x28\n    ldp x1, x2, [x21, #-16]\n')
+                    text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x28\n    ldp x1, x2, [x21, #-16]\n')
                     text.append('    CALL_C js_asm_'+op.service+'\n    b '+symbol('qjs_bc_resume_int_'+op.name)+'\n')
                 if op.family=='flow':
                     text.append(export(f'qjs_bc_poll_{mode}_{op.name}'))
                     preserve=inbound and op.pop==0
                     if preserve:text.append('    stp x0, x1, [x21, #-16]\n')
-                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_poll\n')
+                    text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_poll\n')
                     resume_mode='cached' if preserve else 'plain'
                     text.append('    b '+symbol(native_symbol('poll_result_'+resume_mode+'_'+op.name))+'\n')
                 if op.pop:
@@ -160,16 +160,16 @@ def generate(operations,apple,cached,trace=False,natives=()):
                         # the original branch ABI. Preserve only its chosen PC
                         # displacement across C, not a dead cached owner.
                         text.append('    sub x21, x21, #16\n    str x10, [sp, #-16]!\n')
-                        text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
+                        text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
                         text.append('    mov x0, x10\n    b '+symbol(native_symbol('flow_destroyed_'+op.name))+'\n')
                     else:
                         if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
-                        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
                         text.append(commit(op,inbound))
             elif op.family=='shuffle' and any(e.value=='release_owned_value' for e in op.input_effects):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
-                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
+                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n')
                 text.append('    b '+symbol('qjs_bc_resume_'+op.name)+'\n')
             elif op.name in reference_names:
                 if inbound:
@@ -202,7 +202,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
                 save=cached and op.keep
                 if save:text.append('    stp x0, x1, [sp, #-16]!\n')
-                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
+                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n')
                 if save:text.append('    ldp x0, x1, [sp], #16\n')
                 if not op.keep and op.pop:text.append(f'    sub x21, x21, #{op.pop*16}\n')
                 text.append('    NEXT_CACHED\n' if cached and op.keep else '    NEXT\n')

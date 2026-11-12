@@ -26,7 +26,7 @@ def lower_terminal(f,t):
     elif t.op=='suspend':
         payload,tag=f.pack(t.args[0])
         if f.cached and spec.pop:f.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
-        f.terminal('suspend',[f'stp x0, x1, [x19, #{f.m.c["JS_ASM_RESULT"]}]',
+        f.terminal('suspend',[f'stp x0, x1, [x27, #{f.m.c["JS_ASM_RESULT"]}]',
                              f'mov w0, #{f.m.c["JS_ASM_GENERATOR"]}','b '+f.m.symbol('qjs_bc_resume_native_root_exit')],
                    [('x0',payload),('x1',tag)])
     elif t.op=='service':

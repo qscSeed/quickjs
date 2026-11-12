@@ -7,6 +7,7 @@ while a timing batch is running. The C source gate prevents stale-C reuse.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('output',type=Path)
 p.add_argument('--artifact-root',type=Path,required=True,help='original handler worktree with frozen O3 C libraries')
 p.add_argument('--C-source-commit',default='e05db22',dest='C_commit')
+p.add_argument('--allow-assembler-layout',action='store_true',help='allow only assembler-guarded register/root-frame declarations to differ')
 a=p.parse_args();root=Path.cwd();out=a.output.resolve();origin=a.artifact_root.resolve()
 out.mkdir(parents=True,exist_ok=False)
 def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -27,15 +29,27 @@ names=run(['git','ls-files']).splitlines()
 C_files=[n for n in names if n.endswith(('.c','.h','.inc')) and not n.endswith('.S.inc')
          and n.split('/')[0] not in ('tools','tests','doc','examples')]
 C_hashes={}
+assembler_changes={}
 for name in C_files:
     expected=subprocess.check_output(['git','show',a.C_commit+':'+name])
     actual=(root/name).read_bytes()
-    if expected!=actual:raise RuntimeError('C/ABI source changed; rebuild C instead of reusing: '+name)
+    if expected!=actual:
+        marker=b'#ifdef __ASSEMBLER__\n'
+        if not (a.allow_assembler_layout and name=='quickjs-asm-layout.h' and
+                expected.count(marker)==actual.count(marker)==1 and
+                expected.split(marker)[0]==actual.split(marker)[0] and
+                all(re.fullmatch(rb'(?:#define [^\n]+\n)*#endif\n#endif\n',text.split(marker)[1])
+                    for text in (expected,actual))):
+            raise RuntimeError('C/ABI source changed; rebuild C instead of reusing: '+name)
+        assembler_changes[name]={'before_sha256':hashlib.sha256(expected).hexdigest(),
+                                'after_sha256':hashlib.sha256(actual).hexdigest(),
+                                'C_visible_prefix_identical':True}
     C_hashes[name]=hashlib.sha256(actual).hexdigest()
 cache=root/'.obj-layered/test-cache';cache.mkdir(parents=True,exist_ok=True)
 proof={'accepted_parent':run(['git','rev-parse','HEAD']).strip(),'C_source_commit':a.C_commit,
        'C_source_sha256':C_hashes,'profile':'off','LTO':False,'handler_optimization':'O3',
        'C_optimization':'O2','started':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'modes':{}}
+if assembler_changes:proof['assembler_only_layout_changes']=assembler_changes
 # Candidate groups may be frozen before their parent is accepted. Retain the
 # exact native generator/ABI inputs independently of the current Git HEAD.
 inputs=[*root.glob('quickjs-asm*'),*root.glob('tools/asmgen/*.py'),root/'tools/asmgen/contract.json',

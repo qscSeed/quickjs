@@ -91,7 +91,7 @@
 #define JS_ASM_SHAPE_PROP_FLAGS_SHIFT    26
 #define JS_ASM_OBJECT_EXOTIC             8
 #ifdef __ASSEMBLER__
-#define JS_ASM_REG_STATE                 x19
+#define JS_ASM_REG_STATE                 x27
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21
 #define JS_ASM_REG_DISPATCH              x22
@@ -99,7 +99,6 @@
 #define JS_ASM_REG_RUNTIME               x24
 #define JS_ASM_REG_LOCALS                x25
 #define JS_ASM_REG_ARGS                  x26
-#define JS_ASM_REG_CONSTANTS             x27
 #define JS_ASM_REG_CONTEXT               x28
 #define JS_ASM_REG_PLATFORM_RESERVED     x18
 #define JS_ASM_ROOT_FRAME_SIZE           128

@@ -43,7 +43,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
                      profile_generate=False,profile_use=None,objdump=None):
     clang=shutil.which(clang) or clang
     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
-    if not target.startswith(('aarch64','arm64')) or any(x in target for x in ('windows','win32','aarch64_be')):
+    if target.split('-')[0] not in ('aarch64','arm64') or any(x in target for x in ('windows','win32')):
         raise CompileError('handler compiler supports little-endian AArch64 ELF and Mach-O only')
     if profile_generate and profile_use:
         raise CompileError('profile-generate and profile-use are mutually exclusive')

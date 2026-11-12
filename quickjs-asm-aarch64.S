@@ -93,11 +93,11 @@ C_SYMBOL(js_asm_run):
     .cfi_def_cfa_offset JS_ASM_ROOT_FRAME_SIZE
     .cfi_offset 29, (JS_ASM_ROOT_SAVE_X29 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 30, (JS_ASM_ROOT_SAVE_X30 - JS_ASM_ROOT_FRAME_SIZE)
-    stp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
+    stp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
     stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
-    stp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
+    stp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
     stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
-    stp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+    stp x27, x28, [sp, #JS_ASM_ROOT_SAVE_X27]
     .cfi_offset 19, (JS_ASM_ROOT_SAVE_X19 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 20, (JS_ASM_ROOT_SAVE_X20 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 21, (JS_ASM_ROOT_SAVE_X21 - JS_ASM_ROOT_FRAME_SIZE)
@@ -169,11 +169,11 @@ Ljs_constructor_enter:
 Lexit:
     b C_SYMBOL(qjs_bc_resume_native_root_exit)
 Lnative_root_epilogue:
-    ldp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
+    ldp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
     ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
-    ldp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
+    ldp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
     ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
-    ldp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+    ldp x27, x28, [sp, #JS_ASM_ROOT_SAVE_X27]
     ldp x29, x30, [sp], #JS_ASM_ROOT_FRAME_SIZE
     .cfi_def_cfa sp, 0
     ret

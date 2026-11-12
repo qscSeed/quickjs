@@ -9,7 +9,7 @@ def root_programs(C):
     b=p.load(state,C['JS_ASM_STATE_B'],P);sf=p.load(state,C['JS_ASM_STATE_SF'],P);ctx=p.load(b,C['JS_ASM_B_REALM'],P)
     from native_frame import LAYOUT as L
     p.end('native_root_commit',status,state,p.load(state,C['JS_ASM_PC'],P),p.load(state,C['JS_ASM_SP'],P),p.load(ctx,C['JS_ASM_CTX_RT'],P),ctx,
-          p.load(sf,L['frame_args'],P),p.load(sf,L['frame_locals'],P),p.load(b,C['JS_ASM_B_CPOOL'],P));out.append(p.build())
+          p.load(sf,L['frame_args'],P),p.load(sf,L['frame_locals'],P));out.append(p.build())
     p=N('root_action',C);status=p.param(0);next_,action=p.block('next_opcode'),p.block('action');p.branch(p.compare('eq',status,c(0,I32)),next_,action)
     p.at(next_);p.dispatch(p.reg('sp'));p.at(action)
     rebase,exit_=p.block('rebase'),p.block('exit');p.branch(p.compare('eq',status,c(C['JS_ASM_REBASE'],I32)),rebase,exit_)
@@ -30,7 +30,7 @@ def arithmetic(op,C):
     p.at(good);p.dispatch(p.address(sp,16*(op.physical_push-op.pop)));return p.build()
 
 def verify_terminal(p,b,t,fail):
-    expected={'native_root_commit':(I32,)+(P,)*8,'native_root_rebase':(P,),
+    expected={'native_root_commit':(I32,)+(P,)*7,'native_root_rebase':(P,),
               'native_root_adjust_exit':(I32,P),'native_root_epilogue':(I32,), 'native_action_sp':(I32,P),'native_flow_commit':(P,P),'native_flow_poll':(P,P)}
     if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid root/action terminal ABI')
     role={'native_root_commit':'root_init','native_root_rebase':'root_action','native_root_adjust_exit':'root_action','native_root_epilogue':'root_exit'}.get(t.op)
@@ -41,7 +41,7 @@ def terminal(f,t):
     from native_backend import bindings,dispatch_instructions
     regs=bindings(f,t.args);op=t.op
     if op=='native_root_commit':
-        f.terminal(op,['mov x19, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','mov x27, x8','b '+f.m.symbol('qjs_bc_native_root_tables')],regs)
+        f.terminal(op,['mov x27, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','b '+f.m.symbol('qjs_bc_native_root_tables')],regs)
     elif op=='native_root_rebase':
         f.terminal(op,['mov x20, x0',*dispatch_instructions(f)],regs)
     elif op=='native_root_adjust_exit':f.terminal(op,['mov x20, x1','b '+f.m.symbol(symbol('root_exit'))],regs)
@@ -60,7 +60,7 @@ def audit_boundary(function,exit):
     prefix='_' if inst[-1].split()[-1].startswith('_') else ''
     if op=='native_root_commit':
         if role!='root_init':raise ValueError('invalid root initialization role')
-        expected=['mov x19, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','mov x27, x8','b '+prefix+'qjs_bc_native_root_tables']
+        expected=['mov x27, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','b '+prefix+'qjs_bc_native_root_tables']
     elif op=='native_root_rebase':
         if role!='root_action':raise ValueError('invalid root rebase role')
         expected=['mov x20, x0',f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']

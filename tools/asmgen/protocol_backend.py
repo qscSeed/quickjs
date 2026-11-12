@@ -161,5 +161,5 @@ def bridges(graph,export,symbol):
     for b in graph.calls:
         key,args,out,target=b.terminator.args;sig=SIG[key]
         text.append(export(f'qjs_bc_protocol_call_{graph.spec.name}_{b.id}'))
-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, '+('x28' if sig.context else 'x19')+'\n    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
+        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, '+('x28' if sig.context else 'x27')+'\n    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
     return ''.join(text)

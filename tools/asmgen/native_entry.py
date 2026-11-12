@@ -70,7 +70,7 @@ def programs(C):
         capacity=p.cast('zext',p.load(b,C['JS_ASM_B_STACK_SIZE'],I16),I64);refs=p.address(stack,index=capacity,scale=16)
         count=p.cast('zext',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),I64);end=p.address(refs,index=count,scale=8);fill(p,refs,end,8,c(0));p.store(sf,L['frame_refs'],refs)
         p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],sf)
-        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
+        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
     return out
 
 def size_and_allocate(p,C,kind,args,b):
@@ -88,7 +88,7 @@ def verify_terminal(p,b,t,fail):
     expected={'native_frame_slow':PARAMS,'native_frame_poll':PARAMS,
               'native_frame_poll_abort':(I32,I64,P),'native_frame_poll_resume':(*PARAMS,P),
               'native_frame_overflow':(I64,),'native_frame_allocate':(*PARAMS,P,I32),
-              'native_frame_commit':(P,)*7}
+              'native_frame_commit':(P,)*6}
     if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid frame-entry terminal ABI')
     kind=t.attrs.get('kind');role=p.spec.service
     if t.op=='native_frame_commit':valid=role in ('frame_init_call','frame_init_ctor')
@@ -112,7 +112,7 @@ def terminal(f,t):
         regs=regs[:9]+[('x10',regs[9][1])]
         f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','mov x0, sp','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
     elif op=='native_frame_commit':
-        f.terminal(op,['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
+        f.terminal(op,['mov x27, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x28, x5',
                       *dispatch_instructions(f)],regs)
     elif op=='native_frame_poll_resume':
         f.terminal(op,['add sp, sp, #64','mov x21, x8','b '+f.m.symbol(symbol('frame_checked_'+kind))],regs)
@@ -126,11 +126,11 @@ def bridges(export,sym):
     out=[]
     for kind in ('call','ctor'):
         out.append(export('qjs_bc_native_frame_poll_'+kind))
-        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n    mov x0, x19\n    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
+        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n    mov x0, x27\n    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
         out.append(export('qjs_bc_native_frame_overflow_'+kind))
-        out.append('    stp x0, x30, [sp, #-16]!\n    mov x0, x19\n    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
+        out.append('    stp x0, x30, [sp, #-16]!\n    mov x0, x27\n    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
         if kind=='ctor':out.append('    ret x16\n')
-        else:out.append('    ldr x21, [x19, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
+        else:out.append('    ldr x21, [x27, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
     return ''.join(out)
 
 def audit_boundary(function,exit):
@@ -153,7 +153,7 @@ def audit_boundary(function,exit):
         else:expected+=['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_native_action']
     elif op=='native_frame_commit':
         if role not in ('frame_init_call','frame_init_ctor'):raise ValueError('invalid child commit role')
-        expected=['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
+        expected=['mov x27, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x28, x5',
                   f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']
     if op=='native_frame_commit' and exit['instructions'][-1].startswith(('b qjs_bc_trace_','b _qjs_bc_trace_')):
         expected=expected[:-3]+['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_trace_'+function['opcode']]

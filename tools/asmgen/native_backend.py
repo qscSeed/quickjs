@@ -88,5 +88,5 @@ def bridges(programs,export,sym):
             if t.op!='native_service':continue
             target,args,ctx=SERVICES[t.attrs['key']]
             out.append(export('qjs_bc_native_service_'+p.spec.service+'_'+str(n)))
-            out.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x19')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
+            out.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x27')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
     return ''.join(out)

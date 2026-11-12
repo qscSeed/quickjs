@@ -42,13 +42,13 @@ def bridges(export,cached):
         mode=op.name;method='method' in mode;tail=mode.startswith('tail')
         resume='Lhc_invoke_resume_'+mode;slow='Lhc_invoke_C_'+mode
         text.append(export('qjs_bc_invoke_fast_'+mode))
-        text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n')
+        text.append('    stp x5, x6, [x27, #JS_ASM_SCRATCH]\n')
         from native_ir import symbol as native_symbol
         # The local alias resolves the generated helper without adding a C call.
         text.append('    adr x16, '+slow+'\n    bl Ljs_call_enter\n'+resume+':\n    b '+('C_SYMBOL('+native_symbol('invoke_result_'+mode)+')')+'\n')
         text.append(export('qjs_bc_invoke_slow_'+mode))
-        text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n'+slow+':\n')
+        text.append('    stp x5, x6, [x27, #JS_ASM_SCRATCH]\n'+slow+':\n')
         if not method:text.append('    mov w3, w5\n    mov x4, x6\n')
-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
+        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
         text.append('    CALL_C '+('js_asm_control_call_method' if method else 'js_asm_control_call')+'\n    b '+resume+'\n')
     return ''.join(text)

@@ -38,9 +38,10 @@ def audit_snapshot_memory(body,relocs,function):
     incoming={min(body):{}};pending=deque(incoming)
     while pending:
         pc=pending.popleft();state=incoming[pc];out=dict(state);ins=body[pc];op,_,args=ins.partition(' ')
-        memory=re.search(r'\[(x(?:[0-9]|1[0-7]))([^\]]*)\](!)?(.*)$',args)
+        memory=re.search(r'\[(x(?:[0-9]|[12][0-9]|30))\b([^\]]*)\](!)?(.*)$',args)
         if op.startswith(('ld','st')) and memory:
-            base,suffix,pre,post=memory.groups();roots=aliases(state,base)
+            base,suffix,pre,post=memory.groups()
+            roots=frozenset({(base,0)}) if base in snapshots else aliases(state,base)
             immediate=re.fullmatch(r'(?:, #(-?\d+))?',suffix)
             if roots:
                 if op.startswith('st'):raise ValueError('store through readonly register snapshot '+ins)
@@ -100,7 +101,7 @@ def audit_object(path,manifest,objdump,profile=False):
     for function in manifest:
         if function.get('native_role') and function.get('dispatch_opcode') not in ('w9','w23'):raise ValueError('invalid native dispatch register ABI')
         snapshots=set(function.get('register_snapshots',[]))
-        allowed={'x19'} if any(b['register']=='x19' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
+        allowed={'x27'} if any(b['register']=='x27' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
         if function.get('current_opcode'):allowed.add('x20')
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
@@ -152,7 +153,7 @@ def audit_object(path,manifest,objdump,profile=False):
             from native_control import audit_boundary as audit_root
             audit_root(function,exit)
             if exit['kind']=='native_frame_return':
-                expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
+                expected=['mov x28, x2','mov x27, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov sp, x8','ret x9']
                 if function.get('native_role') not in ('frame_return_start','frame_return_init','frame_return_range','root_exit') or exit['instructions']!=expected:
                     raise ValueError('invalid native parent-frame restoration')
                 native_returns+=1
@@ -215,7 +216,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 if function.get('protocol_frame_bytes'):
                     address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
                     if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue
-                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x19|x25|x26|x27)',ins):
+                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x27|x25|x26|x27)',ins):
                     continue
                 # Read/write only declared operand cells through the live VM SP.
                 load=re.fullmatch(r'(ldur\w*|ldr\w*|ldp|stur\w*|str\w*|stp) (.+), \[x21(?:, #(-?\d+))?\]',ins)
@@ -250,7 +251,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
                     continue
-                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x19, #(\d+)',ins)
+                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x27, #(\d+)',ins)
                 if state_slot and int(state_slot[1]) in function.get('state_slot_offsets',[]):
                     continue
                 if function.get('stack_selection') and re.fullmatch(r'(?:sub|add) x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), (?:uxtw|sxtw) #4|x(?:[0-9]|1[0-7])(?:, lsl #4)?)',ins):
@@ -269,10 +270,10 @@ def audit_object(path,manifest,objdump,profile=False):
                     continue
                 if function.get('pc_snapshot') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), x20',ins):
                     continue
-                indexed_bank=re.fullmatch(r'(ldr|str) ([xwdsqhb](?:[0-9]|1[0-7])|[xw]zr), \[(x(?:25|26|27)), x(?:[0-9]|1[0-7])(?:, lsl #(4))?\]',ins)
+                indexed_bank=re.fullmatch(r'(ldr|str) ([xwdsqhb](?:[0-9]|1[0-7])|[xw]zr), \[(x(?:25|26)), x(?:[0-9]|1[0-7])(?:, lsl #(4))?\]',ins)
                 if indexed_bank and not re.search(r'\b[bhsdqv](?:[89]|1[0-5])\b',indexed_bank[2]) and any(bank['register']==indexed_bank[3] and bank.get('indexed') and bank['fixed_index'] is None and (indexed_bank[1]=='ldr' or bank.get('writable')) for bank in function.get('bank_reads',[])):
                     continue
-                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
+                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:25|26|27))(?:, #(-?\d+))?\]',ins)
                 if bank_access:
                     opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
                     if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',registers):
@@ -292,7 +293,7 @@ def audit_object(path,manifest,objdump,profile=False):
                         if valid:break
                     else:raise ValueError('undeclared frame bank read '+ins)
                     continue
-                bank_address=re.fullmatch(r'add x(?:[0-9]|1[0-7]), (x(?:25|26|27)), (?:x(?:[0-9]|1[0-7])(?:, lsl #4)?|w(?:[0-9]|1[0-7]), uxtw #4)',ins)
+                bank_address=re.fullmatch(r'add x(?:[0-9]|1[0-7]), (x(?:25|26)), (?:x(?:[0-9]|1[0-7])(?:, lsl #4)?|w(?:[0-9]|1[0-7]), uxtw #4)',ins)
                 if bank_address and any(b['register']==bank_address[1] and b['fixed_index'] is None for b in function.get('bank_reads',[])):
                     continue
                 raise ValueError(f'{function["name"]}: touches protected register/stack: {ins}')

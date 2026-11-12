@@ -142,7 +142,7 @@ class TypedSemantics(unittest.TestCase):
         from native_ir import N,define,P
         define('test_restore','return')
         p=N('test_restore',CONTRACT['constants'])
-        p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
+        p.end('native_frame_return',c(0),c(0),*[c(0,P)]*7,c(0))
         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
 
     def test_generic_release_cannot_assume_a_live_callee(self):
@@ -609,17 +609,7 @@ class NativeObjects(unittest.TestCase):
             audit_object(file,self.release['functions'],self.objdump)
 
     def test_register_snapshot_cannot_read_another_fixed_bank(self):
-        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
-        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
-        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
-        section=obj.sections[section];found=False
-        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
-            word=struct.unpack_from('<I',obj.data,offset)[0]
-            if word&0xffffffe0==0xaa1303e0:  # mov xN, x19
-                struct.pack_into('<I',obj.data,offset,(word&~(31<<16))|(28<<16))
-                found=True;break
-        self.assertTrue(found,'expected a real VM-state register snapshot')
-        file=self.root/'bad-state-snapshot.o';file.write_bytes(obj.data)
+        file=self.mutate_snapshot_load(lambda w:(w&~(31<<5))|(28<<5),'bad-state-snapshot.o')
         with self.assertRaisesRegex(ValueError,'protected register'):
             audit_object(file,self.pushes['functions'],self.objdump)
 
@@ -635,11 +625,11 @@ class NativeObjects(unittest.TestCase):
         function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
         start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
         section=obj.sections[section];found=False
-        for offset in range(section.offset+start-section.address,section.offset+section.size-4,4):
-            snapshot,load=struct.unpack_from('<II',obj.data,offset)
-            if snapshot&0xffffffe0==0xaa1303e0 and load&0xffc00000==0xf9400000:
-                struct.pack_into('<I',obj.data,offset+4,change(load));found=True;break
-        self.assertTrue(found,'expected a state-root load through its snapshot')
+        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
+            load=struct.unpack_from('<I',obj.data,offset)[0]
+            if load&0xffffffe0==0xf9402760:  # ldr xN, [x27, #72]
+                struct.pack_into('<I',obj.data,offset,change(load));found=True;break
+        self.assertTrue(found,'expected a direct state-root load without a MOV')
         file=self.root/name;file.write_bytes(obj.data);return file
 
     def test_snapshot_cannot_write_a_readonly_state_field(self):
@@ -660,7 +650,7 @@ class NativeObjects(unittest.TestCase):
         # One edge preserves the state alias in x9, the other clears it.
         # The merged store must still be rejected on the state-alias edge.
         struct.pack_into('<IIIII',obj.data,offset,
-                         0xaa1303e8,  # mov x8, x19
+                         0xaa1b03e8,  # mov x8, x27
                          0xaa0803e9,  # mov x9, x8
                          0x34000040,  # cbz w0, .+8
                          0xaa1f03e9,  # mov x9, xzr
@@ -673,6 +663,14 @@ class NativeObjects(unittest.TestCase):
         file=self.mutate(0x94000000)  # bl .
         with self.assertRaisesRegex(ValueError,'unexpected call'):
             audit_object(file,self.release['functions'],self.objdump)
+
+    def test_reserved_VM_registers_and_their_32_bit_aliases_cannot_be_written(self):
+        for number in range(20,29):
+            for base in (0xaa1f03e0,0x2a1f03e0):  # mov xN/wN, xzr/wzr
+                with self.subTest(register=number,width=64 if base==0xaa1f03e0 else 32):
+                    file=self.mutate(base|number)
+                    with self.assertRaisesRegex(ValueError,'protected register'):
+                        audit_object(file,self.release['functions'],self.objdump)
 
     def test_actual_undeclared_stack_store_is_rejected(self):
         file=self.mutate(0xf90002a0)  # str x0, [x21]

@@ -1,6 +1,6 @@
 /* Native value movement and ownership handlers. Included inside js_asm_run.
  * Each opcode owns its dispatch tail. JSValue is { payload, tag }.
- * Calls use AAPCS64 (state=x0, JSValue=x1/x2), preserve JS_ASM_REG_STATE-JS_ASM_REG_CONTEXT,
+ * Calls use AAPCS64 (state=x0, JSValue=x1/x2), preserve the x20-x28 VM banks,
  * and never rely on volatile registers surviving a helper.
  */
 
