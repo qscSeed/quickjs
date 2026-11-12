@@ -36,6 +36,11 @@ Successful compact calls refine the callee slot to OBJECT before release;
 argument slots and post-destructor range resumes keep generic tag handling.
 Ownership tests cover last-owner arrow/proxy/bound-C callees and results aliasing
 an argument at each compact arity.
+The live callee has a positive reference count, allowing an equality-to-zero
+decrement check. LLVM emits SUBS/store/BEQ instead of SUB/store/CMP/branch. The
+verifier confines this refinement to initial compact-call result roles; generic
+GC/argument/frame releases retain the <=0 check. The repair suite has 125 compiler
+checks and 421 ownership checks per mode.
 
 Native memory ownership roles document the protocol; they are not a complete
 linear proof for arbitrary frame-memory programs. Typed signatures, CFG checks,

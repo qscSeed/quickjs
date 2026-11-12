@@ -44,7 +44,7 @@ class N(Builder):
     def value(self,base,offset=0):return (self.load(base,offset),self.load(base,offset+8))
     def put(self,base,offset,pair):
         self.store(base,offset,pair[0]);self.store(base,offset+8,pair[1])
-    def dec(self,pair):return self.emit('native_decref',I1,*pair)
+    def dec(self,pair,*,live_callee=False):return self.emit('native_decref',I1,*pair,live_callee=live_callee)
     def retain(self,pair):self.emit('native_retain',I1,*pair)
     def service(self,key,args,resume):self.end('native_service',*args,key=key,resume=resume)
     def jump_native(self,role,*args):self.end('native_jump',*args,target=role)
@@ -69,6 +69,8 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or a[0].type!=P or a[1].type not in (P,I64,I32,I16,I8) or t!=I1:fail(b,'native store requires a typed address/value')
     elif op in ('native_decref','native_retain'):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
+        if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
+            fail(b,'positive reference count requires a live compact callee')
         if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_')):fail(b,'only copied frame arguments acquire owners')
     else:fail(b,'unknown native instruction')
 
@@ -175,7 +177,8 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
             # This path follows a successful invocation, so its function slot
             # is an object even for a C callable/proxy. Argument slots and the
             # post-destructor range continuation retain generic tag handling.
-            value=(p.load(slot),c(-1)) if index==0 else p.value(slot);dead=p.dec(value)
+            value=(p.load(slot),c(-1)) if index==0 else p.value(slot)
+            dead=p.dec(value,live_callee=index==0)
             destroy,advance=p.block('destroy_argument_'+str(index)),p.block('argument_'+str(index)+'_released')
             p.branch(dead,destroy,advance);p.at(destroy)
             p.put(state,C['JS_ASM_SCRATCH']+16,result);p.store(state,C['JS_ASM_SCRATCH'],p.address(slot,16));p.service('destroy',value,'invoke_cleanup_'+op.name);p.at(advance)

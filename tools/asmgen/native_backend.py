@@ -26,7 +26,11 @@ def instruction(f,i,lhs):
         # A live owned value has a valid header count; decrement cannot
         # underflow INT_MIN. Zero/negative GC cleanup counts remain supported.
         count=f.assign(f.temp(),f'{"add" if op=="native_retain" else "sub nsw"} i32 {count}, 1');f.out(f'store i32 {count}, ptr {ptr}, align 1')
-        dead=f.assign(f.temp(),f'icmp sle i32 {count}, 0') if op=='native_decref' else 'false'
+        # The successfully called object still has its caller-stack owner, so
+        # its count is positive. Equality permits SUBS/STR/B.ne lowering. Keep
+        # <=0 for generic releases, including zero/negative GC cleanup counts.
+        compare='eq' if i.attrs.get('live_callee') else 'sle'
+        dead=f.assign(f.temp(),f'icmp {compare} i32 {count}, 0') if op=='native_decref' else 'false'
         f.out(f'br label %native_rc_done_{n}');f.lines.append(f'native_rc_done_{n}:')
         f.assign(lhs,f'phi i1 [false, %{f.current_native_predecessor}], [{dead}, %native_ref_{n}]')
 

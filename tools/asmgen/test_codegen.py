@@ -145,6 +145,13 @@ class TypedSemantics(unittest.TestCase):
         p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
 
+    def test_generic_release_cannot_assume_a_live_callee(self):
+        from native_ir import N,define
+        define('test_generic_release','call')
+        p=N('test_generic_release',CONTRACT['constants'])
+        p.dec((c(0),c(-1)),live_callee=True);p.raise_()
+        with self.assertRaisesRegex(CompileError,'requires a live compact callee'):p.build()
+
     def test_binding_index_cannot_escape_its_declared_result_phase(self):
         from bindings_ir import describe_binding
         from ir import verify
