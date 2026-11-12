@@ -1,0 +1,34 @@
+{
+  "layout_control": true,
+  "experiment": "replace BL-to-stub/MOV/MOV/B by ADR/ADR/BL directly to the same native entry, preserving x0 continuation, x7 fallback and x30 return address",
+  "patched_sites": 8,
+  "production_source_commit": "2bf5396dc0b80ae2bbb26b065e7d09d63b81a1e7",
+  "handler_object_unchanged": true,
+  "input_library_sha256": "00a399492ef145aa1df668050527712a50e23843d7cdec8923b52d6cefe18147",
+  "generated_bridge_sha256": "cc7dabc78c5580c1dafd1285ec89053e54acdab05c5175ff5ec305e1adde3e51",
+  "root_object_sha256": "c6cbb1cf1b484983fb4cc9bf972ca80477b61dc69b0aeb7ee34c5ffeab8d4d4a",
+  "qjs_sha256": "8fbba0fb1ef835037a5210774dbc8e9c6ccb9a5fefe40984ab78028765a9851c",
+  "runner_sha256": "f04fbf8a677e4a0c031a702445c7cb33499914ff2b6c3283eebffc2a3b96374a",
+  "tests": [
+    {
+      "test": "native_calls",
+      "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+    },
+    {
+      "test": "frame_fallback",
+      "output": "asm frame fallback: 1792 checks passed\n"
+    },
+    {
+      "test": "codegen",
+      "output": "codegen differential: cases=16399 checksum=3225258874\n"
+    },
+    {
+      "test": "constructors",
+      "output": "asm constructors: 40 checks passed\n"
+    },
+    {
+      "test": "protocols",
+      "output": "asm protocols: 64 checks passed\n"
+    }
+  ]
+}

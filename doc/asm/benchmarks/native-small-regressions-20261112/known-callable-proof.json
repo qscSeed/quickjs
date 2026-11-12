@@ -1,0 +1,40 @@
+{
+  "experiment": "Only successful call0..3 result paths refine function slot tag to OBJECT; parameter slots and destructor-resume paths unchanged. Error result branches precede this refinement.",
+  "override_source_sha256": "b57de70be010eda7e5c987082be3d73e5fadb9c9e3bd18793a1d9370b0d467f3",
+  "production_source_commit": "2bf5396dc0b80ae2bbb26b065e7d09d63b81a1e7",
+  "input_library_sha256": "00a399492ef145aa1df668050527712a50e23843d7cdec8923b52d6cefe18147",
+  "qjs_sha256": "f54104cb8c75ddbcb57346b7847af07cb94b76312c98fc51b9a292c1b211e335",
+  "handler_object_sha256": "f9184a25bca5a303daee048b3a85b3c11c53bebdd5633865b305bac699819171",
+  "audit": {
+    "format": "macho",
+    "handlers": 924,
+    "dispatch_sites": 819,
+    "normal_calls": 0,
+    "returns": 0,
+    "native_frame_return_sites": 4,
+    "native_boundary_return_sites": 7,
+    "profile_instrumentation": false
+  },
+  "tests": [
+    {
+      "test": "calls",
+      "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+    },
+    {
+      "test": "frame_fallback",
+      "output": "asm frame fallback: 1792 checks passed\n"
+    },
+    {
+      "test": "codegen",
+      "output": "codegen differential: cases=16399 checksum=3225258874\n"
+    },
+    {
+      "test": "constructors",
+      "output": "asm constructors: 40 checks passed\n"
+    },
+    {
+      "test": "protocols",
+      "output": "asm protocols: 64 checks passed\n"
+    }
+  ]
+}

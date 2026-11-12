@@ -1,0 +1,32 @@
+{
+  "source_sha256": "d17c10b8ac50e0838a09a8e1d9542cf7f1385a00a453336ff1afcaccb02a47b8",
+  "engine_commit": "2bf5396dc0b80ae2bbb26b065e7d09d63b81a1e7",
+  "iterations": 20000000,
+  "rounds": 5,
+  "cases": [
+    "loop",
+    "call0",
+    "call1",
+    "method3",
+    "missing",
+    "constructor"
+  ],
+  "binaries": {
+    "after": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-ir/abi-final/tos/qjs",
+      "sha256": "580abe3faf3892c20f848df8d62697ef78c0042d341adf09178ec693a03c2533"
+    },
+    "direct_entry": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-small/direct-entry/qjs",
+      "sha256": "56d6f687fe740aad403dc09088c82b4aea87008059c0583786824f8e7484f2dd"
+    },
+    "before": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-reference-ir/verified/tos/qjs",
+      "sha256": "a9cce7d458467cd6751910be0d7f6463fcbee6c0e207280de456e949a0f05f24"
+    }
+  },
+  "started": "2026-11-12T10:41:23+0800",
+  "order": "alternate forward/reverse within each case; rotate case order by round",
+  "command": "qjs micro.js CASE ITERATIONS; no PGO, no simultaneous compiler/benchmark jobs",
+  "finished": "2026-11-12T10:41:58+0800"
+}

@@ -1,0 +1,1575 @@
+{
+  "before": {
+    "entry": {
+      "instructions": 84,
+      "mnemonics": {
+        "stp": 11,
+        "adr": 1,
+        "bl": 1,
+        "ldr": 7,
+        "ldrb": 3,
+        "tst": 1,
+        "b.ne": 1,
+        "cmp": 4,
+        "b.le": 1,
+        "sub": 2,
+        "str": 7,
+        "ldrh": 7,
+        "csel": 2,
+        "add": 7,
+        "lsl": 1,
+        "and": 1,
+        "mov": 13,
+        "b.lo": 1,
+        "nop": 8,
+        "cbz": 3,
+        "ldp": 1,
+        "br": 1
+      },
+      "path": [
+        {
+          "object": "root",
+          "offset": 724,
+          "instruction": "stp\tx5, x6, [x19, #0x90]"
+        },
+        {
+          "object": "root",
+          "offset": 728,
+          "instruction": "adr\tx16, 0x358 <_qjs_bc_invoke_slow_call0+0x4>"
+        },
+        {
+          "object": "root",
+          "offset": 732,
+          "instruction": "bl\t0x18e8 <_qjs_bc_local_entry_add_loc+0x10>"
+        },
+        {
+          "object": "root",
+          "offset": 6376,
+          "instruction": "ldr\tx9, [x1, #0x28]"
+        },
+        {
+          "object": "root",
+          "offset": 6380,
+          "instruction": "ldrb\tw10, [x9, #0x11]"
+        },
+        {
+          "object": "root",
+          "offset": 6384,
+          "instruction": "tst\tw10, #0x30"
+        },
+        {
+          "object": "root",
+          "offset": 6388,
+          "instruction": "b.ne\t0x1a90 <_qjs_bc_local_entry_add_loc+0x1b8>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 6392,
+          "instruction": "ldr\tw10, [x28, #0x228]"
+        },
+        {
+          "object": "root",
+          "offset": 6396,
+          "instruction": "cmp\tw10, #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 6400,
+          "instruction": "b.le\t0x1a94 <_qjs_bc_local_entry_add_loc+0x1bc>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 6404,
+          "instruction": "sub\tw10, w10, #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 6408,
+          "instruction": "str\tw10, [x28, #0x228]"
+        },
+        {
+          "object": "root",
+          "offset": 6412,
+          "instruction": "ldrh\tw10, [x9, #0x38]"
+        },
+        {
+          "object": "root",
+          "offset": 6416,
+          "instruction": "cmp\tw5, w10"
+        },
+        {
+          "object": "root",
+          "offset": 6420,
+          "instruction": "csel\tw10, w10, wzr, lo"
+        },
+        {
+          "object": "root",
+          "offset": 6424,
+          "instruction": "ldrh\tw11, [x9, #0x3a]"
+        },
+        {
+          "object": "root",
+          "offset": 6428,
+          "instruction": "ldrh\tw12, [x9, #0x3e]"
+        },
+        {
+          "object": "root",
+          "offset": 6432,
+          "instruction": "ldrh\tw13, [x9, #0x40]"
+        },
+        {
+          "object": "root",
+          "offset": 6436,
+          "instruction": "add\tx14, x10, x11"
+        },
+        {
+          "object": "root",
+          "offset": 6440,
+          "instruction": "add\tx14, x14, x12"
+        },
+        {
+          "object": "root",
+          "offset": 6444,
+          "instruction": "lsl\tx14, x14, #4"
+        },
+        {
+          "object": "root",
+          "offset": 6448,
+          "instruction": "add\tx14, x14, x13, lsl #3"
+        },
+        {
+          "object": "root",
+          "offset": 6452,
+          "instruction": "add\tx14, x14, #0x11f"
+        },
+        {
+          "object": "root",
+          "offset": 6456,
+          "instruction": "and\tx14, x14, #0xfffffffffffffff0"
+        },
+        {
+          "object": "root",
+          "offset": 6460,
+          "instruction": "mov\tx15, sp"
+        },
+        {
+          "object": "root",
+          "offset": 6464,
+          "instruction": "sub\tx15, x15, x14"
+        },
+        {
+          "object": "root",
+          "offset": 6468,
+          "instruction": "mov\tx11, x24"
+        },
+        {
+          "object": "root",
+          "offset": 6472,
+          "instruction": "ldr\tx11, [x11, #0x4d0]"
+        },
+        {
+          "object": "root",
+          "offset": 6476,
+          "instruction": "cmp\tx15, x11"
+        },
+        {
+          "object": "root",
+          "offset": 6480,
+          "instruction": "b.lo\t0x1ae0 <_qjs_bc_local_entry_add_loc+0x208>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 6484,
+          "instruction": "stp\tx20, x21, [x19]"
+        },
+        {
+          "object": "root",
+          "offset": 6488,
+          "instruction": "ldr\tx11, [x19, #0x40]"
+        },
+        {
+          "object": "root",
+          "offset": 6492,
+          "instruction": "str\tx20, [x11, #0x30]"
+        },
+        {
+          "object": "root",
+          "offset": 6496,
+          "instruction": "mov\tx0, sp"
+        },
+        {
+          "object": "root",
+          "offset": 6500,
+          "instruction": "mov\tsp, x15"
+        },
+        {
+          "object": "root",
+          "offset": 6504,
+          "instruction": "stp\tx0, x30, [sp, #0x100]"
+        },
+        {
+          "object": "root",
+          "offset": 6508,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6512,
+          "instruction": "mov\tx14, sp"
+        },
+        {
+          "object": "root",
+          "offset": 6516,
+          "instruction": "str\tx19, [x14, #0x88]"
+        },
+        {
+          "object": "root",
+          "offset": 6520,
+          "instruction": "stp\tx28, x9, [x14, #0x30]"
+        },
+        {
+          "object": "root",
+          "offset": 6524,
+          "instruction": "mov\tx19, x14"
+        },
+        {
+          "object": "root",
+          "offset": 6528,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6532,
+          "instruction": "add\tx15, sp, #0xb0"
+        },
+        {
+          "object": "root",
+          "offset": 6536,
+          "instruction": "str\tx11, [x15]"
+        },
+        {
+          "object": "root",
+          "offset": 6540,
+          "instruction": "stp\tx1, x2, [x15, #0x8]"
+        },
+        {
+          "object": "root",
+          "offset": 6544,
+          "instruction": "stp\tx3, x4, [x19, #0x50]"
+        },
+        {
+          "object": "root",
+          "offset": 6548,
+          "instruction": "mov\tx0, #0x3                ; =3"
+        },
+        {
+          "object": "root",
+          "offset": 6552,
+          "instruction": "stp\txzr, x0, [x19, #0x60]"
+        },
+        {
+          "object": "root",
+          "offset": 6556,
+          "instruction": "stp\tx5, x6, [x19, #0x70]"
+        },
+        {
+          "object": "root",
+          "offset": 6560,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6564,
+          "instruction": "ldr\tx0, [x1, #0x30]"
+        },
+        {
+          "object": "root",
+          "offset": 6568,
+          "instruction": "stp\tx15, x0, [x19, #0x40]"
+        },
+        {
+          "object": "root",
+          "offset": 6572,
+          "instruction": "add\tx12, sp, #0x110"
+        },
+        {
+          "object": "root",
+          "offset": 6576,
+          "instruction": "mov\tx26, x6"
+        },
+        {
+          "object": "root",
+          "offset": 6580,
+          "instruction": "cbz\tw10, 0x1a04 <_qjs_bc_local_entry_add_loc+0x12c>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 6660,
+          "instruction": "mov\tx25, x12"
+        },
+        {
+          "object": "root",
+          "offset": 6664,
+          "instruction": "ldrh\tw11, [x9, #0x3a]"
+        },
+        {
+          "object": "root",
+          "offset": 6668,
+          "instruction": "mov\tx2, #0x3                ; =3"
+        },
+        {
+          "object": "root",
+          "offset": 6672,
+          "instruction": "cbz\tw11, 0x1a20 <_qjs_bc_local_entry_add_loc+0x148>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 6688,
+          "instruction": "mov\tx21, x12"
+        },
+        {
+          "object": "root",
+          "offset": 6692,
+          "instruction": "str\tx21, [x19, #0x80]"
+        },
+        {
+          "object": "root",
+          "offset": 6696,
+          "instruction": "ldrh\tw11, [x9, #0x3e]"
+        },
+        {
+          "object": "root",
+          "offset": 6700,
+          "instruction": "add\tx12, x12, x11, lsl #4"
+        },
+        {
+          "object": "root",
+          "offset": 6704,
+          "instruction": "mov\tx13, x12"
+        },
+        {
+          "object": "root",
+          "offset": 6708,
+          "instruction": "ldrh\tw11, [x9, #0x40]"
+        },
+        {
+          "object": "root",
+          "offset": 6712,
+          "instruction": "cbz\tw11, 0x1a48 <_qjs_bc_local_entry_add_loc+0x170>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 6728,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6732,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6736,
+          "instruction": "mov\tx11, x24"
+        },
+        {
+          "object": "root",
+          "offset": 6740,
+          "instruction": "stp\tx26, x25, [x15, #0x18]"
+        },
+        {
+          "object": "root",
+          "offset": 6744,
+          "instruction": "str\tx13, [x15, #0x28]"
+        },
+        {
+          "object": "root",
+          "offset": 6748,
+          "instruction": "ldr\tx20, [x9, #0x18]"
+        },
+        {
+          "object": "root",
+          "offset": 6752,
+          "instruction": "cmp\tw10, #0x0"
+        },
+        {
+          "object": "root",
+          "offset": 6756,
+          "instruction": "csel\tw5, w10, w5, ne"
+        },
+        {
+          "object": "root",
+          "offset": 6760,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6764,
+          "instruction": "ldrb\tw12, [x9, #0x10]"
+        },
+        {
+          "object": "root",
+          "offset": 6768,
+          "instruction": "stp\tw5, w12, [x15, #0x38]"
+        },
+        {
+          "object": "root",
+          "offset": 6772,
+          "instruction": "str\tx15, [x11, #0x4f0]"
+        },
+        {
+          "object": "root",
+          "offset": 6776,
+          "instruction": "ldp\tx28, x27, [x9, #0x48]"
+        },
+        {
+          "object": "root",
+          "offset": 6780,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6784,
+          "instruction": "nop"
+        },
+        {
+          "object": "root",
+          "offset": 6788,
+          "instruction": "ldrb\tw9, [x20], #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 6792,
+          "instruction": "ldr\tx9, [x22, w9, uxtw #3]"
+        },
+        {
+          "object": "root",
+          "offset": 6796,
+          "instruction": "br\tx9"
+        }
+      ]
+    },
+    "return": {
+      "instructions": 22,
+      "mnemonics": {
+        "ldr": 9,
+        "cbnz": 1,
+        "add": 1,
+        "ldrh": 1,
+        "cbz": 1,
+        "cmp": 1,
+        "b.hs": 1,
+        "mov": 2,
+        "str": 1,
+        "ldp": 3,
+        "ret": 1
+      },
+      "path": [
+        {
+          "object": "root",
+          "offset": 19724,
+          "instruction": "ldr\tx9, [x19, #0x88]"
+        },
+        {
+          "object": "root",
+          "offset": 19728,
+          "instruction": "cbnz\tx9, 0x1af8 <_qjs_bc_local_entry_add_loc+0x220>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 6904,
+          "instruction": "add\tx10, sp, #0x110"
+        },
+        {
+          "object": "root",
+          "offset": 6908,
+          "instruction": "ldr\tx9, [x19, #0x38]"
+        },
+        {
+          "object": "root",
+          "offset": 6912,
+          "instruction": "ldrh\tw9, [x9, #0x40]"
+        },
+        {
+          "object": "root",
+          "offset": 6916,
+          "instruction": "cbz\tw9, 0x1b1c <_qjs_bc_local_entry_add_loc+0x244>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 6940,
+          "instruction": "cmp\tx10, x21"
+        },
+        {
+          "object": "root",
+          "offset": 6944,
+          "instruction": "b.hs\t0x1bd0 <_qjs_bc_local_entry_add_loc+0x2f8>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 7120,
+          "instruction": "ldr\tx9, [sp, #0xb0]"
+        },
+        {
+          "object": "root",
+          "offset": 7124,
+          "instruction": "mov\tx10, x24"
+        },
+        {
+          "object": "root",
+          "offset": 7128,
+          "instruction": "str\tx9, [x10, #0x4f0]"
+        },
+        {
+          "object": "root",
+          "offset": 7132,
+          "instruction": "ldp\tx0, x1, [sp, #0x18]"
+        },
+        {
+          "object": "root",
+          "offset": 7136,
+          "instruction": "ldr\tx28, [sp, #0x30]"
+        },
+        {
+          "object": "root",
+          "offset": 7140,
+          "instruction": "ldr\tx19, [sp, #0x88]"
+        },
+        {
+          "object": "root",
+          "offset": 7144,
+          "instruction": "ldp\tx26, x25, [x9, #0x18]"
+        },
+        {
+          "object": "root",
+          "offset": 7148,
+          "instruction": "ldp\tx20, x21, [x19]"
+        },
+        {
+          "object": "root",
+          "offset": 7152,
+          "instruction": "ldr\tx9, [x19, #0x38]"
+        },
+        {
+          "object": "root",
+          "offset": 7156,
+          "instruction": "ldr\tx27, [x9, #0x50]"
+        },
+        {
+          "object": "root",
+          "offset": 7160,
+          "instruction": "ldr\tx16, [sp, #0x100]"
+        },
+        {
+          "object": "root",
+          "offset": 7164,
+          "instruction": "ldr\tx17, [sp, #0x108]"
+        },
+        {
+          "object": "root",
+          "offset": 7168,
+          "instruction": "mov\tsp, x16"
+        },
+        {
+          "object": "root",
+          "offset": 7172,
+          "instruction": "ret\tx17"
+        }
+      ]
+    },
+    "result_cleanup": {
+      "instructions": 25,
+      "mnemonics": {
+        "cmp": 1,
+        "b.eq": 1,
+        "stp": 2,
+        "ldp": 3,
+        "sub": 3,
+        "add": 1,
+        "mov": 2,
+        "cbz": 2,
+        "tbz": 1,
+        "ldur": 1,
+        "subs": 1,
+        "stur": 1,
+        "b.gt": 1,
+        "b": 1,
+        "ldr": 2,
+        "ldrb": 1,
+        "br": 1
+      },
+      "path": [
+        {
+          "object": "root",
+          "offset": 736,
+          "instruction": "cmp\tx1, #0x6"
+        },
+        {
+          "object": "root",
+          "offset": 740,
+          "instruction": "b.eq\t0x60 <_qjs_bc_raise>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 744,
+          "instruction": "stp\tx0, x1, [x19, #0xa0]"
+        },
+        {
+          "object": "root",
+          "offset": 748,
+          "instruction": "ldp\tx2, x1, [x19, #0x90]"
+        },
+        {
+          "object": "root",
+          "offset": 752,
+          "instruction": "sub\tx1, x1, #0x10"
+        },
+        {
+          "object": "root",
+          "offset": 756,
+          "instruction": "add\tw2, w2, #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 760,
+          "instruction": "mov\tx10, x1"
+        },
+        {
+          "object": "root",
+          "offset": 764,
+          "instruction": "mov\tw11, w2"
+        },
+        {
+          "object": "root",
+          "offset": 768,
+          "instruction": "cbz\tw11, 0x338 <_qjs_bc_invoke_fast_call0+0x64>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 772,
+          "instruction": "ldp\tx1, x2, [x10], #0x10"
+        },
+        {
+          "object": "root",
+          "offset": 776,
+          "instruction": "tbz\tx2, #0x3f, 0x330 <_qjs_bc_invoke_fast_call0+0x5c>",
+          "taken": false
+        },
+        {
+          "object": "root",
+          "offset": 780,
+          "instruction": "ldur\tw9, [x1, #-0x4]"
+        },
+        {
+          "object": "root",
+          "offset": 784,
+          "instruction": "subs\tw9, w9, #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 788,
+          "instruction": "stur\tw9, [x1, #-0x4]"
+        },
+        {
+          "object": "root",
+          "offset": 792,
+          "instruction": "b.gt\t0x330 <_qjs_bc_invoke_fast_call0+0x5c>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 816,
+          "instruction": "sub\tw11, w11, #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 820,
+          "instruction": "b\t0x300 <_qjs_bc_invoke_fast_call0+0x2c>"
+        },
+        {
+          "object": "root",
+          "offset": 768,
+          "instruction": "cbz\tw11, 0x338 <_qjs_bc_invoke_fast_call0+0x64>",
+          "taken": true
+        },
+        {
+          "object": "root",
+          "offset": 824,
+          "instruction": "ldr\tx21, [x19, #0x98]"
+        },
+        {
+          "object": "root",
+          "offset": 828,
+          "instruction": "sub\tx21, x21, #0x10"
+        },
+        {
+          "object": "root",
+          "offset": 832,
+          "instruction": "ldp\tx0, x1, [x19, #0xa0]"
+        },
+        {
+          "object": "root",
+          "offset": 836,
+          "instruction": "stp\tx0, x1, [x21], #0x10"
+        },
+        {
+          "object": "root",
+          "offset": 840,
+          "instruction": "ldrb\tw9, [x20], #0x1"
+        },
+        {
+          "object": "root",
+          "offset": 844,
+          "instruction": "ldr\tx9, [x22, w9, uxtw #3]"
+        },
+        {
+          "object": "root",
+          "offset": 848,
+          "instruction": "br\tx9"
+        }
+      ]
+    },
+    "total": 131
+  },
+  "after": {
+    "entry": {
+      "instructions": 100,
+      "mnemonics": {
+        "stp": 7,
+        "adr": 1,
+        "bl": 1,
+        "mov": 24,
+        "b": 2,
+        "ldr": 11,
+        "ldrb": 3,
+        "tst": 1,
+        "b.eq": 1,
+        "subs": 1,
+        "b.le": 1,
+        "str": 14,
+        "ldrh": 7,
+        "cmp": 5,
+        "csel": 2,
+        "add": 9,
+        "lsl": 1,
+        "and": 1,
+        "sub": 1,
+        "b.hs": 3,
+        "adrp": 1,
+        "cbz": 1,
+        "ldp": 1,
+        "br": 1
+      },
+      "path": [
+        {
+          "object": "root",
+          "offset": 1164,
+          "instruction": "stp\tx5, x6, [x19, #0x90]"
+        },
+        {
+          "object": "root",
+          "offset": 1168,
+          "instruction": "adr\tx16, 0x4a0 <_qjs_bc_invoke_slow_call0+0x4>"
+        },
+        {
+          "object": "root",
+          "offset": 1172,
+          "instruction": "bl\t0x1780 <_qjs_bc_local_entry_add_loc+0x10>"
+        },
+        {
+          "object": "root",
+          "offset": 6016,
+          "instruction": "mov\tx0, x30"
+        },
+        {
+          "object": "root",
+          "offset": 6020,
+          "instruction": "mov\tx7, x16"
+        },
+        {
+          "object": "root",
+          "offset": 6024,
+          "instruction": "b\t0x1788 <_qjs_bc_local_entry_add_loc+0x18>"
+        },
+        {
+          "object": "handlers",
+          "offset": 67392,
+          "instruction": "mov\tx9, x19"
+        },
+        {
+          "object": "handlers",
+          "offset": 67396,
+          "instruction": "mov\tx8, x20"
+        },
+        {
+          "object": "handlers",
+          "offset": 67400,
+          "instruction": "mov\tx11, x21"
+        },
+        {
+          "object": "handlers",
+          "offset": 67404,
+          "instruction": "ldr\tx12, [x1, #0x28]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67408,
+          "instruction": "ldrb\tw10, [x12, #0x11]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67412,
+          "instruction": "tst\tw10, #0x30"
+        },
+        {
+          "object": "handlers",
+          "offset": 67416,
+          "instruction": "b.eq\t0x10768 <_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_0__2044+0x8>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 67432,
+          "instruction": "mov\tx10, x28"
+        },
+        {
+          "object": "handlers",
+          "offset": 67436,
+          "instruction": "ldr\tw13, [x10, #0x228]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67440,
+          "instruction": "subs\tw13, w13, #0x1"
+        },
+        {
+          "object": "handlers",
+          "offset": 67444,
+          "instruction": "b.le\t0x107d8 <_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_3__2045+0x8>",
+          "taken": false
+        },
+        {
+          "object": "handlers",
+          "offset": 67448,
+          "instruction": "str\tw13, [x10, #0x228]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67452,
+          "instruction": "ldrh\tw10, [x12, #0x38]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67456,
+          "instruction": "cmp\tw5, w10"
+        },
+        {
+          "object": "handlers",
+          "offset": 67460,
+          "instruction": "csel\tw10, w10, wzr, lo"
+        },
+        {
+          "object": "handlers",
+          "offset": 67464,
+          "instruction": "ldrh\tw13, [x12, #0x3a]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67468,
+          "instruction": "ldrh\tw14, [x12, #0x3e]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67472,
+          "instruction": "add\tw13, w14, w13"
+        },
+        {
+          "object": "handlers",
+          "offset": 67476,
+          "instruction": "add\tw13, w13, w10"
+        },
+        {
+          "object": "handlers",
+          "offset": 67480,
+          "instruction": "ldrh\tw12, [x12, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67484,
+          "instruction": "lsl\tw12, w12, #3"
+        },
+        {
+          "object": "handlers",
+          "offset": 67488,
+          "instruction": "add\tw12, w12, w13, lsl #4"
+        },
+        {
+          "object": "handlers",
+          "offset": 67492,
+          "instruction": "add\tw12, w12, #0x11f"
+        },
+        {
+          "object": "handlers",
+          "offset": 67496,
+          "instruction": "and\tx12, x12, #0x7ffff0"
+        },
+        {
+          "object": "handlers",
+          "offset": 67500,
+          "instruction": "mov\tx13, sp"
+        },
+        {
+          "object": "handlers",
+          "offset": 67504,
+          "instruction": "mov\tx14, x24"
+        },
+        {
+          "object": "handlers",
+          "offset": 67508,
+          "instruction": "ldr\tx14, [x14, #0x4d0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67512,
+          "instruction": "stp\tx8, x11, [x9]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67516,
+          "instruction": "ldr\tx9, [x9, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67520,
+          "instruction": "str\tx8, [x9, #0x30]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67524,
+          "instruction": "sub\tx8, x13, x12"
+        },
+        {
+          "object": "handlers",
+          "offset": 67528,
+          "instruction": "cmp\tx8, x14"
+        },
+        {
+          "object": "handlers",
+          "offset": 67532,
+          "instruction": "b.hs\t0x107f0 <_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_1__2046+0x8>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 67568,
+          "instruction": "mov\tw5, w5"
+        },
+        {
+          "object": "handlers",
+          "offset": 67572,
+          "instruction": "mov\tx11, sp"
+        },
+        {
+          "object": "handlers",
+          "offset": 67576,
+          "instruction": "mov\tsp, x8"
+        },
+        {
+          "object": "handlers",
+          "offset": 67580,
+          "instruction": "stp\tx11, x0, [sp, #0x100]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67584,
+          "instruction": "mov\tx0, sp"
+        },
+        {
+          "object": "handlers",
+          "offset": 67588,
+          "instruction": "mov\tx7, x10"
+        },
+        {
+          "object": "handlers",
+          "offset": 67592,
+          "instruction": "b\t0x10808 <_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_2__2047+0x14>"
+        },
+        {
+          "object": "handlers",
+          "offset": 67824,
+          "instruction": "mov\tx10, x19"
+        },
+        {
+          "object": "handlers",
+          "offset": 67828,
+          "instruction": "ldr\tx8, [x1, #0x28]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67832,
+          "instruction": "add\tx9, x0, #0xb0"
+        },
+        {
+          "object": "handlers",
+          "offset": 67836,
+          "instruction": "str\tx10, [x0, #0x88]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67840,
+          "instruction": "mov\tx11, x28"
+        },
+        {
+          "object": "handlers",
+          "offset": 67844,
+          "instruction": "stp\tx11, x8, [x0, #0x30]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67848,
+          "instruction": "str\tx9, [x0, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67852,
+          "instruction": "ldr\tx11, [x1, #0x30]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67856,
+          "instruction": "str\tx11, [x0, #0x48]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67860,
+          "instruction": "ldr\tx10, [x10, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67864,
+          "instruction": "stp\tx10, x1, [x0, #0xb0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67868,
+          "instruction": "str\tx2, [x0, #0xc0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67872,
+          "instruction": "stp\tx3, x4, [x0, #0x50]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67876,
+          "instruction": "adrp\tx10, 0x10000 <_qjs_bc_resume_native_invoke_cleanup_call1+0x2c>"
+        },
+        {
+          "object": "handlers",
+          "offset": 67880,
+          "instruction": "ldr\tq0, [x10]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67884,
+          "instruction": "str\tq0, [x0, #0x60]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67888,
+          "instruction": "mov\tw10, w5"
+        },
+        {
+          "object": "handlers",
+          "offset": 67892,
+          "instruction": "stp\tx10, x6, [x0, #0x70]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67896,
+          "instruction": "cmp\tw7, #0x0"
+        },
+        {
+          "object": "handlers",
+          "offset": 67900,
+          "instruction": "csel\tw11, w5, w7, eq"
+        },
+        {
+          "object": "handlers",
+          "offset": 67904,
+          "instruction": "str\tw11, [x0, #0xe8]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67908,
+          "instruction": "ldrb\tw11, [x8, #0x10]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67912,
+          "instruction": "str\tw11, [x0, #0xec]"
+        },
+        {
+          "object": "handlers",
+          "offset": 67916,
+          "instruction": "add\tx4, x0, #0x110"
+        },
+        {
+          "object": "handlers",
+          "offset": 67920,
+          "instruction": "cbz\tw7, 0x10b30 <_qjs_bc_resume_native_frame_init_call+0x240>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 68400,
+          "instruction": "str\tx6, [x0, #0xc8]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68404,
+          "instruction": "str\tx4, [x0, #0xd0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68408,
+          "instruction": "ldrh\tw10, [x8, #0x3a]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68412,
+          "instruction": "add\tx2, x4, x10, lsl #4"
+        },
+        {
+          "object": "handlers",
+          "offset": 68416,
+          "instruction": "cmp\tx4, x2"
+        },
+        {
+          "object": "handlers",
+          "offset": 68420,
+          "instruction": "b.hs\t0x10b58 <_qjs_bc_resume_native_frame_init_call+0x268>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 68440,
+          "instruction": "str\tx2, [x0, #0x80]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68444,
+          "instruction": "ldrh\tw10, [x8, #0x3e]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68448,
+          "instruction": "add\tx10, x2, x10, lsl #4"
+        },
+        {
+          "object": "handlers",
+          "offset": 68452,
+          "instruction": "ldrh\tw11, [x8, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68456,
+          "instruction": "add\tx11, x10, x11, lsl #3"
+        },
+        {
+          "object": "handlers",
+          "offset": 68460,
+          "instruction": "cmp\tx10, x11"
+        },
+        {
+          "object": "handlers",
+          "offset": 68464,
+          "instruction": "b.hs\t0x10b84 <_qjs_bc_resume_native_frame_init_call+0x294>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 68484,
+          "instruction": "str\tx10, [x0, #0xd8]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68488,
+          "instruction": "mov\tx10, x24"
+        },
+        {
+          "object": "handlers",
+          "offset": 68492,
+          "instruction": "str\tx9, [x10, #0x4f0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68496,
+          "instruction": "ldr\tx1, [x8, #0x18]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68500,
+          "instruction": "ldr\tx3, [x0, #0xc8]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68504,
+          "instruction": "ldp\tx6, x5, [x8, #0x48]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68508,
+          "instruction": "mov\tx19, x0"
+        },
+        {
+          "object": "handlers",
+          "offset": 68512,
+          "instruction": "mov\tx20, x1"
+        },
+        {
+          "object": "handlers",
+          "offset": 68516,
+          "instruction": "mov\tx21, x2"
+        },
+        {
+          "object": "handlers",
+          "offset": 68520,
+          "instruction": "mov\tx26, x3"
+        },
+        {
+          "object": "handlers",
+          "offset": 68524,
+          "instruction": "mov\tx25, x4"
+        },
+        {
+          "object": "handlers",
+          "offset": 68528,
+          "instruction": "mov\tx27, x5"
+        },
+        {
+          "object": "handlers",
+          "offset": 68532,
+          "instruction": "mov\tx28, x6"
+        },
+        {
+          "object": "handlers",
+          "offset": 68536,
+          "instruction": "ldrb\tw9, [x20], #0x1"
+        },
+        {
+          "object": "handlers",
+          "offset": 68540,
+          "instruction": "ldr\tx9, [x22, w9, uxtw #3]"
+        },
+        {
+          "object": "handlers",
+          "offset": 68544,
+          "instruction": "br\tx9"
+        }
+      ]
+    },
+    "return": {
+      "instructions": 31,
+      "mnemonics": {
+        "mov": 11,
+        "ldr": 7,
+        "cbz": 1,
+        "ldrh": 1,
+        "cbnz": 1,
+        "add": 1,
+        "b": 1,
+        "cmp": 1,
+        "b.hs": 1,
+        "str": 1,
+        "ldp": 4,
+        "ret": 1
+      },
+      "path": [
+        {
+          "object": "handlers",
+          "offset": 69912,
+          "instruction": "mov\tx10, x19"
+        },
+        {
+          "object": "handlers",
+          "offset": 69916,
+          "instruction": "mov\tx8, x21"
+        },
+        {
+          "object": "handlers",
+          "offset": 69920,
+          "instruction": "ldr\tx9, [x10, #0x88]"
+        },
+        {
+          "object": "handlers",
+          "offset": 69924,
+          "instruction": "cbz\tx9, 0x111c8 <_qjs_bc_exit_qjs_bc_resume_native_root_exit_2__2067+0x28>",
+          "taken": false
+        },
+        {
+          "object": "handlers",
+          "offset": 69928,
+          "instruction": "ldr\tx9, [x10, #0x38]"
+        },
+        {
+          "object": "handlers",
+          "offset": 69932,
+          "instruction": "ldrh\tw9, [x9, #0x40]"
+        },
+        {
+          "object": "handlers",
+          "offset": 69936,
+          "instruction": "cbnz\tw9, 0x111dc <_qjs_bc_exit_qjs_bc_resume_native_root_exit_1__2069>",
+          "taken": false
+        },
+        {
+          "object": "handlers",
+          "offset": 69940,
+          "instruction": "add\tx9, x10, #0x110"
+        },
+        {
+          "object": "handlers",
+          "offset": 69944,
+          "instruction": "b\t0x11140 <_qjs_bc_resume_native_root_exit+0x28>"
+        },
+        {
+          "object": "handlers",
+          "offset": 69952,
+          "instruction": "cmp\tx9, x8"
+        },
+        {
+          "object": "handlers",
+          "offset": 69956,
+          "instruction": "b.hs\t0x11174 <_qjs_bc_exit_qjs_bc_resume_native_root_exit_3__2066+0x8>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 70004,
+          "instruction": "ldr\tx8, [x10, #0xb0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70008,
+          "instruction": "mov\tx9, x24"
+        },
+        {
+          "object": "handlers",
+          "offset": 70012,
+          "instruction": "str\tx8, [x9, #0x4f0]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70016,
+          "instruction": "ldr\tx3, [x10, #0x88]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70020,
+          "instruction": "ldr\tx9, [x3, #0x38]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70024,
+          "instruction": "ldp\tx0, x1, [x10, #0x18]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70028,
+          "instruction": "ldr\tx2, [x10, #0x30]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70032,
+          "instruction": "ldp\tx4, x5, [x8, #0x18]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70036,
+          "instruction": "ldp\tx6, x7, [x3]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70040,
+          "instruction": "ldr\tx8, [x9, #0x50]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70044,
+          "instruction": "ldp\tx9, x10, [x10, #0x100]"
+        },
+        {
+          "object": "handlers",
+          "offset": 70048,
+          "instruction": "mov\tx28, x2"
+        },
+        {
+          "object": "handlers",
+          "offset": 70052,
+          "instruction": "mov\tx19, x3"
+        },
+        {
+          "object": "handlers",
+          "offset": 70056,
+          "instruction": "mov\tx26, x4"
+        },
+        {
+          "object": "handlers",
+          "offset": 70060,
+          "instruction": "mov\tx25, x5"
+        },
+        {
+          "object": "handlers",
+          "offset": 70064,
+          "instruction": "mov\tx20, x6"
+        },
+        {
+          "object": "handlers",
+          "offset": 70068,
+          "instruction": "mov\tx21, x7"
+        },
+        {
+          "object": "handlers",
+          "offset": 70072,
+          "instruction": "mov\tx27, x8"
+        },
+        {
+          "object": "handlers",
+          "offset": 70076,
+          "instruction": "mov\tsp, x9"
+        },
+        {
+          "object": "handlers",
+          "offset": 70080,
+          "instruction": "ret\tx10"
+        }
+      ]
+    },
+    "result_cleanup": {
+      "instructions": 18,
+      "mnemonics": {
+        "b": 1,
+        "mov": 2,
+        "cmp": 2,
+        "b.ne": 1,
+        "ldr": 2,
+        "ldur": 3,
+        "tbz": 1,
+        "sub": 1,
+        "stur": 1,
+        "b.ge": 1,
+        "stp": 1,
+        "ldrb": 1,
+        "br": 1
+      },
+      "path": [
+        {
+          "object": "root",
+          "offset": 1176,
+          "instruction": "b\t0x498 <_qjs_bc_invoke_fast_call0+0xc>"
+        },
+        {
+          "object": "handlers",
+          "offset": 65136,
+          "instruction": "mov\tx9, x19"
+        },
+        {
+          "object": "handlers",
+          "offset": 65140,
+          "instruction": "cmp\tx1, #0x6"
+        },
+        {
+          "object": "handlers",
+          "offset": 65144,
+          "instruction": "b.ne\t0xfe84 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1990+0x8>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 65156,
+          "instruction": "ldr\tx10, [x9, #0x98]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65160,
+          "instruction": "ldur\tx2, [x10, #-0x8]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65164,
+          "instruction": "tbz\tx2, #0x3f, 0xfebc <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1991+0x8>",
+          "taken": false
+        },
+        {
+          "object": "handlers",
+          "offset": 65168,
+          "instruction": "ldur\tx8, [x10, #-0x10]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65172,
+          "instruction": "ldur\tw11, [x8, #-0x4]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65176,
+          "instruction": "sub\tw12, w11, #0x1"
+        },
+        {
+          "object": "handlers",
+          "offset": 65180,
+          "instruction": "stur\tw12, [x8, #-0x4]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65184,
+          "instruction": "cmp\tw11, #0x2"
+        },
+        {
+          "object": "handlers",
+          "offset": 65188,
+          "instruction": "b.ge\t0xfebc <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1991+0x8>",
+          "taken": true
+        },
+        {
+          "object": "handlers",
+          "offset": 65212,
+          "instruction": "stp\tx0, x1, [x10, #-0x10]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65216,
+          "instruction": "mov\tx21, x10"
+        },
+        {
+          "object": "handlers",
+          "offset": 65220,
+          "instruction": "ldrb\tw9, [x20], #0x1"
+        },
+        {
+          "object": "handlers",
+          "offset": 65224,
+          "instruction": "ldr\tx9, [x22, w9, uxtw #3]"
+        },
+        {
+          "object": "handlers",
+          "offset": 65228,
+          "instruction": "br\tx9"
+        }
+      ]
+    },
+    "total": 149
+  }
+}

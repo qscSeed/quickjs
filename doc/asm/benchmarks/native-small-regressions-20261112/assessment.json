@@ -1,0 +1,284 @@
+{
+  "production_source_commit": "86cdf5f365bf79244e5a95086cec4e9fd303a436",
+  "note": "All prototype changes are private diagnostic variants, not production fixes. Micro entries report elapsed CPU time, Richards entries report scores.",
+  "fixed_work": {
+    "fixed-work": {
+      "loop": {
+        "before_cpu_ms": 151.39999999999762,
+        "after_cpu_ms": 151.13100000000003,
+        "time_change_percent": -0.1776750330235055
+      },
+      "call0": {
+        "before_cpu_ms": 235.66000000000167,
+        "after_cpu_ms": 241.23299999999819,
+        "time_change_percent": 2.364847661884273
+      },
+      "call1": {
+        "before_cpu_ms": 278.5959999999999,
+        "after_cpu_ms": 279.7700000000001,
+        "time_change_percent": 0.4213987279071407
+      },
+      "method3": {
+        "before_cpu_ms": 326.6469999999973,
+        "after_cpu_ms": 332.393000000001,
+        "time_change_percent": 1.759085495964663
+      },
+      "missing": {
+        "before_cpu_ms": 373.36300000000153,
+        "after_cpu_ms": 365.0780000000011,
+        "time_change_percent": -2.219020095724644
+      },
+      "locals8": {
+        "before_cpu_ms": 822.6389999999966,
+        "after_cpu_ms": 832.2499999999993,
+        "time_change_percent": 1.1683131969190352
+      },
+      "constructor": {
+        "before_cpu_ms": 952.0750000000022,
+        "after_cpu_ms": 938.7470000000017,
+        "time_change_percent": -1.3998897145708566
+      }
+    },
+    "direct-entry-work": {
+      "loop": {
+        "before_cpu_ms": 150.86699999999826,
+        "after_cpu_ms": 148.73200000000142,
+        "time_change_percent": -1.4151537446869478
+      },
+      "call0": {
+        "before_cpu_ms": 232.911,
+        "after_cpu_ms": 241.3609999999997,
+        "time_change_percent": 3.6279952428179385
+      },
+      "call1": {
+        "before_cpu_ms": 274.18299999999516,
+        "after_cpu_ms": 284.05800000000005,
+        "time_change_percent": 3.60160914425951
+      },
+      "method3": {
+        "before_cpu_ms": 325.23199999999576,
+        "after_cpu_ms": 333.5590000000024,
+        "time_change_percent": 2.5603261671689026
+      },
+      "missing": {
+        "before_cpu_ms": 371.2800000000012,
+        "after_cpu_ms": 360.24799999999976,
+        "time_change_percent": -2.971342383107467
+      },
+      "constructor": {
+        "before_cpu_ms": 942.2010000000001,
+        "after_cpu_ms": 944.7610000000011,
+        "time_change_percent": 0.271704232961012
+      }
+    },
+    "known-work": {
+      "loop": {
+        "before_cpu_ms": 151.03000000000105,
+        "after_cpu_ms": 150.49800000000002,
+        "time_change_percent": -0.3522478977693422
+      },
+      "call0": {
+        "before_cpu_ms": 237.41999999999874,
+        "after_cpu_ms": 245.4099999999998,
+        "time_change_percent": 3.3653441159131825
+      },
+      "call1": {
+        "before_cpu_ms": 280.32100000000133,
+        "after_cpu_ms": 279.9150000000005,
+        "time_change_percent": -0.144833958212498
+      },
+      "method3": {
+        "before_cpu_ms": 327.6309999999999,
+        "after_cpu_ms": 333.6120000000006,
+        "time_change_percent": 1.8255293302528397
+      },
+      "missing": {
+        "before_cpu_ms": 380.7459999999998,
+        "after_cpu_ms": 363.0210000000016,
+        "time_change_percent": -4.655334527479793
+      },
+      "constructor": {
+        "before_cpu_ms": 956.8670000000004,
+        "after_cpu_ms": 938.0389999999999,
+        "time_change_percent": -1.9676715781817622
+      }
+    }
+  },
+  "counterfactuals": {
+    "direct-entry-work-direct_entry": {
+      "loop": {
+        "current_cpu_ms": 148.73200000000142,
+        "alternative_cpu_ms": 149.67099999999908,
+        "time_change_percent": 0.6313369012705072
+      },
+      "call0": {
+        "current_cpu_ms": 241.3609999999997,
+        "alternative_cpu_ms": 238.526999999997,
+        "time_change_percent": -1.17417478383115
+      },
+      "call1": {
+        "current_cpu_ms": 284.05800000000005,
+        "alternative_cpu_ms": 280.8930000000013,
+        "time_change_percent": -1.1142090699782337
+      },
+      "method3": {
+        "current_cpu_ms": 333.5590000000024,
+        "alternative_cpu_ms": 331.9540000000018,
+        "time_change_percent": -0.4811742450362866
+      },
+      "missing": {
+        "current_cpu_ms": 360.24799999999976,
+        "alternative_cpu_ms": 363.70500000000084,
+        "time_change_percent": 0.9596167084900076
+      },
+      "constructor": {
+        "current_cpu_ms": 944.7610000000011,
+        "alternative_cpu_ms": 942.2690000000005,
+        "time_change_percent": -0.2637704138931052
+      }
+    },
+    "layout-control-work-direct_entry": {
+      "loop": {
+        "current_cpu_ms": 149.86100000000303,
+        "alternative_cpu_ms": 150.51300000000032,
+        "time_change_percent": 0.43506983137526767
+      },
+      "call0": {
+        "current_cpu_ms": 241.85600000000224,
+        "alternative_cpu_ms": 242.4749999999999,
+        "time_change_percent": 0.2559374173052076
+      },
+      "call1": {
+        "current_cpu_ms": 284.5350000000001,
+        "alternative_cpu_ms": 284.98800000000057,
+        "time_change_percent": 0.15920712741859244
+      },
+      "method3": {
+        "current_cpu_ms": 336.8589999999997,
+        "alternative_cpu_ms": 332.86499999999774,
+        "time_change_percent": -1.1856592817772293
+      },
+      "missing": {
+        "current_cpu_ms": 371.2189999999993,
+        "alternative_cpu_ms": 361.01500000000016,
+        "time_change_percent": -2.748781716452864
+      },
+      "constructor": {
+        "current_cpu_ms": 934.3500000000007,
+        "alternative_cpu_ms": 946.4310000000002,
+        "time_change_percent": 1.2929844276769353
+      }
+    },
+    "known-work-known_compact": {
+      "loop": {
+        "current_cpu_ms": 150.49800000000002,
+        "alternative_cpu_ms": 150.96299999999795,
+        "time_change_percent": 0.3089742056359146
+      },
+      "call0": {
+        "current_cpu_ms": 245.4099999999998,
+        "alternative_cpu_ms": 239.96899999999883,
+        "time_change_percent": -2.2171060673978116
+      },
+      "call1": {
+        "current_cpu_ms": 279.9150000000005,
+        "alternative_cpu_ms": 279.3199999999987,
+        "time_change_percent": -0.21256452851822205
+      },
+      "method3": {
+        "current_cpu_ms": 333.6120000000006,
+        "alternative_cpu_ms": 341.1280000000001,
+        "time_change_percent": 2.2529165617542146
+      },
+      "missing": {
+        "current_cpu_ms": 363.0210000000016,
+        "alternative_cpu_ms": 331.9739999999996,
+        "time_change_percent": -8.552397795169387
+      },
+      "constructor": {
+        "current_cpu_ms": 938.0389999999999,
+        "alternative_cpu_ms": 943.1799999999995,
+        "time_change_percent": 0.5480582363845965
+      }
+    },
+    "known-work-known_prefix": {
+      "loop": {
+        "current_cpu_ms": 150.49800000000002,
+        "alternative_cpu_ms": 151.30200000000087,
+        "time_change_percent": 0.5342263684573023
+      },
+      "call0": {
+        "current_cpu_ms": 245.4099999999998,
+        "alternative_cpu_ms": 241.6470000000001,
+        "time_change_percent": -1.5333523491299017
+      },
+      "call1": {
+        "current_cpu_ms": 279.9150000000005,
+        "alternative_cpu_ms": 282.42599999999965,
+        "time_change_percent": 0.8970580354747515
+      },
+      "method3": {
+        "current_cpu_ms": 333.6120000000006,
+        "alternative_cpu_ms": 348.87999999999874,
+        "time_change_percent": 4.57657398414868
+      },
+      "missing": {
+        "current_cpu_ms": 363.0210000000016,
+        "alternative_cpu_ms": 379.2410000000018,
+        "time_change_percent": 4.468061076356489
+      },
+      "constructor": {
+        "current_cpu_ms": 938.0389999999999,
+        "alternative_cpu_ms": 950.336,
+        "time_change_percent": 1.310926304769855
+      }
+    }
+  },
+  "Richards": {
+    "before": {
+      "score": 2476.0,
+      "samples": [
+        2521.0,
+        2464.0,
+        2475.0,
+        2478.0,
+        2476.0
+      ],
+      "score_change_percent": 0.0
+    },
+    "after": {
+      "score": 2439.0,
+      "samples": [
+        2482.0,
+        2430.0,
+        2446.0,
+        2439.0,
+        2418.0
+      ],
+      "score_change_percent": -1.4943457189014575
+    },
+    "direct_entry": {
+      "score": 2446.0,
+      "samples": [
+        2475.0,
+        2446.0,
+        2461.0,
+        2432.0,
+        2436.0
+      ],
+      "score_change_percent": -1.2116316639741553
+    },
+    "known_compact": {
+      "score": 2453.0,
+      "samples": [
+        2479.0,
+        2464.0,
+        2453.0,
+        2437.0,
+        2425.0
+      ],
+      "score_change_percent": -0.9289176090468532
+    }
+  },
+  "observed_timed_GC_events": 0
+}
