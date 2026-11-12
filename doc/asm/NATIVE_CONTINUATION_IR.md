@@ -30,6 +30,8 @@ PCs, including LLVM-cloned exits.
 Frame initialization also carries the selected borrowed/copied argument buffer
 as an SSA merge through local/reference initialization, avoiding a header reload
 at register commit. It keeps the frame-entry/fallback ABI unchanged.
+The root/child exit guard's parent-frame snapshot is likewise reused through
+no-C cleanup; destructor and capture-close continuations read the link afresh.
 
 Native memory ownership roles document the protocol; they are not a complete
 linear proof for arbitrary frame-memory programs. Typed signatures, CFG checks,

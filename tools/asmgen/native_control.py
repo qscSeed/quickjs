@@ -20,7 +20,7 @@ def root_programs(C):
     child,root=p.block('child_return'),p.block('root_return');p.branch(p.compare('ne',parent,c(0,P)),child,root)
     p.at(child)
     from native_frame import start_frame_cleanup
-    start_frame_cleanup(p,C);p.at(root);p.store(state,C['JS_ASM_PC'],p.reg('pc'));p.store(state,C['JS_ASM_SP'],p.reg('sp'));p.end('native_root_epilogue',status);out.append(p.build())
+    start_frame_cleanup(p,C,parent=parent);p.at(root);p.store(state,C['JS_ASM_PC'],p.reg('pc'));p.store(state,C['JS_ASM_SP'],p.reg('sp'));p.end('native_root_epilogue',status);out.append(p.build())
     return out
 
 def arithmetic(op,C):

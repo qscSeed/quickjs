@@ -50,19 +50,22 @@ def cleanup(C):
     return result
 
 
-def start_frame_cleanup(p,C):
+def start_frame_cleanup(p,C,parent=None):
     state=p.reg('state');b=p.load(state,C['JS_ASM_STATE_B'],P)
     has=p.compare('ne',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),c(0,I16));close,done=p.block('close_captures'),p.block('release_values');p.branch(has,close,done)
     p.at(close);p.service('close_refs',(),'frame_return_init');p.at(done)
-    finish_frame(p,C,p.address(state,C['JS_ASM_CHILD_HEADER']))
+    finish_frame(p,C,p.address(state,C['JS_ASM_CHILD_HEADER']),parent=parent)
 
 
-def finish_frame(p,C,cursor):
+def finish_frame(p,C,cursor,parent=None):
     state=p.reg('state');done=p.block('restore_parent')
     range_release(p,cursor,p.reg('sp'),done,'frame_return_range',tag_first=True);p.at(done)
     sf=p.address(state,C['JS_ASM_CHILD_SF']);prev=p.load(sf,LAYOUT['frame_previous'],P)
     p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],prev)
-    parent=p.load(state,C['JS_ASM_PARENT'],P);b=p.load(parent,C['JS_ASM_STATE_B'],P)
+    # The root/child guard already read this immutable frame link. Reuse that
+    # snapshot on the no-C path; destructor/close-ref resumes read it afresh.
+    if parent is None:parent=p.load(state,C['JS_ASM_PARENT'],P)
+    b=p.load(parent,C['JS_ASM_STATE_B'],P)
     p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),parent,
           p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
           p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),p.load(b,C['JS_ASM_B_CPOOL'],P),
