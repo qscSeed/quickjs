@@ -1,0 +1,58 @@
+{
+  "source_commit": "86cdf5f365bf79244e5a95086cec4e9fd303a436",
+  "baseline_commit": "987b144 (native code cd1d021)",
+  "rounds": 2,
+  "profile": "off",
+  "handler_optimization": "O3",
+  "C_optimization": "O2",
+  "LTO": false,
+  "official_full_score": [
+    {
+      "mode": "plain",
+      "before": 7345.5,
+      "after": 7601.0,
+      "before_samples": [
+        7810.0,
+        6881.0
+      ],
+      "after_samples": [
+        7768.0,
+        7434.0
+      ],
+      "change_percent": 3.4783200599006303
+    },
+    {
+      "mode": "cached",
+      "before": 8250.5,
+      "after": 7876.5,
+      "before_samples": [
+        8299.0,
+        8202.0
+      ],
+      "after_samples": [
+        7834.0,
+        7919.0
+      ],
+      "change_percent": -4.533058602508944
+    }
+  ],
+  "isolated_cached": {
+    "RayTrace": {
+      "before": 4928.0,
+      "after": 4894.0,
+      "change_percent": -0.6899350649350655
+    },
+    "Splay": {
+      "before": 8964.0,
+      "after": 9168.0,
+      "change_percent": 2.27576974564927
+    }
+  },
+  "performance_baseline_advanced": false,
+  "limits": [
+    "Plain control scores fell from 7810 to 6881; this batch is not a stable estimate of a speedup.",
+    "A post-batch process snapshot showed mediaanalysisd at 131.9% CPU and a Chrome renderer at 51.4%; this was not continuous sampling and does not prove per-suite causality.",
+    "The full-suite cached RayTrace/Splay declines did not reproduce at that size in isolated suites; shared-runtime state and background load remain measurement limits.",
+    "Official full scores retain every suite and latency metric. No GC threshold or runtime algorithm was changed."
+  ]
+}

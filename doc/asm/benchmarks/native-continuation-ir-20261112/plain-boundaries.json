@@ -1,0 +1,3587 @@
+{
+  "target": "arm64-apple-darwin27.2.0",
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-ir/abi-final/plain/generated/handlers.ll",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-ir/abi-final/plain/generated/handlers.o"
+  ],
+  "cached": false,
+  "profile": "off",
+  "generated_runtime_handlers": 250,
+  "object_audit": {
+    "format": "macho",
+    "handlers": 666,
+    "dispatch_sites": 548,
+    "normal_calls": 0,
+    "returns": 0,
+    "native_frame_return_sites": 4,
+    "native_boundary_return_sites": 7,
+    "profile_instrumentation": false
+  },
+  "object_sha256": "a064c93447e5fa284d64f8eb474a33b13c2190062e489fb9ff05f4cb174a4e0b",
+  "native_continuations": [
+    {
+      "name": "qjs_bc_resume_native_arith_result_add",
+      "opcode": "add",
+      "native_role": "arith_result_add",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_add_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_add_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_sub",
+      "opcode": "sub",
+      "native_role": "arith_result_sub",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_sub_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_sub_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_mul",
+      "opcode": "mul",
+      "native_role": "arith_result_mul",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_mul_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_mul_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_div",
+      "opcode": "div",
+      "native_role": "arith_result_div",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_div_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_div_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_mod",
+      "opcode": "mod",
+      "native_role": "arith_result_mod",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_mod_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_mod_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_pow",
+      "opcode": "pow",
+      "native_role": "arith_result_pow",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_pow_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_pow_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_and",
+      "opcode": "and",
+      "native_role": "arith_result_and",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_and_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_and_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_or",
+      "opcode": "or",
+      "native_role": "arith_result_or",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_or_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_or_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_xor",
+      "opcode": "xor",
+      "native_role": "arith_result_xor",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_xor_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_xor_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_shl",
+      "opcode": "shl",
+      "native_role": "arith_result_shl",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_shl_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_shl_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_sar",
+      "opcode": "sar",
+      "native_role": "arith_result_sar",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_sar_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_sar_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_shr",
+      "opcode": "shr",
+      "native_role": "arith_result_shr",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_shr_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_shr_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_lt",
+      "opcode": "lt",
+      "native_role": "arith_result_lt",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_lt_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_lt_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_lte",
+      "opcode": "lte",
+      "native_role": "arith_result_lte",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_lte_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_lte_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_gt",
+      "opcode": "gt",
+      "native_role": "arith_result_gt",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_gt_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_gt_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_gte",
+      "opcode": "gte",
+      "native_role": "arith_result_gte",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_gte_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_gte_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_eq",
+      "opcode": "eq",
+      "native_role": "arith_result_eq",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_eq_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_eq_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_neq",
+      "opcode": "neq",
+      "native_role": "arith_result_neq",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_neq_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_neq_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_neg",
+      "opcode": "neg",
+      "native_role": "arith_result_neg",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_neg_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_neg_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_not",
+      "opcode": "not",
+      "native_role": "arith_result_not",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_not_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_not_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_inc",
+      "opcode": "inc",
+      "native_role": "arith_result_inc",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_inc_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_inc_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_dec",
+      "opcode": "dec",
+      "native_role": "arith_result_dec",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_dec_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_dec_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_plus",
+      "opcode": "plus",
+      "native_role": "arith_result_plus",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_plus_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_plus_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_start_get_field",
+      "opcode": "get_field",
+      "native_role": "property_start_get_field",
+      "native_registers": [
+        "x20",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_start_get_field_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_start_get_field_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_result_get_field",
+      "opcode": "get_field",
+      "native_role": "property_result_get_field",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_field_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_field_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_result_get_field_3"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_field_2__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_commit_get_field",
+      "opcode": "get_field",
+      "native_role": "property_commit_get_field",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_commit_get_field_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_destroy_get_field",
+      "opcode": "get_field",
+      "native_role": "property_destroy_get_field",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "retained result survives destruction of the already-consumed receiver",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_destroy_get_field_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_destroy_get_field_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_start_get_field2",
+      "opcode": "get_field2",
+      "native_role": "property_start_get_field2",
+      "native_registers": [
+        "x20",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_start_get_field2_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_start_get_field2_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_result_get_field2",
+      "opcode": "get_field2",
+      "native_role": "property_result_get_field2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_field2_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_field2_1__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_commit_get_field2",
+      "opcode": "get_field2",
+      "native_role": "property_commit_get_field2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_commit_get_field2_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_start_get_length",
+      "opcode": "get_length",
+      "native_role": "property_start_get_length",
+      "native_registers": [
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_start_get_length_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_start_get_length_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_result_get_length",
+      "opcode": "get_length",
+      "native_role": "property_result_get_length",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_length_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_length_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_result_get_length_3"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_length_2__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_commit_get_length",
+      "opcode": "get_length",
+      "native_role": "property_commit_get_length",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_commit_get_length_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_destroy_get_length",
+      "opcode": "get_length",
+      "native_role": "property_destroy_get_length",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "retained result survives destruction of the already-consumed receiver",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_destroy_get_length_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_destroy_get_length_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_start_get_array_el",
+      "opcode": "get_array_el",
+      "native_role": "property_start_get_array_el",
+      "native_registers": [
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_start_get_array_el_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_start_get_array_el_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_result_get_array_el",
+      "opcode": "get_array_el",
+      "native_role": "property_result_get_array_el",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_array_el_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "mov x21, x0",
+            "b _qjs_bc_raise"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_array_el_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_result_get_array_el_3"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_array_el_2__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_commit_get_array_el",
+      "opcode": "get_array_el",
+      "native_role": "property_commit_get_array_el",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_commit_get_array_el_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_destroy_get_array_el",
+      "opcode": "get_array_el",
+      "native_role": "property_destroy_get_array_el",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "retained result survives destruction of the already-consumed receiver",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_destroy_get_array_el_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_destroy_get_array_el_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_start_get_array_el2",
+      "opcode": "get_array_el2",
+      "native_role": "property_start_get_array_el2",
+      "native_registers": [
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_start_get_array_el2_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_property_start_get_array_el2_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_result_get_array_el2",
+      "opcode": "get_array_el2",
+      "native_role": "property_result_get_array_el2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_array_el2_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_result_get_array_el2_1__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_property_commit_get_array_el2",
+      "opcode": "get_array_el2",
+      "native_role": "property_commit_get_array_el2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "property result transferred once; receiver released after success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_commit_get_array_el2_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_if_true",
+      "opcode": "if_true",
+      "native_role": "poll_result_plain_if_true",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_true_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_true_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_flow_destroyed_if_true",
+      "opcode": "if_true",
+      "native_role": "flow_destroyed_if_true",
+      "native_registers": [
+        "x20",
+        "x21",
+        "x28"
+      ],
+      "ownership_contract": "condition consumed before C destruction; chosen displacement protected",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_true_0__",
+          "kind": "native_flow_commit",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_true_1__",
+          "kind": "native_flow_poll",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "b _qjs_bc_poll_plain_if_true"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_if_false",
+      "opcode": "if_false",
+      "native_role": "poll_result_plain_if_false",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_false_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_false_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_flow_destroyed_if_false",
+      "opcode": "if_false",
+      "native_role": "flow_destroyed_if_false",
+      "native_registers": [
+        "x20",
+        "x21",
+        "x28"
+      ],
+      "ownership_contract": "condition consumed before C destruction; chosen displacement protected",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_false_0__",
+          "kind": "native_flow_commit",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_false_1__",
+          "kind": "native_flow_poll",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "b _qjs_bc_poll_plain_if_false"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_if_true8",
+      "opcode": "if_true8",
+      "native_role": "poll_result_plain_if_true8",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_true8_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_true8_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_flow_destroyed_if_true8",
+      "opcode": "if_true8",
+      "native_role": "flow_destroyed_if_true8",
+      "native_registers": [
+        "x20",
+        "x21",
+        "x28"
+      ],
+      "ownership_contract": "condition consumed before C destruction; chosen displacement protected",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_true8_0__",
+          "kind": "native_flow_commit",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_true8_1__",
+          "kind": "native_flow_poll",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "b _qjs_bc_poll_plain_if_true8"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_if_false8",
+      "opcode": "if_false8",
+      "native_role": "poll_result_plain_if_false8",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_false8_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_if_false8_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_flow_destroyed_if_false8",
+      "opcode": "if_false8",
+      "native_role": "flow_destroyed_if_false8",
+      "native_registers": [
+        "x20",
+        "x21",
+        "x28"
+      ],
+      "ownership_contract": "condition consumed before C destruction; chosen displacement protected",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_false8_0__",
+          "kind": "native_flow_commit",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_flow_destroyed_if_false8_1__",
+          "kind": "native_flow_poll",
+          "instructions": [
+            "mov x20, x10",
+            "mov x21, x11",
+            "b _qjs_bc_poll_plain_if_false8"
+          ],
+          "bindings": [
+            "x10",
+            "x11"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_goto",
+      "opcode": "goto",
+      "native_role": "poll_result_plain_goto",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_goto16",
+      "opcode": "goto16",
+      "native_role": "poll_result_plain_goto16",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto16_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto16_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_poll_result_plain_goto8",
+      "opcode": "goto8",
+      "native_role": "poll_result_plain_goto8",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "materialized cached top survives interrupt C entry",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto8_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_poll_result_plain_goto8_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call",
+      "opcode": "call",
+      "native_role": "invoke_result_call",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call",
+      "opcode": "call",
+      "native_role": "invoke_cleanup_call",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_tail_call",
+      "opcode": "tail_call",
+      "native_role": "invoke_result_tail_call",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_tail_call_0__",
+          "kind": "native_frame_done",
+          "instructions": [
+            "mov w0, #1",
+            "b _qjs_bc_resume_native_root_exit"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_tail_call_1__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call_method",
+      "opcode": "call_method",
+      "native_role": "invoke_result_call_method",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_method_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_method_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_method_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call_method_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call_method",
+      "opcode": "call_method",
+      "native_role": "invoke_cleanup_call_method",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_method_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_method_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call_method_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_tail_call_method",
+      "opcode": "tail_call_method",
+      "native_role": "invoke_result_tail_call_method",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_tail_call_method_0__",
+          "kind": "native_frame_done",
+          "instructions": [
+            "mov w0, #1",
+            "b _qjs_bc_resume_native_root_exit"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_tail_call_method_1__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call0",
+      "opcode": "call0",
+      "native_role": "invoke_result_call0",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call0_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call0",
+      "opcode": "call0",
+      "native_role": "invoke_cleanup_call0",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call0_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call0_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call0_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call1",
+      "opcode": "call1",
+      "native_role": "invoke_result_call1",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call1_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call1_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call1_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call1_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call1_3__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call1_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call1",
+      "opcode": "call1",
+      "native_role": "invoke_cleanup_call1",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call1_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call1_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call1_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call2",
+      "opcode": "call2",
+      "native_role": "invoke_result_call2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call2_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call2_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call2_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call2_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call2_3__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call2_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call2_4__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call2_8"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call2",
+      "opcode": "call2",
+      "native_role": "invoke_cleanup_call2",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call2_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call2_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call2_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call3",
+      "opcode": "call3",
+      "native_role": "invoke_result_call3",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call3_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_3__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call3_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_4__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call3_8"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call3_5__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call3_10"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call3",
+      "opcode": "call3",
+      "native_role": "invoke_cleanup_call3",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call3_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call3_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call3_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_post_inc",
+      "opcode": "post_inc",
+      "native_role": "arith_result_post_inc",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_post_inc_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_post_inc_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_arith_result_post_dec",
+      "opcode": "post_dec",
+      "native_role": "arith_result_post_dec",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "C arithmetic owns coercion operands; adjust its published SP only on success",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_post_dec_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_arith_result_post_dec_1__",
+          "kind": "native_action_sp",
+          "instructions": [
+            "mov x21, x1",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_result_call_constructor",
+      "opcode": "call_constructor",
+      "native_role": "invoke_result_call_constructor",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_constructor_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_constructor_1__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call_constructor_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_result_call_constructor_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_invoke_cleanup_call_constructor",
+      "opcode": "call_constructor",
+      "native_role": "invoke_cleanup_call_constructor",
+      "native_registers": [
+        "x19",
+        "x21"
+      ],
+      "ownership_contract": "result protected; caller operand range consumed before publication",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_constructor_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_invoke_cleanup_call_constructor_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_invoke_cleanup_call_constructor_4"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_prepared",
+      "opcode": "call_constructor",
+      "native_role": "ctor_prepared",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_prepared_0__",
+          "kind": "native_exception",
+          "instructions": [
+            "b _qjs_bc_raise"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_prepared_1__",
+          "kind": "native_constructor_entry",
+          "instructions": [
+            "b _qjs_bc_native_ctor_call"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_prepared_2__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_ctor_generic"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_returned",
+      "opcode": "call_constructor",
+      "native_role": "ctor_returned",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_returned_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_ctor_returned_3"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_returned_1__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_ctor_keep_return"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_returned_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_ctor_returned_5"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_returned_3__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_ctor_keep_receiver"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_keep_return",
+      "opcode": "call_constructor",
+      "native_role": "ctor_keep_return",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_keep_return_0__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_invoke_result_call_constructor"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_keep_receiver",
+      "opcode": "call_constructor",
+      "native_role": "ctor_keep_receiver",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_keep_receiver_0__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_invoke_result_call_constructor"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_abandon",
+      "opcode": "call_constructor",
+      "native_role": "ctor_abandon",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_abandon_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_ctor_abandon_1"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_abandon_1__",
+          "kind": "native_continuation",
+          "instructions": [
+            "b _qjs_bc_resume_native_ctor_generic"
+          ],
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_ctor_generic",
+      "opcode": "call_constructor",
+      "native_role": "ctor_generic",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "prepared receiver and return value each consumed exactly once",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_ctor_generic_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_ctor_generic_0"
+          ],
+          "bindings": [
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_return_start",
+      "opcode": "return",
+      "native_role": "frame_return_start",
+      "native_registers": [
+        "x19",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "close captures before consuming copied arguments and locals left-to-right",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_start_0__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_frame_return_start_1"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_start_1__",
+          "kind": "native_frame_return",
+          "instructions": [
+            "mov x28, x2",
+            "mov x19, x3",
+            "mov x26, x4",
+            "mov x25, x5",
+            "mov x20, x6",
+            "mov x21, x7",
+            "mov x27, x8",
+            "mov sp, x9",
+            "ret x10"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x9",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_start_2__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_frame_return_start_8"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_return_init",
+      "opcode": "return",
+      "native_role": "frame_return_init",
+      "native_registers": [
+        "x19",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "close captures before consuming copied arguments and locals left-to-right",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_init_0__",
+          "kind": "native_frame_return",
+          "instructions": [
+            "mov x28, x2",
+            "mov x19, x3",
+            "mov x26, x4",
+            "mov x25, x5",
+            "mov x20, x6",
+            "mov x21, x7",
+            "mov x27, x8",
+            "mov sp, x9",
+            "ret x10"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x9",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_init_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_frame_return_init_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_return_range",
+      "opcode": "return",
+      "native_role": "frame_return_range",
+      "native_registers": [
+        "x19",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "close captures before consuming copied arguments and locals left-to-right",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_range_0__",
+          "kind": "native_frame_return",
+          "instructions": [
+            "mov x28, x2",
+            "mov x19, x3",
+            "mov x26, x4",
+            "mov x25, x5",
+            "mov x20, x6",
+            "mov x21, x7",
+            "mov x27, x8",
+            "mov sp, x9",
+            "ret x10"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x9",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_return_range_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_frame_return_range_6"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_enter_call",
+      "opcode": "call",
+      "native_role": "frame_enter_call",
+      "native_registers": [
+        "sp",
+        "x19",
+        "x20",
+        "x21",
+        "x24",
+        "x28"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_0__",
+          "kind": "native_frame_slow",
+          "instructions": [
+            "ret x7"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_1__",
+          "kind": "native_frame_poll",
+          "instructions": [
+            "b _qjs_bc_native_frame_poll_call"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_2__",
+          "kind": "native_frame_allocate",
+          "instructions": [
+            "mov x11, sp",
+            "mov sp, x8",
+            "stp x11, x0, [sp, #256]",
+            "mov x0, sp",
+            "mov x7, x10",
+            "b _qjs_bc_resume_native_frame_init_call"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_call_3__",
+          "kind": "native_frame_overflow",
+          "instructions": [
+            "b _qjs_bc_native_frame_overflow_call"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_checked_call",
+      "opcode": "call",
+      "native_role": "frame_checked_call",
+      "native_registers": [
+        "sp",
+        "x19",
+        "x20",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_checked_call_0__",
+          "kind": "native_frame_allocate",
+          "instructions": [
+            "mov x11, sp",
+            "mov sp, x8",
+            "stp x11, x0, [sp, #256]",
+            "mov x0, sp",
+            "mov x7, x10",
+            "b _qjs_bc_resume_native_frame_init_call"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_checked_call_1__",
+          "kind": "native_frame_overflow",
+          "instructions": [
+            "b _qjs_bc_native_frame_overflow_call"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_poll_result_call",
+      "opcode": "call",
+      "native_role": "frame_poll_result_call",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_poll_result_call_0__",
+          "kind": "native_frame_poll_resume",
+          "instructions": [
+            "add sp, sp, #64",
+            "mov x21, x8",
+            "b _qjs_bc_resume_native_frame_checked_call"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_poll_result_call_1__",
+          "kind": "native_frame_poll_abort",
+          "instructions": [
+            "add sp, sp, #64",
+            "mov x21, x2",
+            "b _qjs_bc_native_action"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_init_call",
+      "opcode": "call",
+      "native_role": "frame_init_call",
+      "native_registers": [
+        "x19",
+        "x24",
+        "x28"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_init_call_0__",
+          "kind": "native_frame_commit",
+          "instructions": [
+            "mov x19, x0",
+            "mov x20, x1",
+            "mov x21, x2",
+            "mov x26, x3",
+            "mov x25, x4",
+            "mov x27, x5",
+            "mov x28, x6",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_enter_ctor",
+      "opcode": "call_constructor",
+      "native_role": "frame_enter_ctor",
+      "native_registers": [
+        "sp",
+        "x19",
+        "x20",
+        "x21",
+        "x24",
+        "x28"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_ctor_0__",
+          "kind": "native_frame_slow",
+          "instructions": [
+            "ret x7"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_ctor_1__",
+          "kind": "native_frame_poll",
+          "instructions": [
+            "b _qjs_bc_native_frame_poll_ctor"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_ctor_2__",
+          "kind": "native_frame_allocate",
+          "instructions": [
+            "mov x11, sp",
+            "mov sp, x8",
+            "stp x11, x0, [sp, #256]",
+            "mov x0, sp",
+            "mov x7, x10",
+            "b _qjs_bc_resume_native_frame_init_ctor"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_enter_ctor_3__",
+          "kind": "native_frame_overflow",
+          "instructions": [
+            "b _qjs_bc_native_frame_overflow_ctor"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_checked_ctor",
+      "opcode": "call_constructor",
+      "native_role": "frame_checked_ctor",
+      "native_registers": [
+        "sp",
+        "x19",
+        "x20",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_checked_ctor_0__",
+          "kind": "native_frame_allocate",
+          "instructions": [
+            "mov x11, sp",
+            "mov sp, x8",
+            "stp x11, x0, [sp, #256]",
+            "mov x0, sp",
+            "mov x7, x10",
+            "b _qjs_bc_resume_native_frame_init_ctor"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_checked_ctor_1__",
+          "kind": "native_frame_overflow",
+          "instructions": [
+            "b _qjs_bc_native_frame_overflow_ctor"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_poll_result_ctor",
+      "opcode": "call_constructor",
+      "native_role": "frame_poll_result_ctor",
+      "native_registers": [
+        "x19"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_poll_result_ctor_0__",
+          "kind": "native_frame_poll_resume",
+          "instructions": [
+            "add sp, sp, #64",
+            "mov x21, x8",
+            "b _qjs_bc_resume_native_frame_checked_ctor"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_poll_result_ctor_1__",
+          "kind": "native_frame_poll_abort",
+          "instructions": [
+            "add sp, sp, #64",
+            "mov x21, x2",
+            "mov x17, x1",
+            "mov x0, #0",
+            "mov x1, #6",
+            "ret x17"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_frame_init_ctor",
+      "opcode": "call_constructor",
+      "native_role": "frame_init_ctor",
+      "native_registers": [
+        "x19",
+        "x24",
+        "x28"
+      ],
+      "ownership_contract": "borrow invocation; retain copied arguments; frame owns initialized value area",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_frame_init_ctor_0__",
+          "kind": "native_frame_commit",
+          "instructions": [
+            "mov x19, x0",
+            "mov x20, x1",
+            "mov x21, x2",
+            "mov x26, x3",
+            "mov x25, x4",
+            "mov x27, x5",
+            "mov x28, x6",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_root_init",
+      "opcode": "return",
+      "native_role": "root_init",
+      "native_registers": [],
+      "ownership_contract": "borrow root state; child/root exit selected before machine epilogue",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_init_0__",
+          "kind": "native_root_commit",
+          "instructions": [
+            "mov x19, x1",
+            "mov x20, x2",
+            "mov x21, x3",
+            "mov x24, x4",
+            "mov x28, x5",
+            "mov x26, x6",
+            "mov x25, x7",
+            "mov x27, x8",
+            "b _qjs_bc_native_root_tables"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_root_action",
+      "opcode": "return",
+      "native_role": "root_action",
+      "native_registers": [
+        "x19",
+        "x20",
+        "x21"
+      ],
+      "ownership_contract": "borrow root state; child/root exit selected before machine epilogue",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_action_0__",
+          "kind": "native_dispatch",
+          "instructions": [
+            "mov x21, x10",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_action_1__",
+          "kind": "native_root_rebase",
+          "instructions": [
+            "mov x20, x0",
+            "ldrb w23, [x20], #1",
+            "ldr x9, [x22, w23, uxtw #3]",
+            "br x9"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_action_2__",
+          "kind": "native_root_adjust_exit",
+          "instructions": [
+            "mov x20, x1",
+            "b _qjs_bc_resume_native_root_exit"
+          ],
+          "bindings": [
+            "x0",
+            "x1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "qjs_bc_resume_native_root_exit",
+      "opcode": "return",
+      "native_role": "root_exit",
+      "native_registers": [
+        "x19",
+        "x20",
+        "x21",
+        "x24"
+      ],
+      "ownership_contract": "borrow root state; child/root exit selected before machine epilogue",
+      "dispatch_opcode": "w23",
+      "exits": [
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_exit_0__",
+          "kind": "native_root_epilogue",
+          "instructions": [
+            "b _qjs_bc_native_root_epilogue"
+          ],
+          "bindings": [
+            "x0"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_exit_1__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_root_exit_3"
+          ],
+          "bindings": []
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_exit_2__",
+          "kind": "native_frame_return",
+          "instructions": [
+            "mov x28, x2",
+            "mov x19, x3",
+            "mov x26, x4",
+            "mov x25, x5",
+            "mov x20, x6",
+            "mov x21, x7",
+            "mov x27, x8",
+            "mov sp, x9",
+            "ret x10"
+          ],
+          "bindings": [
+            "x0",
+            "x1",
+            "x2",
+            "x3",
+            "x4",
+            "x5",
+            "x6",
+            "x7",
+            "x8",
+            "x9",
+            "x10"
+          ]
+        },
+        {
+          "symbol": "_qjs_bc_exit_qjs_bc_resume_native_root_exit_3__",
+          "kind": "native_C_boundary",
+          "instructions": [
+            "b _qjs_bc_native_service_root_exit_10"
+          ],
+          "bindings": [
+            "x1",
+            "x2"
+          ]
+        }
+      ]
+    }
+  ]
+}

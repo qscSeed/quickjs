@@ -79,3 +79,12 @@ Raw evidence, source/binary hashes, test logs and reproducible commands are in
 uses the latest freeze against `.obj-reference-ir/verified`, the pre-batch
 987b144/cd1d021 checkpoint. The official score retains SplayLatency; the previously
 accepted shared-runtime GC latency issue remains nonblocking.
+
+Final two-round non-PGO full-suite medians: ordinary 7345.5 -> 7601 (+3.48%),
+cached 8250.5 -> 7876.5 (-4.53%). The ordinary control alone varied 7810 -> 6881;
+these measurements are not promoted to a stable performance baseline. Cached
+RayTrace's full-suite -13.43% changed to -0.69% in a three-round isolated test;
+isolated Splay throughput was +2.28% rather than the full-suite -11.84%. Background
+load was present when inspected, and shared-runtime GC state remains relevant.
+Official scores retain all latency metrics. See the evidence README for raw
+samples, limits and commands; no overall speedup or GC-only attribution is claimed.
