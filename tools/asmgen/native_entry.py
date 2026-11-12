@@ -62,12 +62,15 @@ def programs(C):
         fill(p,p.address(start,index=p.cast('zext',argc,I64),scale=16),end,16,(c(0),c(3)))
         p.store(sf,L['frame_locals'],end);copied=p.current;p.jump(ready);p.at(ready)
         locals_=p.merge(P,[(start,borrow),(end,copied)])
+        # No C boundary occurs during initialization. Keep the selected rooted
+        # buffer in SSA rather than reloading frame_args after header/RC stores.
+        arguments=p.merge(P,[(argv,borrow),(start,copied)])
         count=p.cast('zext',p.load(b,C['JS_ASM_B_VAR_COUNT'],I16),I64);stack=p.address(locals_,index=count,scale=16)
         fill(p,locals_,stack,16,(c(0),c(3)));p.store(child,C['JS_ASM_STATE_STACK_BUF'],stack)
         capacity=p.cast('zext',p.load(b,C['JS_ASM_B_STACK_SIZE'],I16),I64);refs=p.address(stack,index=capacity,scale=16)
         count=p.cast('zext',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),I64);end=p.address(refs,index=count,scale=8);fill(p,refs,end,8,c(0));p.store(sf,L['frame_refs'],refs)
         p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],sf)
-        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,p.load(sf,L['frame_args'],P),locals_,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
+        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
     return out
 
 def size_and_allocate(p,C,kind,args,b):
