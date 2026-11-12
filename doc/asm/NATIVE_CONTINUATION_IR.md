@@ -135,3 +135,25 @@ cached rest-parameter fixed-work CPU time regresses 9.67%; three-round isolated
 DeltaBlue scores regress 1.73% plain/1.54% cached, while Typescript stays near
 flat. No full-suite or PGO batch is added. Measurements, limitations and rejected
 zero-MOV alternatives are in [the state-read report](benchmarks/state-load-ir-20261112/README.md).
+
+## VM-register ABI selection
+
+The next checkpoint moves state to reserved x27 and reads it with the standard
+named-register intrinsic, eliminating the ordinary state-load MOV. Runtime
+remains in x24; normal/cached dispatch remain in x22/x23. The infrequent constant
+pool is derived through state->b->cpool rather than kept in a tenth VM register.
+Generated handlers no longer reference x19. The root prologue/epilogue and CFI
+retain their physical C-ABI save slots. C layout constants and GC are unchanged.
+
+131 compiler/object checks and both modes' smoke tests pass. x20-x28 direct-read
+probes, x28/w28 pressure checks and the historical fixed-x28 prologue reproducer
+pass on the tested Apple Clang 21. Reserved-bank writes and their 32-bit aliases
+remain forbidden outside canonical boundaries. Alternate/custom architecture
+spellings are rejected; Swift/Graal/Arm64EC/LFI conventions are not used.
+
+The runtime-derived and legacy-lane alternatives were also tested and retained
+as evidence. The compact pool-derived variant recovers the cached rest loss,
+but cached DeltaBlue remains 1.6-2.8% below the original direct-load version in
+two isolated cohorts. No full-suite total or stable performance-baseline advance
+is claimed. Register-frequency rationale, LLVM bug references, code identity and
+all raw measurements are in [the register-selection report](benchmarks/register-state-20261112/README.md).

@@ -1,0 +1,254 @@
+{
+  "original_plain": {
+    "text_bytes": 50116,
+    "snippets": {
+      "get_var_ref0": "    260c:      \tldr\tx8, [x19, #0x48]\n    2610:      \tldr\tx8, [x8]\n    2614:      \tldr\tx8, [x8, #0x18]\n    2618:      \tldp\tx0, x1, [x8]\n    261c:      \ttbnz\tx1, #0x3f, 0x2634 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2620:      \tstp\tx0, x1, [x21], #0x10\n    2624:      \tldrb\tw23, [x20], #0x1\n    2628:      \tldr\tx9, [x22, w23, uxtw #3]\n    262c:      \tbr\tx9\n    2630:      \tbrk\t#0x1\n    2634:      \tldur\tw8, [x0, #-0x4]\n    2638:      \tadd\tw8, w8, #0x1\n    263c:      \tstur\tw8, [x0, #-0x4]\n    2640:      \tstp\tx0, x1, [x21], #0x10\n    2644:      \tldrb\tw23, [x20], #0x1\n    2648:      \tldr\tx9, [x22, w23, uxtw #3]\n    264c:      \tbr\tx9\n    2650:      \tbrk\t#0x1",
+      "rest": "    4c58:      \tldrh\tw8, [x20], #0x2\n    4c5c:      \tldr\tw9, [x19, #0x70]\n    4c60:      \tcmp\tw8, w9\n    4c64:      \tcsel\tw8, w8, w9, lo\n    4c68:      \tldr\tx10, [x19, #0x78]\n    4c6c:      \tsub\tw1, w9, w8\n    4c70:      \tadd\tx2, x10, w8, uxtw #4\n    4c74:      \tb\t0x4c74 <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4c78:      \tbrk\t#0x1",
+      "invalid": "    4ce8:      \tldurb\tw8, [x20, #-0x1]\n    4cec:      \tmov\tw1, w8\n    4cf0:      \tb\t0x4cf0 <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4cf4:      \tbrk\t#0x1",
+      "push_const8": "    2770:      \tldrb\tw8, [x20], #0x1\n    2774:      \tadd\tx8, x27, w8, uxtw #4\n    2778:      \tldp\tx0, x1, [x8]\n    277c:      \ttbnz\tx1, #0x3f, 0x2794 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2780:      \tstp\tx0, x1, [x21], #0x10\n    2784:      \tldrb\tw23, [x20], #0x1\n    2788:      \tldr\tx9, [x22, w23, uxtw #3]\n    278c:      \tbr\tx9\n    2790:      \tbrk\t#0x1\n    2794:      \tldur\tw8, [x0, #-0x4]\n    2798:      \tadd\tw8, w8, #0x1\n    279c:      \tstur\tw8, [x0, #-0x4]\n    27a0:      \tstp\tx0, x1, [x21], #0x10\n    27a4:      \tldrb\tw23, [x20], #0x1\n    27a8:      \tldr\tx9, [x22, w23, uxtw #3]\n    27ac:      \tbr\tx9\n    27b0:      \tbrk\t#0x1",
+      "check_ctor": "    6bbc:      \tldr\tx8, [x19, #0x68]\n    6bc0:      \tcmp\tx8, #0x3\n    6bc4:      \tb.ne\t0x6bd0 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6bc8:      \tb\t0x6bc8 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6bcc:      \tbrk\t#0x1\n    6bd0:      \tldrb\tw23, [x20], #0x1\n    6bd4:      \tldr\tx9, [x22, w23, uxtw #3]\n    6bd8:      \tbr\tx9\n    6bdc:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "c928ad5c8e62bc5389a0f003253347f699a5350a0c210f3fe294e6a1817d274b"
+  },
+  "original_tos": {
+    "text_bytes": 70096,
+    "snippets": {
+      "get_var_ref0": "    4124:      \tldr\tx8, [x19, #0x48]\n    4128:      \tldr\tx8, [x8]\n    412c:      \tldr\tx8, [x8, #0x18]\n    4130:      \tldp\tx0, x1, [x8]\n    4134:      \ttbnz\tx1, #0x3f, 0x414c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4138:      \tadd\tx21, x21, #0x10\n    413c:      \tldrb\tw9, [x20], #0x1\n    4140:      \tldr\tx9, [x23, w9, uxtw #3]\n    4144:      \tbr\tx9\n    4148:      \tbrk\t#0x1\n    414c:      \tldur\tw8, [x0, #-0x4]\n    4150:      \tadd\tw8, w8, #0x1\n    4154:      \tstur\tw8, [x0, #-0x4]\n    4158:      \tadd\tx21, x21, #0x10\n    415c:      \tldrb\tw9, [x20], #0x1\n    4160:      \tldr\tx9, [x23, w9, uxtw #3]\n    4164:      \tbr\tx9\n    4168:      \tbrk\t#0x1",
+      "rest": "    88b0:      \tldrh\tw8, [x20], #0x2\n    88b4:      \tldr\tw9, [x19, #0x70]\n    88b8:      \tcmp\tw8, w9\n    88bc:      \tcsel\tw8, w8, w9, lo\n    88c0:      \tldr\tx10, [x19, #0x78]\n    88c4:      \tsub\tw1, w9, w8\n    88c8:      \tadd\tx2, x10, w8, uxtw #4\n    88cc:      \tb\t0x88cc <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    88d0:      \tbrk\t#0x1",
+      "invalid": "    897c:      \tldurb\tw8, [x20, #-0x1]\n    8980:      \tmov\tw1, w8\n    8984:      \tb\t0x8984 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    8988:      \tbrk\t#0x1",
+      "push_const8": "    4400:      \tldrb\tw8, [x20], #0x1\n    4404:      \tadd\tx8, x27, w8, uxtw #4\n    4408:      \tldp\tx0, x1, [x8]\n    440c:      \ttbnz\tx1, #0x3f, 0x4424 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4410:      \tadd\tx21, x21, #0x10\n    4414:      \tldrb\tw9, [x20], #0x1\n    4418:      \tldr\tx9, [x23, w9, uxtw #3]\n    441c:      \tbr\tx9\n    4420:      \tbrk\t#0x1\n    4424:      \tldur\tw8, [x0, #-0x4]\n    4428:      \tadd\tw8, w8, #0x1\n    442c:      \tstur\tw8, [x0, #-0x4]\n    4430:      \tadd\tx21, x21, #0x10\n    4434:      \tldrb\tw9, [x20], #0x1\n    4438:      \tldr\tx9, [x23, w9, uxtw #3]\n    443c:      \tbr\tx9\n    4440:      \tbrk\t#0x1",
+      "check_ctor": "    b414:      \tldr\tx8, [x19, #0x68]\n    b418:      \tcmp\tx8, #0x3\n    b41c:      \tb.ne\t0xb428 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b420:      \tb\t0xb420 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b424:      \tbrk\t#0x1\n    b428:      \tldrb\tw9, [x20], #0x1\n    b42c:      \tldr\tx9, [x22, w9, uxtw #3]\n    b430:      \tbr\tx9\n    b434:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "ea1af6518bd9015d081b0be71079dbfd37233f83a199fcaa7f853ee60af99c33"
+  },
+  "snapshot_plain": {
+    "text_bytes": 50216,
+    "snippets": {
+      "get_var_ref0": "    2610:      \tmov\tx8, x19\n    2614:      \tldr\tx8, [x8, #0x48]\n    2618:      \tldr\tx8, [x8]\n    261c:      \tldr\tx8, [x8, #0x18]\n    2620:      \tldp\tx0, x1, [x8]\n    2624:      \ttbnz\tx1, #0x3f, 0x263c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2628:      \tstp\tx0, x1, [x21], #0x10\n    262c:      \tldrb\tw23, [x20], #0x1\n    2630:      \tldr\tx9, [x22, w23, uxtw #3]\n    2634:      \tbr\tx9\n    2638:      \tbrk\t#0x1\n    263c:      \tldur\tw8, [x0, #-0x4]\n    2640:      \tadd\tw8, w8, #0x1\n    2644:      \tstur\tw8, [x0, #-0x4]\n    2648:      \tstp\tx0, x1, [x21], #0x10\n    264c:      \tldrb\tw23, [x20], #0x1\n    2650:      \tldr\tx9, [x22, w23, uxtw #3]\n    2654:      \tbr\tx9\n    2658:      \tbrk\t#0x1",
+      "rest": "    4cac:      \tmov\tx8, x19\n    4cb0:      \tldrh\tw9, [x20], #0x2\n    4cb4:      \tldr\tw10, [x8, #0x70]\n    4cb8:      \tcmp\tw9, w10\n    4cbc:      \tcsel\tw9, w9, w10, lo\n    4cc0:      \tldr\tx8, [x8, #0x78]\n    4cc4:      \tsub\tw1, w10, w9\n    4cc8:      \tadd\tx2, x8, w9, uxtw #4\n    4ccc:      \tb\t0x4ccc <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4cd0:      \tbrk\t#0x1",
+      "invalid": "    4d40:      \tmov\tx8, x20\n    4d44:      \tldurb\tw1, [x8, #-0x1]\n    4d48:      \tb\t0x4d48 <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4d4c:      \tbrk\t#0x1",
+      "push_const8": "    2784:      \tldrb\tw8, [x20], #0x1\n    2788:      \tadd\tx8, x27, w8, uxtw #4\n    278c:      \tldp\tx0, x1, [x8]\n    2790:      \ttbnz\tx1, #0x3f, 0x27a8 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2794:      \tstp\tx0, x1, [x21], #0x10\n    2798:      \tldrb\tw23, [x20], #0x1\n    279c:      \tldr\tx9, [x22, w23, uxtw #3]\n    27a0:      \tbr\tx9\n    27a4:      \tbrk\t#0x1\n    27a8:      \tldur\tw8, [x0, #-0x4]\n    27ac:      \tadd\tw8, w8, #0x1\n    27b0:      \tstur\tw8, [x0, #-0x4]\n    27b4:      \tstp\tx0, x1, [x21], #0x10\n    27b8:      \tldrb\tw23, [x20], #0x1\n    27bc:      \tldr\tx9, [x22, w23, uxtw #3]\n    27c0:      \tbr\tx9\n    27c4:      \tbrk\t#0x1",
+      "check_ctor": "    6c1c:      \tmov\tx8, x19\n    6c20:      \tldr\tx8, [x8, #0x68]\n    6c24:      \tcmp\tx8, #0x3\n    6c28:      \tb.ne\t0x6c34 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6c2c:      \tb\t0x6c2c <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6c30:      \tbrk\t#0x1\n    6c34:      \tldrb\tw23, [x20], #0x1\n    6c38:      \tldr\tx9, [x22, w23, uxtw #3]\n    6c3c:      \tbr\tx9\n    6c40:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "3e4d2da556923a3653fd4150befaf7c9beda0a20eb2f2113574ac5591bd626f4"
+  },
+  "snapshot_tos": {
+    "text_bytes": 70296,
+    "snippets": {
+      "get_var_ref0": "    412c:      \tmov\tx8, x19\n    4130:      \tldr\tx8, [x8, #0x48]\n    4134:      \tldr\tx8, [x8]\n    4138:      \tldr\tx8, [x8, #0x18]\n    413c:      \tldp\tx0, x1, [x8]\n    4140:      \ttbnz\tx1, #0x3f, 0x4158 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4144:      \tadd\tx21, x21, #0x10\n    4148:      \tldrb\tw9, [x20], #0x1\n    414c:      \tldr\tx9, [x23, w9, uxtw #3]\n    4150:      \tbr\tx9\n    4154:      \tbrk\t#0x1\n    4158:      \tldur\tw8, [x0, #-0x4]\n    415c:      \tadd\tw8, w8, #0x1\n    4160:      \tstur\tw8, [x0, #-0x4]\n    4164:      \tadd\tx21, x21, #0x10\n    4168:      \tldrb\tw9, [x20], #0x1\n    416c:      \tldr\tx9, [x23, w9, uxtw #3]\n    4170:      \tbr\tx9\n    4174:      \tbrk\t#0x1",
+      "rest": "    8958:      \tmov\tx8, x19\n    895c:      \tldrh\tw9, [x20], #0x2\n    8960:      \tldr\tw10, [x8, #0x70]\n    8964:      \tcmp\tw9, w10\n    8968:      \tcsel\tw9, w9, w10, lo\n    896c:      \tldr\tx8, [x8, #0x78]\n    8970:      \tsub\tw1, w10, w9\n    8974:      \tadd\tx2, x8, w9, uxtw #4\n    8978:      \tb\t0x8978 <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    897c:      \tbrk\t#0x1",
+      "invalid": "    8a2c:      \tmov\tx8, x20\n    8a30:      \tldurb\tw1, [x8, #-0x1]\n    8a34:      \tb\t0x8a34 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    8a38:      \tbrk\t#0x1",
+      "push_const8": "    4428:      \tldrb\tw8, [x20], #0x1\n    442c:      \tadd\tx8, x27, w8, uxtw #4\n    4430:      \tldp\tx0, x1, [x8]\n    4434:      \ttbnz\tx1, #0x3f, 0x444c <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4438:      \tadd\tx21, x21, #0x10\n    443c:      \tldrb\tw9, [x20], #0x1\n    4440:      \tldr\tx9, [x23, w9, uxtw #3]\n    4444:      \tbr\tx9\n    4448:      \tbrk\t#0x1\n    444c:      \tldur\tw8, [x0, #-0x4]\n    4450:      \tadd\tw8, w8, #0x1\n    4454:      \tstur\tw8, [x0, #-0x4]\n    4458:      \tadd\tx21, x21, #0x10\n    445c:      \tldrb\tw9, [x20], #0x1\n    4460:      \tldr\tx9, [x23, w9, uxtw #3]\n    4464:      \tbr\tx9\n    4468:      \tbrk\t#0x1",
+      "check_ctor": "    b4d4:      \tmov\tx8, x19\n    b4d8:      \tldr\tx8, [x8, #0x68]\n    b4dc:      \tcmp\tx8, #0x3\n    b4e0:      \tb.ne\t0xb4ec <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b4e4:      \tb\t0xb4e4 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b4e8:      \tbrk\t#0x1\n    b4ec:      \tldrb\tw9, [x20], #0x1\n    b4f0:      \tldr\tx9, [x22, w9, uxtw #3]\n    b4f4:      \tbr\tx9\n    b4f8:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "2ef3e9ca154bfaf367c3aa2c8b8a97553cfcfe957e6b7b10074b0a90ff2982d7"
+  },
+  "runtime_plain": {
+    "text_bytes": 50128,
+    "snippets": {
+      "get_var_ref0": "    260c:      \tldr\tx8, [x24, #0x48]\n    2610:      \tldr\tx8, [x8]\n    2614:      \tldr\tx8, [x8, #0x18]\n    2618:      \tldp\tx0, x1, [x8]\n    261c:      \ttbnz\tx1, #0x3f, 0x2634 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2620:      \tstp\tx0, x1, [x21], #0x10\n    2624:      \tldrb\tw23, [x20], #0x1\n    2628:      \tldr\tx9, [x22, w23, uxtw #3]\n    262c:      \tbr\tx9\n    2630:      \tbrk\t#0x1\n    2634:      \tldur\tw8, [x0, #-0x4]\n    2638:      \tadd\tw8, w8, #0x1\n    263c:      \tstur\tw8, [x0, #-0x4]\n    2640:      \tstp\tx0, x1, [x21], #0x10\n    2644:      \tldrb\tw23, [x20], #0x1\n    2648:      \tldr\tx9, [x22, w23, uxtw #3]\n    264c:      \tbr\tx9\n    2650:      \tbrk\t#0x1",
+      "rest": "    4c58:      \tldrh\tw8, [x20], #0x2\n    4c5c:      \tldr\tw9, [x24, #0x70]\n    4c60:      \tcmp\tw8, w9\n    4c64:      \tcsel\tw8, w8, w9, lo\n    4c68:      \tldr\tx10, [x24, #0x78]\n    4c6c:      \tsub\tw1, w9, w8\n    4c70:      \tadd\tx2, x10, w8, uxtw #4\n    4c74:      \tb\t0x4c74 <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4c78:      \tbrk\t#0x1",
+      "invalid": "    4ce8:      \tldurb\tw1, [x20, #-0x1]\n    4cec:      \tb\t0x4cec <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4cf0:      \tbrk\t#0x1",
+      "push_const8": "    2770:      \tldrb\tw8, [x20], #0x1\n    2774:      \tadd\tx8, x27, w8, uxtw #4\n    2778:      \tldp\tx0, x1, [x8]\n    277c:      \ttbnz\tx1, #0x3f, 0x2794 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2780:      \tstp\tx0, x1, [x21], #0x10\n    2784:      \tldrb\tw23, [x20], #0x1\n    2788:      \tldr\tx9, [x22, w23, uxtw #3]\n    278c:      \tbr\tx9\n    2790:      \tbrk\t#0x1\n    2794:      \tldur\tw8, [x0, #-0x4]\n    2798:      \tadd\tw8, w8, #0x1\n    279c:      \tstur\tw8, [x0, #-0x4]\n    27a0:      \tstp\tx0, x1, [x21], #0x10\n    27a4:      \tldrb\tw23, [x20], #0x1\n    27a8:      \tldr\tx9, [x22, w23, uxtw #3]\n    27ac:      \tbr\tx9\n    27b0:      \tbrk\t#0x1",
+      "check_ctor": "    6bb8:      \tldr\tx8, [x24, #0x68]\n    6bbc:      \tcmp\tx8, #0x3\n    6bc0:      \tb.ne\t0x6bcc <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6bc4:      \tb\t0x6bc4 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6bc8:      \tbrk\t#0x1\n    6bcc:      \tldrb\tw23, [x20], #0x1\n    6bd0:      \tldr\tx9, [x22, w23, uxtw #3]\n    6bd4:      \tbr\tx9\n    6bd8:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "6549fe3f1b89223aecc79d5c960154676bf414926b40739dda36af541a24837b"
+  },
+  "runtime_tos": {
+    "text_bytes": 70104,
+    "snippets": {
+      "get_var_ref0": "    4124:      \tldr\tx8, [x24, #0x48]\n    4128:      \tldr\tx8, [x8]\n    412c:      \tldr\tx8, [x8, #0x18]\n    4130:      \tldp\tx0, x1, [x8]\n    4134:      \ttbnz\tx1, #0x3f, 0x414c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4138:      \tadd\tx21, x21, #0x10\n    413c:      \tldrb\tw9, [x20], #0x1\n    4140:      \tldr\tx9, [x23, w9, uxtw #3]\n    4144:      \tbr\tx9\n    4148:      \tbrk\t#0x1\n    414c:      \tldur\tw8, [x0, #-0x4]\n    4150:      \tadd\tw8, w8, #0x1\n    4154:      \tstur\tw8, [x0, #-0x4]\n    4158:      \tadd\tx21, x21, #0x10\n    415c:      \tldrb\tw9, [x20], #0x1\n    4160:      \tldr\tx9, [x23, w9, uxtw #3]\n    4164:      \tbr\tx9\n    4168:      \tbrk\t#0x1",
+      "rest": "    88b0:      \tldrh\tw8, [x20], #0x2\n    88b4:      \tldr\tw9, [x24, #0x70]\n    88b8:      \tcmp\tw8, w9\n    88bc:      \tcsel\tw8, w8, w9, lo\n    88c0:      \tldr\tx10, [x24, #0x78]\n    88c4:      \tsub\tw1, w9, w8\n    88c8:      \tadd\tx2, x10, w8, uxtw #4\n    88cc:      \tb\t0x88cc <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    88d0:      \tbrk\t#0x1",
+      "invalid": "    897c:      \tldurb\tw1, [x20, #-0x1]\n    8980:      \tb\t0x8980 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    8984:      \tbrk\t#0x1",
+      "push_const8": "    4400:      \tldrb\tw8, [x20], #0x1\n    4404:      \tadd\tx8, x27, w8, uxtw #4\n    4408:      \tldp\tx0, x1, [x8]\n    440c:      \ttbnz\tx1, #0x3f, 0x4424 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4410:      \tadd\tx21, x21, #0x10\n    4414:      \tldrb\tw9, [x20], #0x1\n    4418:      \tldr\tx9, [x23, w9, uxtw #3]\n    441c:      \tbr\tx9\n    4420:      \tbrk\t#0x1\n    4424:      \tldur\tw8, [x0, #-0x4]\n    4428:      \tadd\tw8, w8, #0x1\n    442c:      \tstur\tw8, [x0, #-0x4]\n    4430:      \tadd\tx21, x21, #0x10\n    4434:      \tldrb\tw9, [x20], #0x1\n    4438:      \tldr\tx9, [x23, w9, uxtw #3]\n    443c:      \tbr\tx9\n    4440:      \tbrk\t#0x1",
+      "check_ctor": "    b40c:      \tldr\tx8, [x24, #0x68]\n    b410:      \tcmp\tx8, #0x3\n    b414:      \tb.ne\t0xb420 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b418:      \tb\t0xb418 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b41c:      \tbrk\t#0x1\n    b420:      \tldrb\tw9, [x20], #0x1\n    b424:      \tldr\tx9, [x22, w9, uxtw #3]\n    b428:      \tbr\tx9\n    b42c:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "81f93a69bf51a5061f6b0991484763d595fa7deb32e03b4d542cd9231d50b75c"
+  },
+  "packed_plain": {
+    "text_bytes": 50076,
+    "snippets": {
+      "get_var_ref0": "    260c:      \tldr\tx8, [x27, #0x48]\n    2610:      \tldr\tx8, [x8]\n    2614:      \tldr\tx8, [x8, #0x18]\n    2618:      \tldp\tx0, x1, [x8]\n    261c:      \ttbnz\tx1, #0x3f, 0x2634 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2620:      \tstp\tx0, x1, [x21], #0x10\n    2624:      \tldrb\tw23, [x20], #0x1\n    2628:      \tldr\tx9, [x22, w23, uxtw #3]\n    262c:      \tbr\tx9\n    2630:      \tbrk\t#0x1\n    2634:      \tldur\tw8, [x0, #-0x4]\n    2638:      \tadd\tw8, w8, #0x1\n    263c:      \tstur\tw8, [x0, #-0x4]\n    2640:      \tstp\tx0, x1, [x21], #0x10\n    2644:      \tldrb\tw23, [x20], #0x1\n    2648:      \tldr\tx9, [x22, w23, uxtw #3]\n    264c:      \tbr\tx9\n    2650:      \tbrk\t#0x1",
+      "rest": "    4c78:      \tldrh\tw8, [x20], #0x2\n    4c7c:      \tldr\tw9, [x27, #0x70]\n    4c80:      \tcmp\tw8, w9\n    4c84:      \tcsel\tw8, w8, w9, lo\n    4c88:      \tldr\tx10, [x27, #0x78]\n    4c8c:      \tsub\tw1, w9, w8\n    4c90:      \tadd\tx2, x10, w8, uxtw #4\n    4c94:      \tb\t0x4c94 <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4c98:      \tbrk\t#0x1",
+      "invalid": "    4d08:      \tldurb\tw1, [x20, #-0x1]\n    4d0c:      \tb\t0x4d0c <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4d10:      \tbrk\t#0x1",
+      "push_const8": "    2778:      \tldrb\tw8, [x20], #0x1\n    277c:      \tldr\tx9, [x27, #0x38]\n    2780:      \tldr\tx9, [x9, #0x50]\n    2784:      \tadd\tx8, x9, w8, uxtw #4\n    2788:      \tldp\tx0, x1, [x8]\n    278c:      \ttbnz\tx1, #0x3f, 0x27a4 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2790:      \tstp\tx0, x1, [x21], #0x10\n    2794:      \tldrb\tw23, [x20], #0x1\n    2798:      \tldr\tx9, [x22, w23, uxtw #3]\n    279c:      \tbr\tx9\n    27a0:      \tbrk\t#0x1\n    27a4:      \tldur\tw8, [x0, #-0x4]\n    27a8:      \tadd\tw8, w8, #0x1\n    27ac:      \tstur\tw8, [x0, #-0x4]\n    27b0:      \tstp\tx0, x1, [x21], #0x10\n    27b4:      \tldrb\tw23, [x20], #0x1\n    27b8:      \tldr\tx9, [x22, w23, uxtw #3]\n    27bc:      \tbr\tx9\n    27c0:      \tbrk\t#0x1",
+      "check_ctor": "    6bd8:      \tldr\tx8, [x27, #0x68]\n    6bdc:      \tcmp\tx8, #0x3\n    6be0:      \tb.ne\t0x6bec <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6be4:      \tb\t0x6be4 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6be8:      \tbrk\t#0x1\n    6bec:      \tldrb\tw23, [x20], #0x1\n    6bf0:      \tldr\tx9, [x22, w23, uxtw #3]\n    6bf4:      \tbr\tx9\n    6bf8:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "dc11943fdbe6e10922fc4db8e4bbb47e704fa3ea7d3829dd0001bfc0497a60d4"
+  },
+  "packed_tos": {
+    "text_bytes": 70084,
+    "snippets": {
+      "get_var_ref0": "    4124:      \tldr\tx8, [x27, #0x48]\n    4128:      \tldr\tx8, [x8]\n    412c:      \tldr\tx8, [x8, #0x18]\n    4130:      \tldp\tx0, x1, [x8]\n    4134:      \ttbnz\tx1, #0x3f, 0x414c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4138:      \tadd\tx21, x21, #0x10\n    413c:      \tldrb\tw9, [x20], #0x1\n    4140:      \tldr\tx9, [x23, w9, uxtw #3]\n    4144:      \tbr\tx9\n    4148:      \tbrk\t#0x1\n    414c:      \tldur\tw8, [x0, #-0x4]\n    4150:      \tadd\tw8, w8, #0x1\n    4154:      \tstur\tw8, [x0, #-0x4]\n    4158:      \tadd\tx21, x21, #0x10\n    415c:      \tldrb\tw9, [x20], #0x1\n    4160:      \tldr\tx9, [x23, w9, uxtw #3]\n    4164:      \tbr\tx9\n    4168:      \tbrk\t#0x1",
+      "rest": "    88f0:      \tldrh\tw8, [x20], #0x2\n    88f4:      \tldr\tw9, [x27, #0x70]\n    88f8:      \tcmp\tw8, w9\n    88fc:      \tcsel\tw8, w8, w9, lo\n    8900:      \tldr\tx10, [x27, #0x78]\n    8904:      \tsub\tw1, w9, w8\n    8908:      \tadd\tx2, x10, w8, uxtw #4\n    890c:      \tb\t0x890c <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    8910:      \tbrk\t#0x1",
+      "invalid": "    89bc:      \tldurb\tw1, [x20, #-0x1]\n    89c0:      \tb\t0x89c0 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    89c4:      \tbrk\t#0x1",
+      "push_const8": "    4410:      \tldrb\tw8, [x20], #0x1\n    4414:      \tldr\tx9, [x27, #0x38]\n    4418:      \tldr\tx9, [x9, #0x50]\n    441c:      \tadd\tx8, x9, w8, uxtw #4\n    4420:      \tldp\tx0, x1, [x8]\n    4424:      \ttbnz\tx1, #0x3f, 0x443c <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4428:      \tadd\tx21, x21, #0x10\n    442c:      \tldrb\tw9, [x20], #0x1\n    4430:      \tldr\tx9, [x23, w9, uxtw #3]\n    4434:      \tbr\tx9\n    4438:      \tbrk\t#0x1\n    443c:      \tldur\tw8, [x0, #-0x4]\n    4440:      \tadd\tw8, w8, #0x1\n    4444:      \tstur\tw8, [x0, #-0x4]\n    4448:      \tadd\tx21, x21, #0x10\n    444c:      \tldrb\tw9, [x20], #0x1\n    4450:      \tldr\tx9, [x23, w9, uxtw #3]\n    4454:      \tbr\tx9\n    4458:      \tbrk\t#0x1",
+      "check_ctor": "    b44c:      \tldr\tx8, [x27, #0x68]\n    b450:      \tcmp\tx8, #0x3\n    b454:      \tb.ne\t0xb460 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b458:      \tb\t0xb458 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b45c:      \tbrk\t#0x1\n    b460:      \tldrb\tw9, [x20], #0x1\n    b464:      \tldr\tx9, [x22, w9, uxtw #3]\n    b468:      \tbr\tx9\n    b46c:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "6579389054f26c5f00d88a801988f7dbc819ef2977f9979885c20d4bdbc2fd4e"
+  },
+  "legacy-lanes_plain": {
+    "text_bytes": 50084,
+    "snippets": {
+      "get_var_ref0": "    260c:      \tldr\tx8, [x27, #0x48]\n    2610:      \tldr\tx8, [x8]\n    2614:      \tldr\tx8, [x8, #0x18]\n    2618:      \tldp\tx0, x1, [x8]\n    261c:      \ttbnz\tx1, #0x3f, 0x2634 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2620:      \tstp\tx0, x1, [x21], #0x10\n    2624:      \tldrb\tw23, [x20], #0x1\n    2628:      \tldr\tx9, [x22, w23, uxtw #3]\n    262c:      \tbr\tx9\n    2630:      \tbrk\t#0x1\n    2634:      \tldur\tw8, [x0, #-0x4]\n    2638:      \tadd\tw8, w8, #0x1\n    263c:      \tstur\tw8, [x0, #-0x4]\n    2640:      \tstp\tx0, x1, [x21], #0x10\n    2644:      \tldrb\tw23, [x20], #0x1\n    2648:      \tldr\tx9, [x22, w23, uxtw #3]\n    264c:      \tbr\tx9\n    2650:      \tbrk\t#0x1",
+      "rest": "    4c78:      \tldrh\tw8, [x20], #0x2\n    4c7c:      \tldr\tw9, [x27, #0x70]\n    4c80:      \tcmp\tw8, w9\n    4c84:      \tcsel\tw8, w8, w9, lo\n    4c88:      \tldr\tx10, [x27, #0x78]\n    4c8c:      \tsub\tw1, w9, w8\n    4c90:      \tadd\tx2, x10, w8, uxtw #4\n    4c94:      \tb\t0x4c94 <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4c98:      \tbrk\t#0x1",
+      "invalid": "    4d08:      \tldurb\tw1, [x20, #-0x1]\n    4d0c:      \tb\t0x4d0c <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4d10:      \tbrk\t#0x1",
+      "push_const8": "    2778:      \tldrb\tw8, [x20], #0x1\n    277c:      \tldr\tx9, [x27, #0x38]\n    2780:      \tldr\tx9, [x9, #0x50]\n    2784:      \tadd\tx8, x9, w8, uxtw #4\n    2788:      \tldp\tx0, x1, [x8]\n    278c:      \ttbnz\tx1, #0x3f, 0x27a4 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2790:      \tstp\tx0, x1, [x21], #0x10\n    2794:      \tldrb\tw23, [x20], #0x1\n    2798:      \tldr\tx9, [x22, w23, uxtw #3]\n    279c:      \tbr\tx9\n    27a0:      \tbrk\t#0x1\n    27a4:      \tldur\tw8, [x0, #-0x4]\n    27a8:      \tadd\tw8, w8, #0x1\n    27ac:      \tstur\tw8, [x0, #-0x4]\n    27b0:      \tstp\tx0, x1, [x21], #0x10\n    27b4:      \tldrb\tw23, [x20], #0x1\n    27b8:      \tldr\tx9, [x22, w23, uxtw #3]\n    27bc:      \tbr\tx9\n    27c0:      \tbrk\t#0x1",
+      "check_ctor": "    6bd8:      \tldr\tx8, [x27, #0x68]\n    6bdc:      \tcmp\tx8, #0x3\n    6be0:      \tb.ne\t0x6bec <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6be4:      \tb\t0x6be4 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6be8:      \tbrk\t#0x1\n    6bec:      \tldrb\tw23, [x20], #0x1\n    6bf0:      \tldr\tx9, [x22, w23, uxtw #3]\n    6bf4:      \tbr\tx9\n    6bf8:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "e718a1d1c6f0525eafb28306355381dbe6912f3247df2409ab8e708a48d40796"
+  },
+  "legacy-lanes_tos": {
+    "text_bytes": 70092,
+    "snippets": {
+      "get_var_ref0": "    4124:      \tldr\tx8, [x27, #0x48]\n    4128:      \tldr\tx8, [x8]\n    412c:      \tldr\tx8, [x8, #0x18]\n    4130:      \tldp\tx0, x1, [x8]\n    4134:      \ttbnz\tx1, #0x3f, 0x414c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4138:      \tadd\tx21, x21, #0x10\n    413c:      \tldrb\tw9, [x20], #0x1\n    4140:      \tldr\tx9, [x23, w9, uxtw #3]\n    4144:      \tbr\tx9\n    4148:      \tbrk\t#0x1\n    414c:      \tldur\tw8, [x0, #-0x4]\n    4150:      \tadd\tw8, w8, #0x1\n    4154:      \tstur\tw8, [x0, #-0x4]\n    4158:      \tadd\tx21, x21, #0x10\n    415c:      \tldrb\tw9, [x20], #0x1\n    4160:      \tldr\tx9, [x23, w9, uxtw #3]\n    4164:      \tbr\tx9\n    4168:      \tbrk\t#0x1",
+      "rest": "    88f0:      \tldrh\tw8, [x20], #0x2\n    88f4:      \tldr\tw9, [x27, #0x70]\n    88f8:      \tcmp\tw8, w9\n    88fc:      \tcsel\tw8, w8, w9, lo\n    8900:      \tldr\tx10, [x27, #0x78]\n    8904:      \tsub\tw1, w9, w8\n    8908:      \tadd\tx2, x10, w8, uxtw #4\n    890c:      \tb\t0x890c <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    8910:      \tbrk\t#0x1",
+      "invalid": "    89bc:      \tldurb\tw1, [x20, #-0x1]\n    89c0:      \tb\t0x89c0 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    89c4:      \tbrk\t#0x1",
+      "push_const8": "    4410:      \tldrb\tw8, [x20], #0x1\n    4414:      \tldr\tx9, [x27, #0x38]\n    4418:      \tldr\tx9, [x9, #0x50]\n    441c:      \tadd\tx8, x9, w8, uxtw #4\n    4420:      \tldp\tx0, x1, [x8]\n    4424:      \ttbnz\tx1, #0x3f, 0x443c <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4428:      \tadd\tx21, x21, #0x10\n    442c:      \tldrb\tw9, [x20], #0x1\n    4430:      \tldr\tx9, [x23, w9, uxtw #3]\n    4434:      \tbr\tx9\n    4438:      \tbrk\t#0x1\n    443c:      \tldur\tw8, [x0, #-0x4]\n    4440:      \tadd\tw8, w8, #0x1\n    4444:      \tstur\tw8, [x0, #-0x4]\n    4448:      \tadd\tx21, x21, #0x10\n    444c:      \tldrb\tw9, [x20], #0x1\n    4450:      \tldr\tx9, [x23, w9, uxtw #3]\n    4454:      \tbr\tx9\n    4458:      \tbrk\t#0x1",
+      "check_ctor": "    b44c:      \tldr\tx8, [x27, #0x68]\n    b450:      \tcmp\tx8, #0x3\n    b454:      \tb.ne\t0xb460 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b458:      \tb\t0xb458 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b45c:      \tbrk\t#0x1\n    b460:      \tldrb\tw9, [x20], #0x1\n    b464:      \tldr\tx9, [x22, w9, uxtw #3]\n    b468:      \tbr\tx9\n    b46c:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "0dfbc6bae143f74a41c05db775c9e7e76b59b6c28a1957df59f8b71463ae87ad"
+  },
+  "adopted_plain": {
+    "text_bytes": 50076,
+    "snippets": {
+      "get_var_ref0": "    260c:      \tldr\tx8, [x27, #0x48]\n    2610:      \tldr\tx8, [x8]\n    2614:      \tldr\tx8, [x8, #0x18]\n    2618:      \tldp\tx0, x1, [x8]\n    261c:      \ttbnz\tx1, #0x3f, 0x2634 <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__236+0x14>\n    2620:      \tstp\tx0, x1, [x21], #0x10\n    2624:      \tldrb\tw23, [x20], #0x1\n    2628:      \tldr\tx9, [x22, w23, uxtw #3]\n    262c:      \tbr\tx9\n    2630:      \tbrk\t#0x1\n    2634:      \tldur\tw8, [x0, #-0x4]\n    2638:      \tadd\tw8, w8, #0x1\n    263c:      \tstur\tw8, [x0, #-0x4]\n    2640:      \tstp\tx0, x1, [x21], #0x10\n    2644:      \tldrb\tw23, [x20], #0x1\n    2648:      \tldr\tx9, [x22, w23, uxtw #3]\n    264c:      \tbr\tx9\n    2650:      \tbrk\t#0x1",
+      "rest": "    4c78:      \tldrh\tw8, [x20], #0x2\n    4c7c:      \tldr\tw9, [x27, #0x70]\n    4c80:      \tcmp\tw8, w9\n    4c84:      \tcsel\tw8, w8, w9, lo\n    4c88:      \tldr\tx10, [x27, #0x78]\n    4c8c:      \tsub\tw1, w9, w8\n    4c90:      \tadd\tx2, x10, w8, uxtw #4\n    4c94:      \tb\t0x4c94 <_qjs_bc_exit_qjs_asm_handler_rest_0__497>\n    4c98:      \tbrk\t#0x1",
+      "invalid": "    4d08:      \tldurb\tw1, [x20, #-0x1]\n    4d0c:      \tb\t0x4d0c <_qjs_bc_exit_qjs_asm_handler_invalid_0__503>\n    4d10:      \tbrk\t#0x1",
+      "push_const8": "    2778:      \tldrb\tw8, [x20], #0x1\n    277c:      \tldr\tx9, [x27, #0x38]\n    2780:      \tldr\tx9, [x9, #0x50]\n    2784:      \tadd\tx8, x9, w8, uxtw #4\n    2788:      \tldp\tx0, x1, [x8]\n    278c:      \ttbnz\tx1, #0x3f, 0x27a4 <_qjs_bc_exit_qjs_asm_handler_push_const8_0__246+0x14>\n    2790:      \tstp\tx0, x1, [x21], #0x10\n    2794:      \tldrb\tw23, [x20], #0x1\n    2798:      \tldr\tx9, [x22, w23, uxtw #3]\n    279c:      \tbr\tx9\n    27a0:      \tbrk\t#0x1\n    27a4:      \tldur\tw8, [x0, #-0x4]\n    27a8:      \tadd\tw8, w8, #0x1\n    27ac:      \tstur\tw8, [x0, #-0x4]\n    27b0:      \tstp\tx0, x1, [x21], #0x10\n    27b4:      \tldrb\tw23, [x20], #0x1\n    27b8:      \tldr\tx9, [x22, w23, uxtw #3]\n    27bc:      \tbr\tx9\n    27c0:      \tbrk\t#0x1",
+      "check_ctor": "    6bd8:      \tldr\tx8, [x27, #0x68]\n    6bdc:      \tcmp\tx8, #0x3\n    6be0:      \tb.ne\t0x6bec <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__800>\n    6be4:      \tb\t0x6be4 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__799>\n    6be8:      \tbrk\t#0x1\n    6bec:      \tldrb\tw23, [x20], #0x1\n    6bf0:      \tldr\tx9, [x22, w23, uxtw #3]\n    6bf4:      \tbr\tx9\n    6bf8:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "dc11943fdbe6e10922fc4db8e4bbb47e704fa3ea7d3829dd0001bfc0497a60d4"
+  },
+  "adopted_tos": {
+    "text_bytes": 70084,
+    "snippets": {
+      "get_var_ref0": "    4124:      \tldr\tx8, [x27, #0x48]\n    4128:      \tldr\tx8, [x8]\n    412c:      \tldr\tx8, [x8, #0x18]\n    4130:      \tldp\tx0, x1, [x8]\n    4134:      \ttbnz\tx1, #0x3f, 0x414c <_qjs_bc_exit_qjs_asm_handler_get_var_ref0_0__402+0x14>\n    4138:      \tadd\tx21, x21, #0x10\n    413c:      \tldrb\tw9, [x20], #0x1\n    4140:      \tldr\tx9, [x23, w9, uxtw #3]\n    4144:      \tbr\tx9\n    4148:      \tbrk\t#0x1\n    414c:      \tldur\tw8, [x0, #-0x4]\n    4150:      \tadd\tw8, w8, #0x1\n    4154:      \tstur\tw8, [x0, #-0x4]\n    4158:      \tadd\tx21, x21, #0x10\n    415c:      \tldrb\tw9, [x20], #0x1\n    4160:      \tldr\tx9, [x23, w9, uxtw #3]\n    4164:      \tbr\tx9\n    4168:      \tbrk\t#0x1",
+      "rest": "    88f0:      \tldrh\tw8, [x20], #0x2\n    88f4:      \tldr\tw9, [x27, #0x70]\n    88f8:      \tcmp\tw8, w9\n    88fc:      \tcsel\tw8, w8, w9, lo\n    8900:      \tldr\tx10, [x27, #0x78]\n    8904:      \tsub\tw1, w9, w8\n    8908:      \tadd\tx2, x10, w8, uxtw #4\n    890c:      \tb\t0x890c <_qjs_bc_exit_qjs_asm_handler_rest_0__883>\n    8910:      \tbrk\t#0x1",
+      "invalid": "    89bc:      \tldurb\tw1, [x20, #-0x1]\n    89c0:      \tb\t0x89c0 <_qjs_bc_exit_qjs_asm_handler_invalid_0__891>\n    89c4:      \tbrk\t#0x1",
+      "push_const8": "    4410:      \tldrb\tw8, [x20], #0x1\n    4414:      \tldr\tx9, [x27, #0x38]\n    4418:      \tldr\tx9, [x9, #0x50]\n    441c:      \tadd\tx8, x9, w8, uxtw #4\n    4420:      \tldp\tx0, x1, [x8]\n    4424:      \ttbnz\tx1, #0x3f, 0x443c <_qjs_bc_exit_qjs_asm_handler_push_const8_0__422+0x14>\n    4428:      \tadd\tx21, x21, #0x10\n    442c:      \tldrb\tw9, [x20], #0x1\n    4430:      \tldr\tx9, [x23, w9, uxtw #3]\n    4434:      \tbr\tx9\n    4438:      \tbrk\t#0x1\n    443c:      \tldur\tw8, [x0, #-0x4]\n    4440:      \tadd\tw8, w8, #0x1\n    4444:      \tstur\tw8, [x0, #-0x4]\n    4448:      \tadd\tx21, x21, #0x10\n    444c:      \tldrb\tw9, [x20], #0x1\n    4450:      \tldr\tx9, [x23, w9, uxtw #3]\n    4454:      \tbr\tx9\n    4458:      \tbrk\t#0x1",
+      "check_ctor": "    b44c:      \tldr\tx8, [x27, #0x68]\n    b450:      \tcmp\tx8, #0x3\n    b454:      \tb.ne\t0xb460 <_qjs_bc_exit_qjs_asm_handler_check_ctor_1__1283>\n    b458:      \tb\t0xb458 <_qjs_bc_exit_qjs_asm_handler_check_ctor_0__1282>\n    b45c:      \tbrk\t#0x1\n    b460:      \tldrb\tw9, [x20], #0x1\n    b464:      \tldr\tx9, [x22, w9, uxtw #3]\n    b468:      \tbr\tx9\n    b46c:      \tbrk\t#0x1"
+    },
+    "audit": {
+      "format": "macho",
+      "handlers": 924,
+      "dispatch_sites": 819,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "object_sha256": "6579389054f26c5f00d88a801988f7dbc819ef2977f9979885c20d4bdbc2fd4e"
+  }
+}

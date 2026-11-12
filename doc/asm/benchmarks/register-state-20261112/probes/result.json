@@ -1,0 +1,261 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "references": [
+    "https://github.com/llvm/llvm-project/issues/111379",
+    "https://github.com/llvm/llvm-project/issues/60740",
+    "https://github.com/llvm/llvm-project/issues/241605"
+  ],
+  "cases": {
+    "read-x20": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x20.ll",
+        "-o",
+        ".obj-register-state/probes/read-x20.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "7fe00ef8d535e23788cf0d47c16b780f47f52985a34c8ca8ff9b1f5d2e79a377",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x20, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x21": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x21.ll",
+        "-o",
+        ".obj-register-state/probes/read-x21.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "72b538b736f9ec29b4b799e498255d628199ca4596869b5094e7a2542ddd1471",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x21, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x22": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x22.ll",
+        "-o",
+        ".obj-register-state/probes/read-x22.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "4af64963f5d066598b1e15da71d391ac4a3b862eb11f198083b5838a2eebab3a",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x22, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x23": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x23.ll",
+        "-o",
+        ".obj-register-state/probes/read-x23.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "ec62616dcef5dde2babecbcd639f2f8a364a7aa76f08cdcc105ea1bc6ed0323f",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x23, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x24": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x24.ll",
+        "-o",
+        ".obj-register-state/probes/read-x24.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "75ae564a4c364adc394cdd23d66d947e813f9bf6fdae5a230ea123e42844f80a",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x24, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x25": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x25.ll",
+        "-o",
+        ".obj-register-state/probes/read-x25.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "ac1fecd166cc29993596ac6fca9881528d07eb8c95e795f8076ae8f42b083b94",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x25, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x26": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x26.ll",
+        "-o",
+        ".obj-register-state/probes/read-x26.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "d9f9d8ae2f47e2d859fa646aac53342abc10faff8c66299a5e956376c700c516",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x26, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x27": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x27.ll",
+        "-o",
+        ".obj-register-state/probes/read-x27.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "c56fe3384481b73c64aac599dd6a2584be0d3bd3eb4ac4e2ae8313f0db173118",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x27, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "read-x28": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "ir",
+        "-Wno-override-module",
+        ".obj-register-state/probes/read-x28.ll",
+        "-o",
+        ".obj-register-state/probes/read-x28.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "aaf394ede9610b8b5462eeeb458d0cecf2558a5b40061f367f9e26fab8d87852",
+      "assembly": "\t.build_version macos, 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_probe                          ; -- Begin function probe\n\t.p2align\t2\n_probe:                                 ; @probe\n; %bb.0:\n\tldr\tx0, [x28, #72]\n\tret\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "pressure64-unreserved": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "c",
+        ".obj-register-state/probes/pressure64-unreserved.c",
+        "-o",
+        ".obj-register-state/probes/pressure64-unreserved.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "62c7c6ab543fc19911a2f1013dc6a73f3c9bb16e3c3fc12f4bf4bffd8b99ce20",
+      "assembly": "\t.build_version macos, 27, 2\tsdk_version 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_pressure                       ; -- Begin function pressure\n\t.p2align\t2\n_pressure:                              ; @pressure\n\t.cfi_startproc\n; %bb.0:\n\tsub\tsp, sp, #288\n\tstp\tx28, x27, [sp, #192]            ; 16-byte Folded Spill\n\tstp\tx26, x25, [sp, #208]            ; 16-byte Folded Spill\n\tstp\tx24, x23, [sp, #224]            ; 16-byte Folded Spill\n\tstp\tx22, x21, [sp, #240]            ; 16-byte Folded Spill\n\tstp\tx20, x19, [sp, #256]            ; 16-byte Folded Spill\n\tstp\tx29, x30, [sp, #272]            ; 16-byte Folded Spill\n\tadd\tx29, sp, #272\n\t.cfi_def_cfa w29, 16\n\t.cfi_offset w30, -8\n\t.cfi_offset w29, -16\n\t.cfi_offset w19, -24\n\t.cfi_offset w20, -32\n\t.cfi_offset w21, -40\n\t.cfi_offset w22, -48\n\t.cfi_offset w23, -56\n\t.cfi_offset w24, -64\n\t.cfi_offset w25, -72\n\t.cfi_offset w26, -80\n\t.cfi_offset w27, -88\n\t.cfi_offset w28, -96\n\tmov\tx19, x0\n\tldr\tx20, [x0]\n\tldr\tx21, [x0, #8]\n\tldr\tx22, [x0, #16]\n\tldr\tx23, [x0, #24]\n\tldr\tx24, [x0, #32]\n\tldr\tx25, [x0, #40]\n\tldr\tx26, [x0, #48]\n\tldr\tx27, [x0, #56]\n\tldr\tx28, [x0, #64]\n\tldr\tx9, [x0, #72]\n\tldr\tx8, [x0, #80]\n\tstp\tx8, x9, [x29, #-104]            ; 16-byte Folded Spill\n\tldr\tx9, [x0, #88]\n\tldr\tx8, [x0, #96]\n\tstp\tx8, x9, [x29, #-120]            ; 16-byte Folded Spill\n\tldr\tx8, [x0, #104]\n\tstur\tx8, [x29, #-128]                ; 8-byte Folded Spill\n\tldr\tx9, [x0, #112]\n\tldr\tx8, [x0, #120]\n\tstp\tx8, x9, [sp, #128]              ; 16-byte Folded Spill\n\tldr\tx9, [x0, #128]\n\tldr\tx8, [x0, #136]\n\tstp\tx8, x9, [sp, #112]              ; 16-byte Folded Spill\n\tldr\tx9, [x0, #144]\n\tldr\tx8, [x0, #152]\n\tstp\tx8, x9, [sp, #96]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #160]\n\tldr\tx8, [x0, #168]\n\tstp\tx8, x9, [sp, #80]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #176]\n\tldr\tx8, [x0, #184]\n\tstp\tx8, x9, [sp, #64]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #192]\n\tldr\tx8, [x0, #200]\n\tstp\tx8, x9, [sp, #48]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #208]\n\tldr\tx8, [x0, #216]\n\tstp\tx8, x9, [sp, #32]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #224]\n\tldr\tx8, [x0, #232]\n\tstp\tx8, x9, [sp, #16]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #240]\n\tldr\tx8, [x0, #248]\n\tstp\tx8, x9, [sp]                    ; 16-byte Folded Spill\n\tbl\t_boundary\n\tstr\tx20, [x19]\n\tstr\tx21, [x19, #8]\n\tstr\tx22, [x19, #16]\n\tstr\tx23, [x19, #24]\n\tstr\tx24, [x19, #32]\n\tstr\tx25, [x19, #40]\n\tstr\tx26, [x19, #48]\n\tstr\tx27, [x19, #56]\n\tstr\tx28, [x19, #64]\n\tldp\tx8, x9, [x29, #-104]            ; 16-byte Folded Reload\n\tstr\tx9, [x19, #72]\n\tstr\tx8, [x19, #80]\n\tldp\tx8, x9, [x29, #-120]            ; 16-byte Folded Reload\n\tstr\tx9, [x19, #88]\n\tstr\tx8, [x19, #96]\n\tldur\tx8, [x29, #-128]                ; 8-byte Folded Reload\n\tstr\tx8, [x19, #104]\n\tldp\tx8, x9, [sp, #128]              ; 16-byte Folded Reload\n\tstr\tx9, [x19, #112]\n\tstr\tx8, [x19, #120]\n\tldp\tx8, x9, [sp, #112]              ; 16-byte Folded Reload\n\tstr\tx9, [x19, #128]\n\tstr\tx8, [x19, #136]\n\tldp\tx8, x9, [sp, #96]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #144]\n\tstr\tx8, [x19, #152]\n\tldp\tx8, x9, [sp, #80]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #160]\n\tstr\tx8, [x19, #168]\n\tldp\tx8, x9, [sp, #64]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #176]\n\tstr\tx8, [x19, #184]\n\tldp\tx8, x9, [sp, #48]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #192]\n\tstr\tx8, [x19, #200]\n\tldp\tx8, x9, [sp, #32]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #208]\n\tstr\tx8, [x19, #216]\n\tldp\tx8, x9, [sp, #16]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #224]\n\tstr\tx8, [x19, #232]\n\tldp\tx8, x9, [sp]                    ; 16-byte Folded Reload\n\tstr\tx9, [x19, #240]\n\tstr\tx8, [x19, #248]\n\tldp\tx29, x30, [sp, #272]            ; 16-byte Folded Reload\n\tldp\tx20, x19, [sp, #256]            ; 16-byte Folded Reload\n\tldp\tx22, x21, [sp, #240]            ; 16-byte Folded Reload\n\tldp\tx24, x23, [sp, #224]            ; 16-byte Folded Reload\n\tldp\tx26, x25, [sp, #208]            ; 16-byte Folded Reload\n\tldp\tx28, x27, [sp, #192]            ; 16-byte Folded Reload\n\tadd\tsp, sp, #288\n\tret\n\t.cfi_endproc\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "pressure64-reserved": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "c",
+        "-ffixed-x28",
+        ".obj-register-state/probes/pressure64-reserved.c",
+        "-o",
+        ".obj-register-state/probes/pressure64-reserved.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "62c7c6ab543fc19911a2f1013dc6a73f3c9bb16e3c3fc12f4bf4bffd8b99ce20",
+      "assembly": "\t.build_version macos, 27, 2\tsdk_version 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_pressure                       ; -- Begin function pressure\n\t.p2align\t2\n_pressure:                              ; @pressure\n\t.cfi_startproc\n; %bb.0:\n\tsub\tsp, sp, #288\n\tstr\tx27, [sp, #192]                 ; 8-byte Folded Spill\n\tstp\tx26, x25, [sp, #208]            ; 16-byte Folded Spill\n\tstp\tx24, x23, [sp, #224]            ; 16-byte Folded Spill\n\tstp\tx22, x21, [sp, #240]            ; 16-byte Folded Spill\n\tstp\tx20, x19, [sp, #256]            ; 16-byte Folded Spill\n\tstp\tx29, x30, [sp, #272]            ; 16-byte Folded Spill\n\tadd\tx29, sp, #272\n\t.cfi_def_cfa w29, 16\n\t.cfi_offset w30, -8\n\t.cfi_offset w29, -16\n\t.cfi_offset w19, -24\n\t.cfi_offset w20, -32\n\t.cfi_offset w21, -40\n\t.cfi_offset w22, -48\n\t.cfi_offset w23, -56\n\t.cfi_offset w24, -64\n\t.cfi_offset w25, -72\n\t.cfi_offset w26, -80\n\t.cfi_offset w27, -96\n\tmov\tx19, x0\n\tldr\tx20, [x0]\n\tldr\tx21, [x0, #8]\n\tldr\tx22, [x0, #16]\n\tldr\tx23, [x0, #24]\n\tldr\tx24, [x0, #32]\n\tldr\tx25, [x0, #40]\n\tldr\tx26, [x0, #48]\n\tldr\tx27, [x0, #56]\n\tldr\tx8, [x0, #64]\n\tstur\tx8, [x29, #-72]                 ; 8-byte Folded Spill\n\tldr\tx9, [x0, #72]\n\tldr\tx8, [x0, #80]\n\tstp\tx8, x9, [x29, #-104]            ; 16-byte Folded Spill\n\tldr\tx9, [x0, #88]\n\tldr\tx8, [x0, #96]\n\tstp\tx8, x9, [x29, #-120]            ; 16-byte Folded Spill\n\tldr\tx8, [x0, #104]\n\tstur\tx8, [x29, #-128]                ; 8-byte Folded Spill\n\tldr\tx9, [x0, #112]\n\tldr\tx8, [x0, #120]\n\tstp\tx8, x9, [sp, #128]              ; 16-byte Folded Spill\n\tldr\tx9, [x0, #128]\n\tldr\tx8, [x0, #136]\n\tstp\tx8, x9, [sp, #112]              ; 16-byte Folded Spill\n\tldr\tx9, [x0, #144]\n\tldr\tx8, [x0, #152]\n\tstp\tx8, x9, [sp, #96]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #160]\n\tldr\tx8, [x0, #168]\n\tstp\tx8, x9, [sp, #80]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #176]\n\tldr\tx8, [x0, #184]\n\tstp\tx8, x9, [sp, #64]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #192]\n\tldr\tx8, [x0, #200]\n\tstp\tx8, x9, [sp, #48]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #208]\n\tldr\tx8, [x0, #216]\n\tstp\tx8, x9, [sp, #32]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #224]\n\tldr\tx8, [x0, #232]\n\tstp\tx8, x9, [sp, #16]               ; 16-byte Folded Spill\n\tldr\tx9, [x0, #240]\n\tldr\tx8, [x0, #248]\n\tstp\tx8, x9, [sp]                    ; 16-byte Folded Spill\n\tbl\t_boundary\n\tstr\tx20, [x19]\n\tstr\tx21, [x19, #8]\n\tstr\tx22, [x19, #16]\n\tstr\tx23, [x19, #24]\n\tstr\tx24, [x19, #32]\n\tstr\tx25, [x19, #40]\n\tstr\tx26, [x19, #48]\n\tstr\tx27, [x19, #56]\n\tldur\tx8, [x29, #-72]                 ; 8-byte Folded Reload\n\tstr\tx8, [x19, #64]\n\tldp\tx8, x9, [x29, #-104]            ; 16-byte Folded Reload\n\tstr\tx9, [x19, #72]\n\tstr\tx8, [x19, #80]\n\tldp\tx8, x9, [x29, #-120]            ; 16-byte Folded Reload\n\tstr\tx9, [x19, #88]\n\tstr\tx8, [x19, #96]\n\tldur\tx8, [x29, #-128]                ; 8-byte Folded Reload\n\tstr\tx8, [x19, #104]\n\tldp\tx8, x9, [sp, #128]              ; 16-byte Folded Reload\n\tstr\tx9, [x19, #112]\n\tstr\tx8, [x19, #120]\n\tldp\tx8, x9, [sp, #112]              ; 16-byte Folded Reload\n\tstr\tx9, [x19, #128]\n\tstr\tx8, [x19, #136]\n\tldp\tx8, x9, [sp, #96]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #144]\n\tstr\tx8, [x19, #152]\n\tldp\tx8, x9, [sp, #80]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #160]\n\tstr\tx8, [x19, #168]\n\tldp\tx8, x9, [sp, #64]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #176]\n\tstr\tx8, [x19, #184]\n\tldp\tx8, x9, [sp, #48]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #192]\n\tstr\tx8, [x19, #200]\n\tldp\tx8, x9, [sp, #32]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #208]\n\tstr\tx8, [x19, #216]\n\tldp\tx8, x9, [sp, #16]               ; 16-byte Folded Reload\n\tstr\tx9, [x19, #224]\n\tstr\tx8, [x19, #232]\n\tldp\tx8, x9, [sp]                    ; 16-byte Folded Reload\n\tstr\tx9, [x19, #240]\n\tstr\tx8, [x19, #248]\n\tldp\tx29, x30, [sp, #272]            ; 16-byte Folded Reload\n\tldp\tx20, x19, [sp, #256]            ; 16-byte Folded Reload\n\tldp\tx22, x21, [sp, #240]            ; 16-byte Folded Reload\n\tldp\tx24, x23, [sp, #224]            ; 16-byte Folded Reload\n\tldp\tx26, x25, [sp, #208]            ; 16-byte Folded Reload\n\tldr\tx27, [sp, #192]                 ; 8-byte Folded Reload\n\tadd\tsp, sp, #288\n\tret\n\t.cfi_endproc\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "pressure32-unreserved": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "c",
+        ".obj-register-state/probes/pressure32-unreserved.c",
+        "-o",
+        ".obj-register-state/probes/pressure32-unreserved.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "107edd9e04504587694f6b7552385523c74c2e00b540b17fa58150ef2b53bbc1",
+      "assembly": "\t.build_version macos, 27, 2\tsdk_version 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_pressure                       ; -- Begin function pressure\n\t.p2align\t2\n_pressure:                              ; @pressure\n\t.cfi_startproc\n; %bb.0:\n\tsub\tsp, sp, #192\n\tstp\tx28, x27, [sp, #96]             ; 16-byte Folded Spill\n\tstp\tx26, x25, [sp, #112]            ; 16-byte Folded Spill\n\tstp\tx24, x23, [sp, #128]            ; 16-byte Folded Spill\n\tstp\tx22, x21, [sp, #144]            ; 16-byte Folded Spill\n\tstp\tx20, x19, [sp, #160]            ; 16-byte Folded Spill\n\tstp\tx29, x30, [sp, #176]            ; 16-byte Folded Spill\n\tadd\tx29, sp, #176\n\t.cfi_def_cfa w29, 16\n\t.cfi_offset w30, -8\n\t.cfi_offset w29, -16\n\t.cfi_offset w19, -24\n\t.cfi_offset w20, -32\n\t.cfi_offset w21, -40\n\t.cfi_offset w22, -48\n\t.cfi_offset w23, -56\n\t.cfi_offset w24, -64\n\t.cfi_offset w25, -72\n\t.cfi_offset w26, -80\n\t.cfi_offset w27, -88\n\t.cfi_offset w28, -96\n\tmov\tx19, x0\n\tldr\tw20, [x0]\n\tldr\tw21, [x0, #4]\n\tldr\tw22, [x0, #8]\n\tldr\tw23, [x0, #12]\n\tldr\tw24, [x0, #16]\n\tldr\tw25, [x0, #20]\n\tldr\tw26, [x0, #24]\n\tldr\tw27, [x0, #28]\n\tldr\tw28, [x0, #32]\n\tldr\tw8, [x0, #36]\n\tstur\tw8, [x29, #-84]                 ; 4-byte Folded Spill\n\tldr\tw9, [x0, #40]\n\tldr\tw8, [x0, #44]\n\tstp\tw8, w9, [sp, #84]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #48]\n\tldr\tw8, [x0, #52]\n\tstp\tw8, w9, [sp, #76]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #56]\n\tldr\tw8, [x0, #60]\n\tstp\tw8, w9, [sp, #68]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #64]\n\tldr\tw8, [x0, #68]\n\tstp\tw8, w9, [sp, #60]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #72]\n\tldr\tw8, [x0, #76]\n\tstp\tw8, w9, [sp, #52]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #80]\n\tldr\tw8, [x0, #84]\n\tstp\tw8, w9, [sp, #44]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #88]\n\tldr\tw8, [x0, #92]\n\tstp\tw8, w9, [sp, #36]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #96]\n\tldr\tw8, [x0, #100]\n\tstp\tw8, w9, [sp, #28]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #104]\n\tldr\tw8, [x0, #108]\n\tstp\tw8, w9, [sp, #20]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #112]\n\tldr\tw8, [x0, #116]\n\tstp\tw8, w9, [sp, #12]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #120]\n\tldr\tw8, [x0, #124]\n\tstp\tw8, w9, [sp, #4]                ; 8-byte Folded Spill\n\tbl\t_boundary\n\tstr\tw20, [x19]\n\tstr\tw21, [x19, #4]\n\tstr\tw22, [x19, #8]\n\tstr\tw23, [x19, #12]\n\tstr\tw24, [x19, #16]\n\tstr\tw25, [x19, #20]\n\tstr\tw26, [x19, #24]\n\tstr\tw27, [x19, #28]\n\tstr\tw28, [x19, #32]\n\tldur\tw8, [x29, #-84]                 ; 4-byte Folded Reload\n\tstr\tw8, [x19, #36]\n\tldp\tw8, w9, [sp, #84]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #40]\n\tstr\tw8, [x19, #44]\n\tldp\tw8, w9, [sp, #76]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #48]\n\tstr\tw8, [x19, #52]\n\tldp\tw8, w9, [sp, #68]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #56]\n\tstr\tw8, [x19, #60]\n\tldp\tw8, w9, [sp, #60]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #64]\n\tstr\tw8, [x19, #68]\n\tldp\tw8, w9, [sp, #52]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #72]\n\tstr\tw8, [x19, #76]\n\tldp\tw8, w9, [sp, #44]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #80]\n\tstr\tw8, [x19, #84]\n\tldp\tw8, w9, [sp, #36]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #88]\n\tstr\tw8, [x19, #92]\n\tldp\tw8, w9, [sp, #28]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #96]\n\tstr\tw8, [x19, #100]\n\tldp\tw8, w9, [sp, #20]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #104]\n\tstr\tw8, [x19, #108]\n\tldp\tw8, w9, [sp, #12]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #112]\n\tstr\tw8, [x19, #116]\n\tldp\tw8, w9, [sp, #4]                ; 8-byte Folded Reload\n\tstr\tw9, [x19, #120]\n\tstr\tw8, [x19, #124]\n\tldp\tx29, x30, [sp, #176]            ; 16-byte Folded Reload\n\tldp\tx20, x19, [sp, #160]            ; 16-byte Folded Reload\n\tldp\tx22, x21, [sp, #144]            ; 16-byte Folded Reload\n\tldp\tx24, x23, [sp, #128]            ; 16-byte Folded Reload\n\tldp\tx26, x25, [sp, #112]            ; 16-byte Folded Reload\n\tldp\tx28, x27, [sp, #96]             ; 16-byte Folded Reload\n\tadd\tsp, sp, #192\n\tret\n\t.cfi_endproc\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "pressure32-reserved": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "c",
+        "-ffixed-x28",
+        ".obj-register-state/probes/pressure32-reserved.c",
+        "-o",
+        ".obj-register-state/probes/pressure32-reserved.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "107edd9e04504587694f6b7552385523c74c2e00b540b17fa58150ef2b53bbc1",
+      "assembly": "\t.build_version macos, 27, 2\tsdk_version 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_pressure                       ; -- Begin function pressure\n\t.p2align\t2\n_pressure:                              ; @pressure\n\t.cfi_startproc\n; %bb.0:\n\tsub\tsp, sp, #192\n\tstr\tx27, [sp, #96]                  ; 8-byte Folded Spill\n\tstp\tx26, x25, [sp, #112]            ; 16-byte Folded Spill\n\tstp\tx24, x23, [sp, #128]            ; 16-byte Folded Spill\n\tstp\tx22, x21, [sp, #144]            ; 16-byte Folded Spill\n\tstp\tx20, x19, [sp, #160]            ; 16-byte Folded Spill\n\tstp\tx29, x30, [sp, #176]            ; 16-byte Folded Spill\n\tadd\tx29, sp, #176\n\t.cfi_def_cfa w29, 16\n\t.cfi_offset w30, -8\n\t.cfi_offset w29, -16\n\t.cfi_offset w19, -24\n\t.cfi_offset w20, -32\n\t.cfi_offset w21, -40\n\t.cfi_offset w22, -48\n\t.cfi_offset w23, -56\n\t.cfi_offset w24, -64\n\t.cfi_offset w25, -72\n\t.cfi_offset w26, -80\n\t.cfi_offset w27, -96\n\tmov\tx19, x0\n\tldr\tw20, [x0]\n\tldr\tw21, [x0, #4]\n\tldr\tw22, [x0, #8]\n\tldr\tw23, [x0, #12]\n\tldr\tw24, [x0, #16]\n\tldr\tw25, [x0, #20]\n\tldr\tw26, [x0, #24]\n\tldr\tw27, [x0, #28]\n\tldr\tw9, [x0, #32]\n\tldr\tw8, [x0, #36]\n\tstp\tw8, w9, [x29, #-72]             ; 8-byte Folded Spill\n\tldr\tw8, [x0, #40]\n\tstur\tw8, [x29, #-84]                 ; 4-byte Folded Spill\n\tldr\tw9, [x0, #44]\n\tldr\tw8, [x0, #48]\n\tstp\tw8, w9, [sp, #84]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #52]\n\tldr\tw8, [x0, #56]\n\tstp\tw8, w9, [sp, #76]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #60]\n\tldr\tw8, [x0, #64]\n\tstp\tw8, w9, [sp, #68]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #68]\n\tldr\tw8, [x0, #72]\n\tstp\tw8, w9, [sp, #60]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #76]\n\tldr\tw8, [x0, #80]\n\tstp\tw8, w9, [sp, #52]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #84]\n\tldr\tw8, [x0, #88]\n\tstp\tw8, w9, [sp, #44]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #92]\n\tldr\tw8, [x0, #96]\n\tstp\tw8, w9, [sp, #36]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #100]\n\tldr\tw8, [x0, #104]\n\tstp\tw8, w9, [sp, #28]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #108]\n\tldr\tw8, [x0, #112]\n\tstp\tw8, w9, [sp, #20]               ; 8-byte Folded Spill\n\tldr\tw9, [x0, #116]\n\tldr\tw8, [x0, #120]\n\tstp\tw8, w9, [sp, #12]               ; 8-byte Folded Spill\n\tldr\tw8, [x0, #124]\n\tstr\tw8, [sp, #8]                    ; 4-byte Folded Spill\n\tbl\t_boundary\n\tstr\tw20, [x19]\n\tstr\tw21, [x19, #4]\n\tstr\tw22, [x19, #8]\n\tstr\tw23, [x19, #12]\n\tstr\tw24, [x19, #16]\n\tstr\tw25, [x19, #20]\n\tstr\tw26, [x19, #24]\n\tstr\tw27, [x19, #28]\n\tldp\tw8, w9, [x29, #-72]             ; 8-byte Folded Reload\n\tstr\tw9, [x19, #32]\n\tstr\tw8, [x19, #36]\n\tldur\tw8, [x29, #-84]                 ; 4-byte Folded Reload\n\tstr\tw8, [x19, #40]\n\tldp\tw8, w9, [sp, #84]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #44]\n\tstr\tw8, [x19, #48]\n\tldp\tw8, w9, [sp, #76]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #52]\n\tstr\tw8, [x19, #56]\n\tldp\tw8, w9, [sp, #68]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #60]\n\tstr\tw8, [x19, #64]\n\tldp\tw8, w9, [sp, #60]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #68]\n\tstr\tw8, [x19, #72]\n\tldp\tw8, w9, [sp, #52]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #76]\n\tstr\tw8, [x19, #80]\n\tldp\tw8, w9, [sp, #44]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #84]\n\tstr\tw8, [x19, #88]\n\tldp\tw8, w9, [sp, #36]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #92]\n\tstr\tw8, [x19, #96]\n\tldp\tw8, w9, [sp, #28]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #100]\n\tstr\tw8, [x19, #104]\n\tldp\tw8, w9, [sp, #20]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #108]\n\tstr\tw8, [x19, #112]\n\tldp\tw8, w9, [sp, #12]               ; 8-byte Folded Reload\n\tstr\tw9, [x19, #116]\n\tstr\tw8, [x19, #120]\n\tldr\tw8, [sp, #8]                    ; 4-byte Folded Reload\n\tstr\tw8, [x19, #124]\n\tldp\tx29, x30, [sp, #176]            ; 16-byte Folded Reload\n\tldp\tx20, x19, [sp, #160]            ; 16-byte Folded Reload\n\tldp\tx22, x21, [sp, #144]            ; 16-byte Folded Reload\n\tldp\tx24, x23, [sp, #128]            ; 16-byte Folded Reload\n\tldp\tx26, x25, [sp, #112]            ; 16-byte Folded Reload\n\tldr\tx27, [sp, #96]                  ; 8-byte Folded Reload\n\tadd\tsp, sp, #192\n\tret\n\t.cfi_endproc\n                                        ; -- End function\n.subsections_via_symbols\n"
+    },
+    "issue111379": {
+      "command": [
+        "clang",
+        "-fno-crash-diagnostics",
+        "-O3",
+        "-S",
+        "-x",
+        "c",
+        "-ffixed-x28",
+        ".obj-register-state/probes/issue111379.c",
+        "-o",
+        ".obj-register-state/probes/issue111379.s"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "source_sha256": "f0d5689c389c4d10c78ddfcf5a685e6860ce3ecdb92b167181dca65959db8361",
+      "assembly": "\t.build_version macos, 27, 2\tsdk_version 27, 2\n\t.section\t__TEXT,__text,regular,pure_instructions\n\t.globl\t_f                              ; -- Begin function f\n\t.p2align\t2\n_f:                                     ; @f\n\t.cfi_startproc\n; %bb.0:\n\tmov\tw28, #238                       ; =0xee\n\t; InlineAsm Start\n\t; InlineAsm End\n\tret\n\t.cfi_endproc\n                                        ; -- End function\n.subsections_via_symbols\n",
+      "unexpected_save_restore": false
+    }
+  }
+}

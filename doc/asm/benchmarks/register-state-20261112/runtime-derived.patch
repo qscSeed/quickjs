@@ -1,0 +1,654 @@
+diff --git a/doc/asm/benchmarks/layered-migration-20261111/build.py b/doc/asm/benchmarks/layered-migration-20261111/build.py
+index 9cea4f4..181f1df 100644
+--- a/doc/asm/benchmarks/layered-migration-20261111/build.py
++++ b/doc/asm/benchmarks/layered-migration-20261111/build.py
+@@ -16,6 +16,7 @@ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument('output',type=Path)
+ p.add_argument('--artifact-root',type=Path,required=True,help='original handler worktree with frozen O3 C libraries')
+ p.add_argument('--C-source-commit',default='e05db22',dest='C_commit')
++p.add_argument('--allow-assembler-layout',action='store_true',help='allow only assembler-guarded register/root-frame declarations to differ')
+ a=p.parse_args();root=Path.cwd();out=a.output.resolve();origin=a.artifact_root.resolve()
+ out.mkdir(parents=True,exist_ok=False)
+ def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+@@ -27,15 +28,25 @@ names=run(['git','ls-files']).splitlines()
+ C_files=[n for n in names if n.endswith(('.c','.h','.inc')) and not n.endswith('.S.inc')
+          and n.split('/')[0] not in ('tools','tests','doc','examples')]
+ C_hashes={}
++assembler_changes={}
+ for name in C_files:
+     expected=subprocess.check_output(['git','show',a.C_commit+':'+name])
+     actual=(root/name).read_bytes()
+-    if expected!=actual:raise RuntimeError('C/ABI source changed; rebuild C instead of reusing: '+name)
++    if expected!=actual:
++        marker=b'#ifdef __ASSEMBLER__\n'
++        if not (a.allow_assembler_layout and name=='quickjs-asm-layout.h' and
++                expected.count(marker)==actual.count(marker)==1 and
++                expected.split(marker)[0]==actual.split(marker)[0]):
++            raise RuntimeError('C/ABI source changed; rebuild C instead of reusing: '+name)
++        assembler_changes[name]={'before_sha256':hashlib.sha256(expected).hexdigest(),
++                                'after_sha256':hashlib.sha256(actual).hexdigest(),
++                                'C_visible_prefix_identical':True}
+     C_hashes[name]=hashlib.sha256(actual).hexdigest()
+ cache=root/'.obj-layered/test-cache';cache.mkdir(parents=True,exist_ok=True)
+ proof={'accepted_parent':run(['git','rev-parse','HEAD']).strip(),'C_source_commit':a.C_commit,
+        'C_source_sha256':C_hashes,'profile':'off','LTO':False,'handler_optimization':'O3',
+        'C_optimization':'O2','started':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'modes':{}}
++if assembler_changes:proof['assembler_only_layout_changes']=assembler_changes
+ # Candidate groups may be frozen before their parent is accepted. Retain the
+ # exact native generator/ABI inputs independently of the current Git HEAD.
+ inputs=[*root.glob('quickjs-asm*'),*root.glob('tools/asmgen/*.py'),root/'tools/asmgen/contract.json',
+diff --git a/quickjs-asm-aarch64.S b/quickjs-asm-aarch64.S
+index b51ca2b..d03f192 100644
+--- a/quickjs-asm-aarch64.S
++++ b/quickjs-asm-aarch64.S
+@@ -93,9 +93,9 @@ C_SYMBOL(js_asm_run):
+     .cfi_def_cfa_offset JS_ASM_ROOT_FRAME_SIZE
+     .cfi_offset 29, (JS_ASM_ROOT_SAVE_X29 - JS_ASM_ROOT_FRAME_SIZE)
+     .cfi_offset 30, (JS_ASM_ROOT_SAVE_X30 - JS_ASM_ROOT_FRAME_SIZE)
+-    stp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
++    stp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
+     stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
+-    stp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
++    stp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
+     stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
+     stp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+     .cfi_offset 19, (JS_ASM_ROOT_SAVE_X19 - JS_ASM_ROOT_FRAME_SIZE)
+@@ -169,9 +169,9 @@ Ljs_constructor_enter:
+ Lexit:
+     b C_SYMBOL(qjs_bc_resume_native_root_exit)
+ Lnative_root_epilogue:
+-    ldp JS_ASM_REG_STATE, JS_ASM_REG_PC, [sp, #JS_ASM_ROOT_SAVE_X19]
++    ldp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
+     ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
+-    ldp JS_ASM_REG_CACHE_DISPATCH, JS_ASM_REG_RUNTIME, [sp, #JS_ASM_ROOT_SAVE_X23]
++    ldp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
+     ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
+     ldp JS_ASM_REG_CONSTANTS, JS_ASM_REG_CONTEXT, [sp, #JS_ASM_ROOT_SAVE_X27]
+     ldp x29, x30, [sp], #JS_ASM_ROOT_FRAME_SIZE
+diff --git a/quickjs-asm-layout.h b/quickjs-asm-layout.h
+index a8be4a0..c822e98 100644
+--- a/quickjs-asm-layout.h
++++ b/quickjs-asm-layout.h
+@@ -91,12 +91,11 @@
+ #define JS_ASM_SHAPE_PROP_FLAGS_SHIFT    26
+ #define JS_ASM_OBJECT_EXOTIC             8
+ #ifdef __ASSEMBLER__
+-#define JS_ASM_REG_STATE                 x19
++#define JS_ASM_REG_STATE                 x24
+ #define JS_ASM_REG_PC                    x20
+ #define JS_ASM_REG_SP                    x21
+ #define JS_ASM_REG_DISPATCH              x22
+ #define JS_ASM_REG_CACHE_DISPATCH        x23
+-#define JS_ASM_REG_RUNTIME               x24
+ #define JS_ASM_REG_LOCALS                x25
+ #define JS_ASM_REG_ARGS                  x26
+ #define JS_ASM_REG_CONSTANTS             x27
+diff --git a/tools/asmgen/atom_backend.py b/tools/asmgen/atom_backend.py
+index 11c899f..d0b8921 100644
+--- a/tools/asmgen/atom_backend.py
++++ b/tools/asmgen/atom_backend.py
+@@ -35,7 +35,7 @@ def bridges(op,export,symbol):
+     from service_plans import PLANS
+     plan=PLANS[op.name];text=[]
+     def entry(role):text.append(export('qjs_bc_'+role+'_'+op.name))
+-    def sync():text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
++    def sync():text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n')
+     entry('atom_convert');sync();text.append('    CALL_C js_asm_rt_atom\n    b '+symbol('qjs_bc_resume_atom_'+op.name)+'\n')
+     entry('atom_property');text.append('    str x8, [sp, #-16]!\n');sync()
+     text.append('    CALL_C '+plan.symbol+'\n    ldr x2, [sp], #16\n    b '+symbol('qjs_bc_resume_property_'+op.name)+'\n')
+diff --git a/tools/asmgen/audit.py b/tools/asmgen/audit.py
+index 16c9e31..3b96aaf 100644
+--- a/tools/asmgen/audit.py
++++ b/tools/asmgen/audit.py
+@@ -38,9 +38,10 @@ def audit_snapshot_memory(body,relocs,function):
+     incoming={min(body):{}};pending=deque(incoming)
+     while pending:
+         pc=pending.popleft();state=incoming[pc];out=dict(state);ins=body[pc];op,_,args=ins.partition(' ')
+-        memory=re.search(r'\[(x(?:[0-9]|1[0-7]))([^\]]*)\](!)?(.*)$',args)
++        memory=re.search(r'\[(x(?:[0-9]|[12][0-9]|30))\b([^\]]*)\](!)?(.*)$',args)
+         if op.startswith(('ld','st')) and memory:
+-            base,suffix,pre,post=memory.groups();roots=aliases(state,base)
++            base,suffix,pre,post=memory.groups()
++            roots=frozenset({(base,0)}) if base in snapshots else aliases(state,base)
+             immediate=re.fullmatch(r'(?:, #(-?\d+))?',suffix)
+             if roots:
+                 if op.startswith('st'):raise ValueError('store through readonly register snapshot '+ins)
+@@ -100,7 +101,7 @@ def audit_object(path,manifest,objdump,profile=False):
+     for function in manifest:
+         if function.get('native_role') and function.get('dispatch_opcode') not in ('w9','w23'):raise ValueError('invalid native dispatch register ABI')
+         snapshots=set(function.get('register_snapshots',[]))
+-        allowed={'x19'} if any(b['register']=='x19' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
++        allowed={'x24'} if any(b['register']=='x24' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
+         if function.get('current_opcode'):allowed.add('x20')
+         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
+         name=('_' if apple else '')+function['name']
+@@ -152,7 +153,7 @@ def audit_object(path,manifest,objdump,profile=False):
+             from native_control import audit_boundary as audit_root
+             audit_root(function,exit)
+             if exit['kind']=='native_frame_return':
+-                expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
++                expected=['mov x28, x2','mov x24, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
+                 if function.get('native_role') not in ('frame_return_start','frame_return_init','frame_return_range','root_exit') or exit['instructions']!=expected:
+                     raise ValueError('invalid native parent-frame restoration')
+                 native_returns+=1
+@@ -215,7 +216,7 @@ def audit_object(path,manifest,objdump,profile=False):
+                 if function.get('protocol_frame_bytes'):
+                     address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
+                     if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue
+-                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x19|x25|x26|x27)',ins):
++                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x24|x25|x26|x27)',ins):
+                     continue
+                 # Read/write only declared operand cells through the live VM SP.
+                 load=re.fullmatch(r'(ldur\w*|ldr\w*|ldp|stur\w*|str\w*|stp) (.+), \[x21(?:, #(-?\d+))?\]',ins)
+@@ -250,7 +251,7 @@ def audit_object(path,manifest,objdump,profile=False):
+                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
+                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
+                     continue
+-                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x19, #(\d+)',ins)
++                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x24, #(\d+)',ins)
+                 if state_slot and int(state_slot[1]) in function.get('state_slot_offsets',[]):
+                     continue
+                 if function.get('stack_selection') and re.fullmatch(r'(?:sub|add) x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), (?:uxtw|sxtw) #4|x(?:[0-9]|1[0-7])(?:, lsl #4)?)',ins):
+@@ -272,7 +273,7 @@ def audit_object(path,manifest,objdump,profile=False):
+                 indexed_bank=re.fullmatch(r'(ldr|str) ([xwdsqhb](?:[0-9]|1[0-7])|[xw]zr), \[(x(?:25|26|27)), x(?:[0-9]|1[0-7])(?:, lsl #(4))?\]',ins)
+                 if indexed_bank and not re.search(r'\b[bhsdqv](?:[89]|1[0-5])\b',indexed_bank[2]) and any(bank['register']==indexed_bank[3] and bank.get('indexed') and bank['fixed_index'] is None and (indexed_bank[1]=='ldr' or bank.get('writable')) for bank in function.get('bank_reads',[])):
+                     continue
+-                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:19|25|26|27))(?:, #(-?\d+))?\]',ins)
++                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:24|25|26|27))(?:, #(-?\d+))?\]',ins)
+                 if bank_access:
+                     opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
+                     if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',registers):
+diff --git a/tools/asmgen/backend.py b/tools/asmgen/backend.py
+index ef46fe5..9b5a128 100644
+--- a/tools/asmgen/backend.py
++++ b/tools/asmgen/backend.py
+@@ -200,19 +200,20 @@ class Function:
+         return self.m.c[reference] if isinstance(reference,str) else reference
+ 
+     def snapshot_memory_bases(self):
+-        # Each function is a no-C region. Only the fixed-register read is
+-        # opaque; GEP/load and their memory effects stay visible to LLVM.
++        # Each function is a no-C region. Named reserved-register reads let
++        # LLVM use the physical base directly; GEP/load stay ordinary IR.
+         registers=set()
+         for block in self.p.blocks:
+             for i in block.instructions:
+-                if i.op in ('state_field','state_scalar') or i.op=='frame_slot' and i.attrs['bank']=='var_refs':registers.add('x19')
++                if i.op in ('state_field','state_scalar') or i.op=='frame_slot' and i.attrs['bank']=='var_refs':registers.add('x24')
+                 if i.op=='current_opcode':registers.add('x20')
+         for reg in sorted(registers):
+-            bits=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
++            md=self.m.md('!{!"'+reg+'"}')
++            bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+             self.register_bases[reg]=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
+ 
+     def load_state(self,lhs,llvm_type,offset):
+-        pointer=self.gep(self.register_bases['x19'],offset)
++        pointer=self.gep(self.register_bases['x24'],offset)
+         return self.assign(lhs,f'load {llvm_type}, ptr {pointer}, align {4 if llvm_type=="i32" else 8}')
+ 
+     def block(self,b):
+@@ -775,7 +776,7 @@ class Function:
+         elif t.op=='return':
+             payload,tag=self.pack(t.args[0])
+             instructions=['sub x21, x21, #16'] if self.spec.pop else []
+-            instructions += [f'stp x0, x1, [x19, #{self.m.c["JS_ASM_RESULT"]}]',
++            instructions += [f'stp x0, x1, [x24, #{self.m.c["JS_ASM_RESULT"]}]',
+                              f'mov w0, #{self.m.c["JS_ASM_DONE"]}','b '+self.m.symbol('qjs_bc_resume_native_root_exit')]
+             self.terminal('frame_return',instructions,[('x0',payload),('x1',tag)])
+         elif t.op=='push_jump':
+@@ -882,7 +883,7 @@ class Function:
+                 if i.op in ('state_field','state_scalar'):
+                     field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
+                     offset=self.layout_offset(field[1])
+-                    record={'register':'x19','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if field[0]==I32 else 8,'writable':False}
++                    record={'register':'x24','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if field[0]==I32 else 8,'writable':False}
+                     if record not in banks:banks.append(record)
+         reads=None
+         if self.spec.family=='shuffle':
+diff --git a/tools/asmgen/bindings_backend.py b/tools/asmgen/bindings_backend.py
+index 5468ec3..af08768 100644
+--- a/tools/asmgen/bindings_backend.py
++++ b/tools/asmgen/bindings_backend.py
+@@ -35,7 +35,7 @@ def bridges(op,export,symbol):
+     text=[]
+     for role in (*phases(op),*ERRORS):
+         text.append(export('qjs_bc_binding_'+role+'_'+op.name))
+-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
++        text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n')
+         service={'get':'global_get','has':'global_has','set':'global_set'}.get(role,role)
+         text.append('    CALL_C js_asm_binding_'+service+'\n')
+         if role in ERRORS:text.append('    b '+symbol('qjs_bc_raise')+'\n')
+diff --git a/tools/asmgen/bridges.py b/tools/asmgen/bridges.py
+index c545440..5ed8b4b 100644
+--- a/tools/asmgen/bridges.py
++++ b/tools/asmgen/bridges.py
+@@ -49,7 +49,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
+         from error_ir import bridges as error_bridges
+         text.append(error_bridges(export,symbol))
+     if any(op.family=='throw' for op in operations):
+-        text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
++        text.append(export('qjs_bc_throw_value')+'    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
+     if any(op.family=='invocation' for op in operations):
+         from invocation_backend import bridges as invocation_bridges
+         text.append(invocation_bridges(export,cached))
+@@ -79,7 +79,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
+         if op.family=='service_plan':
+             from service_plans import PLANS
+             if PLANS[op.name].fast_store:
+-                text.append(export('qjs_bc_heap_destroy_'+op.name)+'    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    mov w0, #0\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
++                text.append(export('qjs_bc_heap_destroy_'+op.name)+'    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n    mov w0, #0\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
+             if PLANS[op.name].atom_slot is not None:
+                 from atom_backend import bridges as atom_bridges
+                 text.append(atom_bridges(op,export,symbol))
+@@ -114,25 +114,25 @@ def generate(operations,apple,cached,trace=False,natives=()):
+                 from runtime_ir import SERVICES
+                 service=SERVICES[op.service]
+                 text.append(export(f'qjs_bc_service_{mode}_{op.name}'))
+-                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
++                text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n')
+                 text.append('    CALL_C '+service.symbol+'\n')
+                 text.append('    b '+symbol('qjs_bc_raise' if service.result=='error' else 'qjs_bc_resume_service_'+op.name)+'\n')
+             if op.family=='service_plan' and not inbound:
+                 from service_plans import PLANS
+                 if PLANS[op.name].zero_error:
+-                    text.append(export('qjs_bc_plan_error_'+op.name)+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C '+PLANS[op.name].zero_error+'\n    b '+symbol('qjs_bc_raise')+'\n')
++                    text.append(export('qjs_bc_plan_error_'+op.name)+'    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C '+PLANS[op.name].zero_error+'\n    b '+symbol('qjs_bc_raise')+'\n')
+                 for stage in range(1,1+len(PLANS[op.name].release)):
+                     text.append(export(f'qjs_bc_release{stage}_{op.name}'))
+-                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
++                    text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                     text.append('    b '+symbol(f'qjs_bc_resume_release{stage}_{op.name}')+'\n')
+             if op.family in ('constructor_guard','constructor_result'):
+                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+-                text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_'+op.service+'\n    b '+symbol('qjs_bc_raise')+'\n')
++                text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_control_'+op.service+'\n    b '+symbol('qjs_bc_raise')+'\n')
+             if op.family in ('checked_producer','checked_store'):
+                 text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+-                text.append('    mov w1, w3\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
++                text.append('    mov w1, w3\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n')
+                 if op.service=='tdz':text.append(f'    mov w2, #{int(op.bank=="var_refs")}\n')
+                 text.append('    CALL_C js_asm_binding_'+op.service+'\n    b Lexception\n')
+             if op.family=='ret':
+@@ -144,13 +144,13 @@ def generate(operations,apple,cached,trace=False,natives=()):
+                 if op.service:
+                     text.append(export(f'qjs_bc_slow_{mode}_{op.name}'))
+                     if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+-                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x28\n    ldp x1, x2, [x21, #-16]\n')
++                    text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x28\n    ldp x1, x2, [x21, #-16]\n')
+                     text.append('    CALL_C js_asm_'+op.service+'\n    b '+symbol('qjs_bc_resume_int_'+op.name)+'\n')
+                 if op.family=='flow':
+                     text.append(export(f'qjs_bc_poll_{mode}_{op.name}'))
+                     preserve=inbound and op.pop==0
+                     if preserve:text.append('    stp x0, x1, [x21, #-16]\n')
+-                    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_poll\n')
++                    text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_poll\n')
+                     resume_mode='cached' if preserve else 'plain'
+                     text.append('    b '+symbol(native_symbol('poll_result_'+resume_mode+'_'+op.name))+'\n')
+                 if op.pop:
+@@ -160,16 +160,16 @@ def generate(operations,apple,cached,trace=False,natives=()):
+                         # the original branch ABI. Preserve only its chosen PC
+                         # displacement across C, not a dead cached owner.
+                         text.append('    sub x21, x21, #16\n    str x10, [sp, #-16]!\n')
+-                        text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
++                        text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n    ldr x10, [sp], #16\n')
+                         text.append('    mov x0, x10\n    b '+symbol(native_symbol('flow_destroyed_'+op.name))+'\n')
+                     else:
+                         if inbound:text.append('    stp x4, x5, [x21, #-16]\n')
+-                        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
++                        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+                         text.append(commit(op,inbound))
+             elif op.family=='shuffle' and any(e.value=='release_owned_value' for e in op.input_effects):
+                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                 if inbound:text.append('    stp x0, x1, [x21, #-16]\n')
+-                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
++                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n')
+                 text.append('    b '+symbol('qjs_bc_resume_'+op.name)+'\n')
+             elif op.name in reference_names:
+                 if inbound:
+@@ -202,7 +202,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
+                 text.append(export(f'qjs_bc_destroy_{mode}_{op.name}'))
+                 save=cached and op.keep
+                 if save:text.append('    stp x0, x1, [sp, #-16]!\n')
+-                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n')
++                text.append('    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n')
+                 if save:text.append('    ldp x0, x1, [sp], #16\n')
+                 if not op.keep and op.pop:text.append(f'    sub x21, x21, #{op.pop*16}\n')
+                 text.append('    NEXT_CACHED\n' if cached and op.keep else '    NEXT\n')
+diff --git a/tools/asmgen/compiler.py b/tools/asmgen/compiler.py
+index a6e30c9..aa58bb4 100644
+--- a/tools/asmgen/compiler.py
++++ b/tools/asmgen/compiler.py
+@@ -43,7 +43,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
+                      profile_generate=False,profile_use=None,objdump=None):
+     clang=shutil.which(clang) or clang
+     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
+-    if not target.startswith(('aarch64','arm64')) or any(x in target for x in ('windows','win32','aarch64_be')):
++    if target.split('-')[0] not in ('aarch64','arm64') or any(x in target for x in ('windows','win32')):
+         raise CompileError('handler compiler supports little-endian AArch64 ELF and Mach-O only')
+     if profile_generate and profile_use:
+         raise CompileError('profile-generate and profile-use are mutually exclusive')
+diff --git a/tools/asmgen/constructor_frame.py b/tools/asmgen/constructor_frame.py
+index 37883c5..2259ad3 100644
+--- a/tools/asmgen/constructor_frame.py
++++ b/tools/asmgen/constructor_frame.py
+@@ -3,8 +3,8 @@ from native_ir import symbol
+ 
+ def bridges(export):
+     return (export('qjs_bc_invoke_fast_call_constructor')+
+-            '    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_prepare_base_constructor\n    b C_SYMBOL('+symbol('ctor_prepared')+')\n'+
++            '    stp x5, x6, [x24, #JS_ASM_SCRATCH]\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_prepare_base_constructor\n    b C_SYMBOL('+symbol('ctor_prepared')+')\n'+
+             export('qjs_bc_invoke_slow_call_constructor')+
+-            '    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n    b C_SYMBOL('+symbol('ctor_generic')+')\n'+
++            '    stp x5, x6, [x24, #JS_ASM_SCRATCH]\n    b C_SYMBOL('+symbol('ctor_generic')+')\n'+
+             export('qjs_bc_native_ctor_abandon')+'    b C_SYMBOL('+symbol('ctor_abandon')+')\n'+
+             export('qjs_bc_native_ctor_call')+'    adr x16, Lnative_ctor_abandon\n    bl Ljs_constructor_enter\n    b C_SYMBOL('+symbol('ctor_returned')+')\nLnative_ctor_abandon:\n    b C_SYMBOL('+symbol('ctor_abandon')+')\n')
+diff --git a/tools/asmgen/contract.json b/tools/asmgen/contract.json
+index b02ddf4..5f692bf 100644
+--- a/tools/asmgen/contract.json
++++ b/tools/asmgen/contract.json
+@@ -92,12 +92,11 @@
+     "JS_ASM_OBJECT_EXOTIC": 8
+   },
+   "registers": {
+-    "state": "x19",
++    "state": "x24",
+     "pc": "x20",
+     "sp": "x21",
+     "dispatch": "x22",
+     "cache_dispatch": "x23",
+-    "runtime": "x24",
+     "locals": "x25",
+     "args": "x26",
+     "constants": "x27",
+diff --git a/tools/asmgen/environment_backend.py b/tools/asmgen/environment_backend.py
+index 4c3788a..a9a3d13 100644
+--- a/tools/asmgen/environment_backend.py
++++ b/tools/asmgen/environment_backend.py
+@@ -6,7 +6,7 @@ from environment_ir import SERVICES,PHASES
+ def instruction(f,i,lhs):
+     if i.op=='state_slot':
+         offset=f.m.c[STATE_SLOTS[i.attrs['field']]]
+-        bits=f.assign(f.temp(),f'call i64 asm sideeffect "add $0, x19, #{offset}", "=r,~{{memory}}"()')
++        bits=f.assign(f.temp(),f'call i64 asm sideeffect "add $0, x24, #{offset}", "=r,~{{memory}}"()')
+         f.assign(lhs,f'inttoptr i64 {bits} to ptr')
+     else:f.assign(lhs,'inttoptr i64 %entry_payload to ptr')
+ 
+@@ -29,6 +29,6 @@ def bridges(op,export,symbol):
+     text=[]
+     for phase in (*PHASES[op.name],*(['bad'] if op.name=='special_object' else [])):
+         text.append(export('qjs_bc_environment_'+phase+'_'+op.name))
+-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C '+SERVICES[phase]+'\n')
++        text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C '+SERVICES[phase]+'\n')
+         text.append('    brk #1\n' if phase=='bad' else '    b '+symbol('qjs_bc_resume_environment_'+phase+'_'+op.name)+'\n')
+     return ''.join(text)
+diff --git a/tools/asmgen/error_ir.py b/tools/asmgen/error_ir.py
+index 78dacfd..66ca579 100644
+--- a/tools/asmgen/error_ir.py
++++ b/tools/asmgen/error_ir.py
+@@ -28,4 +28,4 @@ def verify_terminal(program,b,t,fail):
+ 
+ 
+ def bridges(export,symbol):
+-    return ''.join(export('qjs_bc_error_'+role)+'    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))
++    return ''.join(export('qjs_bc_error_'+role)+'    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))
+diff --git a/tools/asmgen/invocation_backend.py b/tools/asmgen/invocation_backend.py
+index 8395dcb..e0e2bdc 100644
+--- a/tools/asmgen/invocation_backend.py
++++ b/tools/asmgen/invocation_backend.py
+@@ -42,13 +42,13 @@ def bridges(export,cached):
+         mode=op.name;method='method' in mode;tail=mode.startswith('tail')
+         resume='Lhc_invoke_resume_'+mode;slow='Lhc_invoke_C_'+mode
+         text.append(export('qjs_bc_invoke_fast_'+mode))
+-        text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n')
++        text.append('    stp x5, x6, [x24, #JS_ASM_SCRATCH]\n')
+         from native_ir import symbol as native_symbol
+         # The local alias resolves the generated helper without adding a C call.
+         text.append('    adr x16, '+slow+'\n    bl Ljs_call_enter\n'+resume+':\n    b '+('C_SYMBOL('+native_symbol('invoke_result_'+mode)+')')+'\n')
+         text.append(export('qjs_bc_invoke_slow_'+mode))
+-        text.append('    stp x5, x6, [x19, #JS_ASM_SCRATCH]\n'+slow+':\n')
++        text.append('    stp x5, x6, [x24, #JS_ASM_SCRATCH]\n'+slow+':\n')
+         if not method:text.append('    mov w3, w5\n    mov x4, x6\n')
+-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n')
++        text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n')
+         text.append('    CALL_C '+('js_asm_control_call_method' if method else 'js_asm_control_call')+'\n    b '+resume+'\n')
+     return ''.join(text)
+diff --git a/tools/asmgen/native_backend.py b/tools/asmgen/native_backend.py
+index d0f7e71..b6cfdc6 100644
+--- a/tools/asmgen/native_backend.py
++++ b/tools/asmgen/native_backend.py
+@@ -88,5 +88,5 @@ def bridges(programs,export,sym):
+             if t.op!='native_service':continue
+             target,args,ctx=SERVICES[t.attrs['key']]
+             out.append(export('qjs_bc_native_service_'+p.spec.service+'_'+str(n)))
+-            out.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x19')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
++            out.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x24')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
+     return ''.join(out)
+diff --git a/tools/asmgen/native_control.py b/tools/asmgen/native_control.py
+index 022c03d..6333698 100644
+--- a/tools/asmgen/native_control.py
++++ b/tools/asmgen/native_control.py
+@@ -8,7 +8,7 @@ def root_programs(C):
+     out=[];p=N('root_init',C);state=p.param(0);status=p.param(1)
+     b=p.load(state,C['JS_ASM_STATE_B'],P);sf=p.load(state,C['JS_ASM_STATE_SF'],P);ctx=p.load(b,C['JS_ASM_B_REALM'],P)
+     from native_frame import LAYOUT as L
+-    p.end('native_root_commit',status,state,p.load(state,C['JS_ASM_PC'],P),p.load(state,C['JS_ASM_SP'],P),p.load(ctx,C['JS_ASM_CTX_RT'],P),ctx,
++    p.end('native_root_commit',status,state,p.load(state,C['JS_ASM_PC'],P),p.load(state,C['JS_ASM_SP'],P),ctx,
+           p.load(sf,L['frame_args'],P),p.load(sf,L['frame_locals'],P),p.load(b,C['JS_ASM_B_CPOOL'],P));out.append(p.build())
+     p=N('root_action',C);status=p.param(0);next_,action=p.block('next_opcode'),p.block('action');p.branch(p.compare('eq',status,c(0,I32)),next_,action)
+     p.at(next_);p.dispatch(p.reg('sp'));p.at(action)
+@@ -30,7 +30,7 @@ def arithmetic(op,C):
+     p.at(good);p.dispatch(p.address(sp,16*(op.physical_push-op.pop)));return p.build()
+ 
+ def verify_terminal(p,b,t,fail):
+-    expected={'native_root_commit':(I32,)+(P,)*8,'native_root_rebase':(P,),
++    expected={'native_root_commit':(I32,)+(P,)*7,'native_root_rebase':(P,),
+               'native_root_adjust_exit':(I32,P),'native_root_epilogue':(I32,), 'native_action_sp':(I32,P),'native_flow_commit':(P,P),'native_flow_poll':(P,P)}
+     if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid root/action terminal ABI')
+     role={'native_root_commit':'root_init','native_root_rebase':'root_action','native_root_adjust_exit':'root_action','native_root_epilogue':'root_exit'}.get(t.op)
+@@ -41,7 +41,7 @@ def terminal(f,t):
+     from native_backend import bindings,dispatch_instructions
+     regs=bindings(f,t.args);op=t.op
+     if op=='native_root_commit':
+-        f.terminal(op,['mov x19, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','mov x27, x8','b '+f.m.symbol('qjs_bc_native_root_tables')],regs)
++        f.terminal(op,['mov x24, x1','mov x20, x2','mov x21, x3','mov x28, x4','mov x26, x5','mov x25, x6','mov x27, x7','b '+f.m.symbol('qjs_bc_native_root_tables')],regs)
+     elif op=='native_root_rebase':
+         f.terminal(op,['mov x20, x0',*dispatch_instructions(f)],regs)
+     elif op=='native_root_adjust_exit':f.terminal(op,['mov x20, x1','b '+f.m.symbol(symbol('root_exit'))],regs)
+@@ -60,7 +60,7 @@ def audit_boundary(function,exit):
+     prefix='_' if inst[-1].split()[-1].startswith('_') else ''
+     if op=='native_root_commit':
+         if role!='root_init':raise ValueError('invalid root initialization role')
+-        expected=['mov x19, x1','mov x20, x2','mov x21, x3','mov x24, x4','mov x28, x5','mov x26, x6','mov x25, x7','mov x27, x8','b '+prefix+'qjs_bc_native_root_tables']
++        expected=['mov x24, x1','mov x20, x2','mov x21, x3','mov x28, x4','mov x26, x5','mov x25, x6','mov x27, x7','b '+prefix+'qjs_bc_native_root_tables']
+     elif op=='native_root_rebase':
+         if role!='root_action':raise ValueError('invalid root rebase role')
+         expected=['mov x20, x0',f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']
+diff --git a/tools/asmgen/native_entry.py b/tools/asmgen/native_entry.py
+index cccdb67..9b21abf 100644
+--- a/tools/asmgen/native_entry.py
++++ b/tools/asmgen/native_entry.py
+@@ -112,7 +112,7 @@ def terminal(f,t):
+         regs=regs[:9]+[('x10',regs[9][1])]
+         f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','mov x0, sp','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
+     elif op=='native_frame_commit':
+-        f.terminal(op,['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
++        f.terminal(op,['mov x24, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
+                       *dispatch_instructions(f)],regs)
+     elif op=='native_frame_poll_resume':
+         f.terminal(op,['add sp, sp, #64','mov x21, x8','b '+f.m.symbol(symbol('frame_checked_'+kind))],regs)
+@@ -126,11 +126,11 @@ def bridges(export,sym):
+     out=[]
+     for kind in ('call','ctor'):
+         out.append(export('qjs_bc_native_frame_poll_'+kind))
+-        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n    mov x0, x19\n    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
++        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n    mov x0, x24\n    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
+         out.append(export('qjs_bc_native_frame_overflow_'+kind))
+-        out.append('    stp x0, x30, [sp, #-16]!\n    mov x0, x19\n    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
++        out.append('    stp x0, x30, [sp, #-16]!\n    mov x0, x24\n    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
+         if kind=='ctor':out.append('    ret x16\n')
+-        else:out.append('    ldr x21, [x19, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
++        else:out.append('    ldr x21, [x24, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
+     return ''.join(out)
+ 
+ def audit_boundary(function,exit):
+@@ -153,7 +153,7 @@ def audit_boundary(function,exit):
+         else:expected+=['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_native_action']
+     elif op=='native_frame_commit':
+         if role not in ('frame_init_call','frame_init_ctor'):raise ValueError('invalid child commit role')
+-        expected=['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
++        expected=['mov x24, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
+                   f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']
+     if op=='native_frame_commit' and exit['instructions'][-1].startswith(('b qjs_bc_trace_','b _qjs_bc_trace_')):
+         expected=expected[:-3]+['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_trace_'+function['opcode']]
+diff --git a/tools/asmgen/native_frame.py b/tools/asmgen/native_frame.py
+index 1051756..1c06ddc 100644
+--- a/tools/asmgen/native_frame.py
++++ b/tools/asmgen/native_frame.py
+@@ -90,7 +90,7 @@ def terminal(f,t):
+         args=[('x'+str(n+1),value) for n,(_,value) in enumerate(bindings(f,t.args))]
+         f.terminal('native_constructor_entry',['b '+f.m.symbol('qjs_bc_native_ctor_call')],args)
+     elif t.op=='native_frame_return':
+-        f.terminal('native_frame_return',['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5',
++        f.terminal('native_frame_return',['mov x28, x2','mov x24, x3','mov x26, x4','mov x25, x5',
+                    'mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10'],bindings(f,t.args))
+     else:
+         if t.op.startswith('native_frame_'):
+diff --git a/tools/asmgen/native_ir.py b/tools/asmgen/native_ir.py
+index 21529aa..6426fa1 100644
+--- a/tools/asmgen/native_ir.py
++++ b/tools/asmgen/native_ir.py
+@@ -36,7 +36,11 @@ class N(Builder):
+     def param(self,index,t=None):
+         t=t or ROLES[self.spec.service][1][index]
+         return self.emit('native_parameter',t,index=index)
+-    def reg(self,bank):return self.emit('native_register',P,bank=bank)
++    def reg(self,bank):
++        # Runtime is shared by contexts and needed only at frame boundaries.
++        # Derive it rather than consume a tenth persistent VM register (x19).
++        if bank=='runtime':return self.load(self.reg('context'),self.C['JS_ASM_CTX_RT'],P)
++        return self.emit('native_register',P,bank=bank)
+     def address(self,base,offset=0,index=None,scale=1):
+         return super().address(base,index if index is not None else c(0),scale,offset,P)
+     def load(self,base,offset=0,t=I64):return super().load(self.address(base,offset),t)
+@@ -61,7 +65,7 @@ def verify_instruction(p,b,i,fail):
+         n=i.attrs.get('index');params=ROLES[p.spec.service][1]
+         if a or not isinstance(n,int) or not 0<=n<len(params) or t!=params[n]:fail(b,'native parameter differs from its ABI lane')
+     elif op=='native_register':
+-        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','constants','native_sp'):fail(b,'undeclared native register read')
++        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','context','locals','args','constants','native_sp'):fail(b,'undeclared native register read')
+     elif op=='native_interrupt_tick':
+         origin=next((i for block in p.blocks for i in block.instructions if a and i.result==a[0]),None)
+         if len(a)!=1 or a[0].type!=P or t!=I1 or not p.spec.service.startswith('flow_destroyed_') or not origin or origin.op!='native_register' or origin.attrs.get('bank')!='context':fail(b,'interrupt tick requires its declared caller context')
+diff --git a/tools/asmgen/protocol_backend.py b/tools/asmgen/protocol_backend.py
+index e203a46..bb7c8c5 100644
+--- a/tools/asmgen/protocol_backend.py
++++ b/tools/asmgen/protocol_backend.py
+@@ -161,5 +161,5 @@ def bridges(graph,export,symbol):
+     for b in graph.calls:
+         key,args,out,target=b.terminator.args;sig=SIG[key]
+         text.append(export(f'qjs_bc_protocol_call_{graph.spec.name}_{b.id}'))
+-        text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, '+('x28' if sig.context else 'x19')+'\n    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
++        text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, '+('x28' if sig.context else 'x24')+'\n    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
+     return ''.join(text)
+diff --git a/tools/asmgen/reference_backend.py b/tools/asmgen/reference_backend.py
+index e50fd5d..36c8d7c 100644
+--- a/tools/asmgen/reference_backend.py
++++ b/tools/asmgen/reference_backend.py
+@@ -24,14 +24,14 @@ def terminal(f,t):
+ def bridges(spec,export,symbol):
+     text=[]
+     text.append(export('qjs_bc_compare_service_'+spec.name))
+-    text.append('    stp x20, x21, [x19, #JS_ASM_PC]\n')
++    text.append('    stp x20, x21, [x24, #JS_ASM_PC]\n')
+     if spec.name.startswith('strict'):
+         text.append('    mov x0, x28\n    ldp x1, x2, [x21, #-32]\n    ldp x3, x4, [x21, #-16]\n    CALL_C js_asm_strict_compare\n')
+         text.append('    b '+symbol('qjs_bc_resume_reference_value_'+spec.name)+'\n')
+     else:
+-        text.append('    mov x0, x19\n    CALL_C js_asm_arith_'+spec.name+'\n    b '+symbol('qjs_bc_resume_native_arith_result_'+spec.name)+'\n')
++        text.append('    mov x0, x24\n    CALL_C js_asm_arith_'+spec.name+'\n    b '+symbol('qjs_bc_resume_native_arith_result_'+spec.name)+'\n')
+     for slot,phase in ((1,'reference_second'),(0,'reference_commit')):
+         text.append(export(f'qjs_bc_compare_destroy_{slot}_{spec.name}'))
+-        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x19, #JS_ASM_PC]\n    mov x0, x19\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
++        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x24, #JS_ASM_PC]\n    mov x0, x24\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+         text.append('    b '+symbol('qjs_bc_resume_'+phase+'_'+spec.name)+'\n')
+     return ''.join(text)
+diff --git a/tools/asmgen/runtime_backend.py b/tools/asmgen/runtime_backend.py
+index 8d93c3a..1f8f046 100644
+--- a/tools/asmgen/runtime_backend.py
++++ b/tools/asmgen/runtime_backend.py
+@@ -26,7 +26,7 @@ def lower_terminal(f,t):
+     elif t.op=='suspend':
+         payload,tag=f.pack(t.args[0])
+         if f.cached and spec.pop:f.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
+-        f.terminal('suspend',[f'stp x0, x1, [x19, #{f.m.c["JS_ASM_RESULT"]}]',
++        f.terminal('suspend',[f'stp x0, x1, [x24, #{f.m.c["JS_ASM_RESULT"]}]',
+                              f'mov w0, #{f.m.c["JS_ASM_GENERATOR"]}','b '+f.m.symbol('qjs_bc_resume_native_root_exit')],
+                    [('x0',payload),('x1',tag)])
+     elif t.op=='service':
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 0b5b622..ab1b032 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -609,17 +609,7 @@ class NativeObjects(unittest.TestCase):
+             audit_object(file,self.release['functions'],self.objdump)
+ 
+     def test_register_snapshot_cannot_read_another_fixed_bank(self):
+-        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
+-        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
+-        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+-        section=obj.sections[section];found=False
+-        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
+-            word=struct.unpack_from('<I',obj.data,offset)[0]
+-            if word&0xffffffe0==0xaa1303e0:  # mov xN, x19
+-                struct.pack_into('<I',obj.data,offset,(word&~(31<<16))|(28<<16))
+-                found=True;break
+-        self.assertTrue(found,'expected a real VM-state register snapshot')
+-        file=self.root/'bad-state-snapshot.o';file.write_bytes(obj.data)
++        file=self.mutate_snapshot_load(lambda w:(w&~(31<<5))|(28<<5),'bad-state-snapshot.o')
+         with self.assertRaisesRegex(ValueError,'protected register'):
+             audit_object(file,self.pushes['functions'],self.objdump)
+ 
+@@ -635,11 +625,11 @@ class NativeObjects(unittest.TestCase):
+         function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
+         start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+         section=obj.sections[section];found=False
+-        for offset in range(section.offset+start-section.address,section.offset+section.size-4,4):
+-            snapshot,load=struct.unpack_from('<II',obj.data,offset)
+-            if snapshot&0xffffffe0==0xaa1303e0 and load&0xffc00000==0xf9400000:
+-                struct.pack_into('<I',obj.data,offset+4,change(load));found=True;break
+-        self.assertTrue(found,'expected a state-root load through its snapshot')
++        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
++            load=struct.unpack_from('<I',obj.data,offset)[0]
++            if load&0xffffffE0==0xf9402700:  # ldr xN, [x24, #72]
++                struct.pack_into('<I',obj.data,offset,change(load));found=True;break
++        self.assertTrue(found,'expected a direct state-root load without a MOV')
+         file=self.root/name;file.write_bytes(obj.data);return file
+ 
+     def test_snapshot_cannot_write_a_readonly_state_field(self):
+@@ -660,7 +650,7 @@ class NativeObjects(unittest.TestCase):
+         # One edge preserves the state alias in x9, the other clears it.
+         # The merged store must still be rejected on the state-alias edge.
+         struct.pack_into('<IIIII',obj.data,offset,
+-                         0xaa1303e8,  # mov x8, x19
++                         0xaa1803e8,  # mov x8, x24
+                          0xaa0803e9,  # mov x9, x8
+                          0x34000040,  # cbz w0, .+8
+                          0xaa1f03e9,  # mov x9, xzr
+@@ -674,6 +664,14 @@ class NativeObjects(unittest.TestCase):
+         with self.assertRaisesRegex(ValueError,'unexpected call'):
+             audit_object(file,self.release['functions'],self.objdump)
+ 
++    def test_reserved_VM_registers_and_their_32_bit_aliases_cannot_be_written(self):
++        for number in range(20,29):
++            for base in (0xaa1f03e0,0x2a1f03e0):  # mov xN/wN, xzr/wzr
++                with self.subTest(register=number,width=64 if base==0xaa1f03e0 else 32):
++                    file=self.mutate(base|number)
++                    with self.assertRaisesRegex(ValueError,'protected register'):
++                        audit_object(file,self.release['functions'],self.objdump)
++
+     def test_actual_undeclared_stack_store_is_rejected(self):
+         file=self.mutate(0xf90002a0)  # str x0, [x21]
+         with self.assertRaisesRegex(ValueError,'protected register|undeclared VM'):
