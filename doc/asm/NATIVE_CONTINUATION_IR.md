@@ -120,3 +120,18 @@ reproduce in five isolated rounds (+0.09% median); official samples remain intac
 These mixed, small aggregate measurements do not establish a stable overall
 speedup. Source checkpoints, every failed alternative and the complete evidence
 are in [the call-repair report](benchmarks/native-call-repair-20261112/README.md).
+
+## Ordinary VM-state memory visibility
+
+Ordinary state-field/scalar, closure-table-root and invalid-opcode reads now use
+one fixed-register snapshot per region followed by LLVM GEP/load. Dispatch,
+operand decoding, C bridges and register/SP commits retain their existing ABI.
+The object auditor tracks snapshot aliases, declared field ranges and readonly
+authority through CFG joins. 130 compiler/object checks and both modes' smoke
+tests pass; the C runtime and GC policy are unchanged.
+
+This is a structural refactor, not a performance-baseline advance. Five-round
+cached rest-parameter fixed-work CPU time regresses 9.67%; three-round isolated
+DeltaBlue scores regress 1.73% plain/1.54% cached, while Typescript stays near
+flat. No full-suite or PGO batch is added. Measurements, limitations and rejected
+zero-MOV alternatives are in [the state-read report](benchmarks/state-load-ir-20261112/README.md).
