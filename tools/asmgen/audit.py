@@ -1,6 +1,7 @@
 """Audit the emitted object, including actual terminal code and relocations."""
 import re
 import subprocess
+from collections import deque
 from objectfile import ObjectFile
 
 
@@ -10,6 +11,87 @@ def normalize(s):
     return re.sub(r'\s+',' ',s)
 
 
+def audit_snapshot_memory(body,relocs,function):
+    """Follow readonly fixed-bank snapshots through GPRs and CFG joins.
+
+    Loading a field ends the root-pointer provenance, as with the old direct
+    bank load. This checks state-header/PC authority, not arbitrary heap safety.
+    """
+    snapshots=set(function.get('register_snapshots',[]))
+    if not snapshots:return
+    allowed={r:set() for r in snapshots}
+    for bank in function.get('bank_reads',[]):
+        if bank['register'] in allowed and bank.get('root_offset') is not None:
+            allowed[bank['register']].update(range(bank['root_offset'],bank['root_offset']+bank.get('width',8)))
+    if 'x20' in snapshots:allowed['x20'].add(-1)
+
+    def compact(values):
+        values=list(values);out=set()
+        for bank in snapshots:
+            offsets={o for r,o in values if r==bank}
+            out.update({(bank,None)} if None in offsets or len(offsets)>4 else {(bank,o) for o in offsets})
+        return frozenset(out)
+
+    def shifted(values,delta):return compact((r,None if o is None else o+delta) for r,o in values)
+    def reg(name):return 'x'+name[1:] if re.fullmatch(r'[xw](?:[0-9]|1[0-7])',name) else None
+    def aliases(state,name):return state.get(reg(name),frozenset())
+    incoming={min(body):{}};pending=deque(incoming)
+    while pending:
+        pc=pending.popleft();state=incoming[pc];out=dict(state);ins=body[pc];op,_,args=ins.partition(' ')
+        memory=re.search(r'\[(x(?:[0-9]|1[0-7]))([^\]]*)\](!)?(.*)$',args)
+        if op.startswith(('ld','st')) and memory:
+            base,suffix,pre,post=memory.groups();roots=aliases(state,base)
+            immediate=re.fullmatch(r'(?:, #(-?\d+))?',suffix)
+            if roots:
+                if op.startswith('st'):raise ValueError('store through readonly register snapshot '+ins)
+                if not immediate:raise ValueError('unbounded register snapshot load '+ins)
+                offset=int(immediate[1] or 0)
+                widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
+                width=sum(widths[r] for r in re.findall(r'\b([xwdsqhb])(?:\d+|zr)\b',args[:memory.start()]))
+                if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
+                if not width or any(bank=='x20' for bank,_ in roots) and op not in ('ldrb','ldurb'):
+                    raise ValueError('invalid register snapshot load '+ins)
+                if any(start is None or not set(range(start+offset,start+offset+width))<=allowed[bank] for bank,start in roots):
+                    raise ValueError('undeclared register snapshot load '+ins)
+            if pre or post:
+                if pre and immediate:delta=int(immediate[1] or 0)
+                else:
+                    update=re.fullmatch(r', #(-?\d+)',post)
+                    if roots and not update:raise ValueError('unbounded snapshot writeback '+ins)
+                    delta=int(update[1]) if update else 0
+                out[base]=shifted(roots,delta)
+            if op.startswith('ld'):
+                for target in args[:memory.start()].rstrip(', ').split(', '):
+                    if reg(target):out.pop(reg(target),None)
+        elif op=='mov':
+            parts=args.split(', ');destination=reg(parts[0])
+            if destination:
+                source=parts[1]
+                value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
+                out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
+        elif op in ('add','sub') and re.fullmatch(r'x\d+, x\d+, #-?\d+',args):
+            destination,source,value=args.split(', ')
+            out[destination]=shifted(aliases(state,source),int(value[1:])*(1 if op=='add' else -1))
+        elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
+            parts=args.split(', ');destination=reg(parts[0])
+            if destination:
+                roots=set().union(*(aliases(state,r) for r in re.findall(r'\b[xw]\d+\b',', '.join(parts[1:]))))
+                out[destination]=compact((bank,None) for bank,_ in roots)
+        out={r:a for r,a in out.items() if a}
+        successors=[]
+        if op not in ('br','ret','brk','retaa','retab'):
+            if op=='b' or op.startswith('b.') or op in ('cbz','cbnz','tbz','tbnz'):
+                target=re.search(r'\b0x([0-9a-f]+)',ins)
+                if target and pc not in relocs:successors.append(int(target[1],16))
+            if op!='b':successors.append(pc+4)
+        for successor in successors:
+            if successor not in body:continue
+            previous=incoming.get(successor,{})
+            joined={r:compact(previous.get(r,frozenset())|out.get(r,frozenset())) for r in previous.keys()|out.keys()}
+            if successor not in incoming or joined!=previous:
+                incoming[successor]=joined;pending.append(successor)
+
+
 def audit_object(path,manifest,objdump,profile=False):
     obj=ObjectFile(path.read_bytes())
     symbols=obj.symbols
@@ -17,6 +99,10 @@ def audit_object(path,manifest,objdump,profile=False):
     apple=obj.format=='macho'
     for function in manifest:
         if function.get('native_role') and function.get('dispatch_opcode') not in ('w9','w23'):raise ValueError('invalid native dispatch register ABI')
+        snapshots=set(function.get('register_snapshots',[]))
+        allowed={'x19'} if any(b['register']=='x19' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
+        if function.get('current_opcode'):allowed.add('x20')
+        if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
         if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):
             raise ValueError('missing native handler '+name)
@@ -114,6 +200,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     private_dispatch+=1
         if not tails:
             raise ValueError('handler has no verified exit '+function['name'])
+        audit_snapshot_memory(body,relocs,function)
         for pc,ins in body.items():
             if not start<=pc<end or pc in tails:
                 continue
@@ -124,6 +211,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 if function.get('family')=='flow' and re.fullmatch(r'(?:ldr|str) w(?:[0-9]|1[0-7]), \[x28, #552\]',ins):continue
                 native_read=re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (sp|x(?:19|2[0-8]))',ins)
                 if native_read and native_read[1] in function.get('native_registers',[]):continue
+                if native_read and native_read[1] in function.get('register_snapshots',[]):continue
                 if function.get('protocol_frame_bytes'):
                     address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
                     if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue

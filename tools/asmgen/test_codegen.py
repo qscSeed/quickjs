@@ -608,6 +608,67 @@ class NativeObjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'protected register'):
             audit_object(file,self.release['functions'],self.objdump)
 
+    def test_register_snapshot_cannot_read_another_fixed_bank(self):
+        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
+        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
+        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+        section=obj.sections[section];found=False
+        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word&0xffffffe0==0xaa1303e0:  # mov xN, x19
+                struct.pack_into('<I',obj.data,offset,(word&~(31<<16))|(28<<16))
+                found=True;break
+        self.assertTrue(found,'expected a real VM-state register snapshot')
+        file=self.root/'bad-state-snapshot.o';file.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'protected register'):
+            audit_object(file,self.pushes['functions'],self.objdump)
+
+    def test_snapshot_metadata_cannot_grant_an_unrelated_register(self):
+        functions=json.loads(json.dumps(self.pushes['functions']))
+        function=next(f for f in functions if f['opcode']=='get_var_ref0')
+        function['register_snapshots'].append('x28')
+        with self.assertRaisesRegex(ValueError,'undeclared register snapshot'):
+            audit_object(self.root/'pushes/handlers.o',functions,self.objdump)
+
+    def mutate_snapshot_load(self,change,name):
+        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
+        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
+        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+        section=obj.sections[section];found=False
+        for offset in range(section.offset+start-section.address,section.offset+section.size-4,4):
+            snapshot,load=struct.unpack_from('<II',obj.data,offset)
+            if snapshot&0xffffffe0==0xaa1303e0 and load&0xffc00000==0xf9400000:
+                struct.pack_into('<I',obj.data,offset+4,change(load));found=True;break
+        self.assertTrue(found,'expected a state-root load through its snapshot')
+        file=self.root/name;file.write_bytes(obj.data);return file
+
+    def test_snapshot_cannot_write_a_readonly_state_field(self):
+        file=self.mutate_snapshot_load(lambda w:w&~(1<<22),'snapshot-store.o')
+        with self.assertRaisesRegex(ValueError,'store through readonly register snapshot'):
+            audit_object(file,self.pushes['functions'],self.objdump)
+
+    def test_snapshot_cannot_read_an_undeclared_state_field(self):
+        file=self.mutate_snapshot_load(lambda w:w+(1<<10),'snapshot-offset.o')
+        with self.assertRaisesRegex(ValueError,'undeclared register snapshot load'):
+            audit_object(file,self.pushes['functions'],self.objdump)
+
+    def test_readonly_snapshot_authority_survives_a_CFG_join(self):
+        obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
+        function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
+        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+        section=obj.sections[section];offset=section.offset+start-section.address
+        # One edge preserves the state alias in x9, the other clears it.
+        # The merged store must still be rejected on the state-alias edge.
+        struct.pack_into('<IIIII',obj.data,offset,
+                         0xaa1303e8,  # mov x8, x19
+                         0xaa0803e9,  # mov x9, x8
+                         0x34000040,  # cbz w0, .+8
+                         0xaa1f03e9,  # mov x9, xzr
+                         0xf9002520)  # str x0, [x9, #72]
+        file=self.root/'snapshot-CFG-store.o';file.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'store through readonly register snapshot'):
+            audit_object(file,self.pushes['functions'],self.objdump)
+
     def test_actual_handler_call_is_rejected(self):
         file=self.mutate(0x94000000)  # bl .
         with self.assertRaisesRegex(ValueError,'unexpected call'):

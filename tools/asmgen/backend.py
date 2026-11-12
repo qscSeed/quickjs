@@ -178,6 +178,7 @@ class Function:
         self.exits=[]
         self.body_sources=[]
         self.operand_snapshots={}
+        self.register_bases={}
         self.location=None
         self.locations={}
         first=program.entry.instructions[0].source if program.entry.instructions else program.entry.terminator.source
@@ -197,6 +198,22 @@ class Function:
     def layout_offset(self,reference):
         if isinstance(reference,tuple):return sum(self.layout_offset(part) for part in reference)
         return self.m.c[reference] if isinstance(reference,str) else reference
+
+    def snapshot_memory_bases(self):
+        # Each function is a no-C region. Only the fixed-register read is
+        # opaque; GEP/load and their memory effects stay visible to LLVM.
+        registers=set()
+        for block in self.p.blocks:
+            for i in block.instructions:
+                if i.op in ('state_field','state_scalar') or i.op=='frame_slot' and i.attrs['bank']=='var_refs':registers.add('x19')
+                if i.op=='current_opcode':registers.add('x20')
+        for reg in sorted(registers):
+            bits=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
+            self.register_bases[reg]=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
+
+    def load_state(self,lhs,llvm_type,offset):
+        pointer=self.gep(self.register_bases['x19'],offset)
+        return self.assign(lhs,f'load {llvm_type}, ptr {pointer}, align {4 if llvm_type=="i32" else 8}')
 
     def block(self,b):
         return f'b{b.id}_{b.name}'
@@ -280,6 +297,7 @@ class Function:
             self.lines.append(self.block(b)+':')
             if b==self.p.entry:
                 self.root_cfi()
+                self.snapshot_memory_bases()
                 if self.spec.family=='native':
                     self.native_banks={}
                     for bank in dict.fromkeys(i.attrs['bank'] for block in self.p.blocks for i in block.instructions if i.op=='native_register'):
@@ -375,17 +393,17 @@ class Function:
         elif op=='vm_top':
             self.assign(lhs,'getelementptr i8, ptr %vmsp, i64 0')
         elif op=='current_opcode':
-            self.assign(lhs,'call i32 asm sideeffect "ldurb ${0:w}, [x20, #-1]", "=r,~{memory}"()')
+            pointer=self.gep(self.register_bases['x20'],-1)
+            byte=self.assign(self.temp(),f'load i8, ptr {pointer}, align 1')
+            self.assign(lhs,f'zext i8 {byte} to i32')
         elif op=='state_scalar':
             offset=self.layout_offset(STATE_SCALARS[i.attrs['field']][1])
-            register='${0:w}' if i.result.type==I32 else '$0'
-            self.assign(lhs,f'call {i.result.type.value} asm sideeffect "ldr {register}, [x19, #{offset}]", "=r,~{{memory}}"()')
+            self.load_state(lhs,i.result.type.value,offset)
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
         elif op=='state_field':
             offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
-            bits=self.assign(self.temp(),f'call i64 asm sideeffect "ldr $0, [x19, #{offset}]", "=r,~{{memory}}"()')
-            self.assign(lhs,f'inttoptr i64 {bits} to ptr')
+            self.load_state(lhs,'ptr',offset)
         elif op=='label_position':
             self.assign(lhs,'call {i32,i64} asm sideeffect "ldr ${0:w}, [x20], #4\\0Amov $1, x20", "=r,=r,~{memory}"()')
         elif op=='branch_offset':
@@ -407,15 +425,12 @@ class Function:
             bank=i.attrs['bank']
             register=self.m.contract['registers']['state' if bank=='var_refs' else bank]
             if bank=='var_refs':
-                # x19 has no standard AArch64 read_register/reserve feature.
-                # Read the declared state field directly; the object audit
-                # independently forbids every write to that preserved register.
                 offset=self.m.c['JS_ASM_STATE_VAR_REFS']
-                bits=self.assign(self.temp(),f'call i64 asm sideeffect "ldr $0, [x19, #{offset}]", "=r,~{{memory}}"()')
+                base=self.load_state(self.temp(),'ptr',offset)
             else:
                 md=self.m.md('!{!"'+register+'"}')
                 bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
-            base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
+                base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
             scale=8 if bank=='var_refs' else self.m.c['JS_ASM_VALUE_SIZE']
             index=self.assign(self.temp(),f'mul i64 {a}, {scale}')
             if bank=='var_refs':
@@ -900,6 +915,7 @@ class Function:
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
+                'register_snapshots':sorted(self.register_bases),
                 'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}
 
