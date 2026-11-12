@@ -39,16 +39,6 @@ def bindings(f,args):
         out.append(('x'+str(n),value))
     return out
 
-def restore_instructions(C):
-    from native_frame import LAYOUT
-    instructions=[f'ldp x0, x1, [x10, #{C["JS_ASM_RESULT"]}]',
-            f'ldr x28, [x10, #{LAYOUT["caller_context"]}]',f'ldr x19, [x10, #{C["JS_ASM_PARENT"]}]',
-            f'ldp x26, x25, [x9, #{LAYOUT["frame_args"]}]',f'ldp x20, x21, [x19, #{C["JS_ASM_PC"]}]',
-            f'ldr x11, [x19, #{C["JS_ASM_STATE_B"]}]',f'ldr x27, [x11, #{C["JS_ASM_B_CPOOL"]}]',
-            f'ldp x16, x17, [x10, #{C["JS_ASM_CHILD_SAVED_SP"]}]','mov sp, x16','ret x17']
-    return [i.replace(', #0]',']') for i in instructions]
-
-
 def dispatch_instructions(f,cached=False):
     if f.m.trace:return ['b '+f.m.symbol('qjs_bc_trace_'+f.spec.name)]
     opcode='w9' if f.m.cached else 'w23'

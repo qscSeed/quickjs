@@ -130,11 +130,19 @@ class TypedSemantics(unittest.TestCase):
         p=N('test_jump',CONTRACT['constants']);p.jump_native('test_target',c(0))
         with self.assertRaisesRegex(CompileError,'jump ABI mismatch'):p.build()
 
+    def test_frame_fallback_cannot_swap_original_arguments(self):
+        from native_entry import programs
+        from ir import verify
+        p=next(p for p in programs(CONTRACT['constants']) if p.spec.service=='frame_enter_call')
+        t=next(b.terminator for b in p.blocks if b.terminator.op=='native_frame_slow')
+        args=list(t.args);args[1],args[3]=args[3],args[1];t.args=tuple(args)
+        with self.assertRaisesRegex(CompileError,'original ABI lanes'):verify(p)
+
     def test_native_frame_restore_requires_cleanup_role(self):
         from native_ir import N,define,P
         define('test_restore','return')
         p=N('test_restore',CONTRACT['constants'])
-        p.end('native_frame_return',c(0,P),c(0,P))
+        p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
 
     def test_binding_index_cannot_escape_its_declared_result_phase(self):

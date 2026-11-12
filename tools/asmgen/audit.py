@@ -66,9 +66,7 @@ def audit_object(path,manifest,objdump,profile=False):
             from native_control import audit_boundary as audit_root
             audit_root(function,exit)
             if exit['kind']=='native_frame_return':
-                from generate import C
-                from native_backend import restore_instructions
-                expected=restore_instructions(C)
+                expected=['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5','mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10']
                 if function.get('native_role') not in ('frame_return_start','frame_return_init','frame_return_range','root_exit') or exit['instructions']!=expected:
                     raise ValueError('invalid native parent-frame restoration')
                 native_returns+=1

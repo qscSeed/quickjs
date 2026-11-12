@@ -62,13 +62,15 @@ def finish_frame(p,C,cursor):
     range_release(p,cursor,p.reg('sp'),done,'frame_return_range',tag_first=True);p.at(done)
     sf=p.address(state,C['JS_ASM_CHILD_SF']);prev=p.load(sf,LAYOUT['frame_previous'],P)
     p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],prev)
-    # Fixed-register restoration is one machine ABI commit. Keep the child
-    # and previous frame as typed inputs so loads can target their final bank.
-    p.end('native_frame_return',state,prev)
+    parent=p.load(state,C['JS_ASM_PARENT'],P);b=p.load(parent,C['JS_ASM_STATE_B'],P)
+    p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),parent,
+          p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
+          p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),p.load(b,C['JS_ASM_B_CPOOL'],P),
+          p.load(state,C['JS_ASM_CHILD_SAVED_SP'],P),p.load(state,C['JS_ASM_CHILD_CONTINUE']))
 
 def verify_terminal(p,b,t,fail):
     expected={'native_ctor_enter':(I64,I64,I64,I64,I32,P,I64),
-              'native_frame_return':(P,P)}
+              'native_frame_return':(I64,I64,P,P,P,P,P,P,P,P,I64)}
     if t.op not in expected:
         if t.op.startswith('native_frame_'):
             from native_entry import verify_terminal
@@ -85,9 +87,8 @@ def terminal(f,t):
         args=[('x'+str(n+1),value) for n,(_,value) in enumerate(bindings(f,t.args))]
         f.terminal('native_constructor_entry',['b '+f.m.symbol('qjs_bc_native_ctor_call')],args)
     elif t.op=='native_frame_return':
-        from native_backend import restore_instructions
-        args=bindings(f,t.args)
-        f.terminal('native_frame_return',restore_instructions(f.m.c),[('x10',args[0][1]),('x9',args[1][1])])
+        f.terminal('native_frame_return',['mov x28, x2','mov x19, x3','mov x26, x4','mov x25, x5',
+                   'mov x20, x6','mov x21, x7','mov x27, x8','mov sp, x9','ret x10'],bindings(f,t.args))
     else:
         if t.op.startswith('native_frame_'):
             from native_entry import terminal

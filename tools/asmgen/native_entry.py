@@ -27,7 +27,7 @@ def programs(C):
         p=N(role('enter'),C);args=tuple(p.param(n) for n in range(8));b=p.load(p.cast('inttoptr',args[1],P),C['JS_ASM_OBJECT_B'],P)
         ordinary,slow=p.block('ordinary_bytecode'),p.block('nonordinary');flags=p.load(b,C['JS_ASM_B_FLAGS'],I8)
         p.branch(p.compare('eq',p.binary('and',flags,c(0x30,I8)),c(0,I8)),ordinary,slow)
-        p.at(slow);p.end('native_frame_slow',args[7]);p.at(ordinary)
+        p.at(slow);p.end('native_frame_slow',*args);p.at(ordinary)
         ctx=p.reg('context');tick=p.load(ctx,C['JS_ASM_CTX_INTERRUPT'],I32);hot,cold=p.block('poll_not_expired'),p.block('poll_expired')
         p.branch(p.compare('sgt',tick,c(1,I32)),hot,cold)
         p.at(cold);publish(p,C);p.end('native_frame_poll',*args,kind=kind)
@@ -82,7 +82,7 @@ def size_and_allocate(p,C,kind,args,b):
     p.at(ready);publish(p,C);p.end('native_frame_allocate',*args,new,copy,kind=kind)
 
 def verify_terminal(p,b,t,fail):
-    expected={'native_frame_slow':(I64,),'native_frame_poll':PARAMS,
+    expected={'native_frame_slow':PARAMS,'native_frame_poll':PARAMS,
               'native_frame_poll_abort':(I32,I64,P),'native_frame_poll_resume':(*PARAMS,P),
               'native_frame_overflow':(I64,),'native_frame_allocate':(*PARAMS,P,I32),
               'native_frame_commit':(P,)*7}
@@ -94,11 +94,16 @@ def verify_terminal(p,b,t,fail):
     elif t.op=='native_frame_slow':valid=role in ('frame_enter_call','frame_enter_ctor')
     else:valid=kind in ('call','ctor') and role=='frame_enter_'+kind
     if not valid:fail(b,'frame terminal differs from its declared phase')
+    if t.op=='native_frame_slow':
+        definitions={i.result:i for block in p.blocks for i in block.instructions}
+        for index,value in enumerate(t.args):
+            origin=definitions.get(value)
+            if not origin or origin.op!='native_parameter' or origin.attrs.get('index')!=index:fail(b,'slow frame return must restore its original ABI lanes')
 
 def terminal(f,t):
     from native_backend import bindings,dispatch_instructions
     regs=bindings(f,t.args);kind=t.attrs.get('kind');op=t.op
-    if op=='native_frame_slow':f.terminal(op,['ret x0'],regs)
+    if op=='native_frame_slow':f.terminal(op,['ret x7'],regs)
     elif op in ('native_frame_poll','native_frame_overflow'):f.terminal(op,['b '+f.m.symbol('qjs_bc_native_'+op.removeprefix('native_')+'_'+kind)],regs)
     elif op=='native_frame_allocate':
         regs=regs[:9]+[('x10',regs[9][1])]
@@ -131,7 +136,7 @@ def audit_boundary(function,exit):
     expected=None
     if op=='native_frame_slow':
         if role not in ('frame_enter_call','frame_enter_ctor'):raise ValueError('invalid frame slow return role')
-        expected=['ret x0']
+        expected=['ret x7']
     elif op=='native_frame_allocate':
         if role not in ('frame_enter_'+kind,'frame_checked_'+kind):raise ValueError('invalid frame allocation role')
         expected=['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','mov x0, sp','mov x7, x10','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_init_'+kind)]
