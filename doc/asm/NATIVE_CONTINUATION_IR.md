@@ -157,3 +157,12 @@ but cached DeltaBlue remains 1.6-2.8% below the original direct-load version in
 two isolated cohorts. No full-suite total or stable performance-baseline advance
 is claimed. Register-frequency rationale, LLVM bug references, code identity and
 all raw measurements are in [the register-selection report](benchmarks/register-state-20261112/README.md).
+
+The subsequent complete non-PGO comparison uses three rounds for original,
+snapshot/MOV and current x27 builds in both modes. Official total medians are
+plain 7901 / 7839 / 7755 and cached 8407 / 8071 / 8225. Current/original is
+-1.85%/-2.16%; current/snapshot is -1.07%/+1.91%. All 18 runs pass validation and
+all latency metrics/samples remain. Round 3 reverses current/original in both
+modes and the cached snapshot control has high variance, so this is a measured
+regression signal rather than an isolated stable code-only loss. No performance
+baseline is advanced. See [the full-suite report](benchmarks/register-overall-20261112/README.md).
