@@ -1,0 +1,311 @@
+{
+  "micro_time_changes_percent": {
+    "frame-facts-micro": {
+      "loop": {
+        "before": 0.0,
+        "after": -0.1871370043349696
+      },
+      "call0": {
+        "before": 0.0,
+        "after": -3.236702880856046
+      },
+      "call1": {
+        "before": 0.0,
+        "after": 4.991941005306244
+      },
+      "method3": {
+        "before": 0.0,
+        "after": 2.196764933267059
+      },
+      "missing": {
+        "before": 0.0,
+        "after": 8.281731327988817
+      },
+      "locals8": {
+        "before": 0.0,
+        "after": -1.5112397947722123
+      },
+      "constructor": {
+        "before": 0.0,
+        "after": 0.07468267784391802
+      }
+    },
+    "snapshot-compare": {
+      "loop": {
+        "before": 0.0,
+        "argv_ssa": 0.4117114959958146,
+        "bytecode_ssa": -1.0415835262160167,
+        "full_facts": 0.003325617900062916
+      },
+      "call0": {
+        "before": 0.0,
+        "argv_ssa": -2.8596481882890656,
+        "bytecode_ssa": -3.849605205469586,
+        "full_facts": -4.381051501530308
+      },
+      "call1": {
+        "before": 0.0,
+        "argv_ssa": -1.4164204237412825,
+        "bytecode_ssa": -0.2287097110072911,
+        "full_facts": -0.7766077000137317
+      },
+      "method3": {
+        "before": 0.0,
+        "argv_ssa": -2.8753935412177745,
+        "bytecode_ssa": -0.9180857426500766,
+        "full_facts": -1.1649123659227767
+      },
+      "missing": {
+        "before": 0.0,
+        "argv_ssa": -4.9186574570385,
+        "bytecode_ssa": -6.708164965691454,
+        "full_facts": 4.7110711736596755
+      },
+      "locals8": {
+        "before": 0.0,
+        "argv_ssa": -3.1078362545494786,
+        "bytecode_ssa": -3.2199260207544267,
+        "full_facts": 4.53420802680784
+      },
+      "constructor": {
+        "before": 0.0,
+        "argv_ssa": -1.3697898335758518,
+        "bytecode_ssa": -1.1996790520716227,
+        "full_facts": -1.5249216484820582
+      }
+    },
+    "cleanup-compare": {
+      "loop": {
+        "reference": 1.5890790806791122,
+        "before": 0.0,
+        "argv_ssa": 0.5339145736683149,
+        "parent_ssa": 0.8805257825392543,
+        "callee_ssa": 1.036500826534703
+      },
+      "call0": {
+        "reference": -2.0749635051504955,
+        "before": 0.0,
+        "argv_ssa": -2.681908834838831,
+        "parent_ssa": -3.9854431811175317,
+        "callee_ssa": -2.5178362152284084
+      },
+      "call1": {
+        "reference": -1.881542475422282,
+        "before": 0.0,
+        "argv_ssa": -2.939666738649327,
+        "parent_ssa": -2.2022720112146787,
+        "callee_ssa": -4.610575578535602
+      },
+      "method3": {
+        "reference": -1.410026251928731,
+        "before": 0.0,
+        "argv_ssa": -3.025737715270449,
+        "parent_ssa": -2.5175388742067373,
+        "callee_ssa": 0.7135833431055172
+      },
+      "missing": {
+        "reference": 8.517215740103644,
+        "before": 0.0,
+        "argv_ssa": -6.559139784946943,
+        "parent_ssa": 4.42461679249635,
+        "callee_ssa": -5.10552505147428
+      },
+      "locals8": {
+        "reference": -4.665714627083961,
+        "before": 0.0,
+        "argv_ssa": -3.7201231203394247,
+        "parent_ssa": 0.2129003260063156,
+        "callee_ssa": -8.379920688655563
+      },
+      "constructor": {
+        "reference": 2.315776915940404,
+        "before": 0.0,
+        "argv_ssa": 1.771796753587962,
+        "parent_ssa": 0.1217484483198028,
+        "callee_ssa": 0.9059234934029492
+      }
+    }
+  },
+  "score_changes_percent": {
+    "snapshot-richards": {
+      "reference": {
+        "Richards": 2.038320423970652,
+        "Score (version 9)": 2.038320423970652
+      },
+      "before": {
+        "Richards": 0.0,
+        "Score (version 9)": 0.0
+      },
+      "argv_ssa": {
+        "Richards": 0.4484304932735439,
+        "Score (version 9)": 0.4484304932735439
+      },
+      "bytecode_ssa": {
+        "Richards": 0.9376273950264968,
+        "Score (version 9)": 0.9376273950264968
+      }
+    },
+    "cleanup-richards": {
+      "reference": {
+        "Richards": 2.1775544388609624,
+        "Score (version 9)": 2.1775544388609624
+      },
+      "before": {
+        "Richards": 0.0,
+        "Score (version 9)": 0.0
+      },
+      "parent_ssa": {
+        "Richards": 0.9631490787269659,
+        "Score (version 9)": 0.9631490787269659
+      },
+      "callee_ssa": {
+        "Richards": 2.051926298157447,
+        "Score (version 9)": 2.051926298157447
+      }
+    },
+    "final-full": {
+      "reference": {
+        "Box2D": 7.257979563889183,
+        "CodeLoad": 23.365229990287716,
+        "Crypto": 2.9305183551284086,
+        "DeltaBlue": -1.8509254627313676,
+        "EarleyBoyer": -8.194065484311054,
+        "Gameboy": 3.9803144880566466,
+        "Mandreel": -5.528846153846157,
+        "MandreelLatency": -7.895475693887377,
+        "NavierStokes": -11.553398058252428,
+        "PdfJS": -10.86175942549371,
+        "RayTrace": 7.111266294227181,
+        "RegExp": 1.4773776546629813,
+        "Richards": 1.6555473190017267,
+        "Score (version 9)": -1.6046341301018674,
+        "Splay": -9.479417618099928,
+        "SplayLatency": -9.330176310588422,
+        "Typescript": -0.7221554932752006,
+        "zlib": -2.9493237738308586
+      },
+      "before": {
+        "Box2D": 0.0,
+        "CodeLoad": 0.0,
+        "Crypto": 0.0,
+        "DeltaBlue": 0.0,
+        "EarleyBoyer": 0.0,
+        "Gameboy": 0.0,
+        "Mandreel": 0.0,
+        "MandreelLatency": 0.0,
+        "NavierStokes": 0.0,
+        "PdfJS": 0.0,
+        "RayTrace": 0.0,
+        "RegExp": 0.0,
+        "Richards": 0.0,
+        "Score (version 9)": 0.0,
+        "Splay": 0.0,
+        "SplayLatency": 0.0,
+        "Typescript": 0.0,
+        "zlib": 0.0
+      },
+      "after": {
+        "Box2D": 9.090909090909083,
+        "CodeLoad": 25.385705415001514,
+        "Crypto": 3.387427130927989,
+        "DeltaBlue": 1.1255627813906877,
+        "EarleyBoyer": -11.374488403819916,
+        "Gameboy": 6.316168527187616,
+        "Mandreel": 7.640796703296693,
+        "MandreelLatency": 6.926841007540507,
+        "NavierStokes": 1.501618122977355,
+        "PdfJS": 3.7467801108422405,
+        "RayTrace": 9.695065176908745,
+        "RegExp": -9.095106186518931,
+        "Richards": 1.3096120583147908,
+        "Score (version 9)": 3.262534123443639,
+        "Splay": 4.94919870116266,
+        "SplayLatency": 0.3483161458231354,
+        "Typescript": 1.0320743805329435,
+        "zlib": -1.849437836076262
+      },
+      "reference_tos": {
+        "Box2D": -0.27200476008329977,
+        "CodeLoad": -0.32843971350560164,
+        "Crypto": 0.9556411353587313,
+        "DeltaBlue": -0.651324359531047,
+        "EarleyBoyer": 5.158178696967219,
+        "Gameboy": 1.2584725184231038,
+        "Mandreel": -1.541514041514036,
+        "MandreelLatency": 0.646667864199757,
+        "NavierStokes": 2.459246767847101,
+        "PdfJS": 1.898543066354641,
+        "RayTrace": 1.408728204117815,
+        "RegExp": 2.3485204321277653,
+        "Richards": 4.100418410041851,
+        "Score (version 9)": 2.1595900439238758,
+        "Splay": 3.5523978685612745,
+        "SplayLatency": 17.96871826122284,
+        "Typescript": -0.9389414325016054,
+        "zlib": -0.1726467497372819
+      },
+      "before_tos": {
+        "Box2D": 0.0,
+        "CodeLoad": 0.0,
+        "Crypto": 0.0,
+        "DeltaBlue": 0.0,
+        "EarleyBoyer": 0.0,
+        "Gameboy": 0.0,
+        "Mandreel": 0.0,
+        "MandreelLatency": 0.0,
+        "NavierStokes": 0.0,
+        "PdfJS": 0.0,
+        "RayTrace": 0.0,
+        "RegExp": 0.0,
+        "Richards": 0.0,
+        "Score (version 9)": 0.0,
+        "Splay": 0.0,
+        "SplayLatency": 0.0,
+        "Typescript": 0.0,
+        "zlib": 0.0
+      },
+      "after_tos": {
+        "Box2D": -0.9052658421522364,
+        "CodeLoad": 1.2148312294725239,
+        "Crypto": -7.302809870203964,
+        "DeltaBlue": 1.628310898827623,
+        "EarleyBoyer": -1.3161121556445665,
+        "Gameboy": -2.160096285816848,
+        "Mandreel": -1.8772893772893817,
+        "MandreelLatency": -2.1753188431830384,
+        "NavierStokes": -0.8220910623946032,
+        "PdfJS": -4.106590171359548,
+        "RayTrace": -1.2018520342823358,
+        "RegExp": -0.3757632691404389,
+        "Richards": 0.5230125523012497,
+        "Score (version 9)": -0.9394826744753559,
+        "Splay": 1.9842679522963813,
+        "SplayLatency": -2.264879138736542,
+        "Typescript": 2.704589315777217,
+        "zlib": 0.7881699444527879
+      }
+    }
+  },
+  "full_official_score_medians": {
+    "reference": 7389.0,
+    "before": 7509.5,
+    "after": 7754.5,
+    "reference_tos": 8373.0,
+    "before_tos": 8196.0,
+    "after_tos": 8119.0
+  },
+  "full_diagnostics_not_official_scores": {
+    "plain": {
+      "official_vs_before_percent": 3.262534123443639,
+      "official_vs_reference_percent": 4.946542157260803,
+      "diagnostic_remaining_16_vs_before_percent": 3.4366443684107795,
+      "diagnostic_remaining_16_vs_reference_percent": 4.5420624593586645
+    },
+    "_tos": {
+      "official_vs_before_percent": -0.9394826744753559,
+      "official_vs_reference_percent": -3.033560253194789,
+      "diagnostic_remaining_16_vs_before_percent": -0.8672870863649873,
+      "diagnostic_remaining_16_vs_reference_percent": -2.0675957194763117
+    }
+  }
+}

@@ -1,0 +1,36 @@
+<_qjs_bc_resume_native_invoke_result_call0>:
+    b064:      	mov	x9, x19
+    b068:      	cmp	x1, #0x6
+    b06c:      	b.ne	0xb078 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1444+0x8>
+
+000000000000b070 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1444>:
+    b070:      	b	0xb070 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1444>
+    b074:      	brk	#0x1
+    b078:      	ldr	x10, [x9, #0x98]
+    b07c:      	ldur	x8, [x10, #-0x10]
+    b080:      	ldur	w11, [x8, #-0x4]
+    b084:      	subs	w11, w11, #0x1
+    b088:      	stur	w11, [x8, #-0x4]
+    b08c:      	b.eq	0xb0a8 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_1__1445+0x14>
+    b090:      	stp	x0, x1, [x10, #-0x10]
+
+000000000000b094 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_1__1445>:
+    b094:      	mov	x21, x10
+    b098:      	ldrb	w23, [x20], #0x1
+    b09c:      	ldr	x9, [x22, w23, uxtw #3]
+    b0a0:      	br	x9
+    b0a4:      	brk	#0x1
+    b0a8:      	stp	x0, x1, [x9, #0xa0]
+    b0ac:      	str	x10, [x9, #0x90]
+    b0b0:      	mov	x1, x8
+    b0b4:      	mov	x2, #-0x1               ; =-1
+
+000000000000b0b8 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1446>:
+    b0b8:      	b	0xb0b8 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1446>
+    b0bc:      	brk	#0x1
+
+000000000000b0c0 <_qjs_bc_resume_native_invoke_cleanup_call0>:
+    b0c0:      	mov	x8, x19
+    b0c4:      	mov	x13, x21
+    b0c8:      	ldp	x11, x9, [x8, #0xa0]
+    b0cc:      	ldp	x12,

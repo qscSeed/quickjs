@@ -1,0 +1,36 @@
+<_qjs_bc_resume_native_invoke_result_call0>:
+    fe70:      	mov	x9, x19
+    fe74:      	cmp	x1, #0x6
+    fe78:      	b.ne	0xfe84 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1990+0x8>
+
+000000000000fe7c <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1990>:
+    fe7c:      	b	0xfe7c <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_0__1990>
+    fe80:      	brk	#0x1
+    fe84:      	ldr	x10, [x9, #0x98]
+    fe88:      	ldur	x8, [x10, #-0x10]
+    fe8c:      	ldur	w11, [x8, #-0x4]
+    fe90:      	subs	w11, w11, #0x1
+    fe94:      	stur	w11, [x8, #-0x4]
+    fe98:      	b.eq	0xfeb4 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_1__1991+0x14>
+    fe9c:      	stp	x0, x1, [x10, #-0x10]
+
+000000000000fea0 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_1__1991>:
+    fea0:      	mov	x21, x10
+    fea4:      	ldrb	w9, [x20], #0x1
+    fea8:      	ldr	x9, [x22, w9, uxtw #3]
+    feac:      	br	x9
+    feb0:      	brk	#0x1
+    feb4:      	stp	x0, x1, [x9, #0xa0]
+    feb8:      	str	x10, [x9, #0x90]
+    febc:      	mov	x1, x8
+    fec0:      	mov	x2, #-0x1               ; =-1
+
+000000000000fec4 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1992>:
+    fec4:      	b	0xfec4 <_qjs_bc_exit_qjs_bc_resume_native_invoke_result_call0_2__1992>
+    fec8:      	brk	#0x1
+
+000000000000fecc <_qjs_bc_resume_native_invoke_cleanup_call0>:
+    fecc:      	mov	x8, x19
+    fed0:      	mov	x13, x21
+    fed4:      	ldp	x11, x9, [x8, #0xa0]
+    fed8:      	ldp	x12, x

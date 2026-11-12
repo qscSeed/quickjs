@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Private standard LLVM function-alignment control; no algorithm/ABI edits."""
+import argparse,hashlib,json,re,shutil,subprocess,sys
+from pathlib import Path
+root=Path.cwd();sys.path.insert(0,str(root/'tools/asmgen'))
+from compiler import tool
+from objectfile import ObjectFile,fix_root_cfi
+from audit import audit_object
+p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--align',type=int,choices=[16,32,64],required=True);p.add_argument('--mode',choices=['plain','tos'],default='tos');a=p.parse_args()
+out=a.output.resolve();out.mkdir(parents=True,exist_ok=False);base=root/'.obj-native-repair/final'/a.mode
+def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def run(cmd):return subprocess.check_output(list(map(str,cmd)),text=True,stderr=subprocess.STDOUT)
+shutil.copytree(base/'generated',out/'generated');g=out/'generated';m=json.loads((g/'manifest.json').read_text());ir=(g/'handlers.ll').read_text()
+ir,count=re.subn(r'(^define hidden void @qjs_bc_resume_native_[^\n]+\) #0)( !dbg)',rf'\1 align {a.align}\2',ir,flags=re.M)
+assert count==sum('native_role' in f for f in m['functions'])
+(g/'handlers.ll').write_text(ir)
+cmd=[str(g/'handlers.ll') if s==str(base/'generated/handlers.ll') else str(g/'handlers.o') if s==str(base/'generated/handlers.o') else s for s in m['command']]
+run(cmd);obj=ObjectFile((g/'handlers.o').read_bytes());contract=json.loads((root/'tools/asmgen/contract.json').read_text())
+unwind=fix_root_cfi(obj,len(m['functions']),contract['handler_abi']['root_frame']);(g/'handlers.o').write_bytes(obj.data)
+audit=audit_object(g/'handlers.o',m['functions'],tool('llvm-objdump','clang'))
+shutil.copy2(base/'quickjs-asm-aarch64.o',out/'quickjs-asm-aarch64.o');shutil.copy2(base/'libquickjs.a',out/'libquickjs.a');run(['ar','r',out/'libquickjs.a',g/'handlers.o'])
+cli=root.parent/'quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1'/a.mode
+run(['clang','-g','-rdynamic','-o',out/'qjs',cli/'qjs.o',cli/'repl.o',out/'libquickjs.a','-lm','-lpthread','-ldl'])
+run(['clang','-O2','-Wall','-Wextra','-Wno-unused-parameter','-Werror','-I.',root/'tools/octane-bytecode.c',out/'libquickjs.a','-lm','-lpthread','-ldl','-o',out/'runner'])
+proof=json.loads((base.parent/'proof.json').read_text());flags=['-Werror=incompatible-pointer-types','-g','-O2','-fwrapv','-funsigned-char','-D_GNU_SOURCE','-DCONFIG_VERSION="'+(root/'VERSION').read_text().strip()+'"','-DCONFIG_TEMPORAL_INTL','-DCONFIG_ASM_AARCH64']+(['-DCONFIG_ASM_TOS_CACHE'] if a.mode=='tos' else [])
+key=hashlib.sha256(json.dumps([sha(root/'tests/test_asm_js_calls.c'),proof['C_source_sha256'],flags],sort_keys=True).encode()).hexdigest();test=root/'.obj-layered/test-cache'/('js_calls-'+a.mode+'-'+key+'.o');assert test.exists()
+run(['clang','-g','-o',out/'js_calls',test,out/'libquickjs.a','-lm','-lpthread','-ldl']);tests=[{'test':'calls','output':run([out/'js_calls'])}]
+for name in ['codegen','frame_fallback','constructors','protocols']:tests.append({'test':name,'output':run([out/'qjs',root/('tests/test_asm_'+name+'.js')])})
+record=dict(alignment=a.align,mode=a.mode,functions=count,audit=audit,unwind=unwind,tests=tests,input_library_sha256=sha(base/'libquickjs.a'),qjs_sha256=sha(out/'qjs'),runner_sha256=sha(out/'runner'),IR_sha256=sha(g/'handlers.ll'),object_sha256=sha(g/'handlers.o'),command=cmd)
+(out/'proof.json').write_text(json.dumps(record,indent=2)+'\n');print(json.dumps(record,indent=2))

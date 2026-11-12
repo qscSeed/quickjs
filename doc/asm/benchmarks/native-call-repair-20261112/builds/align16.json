@@ -1,0 +1,61 @@
+{
+  "alignment": 16,
+  "mode": "tos",
+  "functions": 93,
+  "audit": {
+    "format": "macho",
+    "handlers": 924,
+    "dispatch_sites": 819,
+    "normal_calls": 0,
+    "returns": 0,
+    "native_frame_return_sites": 4,
+    "native_boundary_return_sites": 7,
+    "profile_instrumentation": false
+  },
+  "unwind": {
+    "root_frame_fdes": 924,
+    "entry_pc_advances_removed": 48
+  },
+  "tests": [
+    {
+      "test": "calls",
+      "output": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2855, C base-constructor fallbacks=0\n"
+    },
+    {
+      "test": "codegen",
+      "output": "codegen differential: cases=16399 checksum=3225258874\n"
+    },
+    {
+      "test": "frame_fallback",
+      "output": "asm frame fallback: 1792 checks passed\n"
+    },
+    {
+      "test": "constructors",
+      "output": "asm constructors: 40 checks passed\n"
+    },
+    {
+      "test": "protocols",
+      "output": "asm protocols: 64 checks passed\n"
+    }
+  ],
+  "input_library_sha256": "259d82733600bf5ee35125f0da27443b22d5ec79037f2a5fe02e6572fbb9a0f7",
+  "qjs_sha256": "ff9d8b46e667be66be2e1a85cb2a4823fb0b8a36e3ee69aebede5033cce9404c",
+  "runner_sha256": "f5384a546bee577f94beb5f88b7be66cb9d84f7ed4ecfecfed3c5d62d90064b5",
+  "IR_sha256": "f3d3a177b3fee3912dc0343bb068a4d43f5b79653e15f3839c222f73979ab41e",
+  "object_sha256": "3e7a5c4f8506ba085e7867718f557ac4d2fb354c2fb4e585c29a7a4e5c024abe",
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-repair/align16/generated/handlers.ll",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-repair/align16/generated/handlers.o"
+  ]
+}

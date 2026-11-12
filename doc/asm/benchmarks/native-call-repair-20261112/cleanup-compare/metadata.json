@@ -1,0 +1,41 @@
+{
+  "source_sha256": "d17c10b8ac50e0838a09a8e1d9542cf7f1385a00a453336ff1afcaccb02a47b8",
+  "engine_commit": "cc6996a5507deaf2e0014356529cf7130a11277c",
+  "iterations": 20000000,
+  "rounds": 5,
+  "cases": [
+    "loop",
+    "call0",
+    "call1",
+    "method3",
+    "missing",
+    "locals8",
+    "constructor"
+  ],
+  "binaries": {
+    "reference": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-reference-ir/verified/tos/qjs",
+      "sha256": "a9cce7d458467cd6751910be0d7f6463fcbee6c0e207280de456e949a0f05f24"
+    },
+    "before": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-ir/abi-final/tos/qjs",
+      "sha256": "580abe3faf3892c20f848df8d62697ef78c0042d341adf09178ec693a03c2533"
+    },
+    "argv_ssa": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-repair/argv-ssa/tos/qjs",
+      "sha256": "583bec13b4e3a8f3b5512d4912c58a2ae0871744a090dd9173102efe9485e082"
+    },
+    "parent_ssa": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-repair/parent-ssa/tos/qjs",
+      "sha256": "56d4d2837685d4a80864eab2b83f8a53d66f8c55d2f3f8fbcf6c455b0a317a8c"
+    },
+    "callee_ssa": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-native-repair/callee-ssa/tos/qjs",
+      "sha256": "e2868bfb6f39b768e2760f5a840c3df2616afae7df3529a2b913e3c8b128eca4"
+    }
+  },
+  "started": "2026-11-12T11:26:25+0800",
+  "order": "alternate forward/reverse within each case; rotate case order by round",
+  "command": "qjs micro.js CASE ITERATIONS; no PGO, no simultaneous compiler/benchmark jobs",
+  "finished": "2026-11-12T11:27:45+0800"
+}

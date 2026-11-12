@@ -103,3 +103,20 @@ isolated Splay throughput was +2.28% rather than the full-suite -11.84%. Backgro
 load was present when inspected, and shared-runtime GC state remains relevant.
 Official scores retain all latency metrics. See the evidence README for raw
 samples, limits and commands; no overall speedup or GC-only attribution is claimed.
+
+## Call-boundary repair checkpoint
+
+`cc6996a`, `0236f0f`, `7953c06` and `d534f07` preserve argument/parent snapshots,
+express the successful callee's object tag and positive count, and let LLVM fold
+its decrement/compare. Latest repair freeze is `.obj-native-repair/live-callee`;
+125 compiler checks and the smoke set above pass, with ownership expanded to
+421 checks per mode. No production C/GC, entry lanes or SP/register templates
+change. Native alignment controls were not adopted.
+
+Cached fixed-work call0/method3 CPU time improves 3.94%/3.90%; plain improves
+2.84%/2.02%. The final two-round full-suite comparison against unrepaired 86cdf5f
+is plain -0.89%, cached +0.30%. Plain's large one-round NavierStokes drop does not
+reproduce in five isolated rounds (+0.09% median); official samples remain intact.
+These mixed, small aggregate measurements do not establish a stable overall
+speedup. Source checkpoints, every failed alternative and the complete evidence
+are in [the call-repair report](benchmarks/native-call-repair-20261112/README.md).

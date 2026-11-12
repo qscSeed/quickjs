@@ -1,0 +1,67 @@
+diff --git a/tools/asmgen/native_backend.py b/tools/asmgen/native_backend.py
+index a8ade0f..d0f7e71 100644
+--- a/tools/asmgen/native_backend.py
++++ b/tools/asmgen/native_backend.py
+@@ -26,7 +26,11 @@ def instruction(f,i,lhs):
+         # A live owned value has a valid header count; decrement cannot
+         # underflow INT_MIN. Zero/negative GC cleanup counts remain supported.
+         count=f.assign(f.temp(),f'{"add" if op=="native_retain" else "sub nsw"} i32 {count}, 1');f.out(f'store i32 {count}, ptr {ptr}, align 1')
+-        dead=f.assign(f.temp(),f'icmp sle i32 {count}, 0') if op=='native_decref' else 'false'
++        # The successfully called object still has its caller-stack owner, so
++        # its count is positive. Equality permits SUBS/STR/B.ne lowering. Keep
++        # <=0 for generic releases, including zero/negative GC cleanup counts.
++        compare='eq' if i.attrs.get('live_callee') else 'sle'
++        dead=f.assign(f.temp(),f'icmp {compare} i32 {count}, 0') if op=='native_decref' else 'false'
+         f.out(f'br label %native_rc_done_{n}');f.lines.append(f'native_rc_done_{n}:')
+         f.assign(lhs,f'phi i1 [false, %{f.current_native_predecessor}], [{dead}, %native_ref_{n}]')
+ 
+diff --git a/tools/asmgen/native_ir.py b/tools/asmgen/native_ir.py
+index b8a2d6a..21529aa 100644
+--- a/tools/asmgen/native_ir.py
++++ b/tools/asmgen/native_ir.py
+@@ -44,7 +44,7 @@ class N(Builder):
+     def value(self,base,offset=0):return (self.load(base,offset),self.load(base,offset+8))
+     def put(self,base,offset,pair):
+         self.store(base,offset,pair[0]);self.store(base,offset+8,pair[1])
+-    def dec(self,pair):return self.emit('native_decref',I1,*pair)
++    def dec(self,pair,*,live_callee=False):return self.emit('native_decref',I1,*pair,live_callee=live_callee)
+     def retain(self,pair):self.emit('native_retain',I1,*pair)
+     def service(self,key,args,resume):self.end('native_service',*args,key=key,resume=resume)
+     def jump_native(self,role,*args):self.end('native_jump',*args,target=role)
+@@ -69,6 +69,8 @@ def verify_instruction(p,b,i,fail):
+         if len(a)!=2 or a[0].type!=P or a[1].type not in (P,I64,I32,I16,I8) or t!=I1:fail(b,'native store requires a typed address/value')
+     elif op in ('native_decref','native_retain'):
+         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
++        if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
++            fail(b,'positive reference count requires a live compact callee')
+         if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_')):fail(b,'only copied frame arguments acquire owners')
+     else:fail(b,'unknown native instruction')
+ 
+@@ -175,7 +177,8 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
+             # This path follows a successful invocation, so its function slot
+             # is an object even for a C callable/proxy. Argument slots and the
+             # post-destructor range continuation retain generic tag handling.
+-            value=(p.load(slot),c(-1)) if index==0 else p.value(slot);dead=p.dec(value)
++            value=(p.load(slot),c(-1)) if index==0 else p.value(slot)
++            dead=p.dec(value,live_callee=index==0)
+             destroy,advance=p.block('destroy_argument_'+str(index)),p.block('argument_'+str(index)+'_released')
+             p.branch(dead,destroy,advance);p.at(destroy)
+             p.put(state,C['JS_ASM_SCRATCH']+16,result);p.store(state,C['JS_ASM_SCRATCH'],p.address(slot,16));p.service('destroy',value,'invoke_cleanup_'+op.name);p.at(advance)
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 5ab6948..1d0350d 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -145,6 +145,13 @@ class TypedSemantics(unittest.TestCase):
+         p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
+         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
+ 
++    def test_generic_release_cannot_assume_a_live_callee(self):
++        from native_ir import N,define
++        define('test_generic_release','call')
++        p=N('test_generic_release',CONTRACT['constants'])
++        p.dec((c(0),c(-1)),live_callee=True);p.raise_()
++        with self.assertRaisesRegex(CompileError,'requires a live compact callee'):p.build()
++
+     def test_binding_index_cannot_escape_its_declared_result_phase(self):
+         from bindings_ir import describe_binding
+         from ir import verify

@@ -1,0 +1,134 @@
+diff --git a/tests/test_asm_refcount.c b/tests/test_asm_refcount.c
+index a9f1252..24f6ffd 100644
+--- a/tests/test_asm_refcount.c
++++ b/tests/test_asm_refcount.c
+@@ -9,7 +9,7 @@ typedef struct Token {
+     JSValue *watched_slot;
+     int expected;
+ } Token;
+-static Token tokens[128];
++static Token tokens[256];
+ static unsigned token_count, checks;
+ static unsigned finalization_order;
+ static JSClassID token_class;
+@@ -202,6 +202,38 @@ int main(void)
+     JS_FreeValue(ctx, value);
+     for (i = start; i < token_count; i++) CHECK(tokens[i].finalized == 1);
+ 
++    // Compact calls must destroy their last callee owner before releasing
++    // argument owners, while protecting a result aliased to the last argument.
++    // Arrow/proxy and bound-C callees have no prototype cycle to delay release.
++    for (unsigned flavor = 0; flavor < 3; flavor++) {
++        for (unsigned argc = 0; argc <= 3; argc++) {
++            const char *returned = argc == 0 ? "17" : argc == 1 ? "a" : argc == 2 ? "b" : "c";
++            char callee[256];
++            if (flavor == 0)
++                snprintf(callee, sizeof(callee), "(a,b,c)=>%s", returned);
++            else if (flavor == 1)
++                snprintf(callee, sizeof(callee), "Boolean.bind(null)");
++            else
++                snprintf(callee, sizeof(callee), "new Proxy((a,b,c)=>%s,{})", returned);
++            start = token_count;
++            pos = snprintf(source, sizeof(source), "(Object.assign(%s,{marker:makeToken()}))(", callee);
++            for (i = 0; i < argc; i++)
++                pos += snprintf(source + pos, sizeof(source) - pos, "%smakeToken()", i ? "," : "");
++            snprintf(source + pos, sizeof(source) - pos, ");");
++            value = evaluate(ctx, source);
++            CHECK(token_count == start + argc + 1);
++            CHECK(tokens[start].finalized == 1);
++            for (i = 0; i < argc; i++) {
++                int result_owner = flavor != 1 && i + 1 == argc;
++                CHECK(tokens[start + i + 1].finalized == !result_owner);
++            }
++            if (argc && flavor != 1) CHECK(JS_IsObject(value));
++            JS_FreeValue(ctx, value);
++            for (i = start; i < token_count; i++) CHECK(tokens[i].finalized == 1);
++            for (i = start + 1; i < token_count; i++) CHECK(tokens[i - 1].order < tokens[i].order);
++        }
++    }
++
+     value = evaluate(ctx,
+         "var closed = (function(a){let b=2,c=3,d=4;"
+         "function get(){return a+b+c+d;}"
+diff --git a/tools/asmgen/native_control.py b/tools/asmgen/native_control.py
+index 3b3b9b7..022c03d 100644
+--- a/tools/asmgen/native_control.py
++++ b/tools/asmgen/native_control.py
+@@ -20,7 +20,7 @@ def root_programs(C):
+     child,root=p.block('child_return'),p.block('root_return');p.branch(p.compare('ne',parent,c(0,P)),child,root)
+     p.at(child)
+     from native_frame import start_frame_cleanup
+-    start_frame_cleanup(p,C);p.at(root);p.store(state,C['JS_ASM_PC'],p.reg('pc'));p.store(state,C['JS_ASM_SP'],p.reg('sp'));p.end('native_root_epilogue',status);out.append(p.build())
++    start_frame_cleanup(p,C,parent=parent);p.at(root);p.store(state,C['JS_ASM_PC'],p.reg('pc'));p.store(state,C['JS_ASM_SP'],p.reg('sp'));p.end('native_root_epilogue',status);out.append(p.build())
+     return out
+ 
+ def arithmetic(op,C):
+diff --git a/tools/asmgen/native_entry.py b/tools/asmgen/native_entry.py
+index a017150..cccdb67 100644
+--- a/tools/asmgen/native_entry.py
++++ b/tools/asmgen/native_entry.py
+@@ -62,12 +62,15 @@ def programs(C):
+         fill(p,p.address(start,index=p.cast('zext',argc,I64),scale=16),end,16,(c(0),c(3)))
+         p.store(sf,L['frame_locals'],end);copied=p.current;p.jump(ready);p.at(ready)
+         locals_=p.merge(P,[(start,borrow),(end,copied)])
++        # No C boundary occurs during initialization. Keep the selected rooted
++        # buffer in SSA rather than reloading frame_args after header/RC stores.
++        arguments=p.merge(P,[(argv,borrow),(start,copied)])
+         count=p.cast('zext',p.load(b,C['JS_ASM_B_VAR_COUNT'],I16),I64);stack=p.address(locals_,index=count,scale=16)
+         fill(p,locals_,stack,16,(c(0),c(3)));p.store(child,C['JS_ASM_STATE_STACK_BUF'],stack)
+         capacity=p.cast('zext',p.load(b,C['JS_ASM_B_STACK_SIZE'],I16),I64);refs=p.address(stack,index=capacity,scale=16)
+         count=p.cast('zext',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),I64);end=p.address(refs,index=count,scale=8);fill(p,refs,end,8,c(0));p.store(sf,L['frame_refs'],refs)
+         p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],sf)
+-        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,p.load(sf,L['frame_args'],P),locals_,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
++        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
+     return out
+ 
+ def size_and_allocate(p,C,kind,args,b):
+diff --git a/tools/asmgen/native_frame.py b/tools/asmgen/native_frame.py
+index 31ab54b..1051756 100644
+--- a/tools/asmgen/native_frame.py
++++ b/tools/asmgen/native_frame.py
+@@ -50,19 +50,22 @@ def cleanup(C):
+     return result
+ 
+ 
+-def start_frame_cleanup(p,C):
++def start_frame_cleanup(p,C,parent=None):
+     state=p.reg('state');b=p.load(state,C['JS_ASM_STATE_B'],P)
+     has=p.compare('ne',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),c(0,I16));close,done=p.block('close_captures'),p.block('release_values');p.branch(has,close,done)
+     p.at(close);p.service('close_refs',(),'frame_return_init');p.at(done)
+-    finish_frame(p,C,p.address(state,C['JS_ASM_CHILD_HEADER']))
++    finish_frame(p,C,p.address(state,C['JS_ASM_CHILD_HEADER']),parent=parent)
+ 
+ 
+-def finish_frame(p,C,cursor):
++def finish_frame(p,C,cursor,parent=None):
+     state=p.reg('state');done=p.block('restore_parent')
+     range_release(p,cursor,p.reg('sp'),done,'frame_return_range',tag_first=True);p.at(done)
+     sf=p.address(state,C['JS_ASM_CHILD_SF']);prev=p.load(sf,LAYOUT['frame_previous'],P)
+     p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],prev)
+-    parent=p.load(state,C['JS_ASM_PARENT'],P);b=p.load(parent,C['JS_ASM_STATE_B'],P)
++    # The root/child guard already read this immutable frame link. Reuse that
++    # snapshot on the no-C path; destructor/close-ref resumes read it afresh.
++    if parent is None:parent=p.load(state,C['JS_ASM_PARENT'],P)
++    b=p.load(parent,C['JS_ASM_STATE_B'],P)
+     p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),parent,
+           p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
+           p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),p.load(b,C['JS_ASM_B_CPOOL'],P),
+diff --git a/tools/asmgen/native_ir.py b/tools/asmgen/native_ir.py
+index a240ef5..b8a2d6a 100644
+--- a/tools/asmgen/native_ir.py
++++ b/tools/asmgen/native_ir.py
+@@ -171,7 +171,11 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
+         # Compact call opcodes declare their arity. Remove the generic range
+         # loop, retaining its continuation only after an actual C destructor.
+         for index in range(op.literal+1):
+-            slot=p.address(cursor,index*16);value=p.value(slot);dead=p.dec(value)
++            slot=p.address(cursor,index*16)
++            # This path follows a successful invocation, so its function slot
++            # is an object even for a C callable/proxy. Argument slots and the
++            # post-destructor range continuation retain generic tag handling.
++            value=(p.load(slot),c(-1)) if index==0 else p.value(slot);dead=p.dec(value)
+             destroy,advance=p.block('destroy_argument_'+str(index)),p.block('argument_'+str(index)+'_released')
+             p.branch(dead,destroy,advance);p.at(destroy)
+             p.put(state,C['JS_ASM_SCRATCH']+16,result);p.store(state,C['JS_ASM_SCRATCH'],p.address(slot,16));p.service('destroy',value,'invoke_cleanup_'+op.name);p.at(advance)
