@@ -68,7 +68,7 @@ The audit permits only the declared context-counter address through x28, and a
 real-object mutation test rejects a store to the adjacent context field.
 Root/frame terminals have narrow fixed-register/SP restoration templates.
 
-Final freeze `.obj-native-ir/final`: 122 compiler/native tests; both-mode standard
+First complete freeze `.obj-native-ir/final`: 122 compiler/native tests; both-mode standard
 and extended correctness suites pass. Trace handlers and the real trace root
 assemble. Native continuations compile/audit with standard ELF instrumentation.
 C sources/GC rules are unchanged. Generated code contains no ordinary C calls;
@@ -81,3 +81,24 @@ materialization and fixed C argument/save/restore bridges. There are no remainin
 handwritten handler algorithms, ownership loops, constructor-result choices,
 reference/boolean finish macros or interrupt/status policy branches in .S files
 or C bridges. C runtime semantic services remain C by design.
+
+
+Stage 4 follow-up removes the child-exit continuation hop by composing cleanup
+into the root-exit IR graph. Native dispatch tails now share a single definition
+and preserve each mode's existing opcode register (plain w23, cached-mode w9).
+Interrupt ticks encode the counter's initialized/reset range; owned-header
+reference decrements encode their valid count range. These are arithmetic facts,
+not branch weights. Object code folds SUBS in the frame cleanup loop; the current
+LLVM still emits a separate compare in some other paths.
+
+Fixed-register frame restoration is a canonical ABI template: typed child and
+previous-frame pointers select the frame, then loads target the final VM register
+bank directly. This removes the extra temporary-register copies required by
+reading all restore fields into SSA scalars first. Cleanup loops, ordering,
+constructor choices and parent/root decisions remain IR. This template is the
+retained native call-frame boundary requested by the design.
+
+Latest freeze `.obj-native-ir/restore2`: 123 compiler/native-object tests and all
+standard/extended smoke checks pass in both modes. Trace generation/assembly
+passes. Seven declared native ABI return sites are counted separately. Full
+non-PGO comparison of this final candidate is the remaining validation step.

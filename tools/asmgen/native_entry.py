@@ -96,7 +96,7 @@ def verify_terminal(p,b,t,fail):
     if not valid:fail(b,'frame terminal differs from its declared phase')
 
 def terminal(f,t):
-    from native_backend import bindings
+    from native_backend import bindings,dispatch_instructions
     regs=bindings(f,t.args);kind=t.attrs.get('kind');op=t.op
     if op=='native_frame_slow':f.terminal(op,['ret x0'],regs)
     elif op in ('native_frame_poll','native_frame_overflow'):f.terminal(op,['b '+f.m.symbol('qjs_bc_native_'+op.removeprefix('native_')+'_'+kind)],regs)
@@ -105,7 +105,7 @@ def terminal(f,t):
         f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','mov x0, sp','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
     elif op=='native_frame_commit':
         f.terminal(op,['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
-                      *(['b '+f.m.symbol('qjs_bc_trace_'+f.spec.name)] if f.m.trace else ['ldrb w9, [x20], #1','ldr x9, [x22, w9, uxtw #3]','br x9'])],regs)
+                      *dispatch_instructions(f)],regs)
     elif op=='native_frame_poll_resume':
         f.terminal(op,['add sp, sp, #64','mov x21, x8','b '+f.m.symbol(symbol('frame_checked_'+kind))],regs)
     elif op=='native_frame_poll_abort':
@@ -146,7 +146,7 @@ def audit_boundary(function,exit):
     elif op=='native_frame_commit':
         if role not in ('frame_init_call','frame_init_ctor'):raise ValueError('invalid child commit role')
         expected=['mov x19, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x27, x5','mov x28, x6',
-                  'ldrb w9, [x20], #1','ldr x9, [x22, w9, uxtw #3]','br x9']
+                  f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']
     if op=='native_frame_commit' and exit['instructions'][-1].startswith(('b qjs_bc_trace_','b _qjs_bc_trace_')):
         expected=expected[:-3]+['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_trace_'+function['opcode']]
     if expected is not None and exit['instructions']!=expected:raise ValueError('invalid canonical frame boundary '+op)

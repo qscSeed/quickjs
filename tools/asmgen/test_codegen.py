@@ -118,6 +118,12 @@ class TypedSemantics(unittest.TestCase):
         p=N('test_service',CONTRACT['constants']);p.service('destroy',(c(0,I32),c(0)),'test_service')
         with self.assertRaisesRegex(CompileError,'C service signature'):p.build()
 
+    def test_native_tick_cannot_use_an_arbitrary_pointer(self):
+        from native_ir import N,define,P
+        define('flow_destroyed_test','if_true8')
+        p=N('flow_destroyed_test',CONTRACT['constants']);p.emit('native_interrupt_tick',I1,c(0,P));p.raise_()
+        with self.assertRaisesRegex(CompileError,'declared caller context'):p.build()
+
     def test_native_jump_rejects_wrong_continuation_lanes(self):
         from native_ir import N,define
         define('test_jump','call');define('test_target','call',(I32,))
@@ -128,7 +134,7 @@ class TypedSemantics(unittest.TestCase):
         from native_ir import N,define,P
         define('test_restore','return')
         p=N('test_restore',CONTRACT['constants'])
-        p.end('native_frame_return',c(0),c(0),*[c(0,P)]*8,c(0))
+        p.end('native_frame_return',c(0,P),c(0,P))
         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
 
     def test_binding_index_cannot_escape_its_declared_result_phase(self):

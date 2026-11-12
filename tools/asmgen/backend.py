@@ -660,6 +660,15 @@ class Function:
             bindings=[('x0','%entry_payload'),('x1','%entry_tag')]
         self.dispatch(delta,bindings,commit)
 
+    def interrupt_tick(self,context):
+        # Context creation and __js_poll_interrupts initialize/reset this
+        # counter. Every expired tick polls before another tick, so signed
+        # underflow is unreachable. This value fact is not profile metadata.
+        ptr=self.gep(context,self.m.c['JS_ASM_CTX_INTERRUPT'])
+        old=self.assign(self.temp(),f'load i32, ptr {ptr}, align 4')
+        new=self.assign(self.temp(),f'sub nsw i32 {old}, 1');self.out(f'store i32 {new}, ptr {ptr}, align 4')
+        return self.assign(self.temp(),f'icmp sgt i32 {new}, 0')
+
     def flow(self,displacement):
         region='flow_'+str(self.serial);self.serial+=1
         if self.spec.pop:
@@ -683,10 +692,7 @@ class Function:
         # outcome keeps its own hot dispatch PC and cold poll exit.
         md=self.m.md('!{!"x28"}')
         ctx=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
-        ptr=self.assign(self.temp(),f'inttoptr i64 {ctx} to ptr');ptr=self.gep(ptr,self.m.c['JS_ASM_CTX_INTERRUPT'])
-        old=self.assign(self.temp(),f'load i32, ptr {ptr}, align 4')
-        new=self.assign(self.temp(),f'sub i32 {old}, 1');self.out(f'store i32 {new}, ptr {ptr}, align 4')
-        hot=self.assign(self.temp(),f'icmp sgt i32 {old}, 1')
+        ptr=self.assign(self.temp(),f'inttoptr i64 {ctx} to ptr');hot=self.interrupt_tick(ptr)
         self.out(f'br i1 {hot}, label %{region}_dispatch, label %{region}_poll')
         bindings=[] if displacement.constant else [('x10',self.v(displacement))]
         if self.output_cached:bindings += [('x0','%entry_payload'),('x1','%entry_tag')]

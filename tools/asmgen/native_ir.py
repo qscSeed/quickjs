@@ -62,6 +62,9 @@ def verify_instruction(p,b,i,fail):
         if a or not isinstance(n,int) or not 0<=n<len(params) or t!=params[n]:fail(b,'native parameter differs from its ABI lane')
     elif op=='native_register':
         if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','constants','native_sp'):fail(b,'undeclared native register read')
+    elif op=='native_interrupt_tick':
+        origin=next((i for block in p.blocks for i in block.instructions if a and i.result==a[0]),None)
+        if len(a)!=1 or a[0].type!=P or t!=I1 or not p.spec.service.startswith('flow_destroyed_') or not origin or origin.op!='native_register' or origin.attrs.get('bank')!='context':fail(b,'interrupt tick requires its declared caller context')
     elif op=='native_store':
         if len(a)!=2 or a[0].type!=P or a[1].type not in (P,I64,I32,I16,I8) or t!=I1:fail(b,'native store requires a typed address/value')
     elif op in ('native_decref','native_retain'):
