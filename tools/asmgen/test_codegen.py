@@ -22,6 +22,16 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_realm_prototype_read_is_not_a_general_register_escape(self):
+        b=Builder(Operation('test','numeric',1));b.realm_string_prototype();b.slow()
+        with self.assertRaisesRegex(CompileError,'realm prototype read requires'):
+            b.build()
+
+    def test_realm_borrow_requires_a_declared_prototype_read(self):
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.borrow_roots.add('frame.realm');b.slow()
+        with self.assertRaisesRegex(CompileError,'invalid frame borrow roots'):
+            b.build()
+
     def numeric(self):return Builder(Operation('test','numeric',1))
     def field(self):return Builder(Operation('test','ownership',1))
 
@@ -535,6 +545,45 @@ class NativeObjects(unittest.TestCase):
         self.assertNotIn('ret ',ir)
         self.assertIn('llvm.read_register',ir)
 
+    def mutate_realm_load(self,transform,name):
+        obj=ObjectFile((self.root/'release/handlers.o').read_bytes());section=obj.section('__text','.text')
+        for offset in range(section.offset,section.offset+section.size,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word&0xffc003e0==0xf9400380 and ((word>>10)&0xfff)*8==CONTRACT['constants']['JS_ASM_CTX_CLASS_PROTO']:
+                struct.pack_into('<I',obj.data,offset,transform(word));break
+        else:self.fail('expected a real current-realm prototype-table load')
+        path=self.root/name;path.write_bytes(obj.data);return path
+
+    def test_current_realm_snapshot_cannot_write_context_memory(self):
+        path=self.mutate_realm_load(lambda w:w&~(1<<22),'realm-store.o')
+        with self.assertRaisesRegex(ValueError,'readonly register snapshot'):
+            audit_object(path,self.release['functions'],self.objdump)
+
+    def test_current_realm_snapshot_cannot_read_an_adjacent_field(self):
+        path=self.mutate_realm_load(lambda w:w+(1<<10),'realm-offset.o')
+        with self.assertRaisesRegex(ValueError,'undeclared register snapshot load'):
+            audit_object(path,self.release['functions'],self.objdump)
+
+    def test_current_realm_bank_permissions_cannot_be_widened(self):
+        functions=json.loads(json.dumps(self.release['functions']))
+        field=next(f for f in functions if f.get('realm_string_prototype'))
+        next(b for b in field['bank_reads'] if b['bank']=='realm.string_prototypes')['writable']=True
+        with self.assertRaisesRegex(ValueError,'readonly realm prototype bank'):
+            audit_object(self.root/'release/handlers.o',functions,self.objdump)
+
+    def test_current_realm_reads_are_audited_in_both_formats_and_modes(self):
+        specs=[s for s in operations() if s.family=='field']
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            for cached in (False,True):
+                with self.subTest(target=target,cached=cached):
+                    result=compile_handlers(self.clang,self.root/f'realm-{target}-{cached}',specs,CONTRACT,target,
+                                            cached=cached,profile_generate=True,objdump=self.objdump)
+                    entries=[f for f in result['functions'] if f.get('realm_string_prototype')]
+                    self.assertEqual(len(entries),4 if cached else 2)
+                    self.assertEqual({f['opcode'] for f in entries},{'get_field','get_field2'})
+                    self.assertTrue(all('x28' in f['register_snapshots'] for f in entries))
+                    self.assertEqual(result['object_audit']['normal_calls'],0)
+
     def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
         specs=[op for op in operations() if op.name=='if_true8']
         out=self.root/'truthy-cache'
@@ -583,6 +632,22 @@ class NativeObjects(unittest.TestCase):
         self.assertNotIn('!prof',ir)
         self.assertNotIn('branch_weights',ir)
         self.assertFalse(self.release['static_branch_hints'])
+
+    def test_double_pair_specialization_is_only_for_cached_add_and_mul(self):
+        specs=[op for op in operations() if op.name in ('add','mul','sub')]
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            with self.subTest(target=target):
+                out=self.root/f'double-pair-{target}'
+                result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=True,
+                                        profile_generate=True,objdump=self.objdump)
+                direct=[f for f in result['functions'] if f.get('double_pair_fast_path')]
+                self.assertEqual({f['opcode'] for f in direct},{'add','mul'})
+                self.assertTrue(all(f['inbound_cached'] for f in direct))
+                self.assertEqual(result['object_audit']['normal_calls'],0)
+                # The compiler's input keeps exact IEEE arithmetic: no
+                # reassociation, signed-zero relaxation or finite-only flags.
+                ir=(out/'handlers.ll').read_text()
+                self.assertNotRegex(ir,r'f(?:add|mul) (?:fast|nsz|nnan|ninf|reassoc)')
 
     def test_profile_sections_are_preserved_only_in_training(self):
         release=ObjectFile((self.root/'release/handlers.o').read_bytes())

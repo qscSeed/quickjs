@@ -1,8 +1,23 @@
 """Audit the emitted object, including actual terminal code and relocations."""
 import re
 import subprocess
+import json
+from pathlib import Path
 from collections import deque
 from objectfile import ObjectFile
+
+ABI=json.loads(Path(__file__).with_name('contract.json').read_text())
+
+
+def realm_bank(function):
+    if not function.get('realm_string_prototype'):return None
+    if function.get('family')!='field' or function.get('opcode') not in ('get_field','get_field2'):
+        raise ValueError('realm prototype permission requires a named field handler')
+    expected={'register':ABI['registers']['context'],'bank':'realm.string_prototypes',
+              'fixed_index':None,'root_offset':ABI['constants']['JS_ASM_CTX_CLASS_PROTO'],'width':8,'writable':False}
+    actual=[b for b in function.get('bank_reads',[]) if b['register']==expected['register']]
+    if actual!=[expected]:raise ValueError('invalid readonly realm prototype bank')
+    return expected
 
 
 def normalize(s):
@@ -166,6 +181,7 @@ def audit_object(path,manifest,objdump,profile=False):
         snapshots=set(function.get('register_snapshots',[]))
         allowed={'sp'} if any(b['register']=='sp' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) or function.get('state_slot_offsets') or function.get('native_role') and 'sp' in function.get('native_registers',[]) else set()
         if function.get('current_opcode'):allowed.add('x20')
+        if realm_bank(function):allowed.add(ABI['registers']['context'])
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
         if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):
@@ -343,9 +359,11 @@ def audit_object(path,manifest,objdump,profile=False):
                 indexed_bank=re.fullmatch(r'(ldr|str) ([xwdsqhb](?:[0-9]|1[0-7])|[xw]zr), \[(x(?:25|26)), x(?:[0-9]|1[0-7])(?:, lsl #(4))?\]',ins)
                 if indexed_bank and not re.search(r'\b[bhsdqv](?:[89]|1[0-5])\b',indexed_bank[2]) and any(bank['register']==indexed_bank[3] and bank.get('indexed') and bank['fixed_index'] is None and (indexed_bank[1]=='ldr' or bank.get('writable')) for bank in function.get('bank_reads',[])):
                     continue
-                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:25|26|27))(?:, #(-?\d+))?\]',ins)
+                bank_access=re.fullmatch(r'(ldr|ldur|ldp|str|stur|stp) (.+), \[(x(?:25|26|27|28))(?:, #(-?\d+))?\]',ins)
                 if bank_access:
                     opcode,registers,base,offset=bank_access[1],bank_access[2],bank_access[3],int(bank_access[4] or 0)
+                    if base==ABI['registers']['context'] and not realm_bank(function):
+                        raise ValueError('protected register outside realm prototype read '+ins)
                     if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',registers):
                         raise ValueError('protected destination in frame read '+ins)
                     widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}

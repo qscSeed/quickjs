@@ -15,10 +15,10 @@ experiments, not additional retained algorithms. Destination starts c7065ca.
 | Private threaded RegExp dispatch | Stage 1 ported | 80,452 executions, 1,258 identical compilations, 208 matching rejections; compare whole-suite after the IR batch |
 | Ordinary define_field descriptor specialization | Stage 1 ported through existing C bridge | 228 descriptor/ownership/finalizer/OOM assertions per enabled/disabled mode; fast native IR construction remains a separate optimization question |
 | Constant GC-child callback specialization | Stage 1 ported | Fixed-heap public-GC and phase measurements; no trigger-policy changes |
-| Paired floating operand loads | Pending equivalence review / IR adaptation | Inspect existing LLVM output against mainline float-pair paths; do not assume syntactic copying preserves performance |
+| Cached add/mul double-pair shortcut | Stage 2 ported through the shared arithmetic builder | Mainline bypasses mixed-number conversion, not paired memory loads; exact IEEE/overflow/coercion tests pass; performance gate pending |
 | Captured-variable branch fusion | Pending IR adaptation | Port guarded bytecode lookahead without changing opcode semantics, owners or interrupt behavior |
 | Primitive numeric TypedArray stores | Pending IR adaptation | Extend typed heap-store algorithm with guards, exact conversion and byte/OOM/detachment tests |
-| Primitive String / fast-array prototype reads | Pending IR adaptation | Extend ordinary typed lookup with correct receivers, lazy descriptors and exception paths |
+| Primitive String / fast-array prototype reads | Stage 2 ported through shared typed lookup | 61 native oracle/receiver/realm/budget checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
 | Further GC execution optimization | Active investigation | Identify phase/edge costs on representative large live and cyclic heaps; evaluate algorithmic and parallel work without parameter workarounds |
 
 The current VM-owned root/child ABI, SP-relative state, x27 constant pool,
@@ -45,3 +45,11 @@ the runtime port; one complete non-PGO Octane cohort follows the remaining IR
 batch. Focused suite scores and fixed-work GC CPU times are not overall-score
 claims. Keep the full objective active until the remaining paths and the GC
 execution investigation are actually completed and verified.
+
+Stage 2 correctness and audited code-generation evidence is under
+`benchmarks/mainline-ir-proto-f64-20261114/`. It introduces a narrowly audited
+readonly current-realm prototype-table load, no new reserved register or C
+call. Normal and cached property reads share their semantic graph. Cached
+add/mul select an optional direct-double branch from the same arithmetic
+builder; ordinary arithmetic remains on its existing graph. This is a
+correctness checkpoint, not yet an accepted performance-baseline advance.

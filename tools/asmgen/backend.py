@@ -54,6 +54,9 @@ class LLVMModule:
         if program.spec.family=='protocol':
             from protocol_backend import add
             return add(self,program,inbound_cached)
+        if inbound_cached and program.spec.family=='numeric' and program.spec.name in ('add','mul'):
+            from operations import numeric
+            program=numeric(program.spec,prefer_double_pair=True)
         verify(program)
         function=Function(self,program,inbound_cached)
         self.functions.append(function.lower())
@@ -219,6 +222,7 @@ class Function:
                     i.op=='frame_slot' and i.attrs['bank']=='var_refs' or
                     i.op=='native_register' and i.attrs['bank']=='state'):state=True
                 if i.op=='current_opcode':registers.add('x20')
+                if i.op=='realm_string_prototype':registers.add(self.m.contract['registers']['context'])
         if state:
             from frames import state_pointer
             if self.spec.family=='native' and self.spec.service.startswith('frame_inline_call'):
@@ -427,6 +431,10 @@ class Function:
         elif op=='state_field':
             offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
             self.load_state(lhs,'ptr',offset)
+        elif op=='realm_string_prototype':
+            realm=self.register_bases[self.m.contract['registers']['context']]
+            table=self.assign(self.temp(),f'load ptr, ptr {self.gep(realm,self.m.c["JS_ASM_CTX_CLASS_PROTO"])}, align 8')
+            self.assign(lhs,f'getelementptr i8, ptr {table}, i64 {self.m.c["JS_ASM_CLASS_STRING"]*self.m.c["JS_ASM_VALUE_SIZE"]}')
         elif op=='label_position':
             self.assign(lhs,'call {i32,i64} asm sideeffect "ldr ${0:w}, [x20], #4\\0Amov $1, x20", "=r,=r,~{memory}"()')
         elif op=='branch_offset':
@@ -907,6 +915,10 @@ class Function:
                     offset=self.layout_offset(field[1])
                     record={'register':'sp','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':self.native_stack_bytes+offset,'width':4 if field[0]==I32 else 8,'writable':False}
                     if record not in banks:banks.append(record)
+                if i.op=='realm_string_prototype':
+                    record={'register':self.m.contract['registers']['context'],'bank':'realm.string_prototypes',
+                            'fixed_index':None,'root_offset':self.m.c['JS_ASM_CTX_CLASS_PROTO'],'width':8,'writable':False}
+                    if record not in banks:banks.append(record)
         reads=None
         if self.spec.family=='shuffle':
             reads=self.shuffle_read_slots()
@@ -936,6 +948,8 @@ class Function:
                 'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
+                'realm_string_prototype':any(i.op=='realm_string_prototype' for b in self.p.blocks for i in b.instructions),
+                'double_pair_fast_path':any(b.name=='double_pair' for b in self.p.blocks),
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),

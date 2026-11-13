@@ -1,0 +1,32 @@
+
+.obj-mainline-proto-20261114/with-f64/tos/generated/handlers.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+00000000000000c0 <_qjs_bc_cached_add>:
+      c0: f85e82a9     	ldur	x9, [x21, #-0x18]
+      c4: aa010128     	orr	x8, x9, x1
+      c8: b40001e8     	cbz	x8, 0x104 <_qjs_bc_exit_qjs_bc_cached_add_2__4+0x14>
+      cc: f100203f     	cmp	x1, #0x8
+      d0: 54000201     	b.ne	0x110 <_qjs_bc_exit_qjs_bc_cached_add_2__4+0x20>
+      d4: f100213f     	cmp	x9, #0x8
+      d8: 540001c1     	b.ne	0x110 <_qjs_bc_exit_qjs_bc_cached_add_2__4+0x20>
+      dc: fc5e02a0     	ldur	d0, [x21, #-0x20]
+      e0: 9e670001     	fmov	d1, x0
+      e4: 1e612800     	fadd	d0, d0, d1
+      e8: 9e660000     	fmov	x0, d0
+      ec: 52800101     	mov	w1, #0x8                ; =8
+
+0000000000000400 <_qjs_bc_cached_mul>:
+     400: f85e82a8     	ldur	x8, [x21, #-0x18]
+     404: aa010109     	orr	x9, x8, x1
+     408: b40001e9     	cbz	x9, 0x444 <_qjs_bc_exit_qjs_bc_cached_mul_2__21+0x14>
+     40c: f100203f     	cmp	x1, #0x8
+     410: 540003c1     	b.ne	0x488 <_qjs_bc_exit_qjs_bc_cached_mul_1__22+0x14>
+     414: f100211f     	cmp	x8, #0x8
+     418: 54000381     	b.ne	0x488 <_qjs_bc_exit_qjs_bc_cached_mul_1__22+0x14>
+     41c: fc5e02a0     	ldur	d0, [x21, #-0x20]
+     420: 9e670001     	fmov	d1, x0
+     424: 1e610800     	fmul	d0, d0, d1
+     428: 9e660000     	fmov	x0, d0
+     42c: 52800101     	mov	w1, #0x8                ; =8

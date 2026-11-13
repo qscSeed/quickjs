@@ -27,4 +27,27 @@ same(neg({valueOf(){conversions++;return -0}}),0);same(conversions,1);
 function nested(a){return div({valueOf(){return neg(a)}},2)}
 same(nested(5),-2.5);
 same(div({valueOf(){return {}} ,toString(){return '8'}},2),4);
+/* Both-double, mixed-number, overflow and coercion transitions use the same
+   bytecodes; exercise their results without baking the compiler CFG in. */
+function add(a,b){return a+b;}
+function mul(a,b){return a*b;}
+for(const [a,b,sum,product] of [
+ [1.5,2.5,4,3.75],[1.5,2,3.5,3],[2,1.5,3.5,3],
+ [2147483647,1,2147483648,2147483647],
+ [-2147483648,-1,-2147483649,2147483648],
+ [2147483647,2147483647,4294967294,4611686014132420609],
+ [0,-1,-1,-0],[-0,-0,-0,0],[-0,2,2,-0],
+ [Infinity,-Infinity,NaN,-Infinity],[Infinity,0,Infinity,NaN],
+ [NaN,2,NaN,NaN],[1e308,1e308,Infinity,Infinity],
+ ['3',2,'32',6],[true,2,3,2],[null,2,2,0],
+ [undefined,2,NaN,NaN],[3n,2n,5n,6n]]) {
+ same(add(a,b),sum);same(mul(a,b),product);
+}
+for(const op of [add,mul]){
+ order=[];
+ same(op({valueOf(){order.push('left');return 1.5}},
+         {valueOf(){order.push('right');return 2.5}}),op===add?4:3.75);
+ same(order.join(','),'left,right');
+ let threw=false;try{op(1n,2)}catch(e){threw=e instanceof TypeError}same(threw,true);
+}
 print('asm numeric paths: '+checks+' checks passed');

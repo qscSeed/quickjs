@@ -1,0 +1,160 @@
+[
+  {
+    "name": "plain-old-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DEXPECT_FAST_PROTOTYPE_LOOKUP=0",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/plain-old-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-old",
+    "command": [
+      ".obj-mainline-proto-20261114/plain-old-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=0)\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-proto-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-san",
+    "command": [
+      ".obj-mainline-proto-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-old-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DEXPECT_FAST_PROTOTYPE_LOOKUP=0",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/tos-old-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-old",
+    "command": [
+      ".obj-mainline-proto-20261114/tos-old-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=0)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-proto-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san",
+    "command": [
+      ".obj-mainline-proto-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "compiler-checks",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/asmgen",
+      "-p",
+      "test_*.py"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ".....................................................................................................................................................\n----------------------------------------------------------------------\nRan 149 tests in 8.964s\n\nOK\n"
+  }
+]

@@ -305,6 +305,11 @@ class Builder:
         self.borrow_roots.add(FrameRoot(bank).owner)
         return self.emit('frame_slot',SLOT,index,bank=bank)
 
+    def realm_string_prototype(self):
+        # The executing bytecode owns its realm throughout this no-C region.
+        self.borrow_roots.add(FrameRoot('realm').owner)
+        return self.emit('realm_string_prototype',SLOT)
+
     def operand_value(self, operand):
         return JSValue(self.read(operand,'bits'),self.read(operand,'tag'),
                        'borrowed',dependencies=frozenset([operand.owner]))
@@ -433,6 +438,8 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if any(i.op=='binding_slot' for b in program.blocks for i in b.instructions):roots |= frozenset([FrameRoot('var_refs').owner])
     allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
+    if any(i.op=='realm_string_prototype' for b in program.blocks for i in b.instructions):
+        roots |= frozenset([FrameRoot('realm').owner]);allowed_roots.add(FrameRoot('realm').owner)
     if program.spec.family=='invocation':
         roots |= frozenset([FrameRoot('invocation').owner])
         allowed_roots.add(FrameRoot('invocation').owner)
@@ -651,6 +658,10 @@ def check_types(program,b,i,fail,definitions,dom):
             fail(b,'invalid frame slot bank/index type')
         if args[0].constant and not 0<=args[0].literal<=65535:
             fail(b,'frame slot index out of range')
+        return
+    if i.op=='realm_string_prototype':
+        if args or t!=SLOT or program.spec.family!='field' or program.spec.name not in ('get_field','get_field2'):
+            fail(b,'realm prototype read requires a named field handler')
         return
     if i.op == 'atom':
         if program.spec.family != 'field' or t != I32:

@@ -39,6 +39,7 @@ ASM_OFFSET(JSObject, u.func.var_refs, JS_ASM_OBJECT_VAR_REFS);
 ASM_OFFSET(JSRuntime, stack_limit, JS_ASM_RT_STACK_LIMIT);
 ASM_OFFSET(JSRuntime, current_stack_frame, JS_ASM_RT_CURRENT_FRAME);
 ASM_OFFSET(JSContext, rt, JS_ASM_CTX_RT);
+ASM_OFFSET(JSContext, class_proto, JS_ASM_CTX_CLASS_PROTO);
 ASM_OFFSET(JSContext, interrupt_counter, JS_ASM_CTX_INTERRUPT);
 _Static_assert(sizeof(JSAsmState) == 176 && sizeof(JSStackFrame) == 72,
                "assembly child frame sizes");
@@ -52,6 +53,7 @@ _Static_assert(JS_CLASS_BYTECODE_FUNCTION == JS_ASM_CLASS_BYTECODE && JS_FUNC_NO
                "assembly callable classes");
 #define ASM_CLASS(name) _Static_assert(JS_CLASS_ ## name == JS_ASM_CLASS_ ## name, "assembly class " #name)
 ASM_CLASS(UINT8C_ARRAY);
+ASM_CLASS(STRING);
 ASM_CLASS(INT8_ARRAY);
 ASM_CLASS(UINT8_ARRAY);
 ASM_CLASS(INT16_ARRAY);

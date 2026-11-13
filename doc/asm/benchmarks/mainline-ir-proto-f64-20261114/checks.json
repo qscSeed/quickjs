@@ -1,0 +1,742 @@
+[
+  {
+    "name": "plain-gen",
+    "command": [
+      "python3",
+      "tools/asmgen/generate.py",
+      "--check",
+      "--output-dir",
+      ".obj-mainline-proto-20261114/with-f64/plain/generated"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-core",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "quickjs.c",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/quickjs.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-asm",
+    "command": [
+      "clang",
+      "-g",
+      "-I.obj-mainline-proto-20261114/with-f64/plain/generated",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "quickjs-asm-aarch64.S",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/quickjs-asm-aarch64.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-ar",
+    "command": [
+      "ar",
+      "r",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      ".obj-mainline-proto-20261114/with-f64/plain/quickjs.o",
+      ".obj-mainline-proto-20261114/with-f64/plain/quickjs-asm-aarch64.o",
+      ".obj-mainline-proto-20261114/with-f64/plain/generated/handlers.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-qjs",
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/qjs.o",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/repl.o",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-runner",
+    "command": [
+      "clang",
+      "-O2",
+      "-I.",
+      "tools/octane-bytecode.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/runner"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-build-proto_lookup",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-proto_lookup",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-build-raw",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_raw.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/raw"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-raw",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/raw"
+    ],
+    "returncode": 0,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-build-js_calls",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_js_calls.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-js_calls",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-build-refcount",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_refcount.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-refcount",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm)\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-build-interrupt",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_interrupt.c",
+      ".obj-mainline-proto-20261114/with-f64/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/plain/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-interrupt",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_codegen.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_cached_properties.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_tos.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_tos.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm top cache: 1738 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_protocols.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_inline_calls.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_frame_fallback.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_asm_fast_paths.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_language.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_closure.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-test_loop.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/plain/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-gen",
+    "command": [
+      "python3",
+      "tools/asmgen/generate.py",
+      "--check",
+      "--output-dir",
+      ".obj-mainline-proto-20261114/with-f64/tos/generated",
+      "--tos"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-core",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs.c",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/quickjs.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-asm",
+    "command": [
+      "clang",
+      "-g",
+      "-I.obj-mainline-proto-20261114/with-f64/tos/generated",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs-asm-aarch64.S",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/quickjs-asm-aarch64.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-ar",
+    "command": [
+      "ar",
+      "r",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      ".obj-mainline-proto-20261114/with-f64/tos/quickjs.o",
+      ".obj-mainline-proto-20261114/with-f64/tos/quickjs-asm-aarch64.o",
+      ".obj-mainline-proto-20261114/with-f64/tos/generated/handlers.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-qjs",
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/qjs.o",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/repl.o",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-runner",
+    "command": [
+      "clang",
+      "-O2",
+      "-I.",
+      "tools/octane-bytecode.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/runner"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-proto_lookup",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-proto_lookup",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-raw",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_raw.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-raw",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-js_calls",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_js_calls.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-js_calls",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-refcount",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_refcount.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-refcount",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm-tos)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-interrupt",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_interrupt.c",
+      ".obj-mainline-proto-20261114/with-f64/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-proto-20261114/with-f64/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-interrupt",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_codegen.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_cached_properties.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_tos.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_tos.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm top cache: 1738 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_protocols.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_inline_calls.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_frame_fallback.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_fast_paths.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_language.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_closure.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_loop.js",
+    "command": [
+      ".obj-mainline-proto-20261114/with-f64/tos/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
