@@ -274,3 +274,9 @@ small-call microbenchmarks improve, but full Octane is essentially flat and
 the multiple-local diagnostic has a regression risk. The default generated
 text is verified unchanged. See the [implementation, checks and complete
 measurements](benchmarks/inline-call-20261113/README.md).
+
+The [11/14 expanded comparison](benchmarks/inline-call-suite-20261114/README.md)
+records both non-PGO Octane and the JetStream JavaScript subset, including all
+samples and existing async-iterator-close / cached destructuring integration
+failures reproduced by the default engines. No overall performance baseline
+is advanced.

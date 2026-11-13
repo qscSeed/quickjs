@@ -1,0 +1,237 @@
+[
+  {
+    "label": "build-bjson",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fPIC",
+      "-DJS_SHARED_LIBRARY",
+      "-shared",
+      "-undefined",
+      "dynamic_lookup",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/bjson.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/bjson.so"
+    ],
+    "returncode": 0,
+    "seconds": 0.08361320800031535,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "build-point",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fPIC",
+      "-DJS_SHARED_LIBRARY",
+      "-shared",
+      "-undefined",
+      "dynamic_lookup",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/examples/point.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/examples/point.so"
+    ],
+    "returncode": 0,
+    "seconds": 0.10406120801053476,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "build-plain-refcount",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_refcount.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 8.162396208004793,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 1.0447095840063412,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm)\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-plain-interrupt",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_interrupt.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.16928620800899807,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.4076313330006087,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.01344629199593328,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_language.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.005991790996631607,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_builtin.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.027708249996067025,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.004169666994130239,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003547792002791539,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-cyclic_import",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_cyclic_import.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0030885419982951134,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-worker",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_worker.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0032333340059267357,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-std",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_std.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.03185174999816809,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-rw_handler",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_rw_handler.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006001000001560897,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-bjson",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bjson.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.5543036250019213,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js"
+    ],
+    "returncode": 1,
+    "seconds": 0.009459583990974352,
+    "stdout": "",
+    "stderr": "Error: assertion failed: got string:|December 11, 2017|, expected string:|December 12, 2017| (en dateTimeFormat long month)\n    at throw_error (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js:12:20)\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js:46:16)\n    at test_dateTimeFormat (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js:75:11)\n    at <eval> (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js:473:20)\n"
+  }
+]

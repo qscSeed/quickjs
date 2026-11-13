@@ -1,0 +1,20 @@
+{
+  "purpose": "Correctness-only original C reference, not a timed benchmark variant",
+  "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/C-original/libquickjs.a",
+  "library_sha256": "3821798a32a6004fb005d0fc241c24f597eab0416c49d1140c0cc07e7a5a93e0",
+  "qjs_sha256": "86d1a0f1eced10166b94d7b7e8238a86c9359e30362b55ade7805e5f3e07e01f",
+  "command": [
+    "clang",
+    "-g",
+    "-rdynamic",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/original-C-qjs",
+    "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/qjs.o",
+    "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/repl.o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/C-original/libquickjs.a",
+    "-lm",
+    "-lpthread",
+    "-ldl"
+  ],
+  "library_source_proof": "../jetstream-20261113/original-C/build-proof.json"
+}

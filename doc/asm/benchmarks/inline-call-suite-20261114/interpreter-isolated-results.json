@@ -1,0 +1,531 @@
+{
+  "source_sha256": "fce5ed5a3f5a0dad01eef31f9acd1f393ce53639af65077d8f76599a5c0df1e9",
+  "fixture_sha256": "2f6105fb3d8dd4d0759758c439d69412508c8081128824e26f6c4fb700c66bb8",
+  "runs": [
+    {
+      "test": "test_branches",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_branches\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_branches",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_branches\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_branches",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_branches\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_branches",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_branches\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_branches",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_branches\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_loops_and_switch",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_loops_and_switch\nasm interpreter integration: 1 tests, 4 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_loops_and_switch",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_loops_and_switch\nasm interpreter integration: 1 tests, 4 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_loops_and_switch",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_loops_and_switch\nasm interpreter integration: 1 tests, 4 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_loops_and_switch",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_loops_and_switch\nasm interpreter integration: 1 tests, 4 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_loops_and_switch",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_loops_and_switch\nasm interpreter integration: 1 tests, 4 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_exception_completion",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_exception_completion\nasm interpreter integration: 1 tests, 11 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_exception_completion",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_exception_completion\nasm interpreter integration: 1 tests, 11 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_exception_completion",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_exception_completion\nasm interpreter integration: 1 tests, 11 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_exception_completion",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_exception_completion\nasm interpreter integration: 1 tests, 11 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_exception_completion",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_exception_completion\nasm interpreter integration: 1 tests, 11 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_with_and_unscopables",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_with_and_unscopables\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_with_and_unscopables",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_with_and_unscopables\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_with_and_unscopables",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_with_and_unscopables\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_with_and_unscopables",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_with_and_unscopables\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_with_and_unscopables",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_with_and_unscopables\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_closures",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_closures\nasm interpreter integration: 1 tests, 6 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_closures",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_closures\nasm interpreter integration: 1 tests, 6 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_closures",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_closures\nasm interpreter integration: 1 tests, 6 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_closures",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_closures\nasm interpreter integration: 1 tests, 6 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_closures",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_closures\nasm interpreter integration: 1 tests, 6 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_recursion_and_native_callbacks",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_recursion_and_native_callbacks\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_recursion_and_native_callbacks",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_recursion_and_native_callbacks\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_recursion_and_native_callbacks",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_recursion_and_native_callbacks\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_recursion_and_native_callbacks",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_recursion_and_native_callbacks\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_recursion_and_native_callbacks",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_recursion_and_native_callbacks\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_classes_and_proxies",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_classes_and_proxies\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_classes_and_proxies",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_classes_and_proxies\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_classes_and_proxies",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_classes_and_proxies\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_classes_and_proxies",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_classes_and_proxies\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_classes_and_proxies",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_classes_and_proxies\nasm interpreter integration: 1 tests, 9 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_destructuring_and_spread",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_destructuring_and_spread\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_destructuring_and_spread",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_destructuring_and_spread\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_destructuring_and_spread",
+      "variant": "default_tos",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "TypeError: not an object\n    at test_destructuring_and_spread (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:302:18)\n    at <anonymous> (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:623:15)\n"
+    },
+    {
+      "test": "test_destructuring_and_spread",
+      "variant": "inline_tos",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "TypeError: not an object\n    at test_destructuring_and_spread (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:302:18)\n    at <anonymous> (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:623:15)\n"
+    },
+    {
+      "test": "test_destructuring_and_spread",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_destructuring_and_spread\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_next_throw_return",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_generator_next_throw_return\nasm interpreter integration: 1 tests, 31 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_next_throw_return",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_generator_next_throw_return\nasm interpreter integration: 1 tests, 31 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_next_throw_return",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_generator_next_throw_return\nasm interpreter integration: 1 tests, 31 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_next_throw_return",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_generator_next_throw_return\nasm interpreter integration: 1 tests, 31 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_next_throw_return",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_generator_next_throw_return\nasm interpreter integration: 1 tests, 31 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_delegation",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_generator_delegation\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_delegation",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_generator_delegation\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_delegation",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_generator_delegation\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_delegation",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_generator_delegation\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_generator_delegation",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_generator_delegation\nasm interpreter integration: 1 tests, 10 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_iterator_close_and_nested_exceptions",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_iterator_close_and_nested_exceptions\nasm interpreter integration: 1 tests, 13 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_iterator_close_and_nested_exceptions",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_iterator_close_and_nested_exceptions\nasm interpreter integration: 1 tests, 13 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_iterator_close_and_nested_exceptions",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_iterator_close_and_nested_exceptions\nasm interpreter integration: 1 tests, 13 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_iterator_close_and_nested_exceptions",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_iterator_close_and_nested_exceptions\nasm interpreter integration: 1 tests, 13 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_iterator_close_and_nested_exceptions",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_iterator_close_and_nested_exceptions\nasm interpreter integration: 1 tests, 13 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_bigint",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_bigint\nasm interpreter integration: 1 tests, 14 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_bigint",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_bigint\nasm interpreter integration: 1 tests, 14 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_bigint",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_bigint\nasm interpreter integration: 1 tests, 14 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_bigint",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_bigint\nasm interpreter integration: 1 tests, 14 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_bigint",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_bigint\nasm interpreter integration: 1 tests, 14 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_await",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_async_await\nasm interpreter integration: 1 tests, 5 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_await",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_async_await\nasm interpreter integration: 1 tests, 5 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_await",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_async_await\nasm interpreter integration: 1 tests, 5 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_await",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_async_await\nasm interpreter integration: 1 tests, 5 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_await",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_async_await\nasm interpreter integration: 1 tests, 5 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_generator_throw_return",
+      "variant": "default_plain",
+      "returncode": 0,
+      "stdout": "ok test_async_generator_throw_return\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_generator_throw_return",
+      "variant": "inline_plain",
+      "returncode": 0,
+      "stdout": "ok test_async_generator_throw_return\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_generator_throw_return",
+      "variant": "default_tos",
+      "returncode": 0,
+      "stdout": "ok test_async_generator_throw_return\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_generator_throw_return",
+      "variant": "inline_tos",
+      "returncode": 0,
+      "stdout": "ok test_async_generator_throw_return\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_async_generator_throw_return",
+      "variant": "original_C",
+      "returncode": 0,
+      "stdout": "ok test_async_generator_throw_return\nasm interpreter integration: 1 tests, 21 assertions passed\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_for_await",
+      "variant": "default_plain",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:568:11)\n"
+    },
+    {
+      "test": "test_for_await",
+      "variant": "inline_plain",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:568:11)\n"
+    },
+    {
+      "test": "test_for_await",
+      "variant": "default_tos",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:568:11)\n"
+    },
+    {
+      "test": "test_for_await",
+      "variant": "inline_tos",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:568:11)\n"
+    },
+    {
+      "test": "test_for_await",
+      "variant": "original_C",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/interpreter-isolated.js:568:11)\n"
+    }
+  ]
+}

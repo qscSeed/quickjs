@@ -1,0 +1,1021 @@
+[
+  {
+    "label": "build-bjson",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fPIC",
+      "-DJS_SHARED_LIBRARY",
+      "-shared",
+      "-undefined",
+      "dynamic_lookup",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/bjson.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/bjson.so"
+    ],
+    "returncode": 0,
+    "seconds": 0.05575995800609235,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "build-point",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fPIC",
+      "-DJS_SHARED_LIBRARY",
+      "-shared",
+      "-undefined",
+      "dynamic_lookup",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/examples/point.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/examples/point.so"
+    ],
+    "returncode": 0,
+    "seconds": 0.05329358400194906,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "build-plain-refcount",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_refcount.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 4.6087936669937335,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 0.9665895829966757,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm)\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-plain-interrupt",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_interrupt.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.16986541700316593,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/plain-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.5029883329989389,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006582999994861893,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_language.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006104291009251028,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_builtin.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0287774580065161,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003862415993353352,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0034410829975968227,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-cyclic_import",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_cyclic_import.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0032911250018514693,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-worker",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_worker.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0033894590014824644,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-std",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_std.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.03148520800459664,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-rw_handler",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_rw_handler.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.005589625012362376,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-bjson",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bjson.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.4990824580017943,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-upstream-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.008492375010973774,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-point",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/examples/test_point.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.48195691700675525,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_apply_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_apply_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.007172375000664033,
+    "stdout": "asm apply paths: 44 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_bindings",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_bindings.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.00601079199986998,
+    "stdout": "asm bindings: 56 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.004637333011487499,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0205705419939477,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_compare",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_compare.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.004237875007675029,
+    "stdout": "asm comparisons: 3153 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_constructors.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0033633330021984875,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003192375006619841,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003196042001945898,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_indexed_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.00301070800924208,
+    "stdout": "asm indexed paths: 149 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0035609170008683577,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_numeric_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003514166994136758,
+    "stdout": "asm numeric paths: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.002883500012103468,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_tos.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003796749995672144,
+    "stdout": "asm top cache: 1738 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_truthy_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_truthy_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.002982125006383285,
+    "stdout": "asm truthy paths: 122 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/raw"
+    ],
+    "returncode": 0,
+    "seconds": 0.01042412499373313,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/js_calls"
+    ],
+    "returncode": 0,
+    "seconds": 0.011380333991837688,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-coverage",
+    "command": [
+      "python3",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/asm-coverage.py",
+      "--generated-dir",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/generated",
+      "--object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/quickjs-asm-aarch64.o",
+      "--handler-object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/generated/handlers.o",
+      "--native-object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/quickjs.o",
+      "--json"
+    ],
+    "returncode": 0,
+    "seconds": 0.6987137919932138,
+    "stdout": "{\n  \"generated_bridge_source_audited\": true,\n  \"runtime_slots_including_invalid\": 250,\n  \"valid_runtime_opcodes\": 249,\n  \"compiler_only_opcodes_excluded\": 19,\n  \"distinct_assembly_entries\": 250,\n  \"unified_c_opcode_fallbacks\": 0,\n  \"labels_requiring_assembler_expansion\": [\n    \"base_nop\",\n    \"base_push_i32\",\n    \"base_push_i8\",\n    \"base_push_i16\",\n    \"base_push_bigint_i32\",\n    \"base_push_minus1\",\n    \"base_push_0\",\n    \"base_push_1\",\n    \"base_push_2\",\n    \"base_push_3\",\n    \"base_push_4\",\n    \"base_push_5\",\n    \"base_push_6\",\n    \"base_push_7\",\n    \"base_undefined\",\n    \"base_null\",\n    \"base_push_false\",\n    \"base_push_true\",\n    \"base_push_const\",\n    \"base_push_const8\",\n    \"base_get_loc\",\n    \"base_get_loc8\",\n    \"base_get_loc0\",\n    \"base_get_loc1\",\n    \"base_get_loc2\",\n    \"base_get_loc3\",\n    \"base_get_arg\",\n    \"base_get_arg0\",\n    \"base_get_arg1\",\n    \"base_get_arg2\",\n    \"base_get_arg3\",\n    \"base_dup\",\n    \"base_swap\",\n    \"base_swap2\",\n    \"base_perm3\",\n    \"base_rot3l\",\n    \"base_rot3r\",\n    \"base_goto\",\n    \"base_goto16\",\n    \"base_goto8\",\n    \"base_if_true\",\n    \"base_if_false\",\n    \"base_if_true8\",\n    \"base_if_false8\",\n    \"base_catch\",\n    \"base_gosub\",\n    \"base_ret\",\n    \"base_return\",\n    \"base_return_undef\",\n    \"values_drop\",\n    \"values_nip\",\n    \"values_nip1\",\n    \"values_dup2\",\n    \"values_dup3\",\n    \"values_dup1\",\n    \"values_insert2\",\n    \"values_insert3\",\n    \"values_insert4\",\n    \"values_perm4\",\n    \"values_rot4l\",\n    \"values_perm5\",\n    \"values_rot5l\",\n    \"values_put_loc\",\n    \"values_put_loc8\",\n    \"values_put_loc0\",\n    \"values_put_loc1\",\n    \"values_put_loc2\",\n    \"values_put_loc3\",\n    \"values_set_loc\",\n    \"values_set_loc8\",\n    \"values_set_loc0\",\n    \"values_set_loc1\",\n    \"values_set_loc2\",\n    \"values_set_loc3\",\n    \"values_put_arg\",\n    \"values_put_arg0\",\n    \"values_put_arg1\",\n    \"values_put_arg2\",\n    \"values_put_arg3\",\n    \"values_set_arg\",\n    \"values_set_arg0\",\n    \"values_set_arg1\",\n    \"values_set_arg2\",\n    \"values_set_arg3\",\n    \"values_get_var_ref\",\n    \"values_get_var_ref0\",\n    \"values_get_var_ref1\",\n    \"values_get_var_ref2\",\n    \"values_get_var_ref3\",\n    \"values_put_var_ref\",\n    \"values_put_var_ref0\",\n    \"values_put_var_ref1\",\n    \"values_put_var_ref2\",\n    \"values_put_var_ref3\",\n    \"values_set_var_ref\",\n    \"values_set_var_ref0\",\n    \"values_set_var_ref1\",\n    \"values_set_var_ref2\",\n    \"values_set_var_ref3\",\n    \"values_set_loc_uninitialized\",\n    \"arith_add\",\n    \"arith_sub\",\n    \"arith_mul\",\n    \"arith_div\",\n    \"arith_mod\",\n    \"arith_pow\",\n    \"arith_shl\",\n    \"arith_sar\",\n    \"arith_shr\",\n    \"arith_and\",\n    \"arith_or\",\n    \"arith_xor\",\n    \"arith_neg\",\n    \"arith_not\",\n    \"arith_lnot\",\n    \"arith_inc\",\n    \"arith_dec\",\n    \"arith_plus\",\n    \"arith_post_inc\",\n    \"arith_post_dec\",\n    \"arith_lt\",\n    \"arith_lte\",\n    \"arith_gt\",\n    \"arith_gte\",\n    \"arith_eq\",\n    \"arith_neq\",\n    \"arith_strict_eq\",\n    \"arith_strict_neq\",\n    \"arith_is_undefined_or_null\",\n    \"arith_is_undefined\",\n    \"arith_is_null\",\n    \"arith_typeof_is_undefined\",\n    \"arith_typeof_is_function\",\n    \"arith_typeof\",\n    \"arith_add_loc\",\n    \"arith_inc_loc\",\n    \"arith_dec_loc\",\n    \"prop_put_field\",\n    \"prop_get_private_field\",\n    \"prop_put_private_field\",\n    \"prop_define_private_field\",\n    \"prop_define_field\",\n    \"prop_set_name\",\n    \"prop_set_name_computed\",\n    \"prop_set_proto\",\n    \"prop_set_home_object\",\n    \"prop_define_method\",\n    \"prop_define_method_computed\",\n    \"prop_define_class\",\n    \"prop_define_class_computed\",\n    \"prop_get_array_el3\",\n    \"prop_get_ref_value\",\n    \"prop_get_super_value\",\n    \"prop_put_array_el\",\n    \"prop_put_ref_value\",\n    \"prop_put_super_value\",\n    \"prop_define_array_el\",\n    \"prop_append\",\n    \"prop_copy_data_properties\",\n    \"prop_in\",\n    \"prop_private_in\",\n    \"prop_instanceof\",\n    \"prop_delete\",\n    \"prop_delete_var\",\n    \"prop_to_object\",\n    \"prop_to_propkey\",\n    \"prop_get_field\",\n    \"prop_get_field2\",\n    \"prop_get_length\",\n    \"prop_get_array_el\",\n    \"prop_get_array_el2\",\n    \"prop_push_atom_value\",\n    \"prop_private_symbol\",\n    \"prop_object\",\n    \"prop_push_empty_string\",\n    \"bind_get_loc_check\",\n    \"bind_get_loc_checkthis\",\n    \"bind_put_loc_check\",\n    \"bind_set_loc_check\",\n    \"bind_put_loc_check_init\",\n    \"bind_get_var_ref_check\",\n    \"bind_put_var_ref_check\",\n    \"bind_put_var_ref_check_init\",\n    \"bind_get_var_undef\",\n    \"bind_get_var\",\n    \"bind_put_var\",\n    \"bind_put_var_init\",\n    \"bind_close_loc\",\n    \"bind_make_loc_ref\",\n    \"bind_make_arg_ref\",\n    \"bind_make_var_ref_ref\",\n    \"bind_make_var_ref\",\n    \"iter_with_get_var\",\n    \"iter_with_put_var\",\n    \"iter_with_delete_var\",\n    \"iter_with_make_ref\",\n    \"iter_with_get_ref\",\n    \"iter_for_in_start\",\n    \"iter_for_in_next\",\n    \"iter_for_of_start\",\n    \"iter_for_await_of_start\",\n    \"iter_for_of_next\",\n    \"iter_for_await_of_next\",\n    \"iter_iterator_get_value_done\",\n    \"iter_iterator_check_object\",\n    \"iter_iterator_close\",\n    \"iter_nip_catch\",\n    \"iter_iterator_next\",\n    \"iter_iterator_call\",\n    \"control_invalid\",\n    \"control_fclosure\",\n    \"control_fclosure8\",\n    \"control_push_this\",\n    \"control_special_object\",\n    \"control_rest\",\n    \"control_call\",\n    \"control_tail_call\",\n    \"control_call_method\",\n    \"control_tail_call_method\",\n    \"control_call_constructor\",\n    \"control_call0\",\n    \"control_call1\",\n    \"control_call2\",\n    \"control_call3\",\n    \"control_eval\",\n    \"control_array_from\",\n    \"control_apply\",\n    \"control_apply_eval\",\n    \"control_check_ctor_return\",\n    \"control_check_ctor\",\n    \"control_init_ctor\",\n    \"control_check_brand\",\n    \"control_add_brand\",\n    \"control_throw\",\n    \"control_throw_error\",\n    \"control_regexp\",\n    \"control_get_super\",\n    \"control_import\",\n    \"control_return_async\",\n    \"control_initial_yield\",\n    \"control_yield\",\n    \"control_yield_star\",\n    \"control_async_yield_star\",\n    \"control_await\",\n    \"control_using_dispose_init\",\n    \"control_using_dispose\",\n    \"control_using_dispose_async\",\n    \"control_using_dispose_merge\",\n    \"control_using_dispose_end\",\n    \"control_using_check\"\n  ],\n  \"unused_byte_values_trap\": 6,\n  \"assembly_source_sha256\": \"422437bddea1f0bdd15a44b5e300118e48d387fa4cae1cda9f8d9fb7ff151755\",\n  \"object_validation\": {\n    \"sha256\": \"d5600a21ca9006e89cf4c1d4300e59236929d42e0d8918eb5dad77cc5e752f23\",\n    \"target\": \"AArch64 little-endian Mach-O\",\n    \"distinct_handler_addresses\": 250,\n    \"generic_opcode_fallback_relocations\": 0\n  },\n  \"native_handler_validation\": {\n    \"format\": \"macho\",\n    \"handlers\": 666,\n    \"dispatch_sites\": 552,\n    \"normal_calls\": 0,\n    \"native_local_links\": 4,\n    \"returns\": 0,\n    \"native_frame_return_sites\": 4,\n    \"native_boundary_return_sites\": 11,\n    \"profile_instrumentation\": false\n  },\n  \"observed\": {},\n  \"routes\": [\n    {\n      \"opcode\": 0,\n      \"name\": \"invalid\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_invalid\"\n    },\n    {\n      \"opcode\": 1,\n      \"name\": \"push_i32\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_i32\"\n    },\n    {\n      \"opcode\": 2,\n      \"name\": \"push_const\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_const\"\n    },\n    {\n      \"opcode\": 3,\n      \"name\": \"fclosure\",\n      \"size\": 5,\n      \"assembly_handler\": \"control_fclosure\"\n    },\n    {\n      \"opcode\": 4,\n      \"name\": \"push_atom_value\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_push_atom_value\"\n    },\n    {\n      \"opcode\": 5,\n      \"name\": \"private_symbol\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_private_symbol\"\n    },\n    {\n      \"opcode\": 6,\n      \"name\": \"undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_undefined\"\n    },\n    {\n      \"opcode\": 7,\n      \"name\": \"null\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_null\"\n    },\n    {\n      \"opcode\": 8,\n      \"name\": \"push_this\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_push_this\"\n    },\n    {\n      \"opcode\": 9,\n      \"name\": \"push_false\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_false\"\n    },\n    {\n      \"opcode\": 10,\n      \"name\": \"push_true\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_true\"\n    },\n    {\n      \"opcode\": 11,\n      \"name\": \"object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_object\"\n    },\n    {\n      \"opcode\": 12,\n      \"name\": \"special_object\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_special_object\"\n    },\n    {\n      \"opcode\": 13,\n      \"name\": \"rest\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_rest\"\n    },\n    {\n      \"opcode\": 14,\n      \"name\": \"drop\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_drop\"\n    },\n    {\n      \"opcode\": 15,\n      \"name\": \"nip\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_nip\"\n    },\n    {\n      \"opcode\": 16,\n      \"name\": \"nip1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_nip1\"\n    },\n    {\n      \"opcode\": 17,\n      \"name\": \"dup\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_dup\"\n    },\n    {\n      \"opcode\": 18,\n      \"name\": \"dup1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup1\"\n    },\n    {\n      \"opcode\": 19,\n      \"name\": \"dup2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup2\"\n    },\n    {\n      \"opcode\": 20,\n      \"name\": \"dup3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup3\"\n    },\n    {\n      \"opcode\": 21,\n      \"name\": \"insert2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert2\"\n    },\n    {\n      \"opcode\": 22,\n      \"name\": \"insert3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert3\"\n    },\n    {\n      \"opcode\": 23,\n      \"name\": \"insert4\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert4\"\n    },\n    {\n      \"opcode\": 24,\n      \"name\": \"perm3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_perm3\"\n    },\n    {\n      \"opcode\": 25,\n      \"name\": \"perm4\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_perm4\"\n    },\n    {\n      \"opcode\": 26,\n      \"name\": \"perm5\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_perm5\"\n    },\n    {\n      \"opcode\": 27,\n      \"name\": \"swap\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_swap\"\n    },\n    {\n      \"opcode\": 28,\n      \"name\": \"swap2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_swap2\"\n    },\n    {\n      \"opcode\": 29,\n      \"name\": \"rot3l\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_rot3l\"\n    },\n    {\n      \"opcode\": 30,\n      \"name\": \"rot3r\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_rot3r\"\n    },\n    {\n      \"opcode\": 31,\n      \"name\": \"rot4l\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_rot4l\"\n    },\n    {\n      \"opcode\": 32,\n      \"name\": \"rot5l\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_rot5l\"\n    },\n    {\n      \"opcode\": 33,\n      \"name\": \"call_constructor\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call_constructor\"\n    },\n    {\n      \"opcode\": 34,\n      \"name\": \"call\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call\"\n    },\n    {\n      \"opcode\": 35,\n      \"name\": \"tail_call\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_tail_call\"\n    },\n    {\n      \"opcode\": 36,\n      \"name\": \"call_method\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call_method\"\n    },\n    {\n      \"opcode\": 37,\n      \"name\": \"tail_call_method\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_tail_call_method\"\n    },\n    {\n      \"opcode\": 38,\n      \"name\": \"array_from\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_array_from\"\n    },\n    {\n      \"opcode\": 39,\n      \"name\": \"apply\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_apply\"\n    },\n    {\n      \"opcode\": 40,\n      \"name\": \"return\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_return\"\n    },\n    {\n      \"opcode\": 41,\n      \"name\": \"return_undef\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_return_undef\"\n    },\n    {\n      \"opcode\": 42,\n      \"name\": \"check_ctor_return\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_ctor_return\"\n    },\n    {\n      \"opcode\": 43,\n      \"name\": \"check_ctor\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_ctor\"\n    },\n    {\n      \"opcode\": 44,\n      \"name\": \"init_ctor\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_init_ctor\"\n    },\n    {\n      \"opcode\": 45,\n      \"name\": \"check_brand\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_brand\"\n    },\n    {\n      \"opcode\": 46,\n      \"name\": \"add_brand\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_add_brand\"\n    },\n    {\n      \"opcode\": 47,\n      \"name\": \"return_async\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_return_async\"\n    },\n    {\n      \"opcode\": 48,\n      \"name\": \"throw\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_throw\"\n    },\n    {\n      \"opcode\": 49,\n      \"name\": \"throw_error\",\n      \"size\": 6,\n      \"assembly_handler\": \"control_throw_error\"\n    },\n    {\n      \"opcode\": 50,\n      \"name\": \"eval\",\n      \"size\": 5,\n      \"assembly_handler\": \"control_eval\"\n    },\n    {\n      \"opcode\": 51,\n      \"name\": \"apply_eval\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_apply_eval\"\n    },\n    {\n      \"opcode\": 52,\n      \"name\": \"regexp\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_regexp\"\n    },\n    {\n      \"opcode\": 53,\n      \"name\": \"get_super\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_get_super\"\n    },\n    {\n      \"opcode\": 54,\n      \"name\": \"import\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_import\"\n    },\n    {\n      \"opcode\": 55,\n      \"name\": \"get_var_undef\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var_undef\"\n    },\n    {\n      \"opcode\": 56,\n      \"name\": \"get_var\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var\"\n    },\n    {\n      \"opcode\": 57,\n      \"name\": \"put_var\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var\"\n    },\n    {\n      \"opcode\": 58,\n      \"name\": \"put_var_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_init\"\n    },\n    {\n      \"opcode\": 59,\n      \"name\": \"get_ref_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_ref_value\"\n    },\n    {\n      \"opcode\": 60,\n      \"name\": \"put_ref_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_ref_value\"\n    },\n    {\n      \"opcode\": 61,\n      \"name\": \"get_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_get_field\"\n    },\n    {\n      \"opcode\": 62,\n      \"name\": \"get_field2\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_get_field2\"\n    },\n    {\n      \"opcode\": 63,\n      \"name\": \"put_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_put_field\"\n    },\n    {\n      \"opcode\": 64,\n      \"name\": \"get_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_private_field\"\n    },\n    {\n      \"opcode\": 65,\n      \"name\": \"put_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_private_field\"\n    },\n    {\n      \"opcode\": 66,\n      \"name\": \"define_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_define_private_field\"\n    },\n    {\n      \"opcode\": 67,\n      \"name\": \"get_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el\"\n    },\n    {\n      \"opcode\": 68,\n      \"name\": \"get_array_el2\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el2\"\n    },\n    {\n      \"opcode\": 69,\n      \"name\": \"get_array_el3\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el3\"\n    },\n    {\n      \"opcode\": 70,\n      \"name\": \"put_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_array_el\"\n    },\n    {\n      \"opcode\": 71,\n      \"name\": \"get_super_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_super_value\"\n    },\n    {\n      \"opcode\": 72,\n      \"name\": \"put_super_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_super_value\"\n    },\n    {\n      \"opcode\": 73,\n      \"name\": \"define_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_define_field\"\n    },\n    {\n      \"opcode\": 74,\n      \"name\": \"set_name\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_set_name\"\n    },\n    {\n      \"opcode\": 75,\n      \"name\": \"set_name_computed\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_name_computed\"\n    },\n    {\n      \"opcode\": 76,\n      \"name\": \"set_proto\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_proto\"\n    },\n    {\n      \"opcode\": 77,\n      \"name\": \"set_home_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_home_object\"\n    },\n    {\n      \"opcode\": 78,\n      \"name\": \"define_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_define_array_el\"\n    },\n    {\n      \"opcode\": 79,\n      \"name\": \"append\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_append\"\n    },\n    {\n      \"opcode\": 80,\n      \"name\": \"copy_data_properties\",\n      \"size\": 2,\n      \"assembly_handler\": \"prop_copy_data_properties\"\n    },\n    {\n      \"opcode\": 81,\n      \"name\": \"define_method\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_method\"\n    },\n    {\n      \"opcode\": 82,\n      \"name\": \"define_method_computed\",\n      \"size\": 2,\n      \"assembly_handler\": \"prop_define_method_computed\"\n    },\n    {\n      \"opcode\": 83,\n      \"name\": \"define_class\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_class\"\n    },\n    {\n      \"opcode\": 84,\n      \"name\": \"define_class_computed\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_class_computed\"\n    },\n    {\n      \"opcode\": 85,\n      \"name\": \"get_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_get_loc\"\n    },\n    {\n      \"opcode\": 86,\n      \"name\": \"put_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_loc\"\n    },\n    {\n      \"opcode\": 87,\n      \"name\": \"set_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_loc\"\n    },\n    {\n      \"opcode\": 88,\n      \"name\": \"get_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_get_arg\"\n    },\n    {\n      \"opcode\": 89,\n      \"name\": \"put_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_arg\"\n    },\n    {\n      \"opcode\": 90,\n      \"name\": \"set_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_arg\"\n    },\n    {\n      \"opcode\": 91,\n      \"name\": \"get_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_get_var_ref\"\n    },\n    {\n      \"opcode\": 92,\n      \"name\": \"put_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_var_ref\"\n    },\n    {\n      \"opcode\": 93,\n      \"name\": \"set_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_var_ref\"\n    },\n    {\n      \"opcode\": 94,\n      \"name\": \"set_loc_uninitialized\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_loc_uninitialized\"\n    },\n    {\n      \"opcode\": 95,\n      \"name\": \"get_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_loc_check\"\n    },\n    {\n      \"opcode\": 96,\n      \"name\": \"put_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_loc_check\"\n    },\n    {\n      \"opcode\": 97,\n      \"name\": \"set_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_set_loc_check\"\n    },\n    {\n      \"opcode\": 98,\n      \"name\": \"put_loc_check_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_loc_check_init\"\n    },\n    {\n      \"opcode\": 99,\n      \"name\": \"get_loc_checkthis\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_loc_checkthis\"\n    },\n    {\n      \"opcode\": 100,\n      \"name\": \"get_var_ref_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var_ref_check\"\n    },\n    {\n      \"opcode\": 101,\n      \"name\": \"put_var_ref_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_ref_check\"\n    },\n    {\n      \"opcode\": 102,\n      \"name\": \"put_var_ref_check_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_ref_check_init\"\n    },\n    {\n      \"opcode\": 103,\n      \"name\": \"close_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_close_loc\"\n    },\n    {\n      \"opcode\": 104,\n      \"name\": \"if_false\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_if_false\"\n    },\n    {\n      \"opcode\": 105,\n      \"name\": \"if_true\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_if_true\"\n    },\n    {\n      \"opcode\": 106,\n      \"name\": \"goto\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_goto\"\n    },\n    {\n      \"opcode\": 107,\n      \"name\": \"catch\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_catch\"\n    },\n    {\n      \"opcode\": 108,\n      \"name\": \"gosub\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_gosub\"\n    },\n    {\n      \"opcode\": 109,\n      \"name\": \"ret\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_ret\"\n    },\n    {\n      \"opcode\": 110,\n      \"name\": \"nip_catch\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_nip_catch\"\n    },\n    {\n      \"opcode\": 111,\n      \"name\": \"to_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_to_object\"\n    },\n    {\n      \"opcode\": 112,\n      \"name\": \"to_propkey\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_to_propkey\"\n    },\n    {\n      \"opcode\": 113,\n      \"name\": \"with_get_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_get_var\"\n    },\n    {\n      \"opcode\": 114,\n      \"name\": \"with_put_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_put_var\"\n    },\n    {\n      \"opcode\": 115,\n      \"name\": \"with_delete_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_delete_var\"\n    },\n    {\n      \"opcode\": 116,\n      \"name\": \"with_make_ref\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_make_ref\"\n    },\n    {\n      \"opcode\": 117,\n      \"name\": \"with_get_ref\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_get_ref\"\n    },\n    {\n      \"opcode\": 118,\n      \"name\": \"make_loc_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_loc_ref\"\n    },\n    {\n      \"opcode\": 119,\n      \"name\": \"make_arg_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_arg_ref\"\n    },\n    {\n      \"opcode\": 120,\n      \"name\": \"make_var_ref_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_var_ref_ref\"\n    },\n    {\n      \"opcode\": 121,\n      \"name\": \"make_var_ref\",\n      \"size\": 5,\n      \"assembly_handler\": \"bind_make_var_ref\"\n    },\n    {\n      \"opcode\": 122,\n      \"name\": \"for_in_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_in_start\"\n    },\n    {\n      \"opcode\": 123,\n      \"name\": \"for_of_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_of_start\"\n    },\n    {\n      \"opcode\": 124,\n      \"name\": \"for_await_of_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_await_of_start\"\n    },\n    {\n      \"opcode\": 125,\n      \"name\": \"for_in_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_in_next\"\n    },\n    {\n      \"opcode\": 126,\n      \"name\": \"for_of_next\",\n      \"size\": 2,\n      \"assembly_handler\": \"iter_for_of_next\"\n    },\n    {\n      \"opcode\": 127,\n      \"name\": \"for_await_of_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_await_of_next\"\n    },\n    {\n      \"opcode\": 128,\n      \"name\": \"iterator_check_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_check_object\"\n    },\n    {\n      \"opcode\": 129,\n      \"name\": \"iterator_get_value_done\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_get_value_done\"\n    },\n    {\n      \"opcode\": 130,\n      \"name\": \"iterator_close\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_close\"\n    },\n    {\n      \"opcode\": 131,\n      \"name\": \"iterator_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_next\"\n    },\n    {\n      \"opcode\": 132,\n      \"name\": \"iterator_call\",\n      \"size\": 2,\n      \"assembly_handler\": \"iter_iterator_call\"\n    },\n    {\n      \"opcode\": 133,\n      \"name\": \"initial_yield\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_initial_yield\"\n    },\n    {\n      \"opcode\": 134,\n      \"name\": \"yield\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_yield\"\n    },\n    {\n      \"opcode\": 135,\n      \"name\": \"yield_star\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_yield_star\"\n    },\n    {\n      \"opcode\": 136,\n      \"name\": \"async_yield_star\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_async_yield_star\"\n    },\n    {\n      \"opcode\": 137,\n      \"name\": \"await\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_await\"\n    },\n    {\n      \"opcode\": 138,\n      \"name\": \"neg\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_neg\"\n    },\n    {\n      \"opcode\": 139,\n      \"name\": \"plus\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_plus\"\n    },\n    {\n      \"opcode\": 140,\n      \"name\": \"dec\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_dec\"\n    },\n    {\n      \"opcode\": 141,\n      \"name\": \"inc\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_inc\"\n    },\n    {\n      \"opcode\": 142,\n      \"name\": \"post_dec\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_post_dec\"\n    },\n    {\n      \"opcode\": 143,\n      \"name\": \"post_inc\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_post_inc\"\n    },\n    {\n      \"opcode\": 144,\n      \"name\": \"dec_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_dec_loc\"\n    },\n    {\n      \"opcode\": 145,\n      \"name\": \"inc_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_inc_loc\"\n    },\n    {\n      \"opcode\": 146,\n      \"name\": \"add_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_add_loc\"\n    },\n    {\n      \"opcode\": 147,\n      \"name\": \"not\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_not\"\n    },\n    {\n      \"opcode\": 148,\n      \"name\": \"lnot\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lnot\"\n    },\n    {\n      \"opcode\": 149,\n      \"name\": \"typeof\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof\"\n    },\n    {\n      \"opcode\": 150,\n      \"name\": \"delete\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_delete\"\n    },\n    {\n      \"opcode\": 151,\n      \"name\": \"delete_var\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_delete_var\"\n    },\n    {\n      \"opcode\": 152,\n      \"name\": \"mul\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_mul\"\n    },\n    {\n      \"opcode\": 153,\n      \"name\": \"div\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_div\"\n    },\n    {\n      \"opcode\": 154,\n      \"name\": \"mod\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_mod\"\n    },\n    {\n      \"opcode\": 155,\n      \"name\": \"add\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_add\"\n    },\n    {\n      \"opcode\": 156,\n      \"name\": \"sub\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_sub\"\n    },\n    {\n      \"opcode\": 157,\n      \"name\": \"pow\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_pow\"\n    },\n    {\n      \"opcode\": 158,\n      \"name\": \"shl\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_shl\"\n    },\n    {\n      \"opcode\": 159,\n      \"name\": \"sar\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_sar\"\n    },\n    {\n      \"opcode\": 160,\n      \"name\": \"shr\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_shr\"\n    },\n    {\n      \"opcode\": 161,\n      \"name\": \"lt\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lt\"\n    },\n    {\n      \"opcode\": 162,\n      \"name\": \"lte\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lte\"\n    },\n    {\n      \"opcode\": 163,\n      \"name\": \"gt\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_gt\"\n    },\n    {\n      \"opcode\": 164,\n      \"name\": \"gte\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_gte\"\n    },\n    {\n      \"opcode\": 165,\n      \"name\": \"instanceof\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_instanceof\"\n    },\n    {\n      \"opcode\": 166,\n      \"name\": \"in\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_in\"\n    },\n    {\n      \"opcode\": 167,\n      \"name\": \"eq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_eq\"\n    },\n    {\n      \"opcode\": 168,\n      \"name\": \"neq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_neq\"\n    },\n    {\n      \"opcode\": 169,\n      \"name\": \"strict_eq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_strict_eq\"\n    },\n    {\n      \"opcode\": 170,\n      \"name\": \"strict_neq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_strict_neq\"\n    },\n    {\n      \"opcode\": 171,\n      \"name\": \"and\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_and\"\n    },\n    {\n      \"opcode\": 172,\n      \"name\": \"xor\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_xor\"\n    },\n    {\n      \"opcode\": 173,\n      \"name\": \"or\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_or\"\n    },\n    {\n      \"opcode\": 174,\n      \"name\": \"is_undefined_or_null\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_undefined_or_null\"\n    },\n    {\n      \"opcode\": 175,\n      \"name\": \"private_in\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_private_in\"\n    },\n    {\n      \"opcode\": 176,\n      \"name\": \"push_bigint_i32\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_bigint_i32\"\n    },\n    {\n      \"opcode\": 177,\n      \"name\": \"using_dispose_init\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_init\"\n    },\n    {\n      \"opcode\": 178,\n      \"name\": \"using_dispose\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_using_dispose\"\n    },\n    {\n      \"opcode\": 179,\n      \"name\": \"using_dispose_async\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_using_dispose_async\"\n    },\n    {\n      \"opcode\": 180,\n      \"name\": \"using_dispose_merge\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_merge\"\n    },\n    {\n      \"opcode\": 181,\n      \"name\": \"using_dispose_end\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_end\"\n    },\n    {\n      \"opcode\": 182,\n      \"name\": \"using_check\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_using_check\"\n    },\n    {\n      \"opcode\": 183,\n      \"name\": \"nop\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_nop\"\n    },\n    {\n      \"opcode\": 184,\n      \"name\": \"push_minus1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_minus1\"\n    },\n    {\n      \"opcode\": 185,\n      \"name\": \"push_0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_0\"\n    },\n    {\n      \"opcode\": 186,\n      \"name\": \"push_1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_1\"\n    },\n    {\n      \"opcode\": 187,\n      \"name\": \"push_2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_2\"\n    },\n    {\n      \"opcode\": 188,\n      \"name\": \"push_3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_3\"\n    },\n    {\n      \"opcode\": 189,\n      \"name\": \"push_4\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_4\"\n    },\n    {\n      \"opcode\": 190,\n      \"name\": \"push_5\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_5\"\n    },\n    {\n      \"opcode\": 191,\n      \"name\": \"push_6\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_6\"\n    },\n    {\n      \"opcode\": 192,\n      \"name\": \"push_7\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_7\"\n    },\n    {\n      \"opcode\": 193,\n      \"name\": \"push_i8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_push_i8\"\n    },\n    {\n      \"opcode\": 194,\n      \"name\": \"push_i16\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_push_i16\"\n    },\n    {\n      \"opcode\": 195,\n      \"name\": \"push_const8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_push_const8\"\n    },\n    {\n      \"opcode\": 196,\n      \"name\": \"fclosure8\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_fclosure8\"\n    },\n    {\n      \"opcode\": 197,\n      \"name\": \"push_empty_string\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_push_empty_string\"\n    },\n    {\n      \"opcode\": 198,\n      \"name\": \"get_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_get_loc8\"\n    },\n    {\n      \"opcode\": 199,\n      \"name\": \"put_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"values_put_loc8\"\n    },\n    {\n      \"opcode\": 200,\n      \"name\": \"set_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"values_set_loc8\"\n    },\n    {\n      \"opcode\": 201,\n      \"name\": \"get_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc0\"\n    },\n    {\n      \"opcode\": 202,\n      \"name\": \"get_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc1\"\n    },\n    {\n      \"opcode\": 203,\n      \"name\": \"get_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc2\"\n    },\n    {\n      \"opcode\": 204,\n      \"name\": \"get_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc3\"\n    },\n    {\n      \"opcode\": 205,\n      \"name\": \"put_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc0\"\n    },\n    {\n      \"opcode\": 206,\n      \"name\": \"put_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc1\"\n    },\n    {\n      \"opcode\": 207,\n      \"name\": \"put_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc2\"\n    },\n    {\n      \"opcode\": 208,\n      \"name\": \"put_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc3\"\n    },\n    {\n      \"opcode\": 209,\n      \"name\": \"set_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc0\"\n    },\n    {\n      \"opcode\": 210,\n      \"name\": \"set_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc1\"\n    },\n    {\n      \"opcode\": 211,\n      \"name\": \"set_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc2\"\n    },\n    {\n      \"opcode\": 212,\n      \"name\": \"set_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc3\"\n    },\n    {\n      \"opcode\": 213,\n      \"name\": \"get_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg0\"\n    },\n    {\n      \"opcode\": 214,\n      \"name\": \"get_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg1\"\n    },\n    {\n      \"opcode\": 215,\n      \"name\": \"get_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg2\"\n    },\n    {\n      \"opcode\": 216,\n      \"name\": \"get_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg3\"\n    },\n    {\n      \"opcode\": 217,\n      \"name\": \"put_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg0\"\n    },\n    {\n      \"opcode\": 218,\n      \"name\": \"put_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg1\"\n    },\n    {\n      \"opcode\": 219,\n      \"name\": \"put_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg2\"\n    },\n    {\n      \"opcode\": 220,\n      \"name\": \"put_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg3\"\n    },\n    {\n      \"opcode\": 221,\n      \"name\": \"set_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg0\"\n    },\n    {\n      \"opcode\": 222,\n      \"name\": \"set_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg1\"\n    },\n    {\n      \"opcode\": 223,\n      \"name\": \"set_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg2\"\n    },\n    {\n      \"opcode\": 224,\n      \"name\": \"set_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg3\"\n    },\n    {\n      \"opcode\": 225,\n      \"name\": \"get_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref0\"\n    },\n    {\n      \"opcode\": 226,\n      \"name\": \"get_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref1\"\n    },\n    {\n      \"opcode\": 227,\n      \"name\": \"get_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref2\"\n    },\n    {\n      \"opcode\": 228,\n      \"name\": \"get_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref3\"\n    },\n    {\n      \"opcode\": 229,\n      \"name\": \"put_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref0\"\n    },\n    {\n      \"opcode\": 230,\n      \"name\": \"put_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref1\"\n    },\n    {\n      \"opcode\": 231,\n      \"name\": \"put_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref2\"\n    },\n    {\n      \"opcode\": 232,\n      \"name\": \"put_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref3\"\n    },\n    {\n      \"opcode\": 233,\n      \"name\": \"set_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref0\"\n    },\n    {\n      \"opcode\": 234,\n      \"name\": \"set_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref1\"\n    },\n    {\n      \"opcode\": 235,\n      \"name\": \"set_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref2\"\n    },\n    {\n      \"opcode\": 236,\n      \"name\": \"set_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref3\"\n    },\n    {\n      \"opcode\": 237,\n      \"name\": \"get_length\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_length\"\n    },\n    {\n      \"opcode\": 238,\n      \"name\": \"if_false8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_if_false8\"\n    },\n    {\n      \"opcode\": 239,\n      \"name\": \"if_true8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_if_true8\"\n    },\n    {\n      \"opcode\": 240,\n      \"name\": \"goto8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_goto8\"\n    },\n    {\n      \"opcode\": 241,\n      \"name\": \"goto16\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_goto16\"\n    },\n    {\n      \"opcode\": 242,\n      \"name\": \"call0\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call0\"\n    },\n    {\n      \"opcode\": 243,\n      \"name\": \"call1\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call1\"\n    },\n    {\n      \"opcode\": 244,\n      \"name\": \"call2\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call2\"\n    },\n    {\n      \"opcode\": 245,\n      \"name\": \"call3\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call3\"\n    },\n    {\n      \"opcode\": 246,\n      \"name\": \"is_undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_undefined\"\n    },\n    {\n      \"opcode\": 247,\n      \"name\": \"is_null\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_null\"\n    },\n    {\n      \"opcode\": 248,\n      \"name\": \"typeof_is_undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof_is_undefined\"\n    },\n    {\n      \"opcode\": 249,\n      \"name\": \"typeof_is_function\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof_is_function\"\n    }\n  ],\n  \"warning\": \"Entry/source/object validation is not behavioral coverage. Complex runtime operations may remain in C. No execution is inferred; the host C oracle does not validate assembly.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-tos-refcount",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_refcount.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/tos-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 4.597931458003586,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/tos-refcount"
+    ],
+    "returncode": 0,
+    "seconds": 0.7308499159989879,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm-tos)\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-tos-interrupt",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tests/test_asm_interrupt.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/tos-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.17079058299714234,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/tos-interrupt"
+    ],
+    "returncode": 0,
+    "seconds": 0.37777433400333393,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006060208004782908,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_language.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006640958003117703,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_builtin.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.02928037499077618,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0038545419956790283,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.004093249997822568,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-cyclic_import",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_cyclic_import.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.002964708997751586,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-worker",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_worker.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003452999997534789,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-std",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_std.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.032348749999073334,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-rw_handler",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_rw_handler.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.006099625010392629,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-bjson",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_bjson.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0035600410046754405,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-upstream-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_intl.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.004507290999754332,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-point",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/examples/test_point.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0032797090098029003,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_apply_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_apply_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0027948749921051785,
+    "stdout": "asm apply paths: 44 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_bindings",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_bindings.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003086290991632268,
+    "stdout": "asm bindings: 56 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.002936250006314367,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.015040332989883609,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_compare",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_compare.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.003243417013436556,
+    "stdout": "asm comparisons: 3153 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_constructors.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0030382499971892685,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.002704332990106195,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0029295419953996316,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_indexed_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0028691250045085326,
+    "stdout": "asm indexed paths: 149 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0030063339945627376,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_interpreter",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js"
+    ],
+    "returncode": 1,
+    "seconds": 0.008553749998100102,
+    "stdout": "ok test_branches\nok test_loops_and_switch\nok test_exception_completion\nok test_with_and_unscopables\nok test_closures\nok test_recursion_and_native_callbacks\nok test_classes_and_proxies\nok test_destructuring_and_spread\nok test_generator_next_throw_return\nok test_generator_delegation\nok test_iterator_close_and_nested_exceptions\nok test_bigint\nok test_async_await\nok test_async_generator_throw_return\n",
+    "stderr": "Error: assertion: got next,close-start,after, expected next,close-start,close-end,after\n    at assert (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js:16:20)\n    at test_for_await (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js:568:11)\n",
+    "classification": "preexisting-baseline-failure",
+    "baseline_returncode": 1
+  },
+  {
+    "label": "tos-test_asm_interpreter",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js"
+    ],
+    "returncode": 1,
+    "seconds": 0.008658208011183888,
+    "stdout": "ok test_branches\nok test_loops_and_switch\nok test_exception_completion\nok test_with_and_unscopables\nok test_closures\nok test_recursion_and_native_callbacks\nok test_classes_and_proxies\n",
+    "stderr": "TypeError: not an object\n    at test_destructuring_and_spread (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js:302:18)\n    at <anonymous> (/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_interpreter.js:622:15)\n",
+    "classification": "preexisting-baseline-failure",
+    "baseline_returncode": 1
+  },
+  {
+    "label": "tos-test_asm_numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_numeric_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0028089160041417927,
+    "stdout": "asm numeric paths: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.00290099999983795,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_tos.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0032498749933438376,
+    "stdout": "asm top cache: 1738 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_truthy_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/fixtures/tests/test_asm_truthy_paths.js"
+    ],
+    "returncode": 0,
+    "seconds": 0.0026879579963861033,
+    "stdout": "asm truthy paths: 122 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/raw"
+    ],
+    "returncode": 0,
+    "seconds": 0.012489166998420842,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/js_calls"
+    ],
+    "returncode": 0,
+    "seconds": 0.013598750010714866,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-coverage",
+    "command": [
+      "python3",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/asm-coverage.py",
+      "--generated-dir",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/generated",
+      "--object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/quickjs-asm-aarch64.o",
+      "--handler-object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/generated/handlers.o",
+      "--native-object",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/quickjs.o",
+      "--json"
+    ],
+    "returncode": 0,
+    "seconds": 1.1215177080011927,
+    "stdout": "{\n  \"generated_bridge_source_audited\": true,\n  \"runtime_slots_including_invalid\": 250,\n  \"valid_runtime_opcodes\": 249,\n  \"compiler_only_opcodes_excluded\": 19,\n  \"distinct_assembly_entries\": 250,\n  \"unified_c_opcode_fallbacks\": 0,\n  \"labels_requiring_assembler_expansion\": [\n    \"base_nop\",\n    \"base_push_i32\",\n    \"base_push_i8\",\n    \"base_push_i16\",\n    \"base_push_bigint_i32\",\n    \"base_push_minus1\",\n    \"base_push_0\",\n    \"base_push_1\",\n    \"base_push_2\",\n    \"base_push_3\",\n    \"base_push_4\",\n    \"base_push_5\",\n    \"base_push_6\",\n    \"base_push_7\",\n    \"base_undefined\",\n    \"base_null\",\n    \"base_push_false\",\n    \"base_push_true\",\n    \"base_push_const\",\n    \"base_push_const8\",\n    \"base_get_loc\",\n    \"base_get_loc8\",\n    \"base_get_loc0\",\n    \"base_get_loc1\",\n    \"base_get_loc2\",\n    \"base_get_loc3\",\n    \"base_get_arg\",\n    \"base_get_arg0\",\n    \"base_get_arg1\",\n    \"base_get_arg2\",\n    \"base_get_arg3\",\n    \"base_dup\",\n    \"base_swap\",\n    \"base_swap2\",\n    \"base_perm3\",\n    \"base_rot3l\",\n    \"base_rot3r\",\n    \"base_goto\",\n    \"base_goto16\",\n    \"base_goto8\",\n    \"base_if_true\",\n    \"base_if_false\",\n    \"base_if_true8\",\n    \"base_if_false8\",\n    \"base_catch\",\n    \"base_gosub\",\n    \"base_ret\",\n    \"base_return\",\n    \"base_return_undef\",\n    \"values_drop\",\n    \"values_nip\",\n    \"values_nip1\",\n    \"values_dup2\",\n    \"values_dup3\",\n    \"values_dup1\",\n    \"values_insert2\",\n    \"values_insert3\",\n    \"values_insert4\",\n    \"values_perm4\",\n    \"values_rot4l\",\n    \"values_perm5\",\n    \"values_rot5l\",\n    \"values_put_loc\",\n    \"values_put_loc8\",\n    \"values_put_loc0\",\n    \"values_put_loc1\",\n    \"values_put_loc2\",\n    \"values_put_loc3\",\n    \"values_set_loc\",\n    \"values_set_loc8\",\n    \"values_set_loc0\",\n    \"values_set_loc1\",\n    \"values_set_loc2\",\n    \"values_set_loc3\",\n    \"values_put_arg\",\n    \"values_put_arg0\",\n    \"values_put_arg1\",\n    \"values_put_arg2\",\n    \"values_put_arg3\",\n    \"values_set_arg\",\n    \"values_set_arg0\",\n    \"values_set_arg1\",\n    \"values_set_arg2\",\n    \"values_set_arg3\",\n    \"values_get_var_ref\",\n    \"values_get_var_ref0\",\n    \"values_get_var_ref1\",\n    \"values_get_var_ref2\",\n    \"values_get_var_ref3\",\n    \"values_put_var_ref\",\n    \"values_put_var_ref0\",\n    \"values_put_var_ref1\",\n    \"values_put_var_ref2\",\n    \"values_put_var_ref3\",\n    \"values_set_var_ref\",\n    \"values_set_var_ref0\",\n    \"values_set_var_ref1\",\n    \"values_set_var_ref2\",\n    \"values_set_var_ref3\",\n    \"values_set_loc_uninitialized\",\n    \"arith_add\",\n    \"arith_sub\",\n    \"arith_mul\",\n    \"arith_div\",\n    \"arith_mod\",\n    \"arith_pow\",\n    \"arith_shl\",\n    \"arith_sar\",\n    \"arith_shr\",\n    \"arith_and\",\n    \"arith_or\",\n    \"arith_xor\",\n    \"arith_neg\",\n    \"arith_not\",\n    \"arith_lnot\",\n    \"arith_inc\",\n    \"arith_dec\",\n    \"arith_plus\",\n    \"arith_post_inc\",\n    \"arith_post_dec\",\n    \"arith_lt\",\n    \"arith_lte\",\n    \"arith_gt\",\n    \"arith_gte\",\n    \"arith_eq\",\n    \"arith_neq\",\n    \"arith_strict_eq\",\n    \"arith_strict_neq\",\n    \"arith_is_undefined_or_null\",\n    \"arith_is_undefined\",\n    \"arith_is_null\",\n    \"arith_typeof_is_undefined\",\n    \"arith_typeof_is_function\",\n    \"arith_typeof\",\n    \"arith_add_loc\",\n    \"arith_inc_loc\",\n    \"arith_dec_loc\",\n    \"prop_put_field\",\n    \"prop_get_private_field\",\n    \"prop_put_private_field\",\n    \"prop_define_private_field\",\n    \"prop_define_field\",\n    \"prop_set_name\",\n    \"prop_set_name_computed\",\n    \"prop_set_proto\",\n    \"prop_set_home_object\",\n    \"prop_define_method\",\n    \"prop_define_method_computed\",\n    \"prop_define_class\",\n    \"prop_define_class_computed\",\n    \"prop_get_array_el3\",\n    \"prop_get_ref_value\",\n    \"prop_get_super_value\",\n    \"prop_put_array_el\",\n    \"prop_put_ref_value\",\n    \"prop_put_super_value\",\n    \"prop_define_array_el\",\n    \"prop_append\",\n    \"prop_copy_data_properties\",\n    \"prop_in\",\n    \"prop_private_in\",\n    \"prop_instanceof\",\n    \"prop_delete\",\n    \"prop_delete_var\",\n    \"prop_to_object\",\n    \"prop_to_propkey\",\n    \"prop_get_field\",\n    \"prop_get_field2\",\n    \"prop_get_length\",\n    \"prop_get_array_el\",\n    \"prop_get_array_el2\",\n    \"prop_push_atom_value\",\n    \"prop_private_symbol\",\n    \"prop_object\",\n    \"prop_push_empty_string\",\n    \"bind_get_loc_check\",\n    \"bind_get_loc_checkthis\",\n    \"bind_put_loc_check\",\n    \"bind_set_loc_check\",\n    \"bind_put_loc_check_init\",\n    \"bind_get_var_ref_check\",\n    \"bind_put_var_ref_check\",\n    \"bind_put_var_ref_check_init\",\n    \"bind_get_var_undef\",\n    \"bind_get_var\",\n    \"bind_put_var\",\n    \"bind_put_var_init\",\n    \"bind_close_loc\",\n    \"bind_make_loc_ref\",\n    \"bind_make_arg_ref\",\n    \"bind_make_var_ref_ref\",\n    \"bind_make_var_ref\",\n    \"iter_with_get_var\",\n    \"iter_with_put_var\",\n    \"iter_with_delete_var\",\n    \"iter_with_make_ref\",\n    \"iter_with_get_ref\",\n    \"iter_for_in_start\",\n    \"iter_for_in_next\",\n    \"iter_for_of_start\",\n    \"iter_for_await_of_start\",\n    \"iter_for_of_next\",\n    \"iter_for_await_of_next\",\n    \"iter_iterator_get_value_done\",\n    \"iter_iterator_check_object\",\n    \"iter_iterator_close\",\n    \"iter_nip_catch\",\n    \"iter_iterator_next\",\n    \"iter_iterator_call\",\n    \"control_invalid\",\n    \"control_fclosure\",\n    \"control_fclosure8\",\n    \"control_push_this\",\n    \"control_special_object\",\n    \"control_rest\",\n    \"control_call\",\n    \"control_tail_call\",\n    \"control_call_method\",\n    \"control_tail_call_method\",\n    \"control_call_constructor\",\n    \"control_call0\",\n    \"control_call1\",\n    \"control_call2\",\n    \"control_call3\",\n    \"control_eval\",\n    \"control_array_from\",\n    \"control_apply\",\n    \"control_apply_eval\",\n    \"control_check_ctor_return\",\n    \"control_check_ctor\",\n    \"control_init_ctor\",\n    \"control_check_brand\",\n    \"control_add_brand\",\n    \"control_throw\",\n    \"control_throw_error\",\n    \"control_regexp\",\n    \"control_get_super\",\n    \"control_import\",\n    \"control_return_async\",\n    \"control_initial_yield\",\n    \"control_yield\",\n    \"control_yield_star\",\n    \"control_async_yield_star\",\n    \"control_await\",\n    \"control_using_dispose_init\",\n    \"control_using_dispose\",\n    \"control_using_dispose_async\",\n    \"control_using_dispose_merge\",\n    \"control_using_dispose_end\",\n    \"control_using_check\"\n  ],\n  \"unused_byte_values_trap\": 6,\n  \"assembly_source_sha256\": \"71fc5e977cf08c5d49be18a00c17e26a888dc807d4f03ed62f518ba429e726c5\",\n  \"object_validation\": {\n    \"sha256\": \"8f88e258aa7551784c7a50567fe49c88b7cd43229cbb269e6ca433ea46188bba\",\n    \"target\": \"AArch64 little-endian Mach-O\",\n    \"distinct_handler_addresses\": 250,\n    \"generic_opcode_fallback_relocations\": 0\n  },\n  \"native_handler_validation\": {\n    \"format\": \"macho\",\n    \"handlers\": 924,\n    \"dispatch_sites\": 827,\n    \"normal_calls\": 0,\n    \"native_local_links\": 8,\n    \"returns\": 0,\n    \"native_frame_return_sites\": 4,\n    \"native_boundary_return_sites\": 15,\n    \"profile_instrumentation\": false\n  },\n  \"observed\": {},\n  \"routes\": [\n    {\n      \"opcode\": 0,\n      \"name\": \"invalid\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_invalid\"\n    },\n    {\n      \"opcode\": 1,\n      \"name\": \"push_i32\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_i32\"\n    },\n    {\n      \"opcode\": 2,\n      \"name\": \"push_const\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_const\"\n    },\n    {\n      \"opcode\": 3,\n      \"name\": \"fclosure\",\n      \"size\": 5,\n      \"assembly_handler\": \"control_fclosure\"\n    },\n    {\n      \"opcode\": 4,\n      \"name\": \"push_atom_value\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_push_atom_value\"\n    },\n    {\n      \"opcode\": 5,\n      \"name\": \"private_symbol\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_private_symbol\"\n    },\n    {\n      \"opcode\": 6,\n      \"name\": \"undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_undefined\"\n    },\n    {\n      \"opcode\": 7,\n      \"name\": \"null\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_null\"\n    },\n    {\n      \"opcode\": 8,\n      \"name\": \"push_this\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_push_this\"\n    },\n    {\n      \"opcode\": 9,\n      \"name\": \"push_false\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_false\"\n    },\n    {\n      \"opcode\": 10,\n      \"name\": \"push_true\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_true\"\n    },\n    {\n      \"opcode\": 11,\n      \"name\": \"object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_object\"\n    },\n    {\n      \"opcode\": 12,\n      \"name\": \"special_object\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_special_object\"\n    },\n    {\n      \"opcode\": 13,\n      \"name\": \"rest\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_rest\"\n    },\n    {\n      \"opcode\": 14,\n      \"name\": \"drop\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_drop\"\n    },\n    {\n      \"opcode\": 15,\n      \"name\": \"nip\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_nip\"\n    },\n    {\n      \"opcode\": 16,\n      \"name\": \"nip1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_nip1\"\n    },\n    {\n      \"opcode\": 17,\n      \"name\": \"dup\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_dup\"\n    },\n    {\n      \"opcode\": 18,\n      \"name\": \"dup1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup1\"\n    },\n    {\n      \"opcode\": 19,\n      \"name\": \"dup2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup2\"\n    },\n    {\n      \"opcode\": 20,\n      \"name\": \"dup3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_dup3\"\n    },\n    {\n      \"opcode\": 21,\n      \"name\": \"insert2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert2\"\n    },\n    {\n      \"opcode\": 22,\n      \"name\": \"insert3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert3\"\n    },\n    {\n      \"opcode\": 23,\n      \"name\": \"insert4\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_insert4\"\n    },\n    {\n      \"opcode\": 24,\n      \"name\": \"perm3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_perm3\"\n    },\n    {\n      \"opcode\": 25,\n      \"name\": \"perm4\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_perm4\"\n    },\n    {\n      \"opcode\": 26,\n      \"name\": \"perm5\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_perm5\"\n    },\n    {\n      \"opcode\": 27,\n      \"name\": \"swap\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_swap\"\n    },\n    {\n      \"opcode\": 28,\n      \"name\": \"swap2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_swap2\"\n    },\n    {\n      \"opcode\": 29,\n      \"name\": \"rot3l\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_rot3l\"\n    },\n    {\n      \"opcode\": 30,\n      \"name\": \"rot3r\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_rot3r\"\n    },\n    {\n      \"opcode\": 31,\n      \"name\": \"rot4l\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_rot4l\"\n    },\n    {\n      \"opcode\": 32,\n      \"name\": \"rot5l\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_rot5l\"\n    },\n    {\n      \"opcode\": 33,\n      \"name\": \"call_constructor\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call_constructor\"\n    },\n    {\n      \"opcode\": 34,\n      \"name\": \"call\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call\"\n    },\n    {\n      \"opcode\": 35,\n      \"name\": \"tail_call\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_tail_call\"\n    },\n    {\n      \"opcode\": 36,\n      \"name\": \"call_method\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_call_method\"\n    },\n    {\n      \"opcode\": 37,\n      \"name\": \"tail_call_method\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_tail_call_method\"\n    },\n    {\n      \"opcode\": 38,\n      \"name\": \"array_from\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_array_from\"\n    },\n    {\n      \"opcode\": 39,\n      \"name\": \"apply\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_apply\"\n    },\n    {\n      \"opcode\": 40,\n      \"name\": \"return\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_return\"\n    },\n    {\n      \"opcode\": 41,\n      \"name\": \"return_undef\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_return_undef\"\n    },\n    {\n      \"opcode\": 42,\n      \"name\": \"check_ctor_return\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_ctor_return\"\n    },\n    {\n      \"opcode\": 43,\n      \"name\": \"check_ctor\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_ctor\"\n    },\n    {\n      \"opcode\": 44,\n      \"name\": \"init_ctor\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_init_ctor\"\n    },\n    {\n      \"opcode\": 45,\n      \"name\": \"check_brand\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_check_brand\"\n    },\n    {\n      \"opcode\": 46,\n      \"name\": \"add_brand\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_add_brand\"\n    },\n    {\n      \"opcode\": 47,\n      \"name\": \"return_async\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_return_async\"\n    },\n    {\n      \"opcode\": 48,\n      \"name\": \"throw\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_throw\"\n    },\n    {\n      \"opcode\": 49,\n      \"name\": \"throw_error\",\n      \"size\": 6,\n      \"assembly_handler\": \"control_throw_error\"\n    },\n    {\n      \"opcode\": 50,\n      \"name\": \"eval\",\n      \"size\": 5,\n      \"assembly_handler\": \"control_eval\"\n    },\n    {\n      \"opcode\": 51,\n      \"name\": \"apply_eval\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_apply_eval\"\n    },\n    {\n      \"opcode\": 52,\n      \"name\": \"regexp\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_regexp\"\n    },\n    {\n      \"opcode\": 53,\n      \"name\": \"get_super\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_get_super\"\n    },\n    {\n      \"opcode\": 54,\n      \"name\": \"import\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_import\"\n    },\n    {\n      \"opcode\": 55,\n      \"name\": \"get_var_undef\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var_undef\"\n    },\n    {\n      \"opcode\": 56,\n      \"name\": \"get_var\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var\"\n    },\n    {\n      \"opcode\": 57,\n      \"name\": \"put_var\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var\"\n    },\n    {\n      \"opcode\": 58,\n      \"name\": \"put_var_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_init\"\n    },\n    {\n      \"opcode\": 59,\n      \"name\": \"get_ref_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_ref_value\"\n    },\n    {\n      \"opcode\": 60,\n      \"name\": \"put_ref_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_ref_value\"\n    },\n    {\n      \"opcode\": 61,\n      \"name\": \"get_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_get_field\"\n    },\n    {\n      \"opcode\": 62,\n      \"name\": \"get_field2\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_get_field2\"\n    },\n    {\n      \"opcode\": 63,\n      \"name\": \"put_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_put_field\"\n    },\n    {\n      \"opcode\": 64,\n      \"name\": \"get_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_private_field\"\n    },\n    {\n      \"opcode\": 65,\n      \"name\": \"put_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_private_field\"\n    },\n    {\n      \"opcode\": 66,\n      \"name\": \"define_private_field\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_define_private_field\"\n    },\n    {\n      \"opcode\": 67,\n      \"name\": \"get_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el\"\n    },\n    {\n      \"opcode\": 68,\n      \"name\": \"get_array_el2\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el2\"\n    },\n    {\n      \"opcode\": 69,\n      \"name\": \"get_array_el3\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_array_el3\"\n    },\n    {\n      \"opcode\": 70,\n      \"name\": \"put_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_array_el\"\n    },\n    {\n      \"opcode\": 71,\n      \"name\": \"get_super_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_super_value\"\n    },\n    {\n      \"opcode\": 72,\n      \"name\": \"put_super_value\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_put_super_value\"\n    },\n    {\n      \"opcode\": 73,\n      \"name\": \"define_field\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_define_field\"\n    },\n    {\n      \"opcode\": 74,\n      \"name\": \"set_name\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_set_name\"\n    },\n    {\n      \"opcode\": 75,\n      \"name\": \"set_name_computed\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_name_computed\"\n    },\n    {\n      \"opcode\": 76,\n      \"name\": \"set_proto\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_proto\"\n    },\n    {\n      \"opcode\": 77,\n      \"name\": \"set_home_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_set_home_object\"\n    },\n    {\n      \"opcode\": 78,\n      \"name\": \"define_array_el\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_define_array_el\"\n    },\n    {\n      \"opcode\": 79,\n      \"name\": \"append\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_append\"\n    },\n    {\n      \"opcode\": 80,\n      \"name\": \"copy_data_properties\",\n      \"size\": 2,\n      \"assembly_handler\": \"prop_copy_data_properties\"\n    },\n    {\n      \"opcode\": 81,\n      \"name\": \"define_method\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_method\"\n    },\n    {\n      \"opcode\": 82,\n      \"name\": \"define_method_computed\",\n      \"size\": 2,\n      \"assembly_handler\": \"prop_define_method_computed\"\n    },\n    {\n      \"opcode\": 83,\n      \"name\": \"define_class\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_class\"\n    },\n    {\n      \"opcode\": 84,\n      \"name\": \"define_class_computed\",\n      \"size\": 6,\n      \"assembly_handler\": \"prop_define_class_computed\"\n    },\n    {\n      \"opcode\": 85,\n      \"name\": \"get_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_get_loc\"\n    },\n    {\n      \"opcode\": 86,\n      \"name\": \"put_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_loc\"\n    },\n    {\n      \"opcode\": 87,\n      \"name\": \"set_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_loc\"\n    },\n    {\n      \"opcode\": 88,\n      \"name\": \"get_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_get_arg\"\n    },\n    {\n      \"opcode\": 89,\n      \"name\": \"put_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_arg\"\n    },\n    {\n      \"opcode\": 90,\n      \"name\": \"set_arg\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_arg\"\n    },\n    {\n      \"opcode\": 91,\n      \"name\": \"get_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_get_var_ref\"\n    },\n    {\n      \"opcode\": 92,\n      \"name\": \"put_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_put_var_ref\"\n    },\n    {\n      \"opcode\": 93,\n      \"name\": \"set_var_ref\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_var_ref\"\n    },\n    {\n      \"opcode\": 94,\n      \"name\": \"set_loc_uninitialized\",\n      \"size\": 3,\n      \"assembly_handler\": \"values_set_loc_uninitialized\"\n    },\n    {\n      \"opcode\": 95,\n      \"name\": \"get_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_loc_check\"\n    },\n    {\n      \"opcode\": 96,\n      \"name\": \"put_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_loc_check\"\n    },\n    {\n      \"opcode\": 97,\n      \"name\": \"set_loc_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_set_loc_check\"\n    },\n    {\n      \"opcode\": 98,\n      \"name\": \"put_loc_check_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_loc_check_init\"\n    },\n    {\n      \"opcode\": 99,\n      \"name\": \"get_loc_checkthis\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_loc_checkthis\"\n    },\n    {\n      \"opcode\": 100,\n      \"name\": \"get_var_ref_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_get_var_ref_check\"\n    },\n    {\n      \"opcode\": 101,\n      \"name\": \"put_var_ref_check\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_ref_check\"\n    },\n    {\n      \"opcode\": 102,\n      \"name\": \"put_var_ref_check_init\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_put_var_ref_check_init\"\n    },\n    {\n      \"opcode\": 103,\n      \"name\": \"close_loc\",\n      \"size\": 3,\n      \"assembly_handler\": \"bind_close_loc\"\n    },\n    {\n      \"opcode\": 104,\n      \"name\": \"if_false\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_if_false\"\n    },\n    {\n      \"opcode\": 105,\n      \"name\": \"if_true\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_if_true\"\n    },\n    {\n      \"opcode\": 106,\n      \"name\": \"goto\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_goto\"\n    },\n    {\n      \"opcode\": 107,\n      \"name\": \"catch\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_catch\"\n    },\n    {\n      \"opcode\": 108,\n      \"name\": \"gosub\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_gosub\"\n    },\n    {\n      \"opcode\": 109,\n      \"name\": \"ret\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_ret\"\n    },\n    {\n      \"opcode\": 110,\n      \"name\": \"nip_catch\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_nip_catch\"\n    },\n    {\n      \"opcode\": 111,\n      \"name\": \"to_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_to_object\"\n    },\n    {\n      \"opcode\": 112,\n      \"name\": \"to_propkey\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_to_propkey\"\n    },\n    {\n      \"opcode\": 113,\n      \"name\": \"with_get_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_get_var\"\n    },\n    {\n      \"opcode\": 114,\n      \"name\": \"with_put_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_put_var\"\n    },\n    {\n      \"opcode\": 115,\n      \"name\": \"with_delete_var\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_delete_var\"\n    },\n    {\n      \"opcode\": 116,\n      \"name\": \"with_make_ref\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_make_ref\"\n    },\n    {\n      \"opcode\": 117,\n      \"name\": \"with_get_ref\",\n      \"size\": 10,\n      \"assembly_handler\": \"iter_with_get_ref\"\n    },\n    {\n      \"opcode\": 118,\n      \"name\": \"make_loc_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_loc_ref\"\n    },\n    {\n      \"opcode\": 119,\n      \"name\": \"make_arg_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_arg_ref\"\n    },\n    {\n      \"opcode\": 120,\n      \"name\": \"make_var_ref_ref\",\n      \"size\": 7,\n      \"assembly_handler\": \"bind_make_var_ref_ref\"\n    },\n    {\n      \"opcode\": 121,\n      \"name\": \"make_var_ref\",\n      \"size\": 5,\n      \"assembly_handler\": \"bind_make_var_ref\"\n    },\n    {\n      \"opcode\": 122,\n      \"name\": \"for_in_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_in_start\"\n    },\n    {\n      \"opcode\": 123,\n      \"name\": \"for_of_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_of_start\"\n    },\n    {\n      \"opcode\": 124,\n      \"name\": \"for_await_of_start\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_await_of_start\"\n    },\n    {\n      \"opcode\": 125,\n      \"name\": \"for_in_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_in_next\"\n    },\n    {\n      \"opcode\": 126,\n      \"name\": \"for_of_next\",\n      \"size\": 2,\n      \"assembly_handler\": \"iter_for_of_next\"\n    },\n    {\n      \"opcode\": 127,\n      \"name\": \"for_await_of_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_for_await_of_next\"\n    },\n    {\n      \"opcode\": 128,\n      \"name\": \"iterator_check_object\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_check_object\"\n    },\n    {\n      \"opcode\": 129,\n      \"name\": \"iterator_get_value_done\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_get_value_done\"\n    },\n    {\n      \"opcode\": 130,\n      \"name\": \"iterator_close\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_close\"\n    },\n    {\n      \"opcode\": 131,\n      \"name\": \"iterator_next\",\n      \"size\": 1,\n      \"assembly_handler\": \"iter_iterator_next\"\n    },\n    {\n      \"opcode\": 132,\n      \"name\": \"iterator_call\",\n      \"size\": 2,\n      \"assembly_handler\": \"iter_iterator_call\"\n    },\n    {\n      \"opcode\": 133,\n      \"name\": \"initial_yield\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_initial_yield\"\n    },\n    {\n      \"opcode\": 134,\n      \"name\": \"yield\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_yield\"\n    },\n    {\n      \"opcode\": 135,\n      \"name\": \"yield_star\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_yield_star\"\n    },\n    {\n      \"opcode\": 136,\n      \"name\": \"async_yield_star\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_async_yield_star\"\n    },\n    {\n      \"opcode\": 137,\n      \"name\": \"await\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_await\"\n    },\n    {\n      \"opcode\": 138,\n      \"name\": \"neg\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_neg\"\n    },\n    {\n      \"opcode\": 139,\n      \"name\": \"plus\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_plus\"\n    },\n    {\n      \"opcode\": 140,\n      \"name\": \"dec\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_dec\"\n    },\n    {\n      \"opcode\": 141,\n      \"name\": \"inc\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_inc\"\n    },\n    {\n      \"opcode\": 142,\n      \"name\": \"post_dec\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_post_dec\"\n    },\n    {\n      \"opcode\": 143,\n      \"name\": \"post_inc\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_post_inc\"\n    },\n    {\n      \"opcode\": 144,\n      \"name\": \"dec_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_dec_loc\"\n    },\n    {\n      \"opcode\": 145,\n      \"name\": \"inc_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_inc_loc\"\n    },\n    {\n      \"opcode\": 146,\n      \"name\": \"add_loc\",\n      \"size\": 2,\n      \"assembly_handler\": \"arith_add_loc\"\n    },\n    {\n      \"opcode\": 147,\n      \"name\": \"not\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_not\"\n    },\n    {\n      \"opcode\": 148,\n      \"name\": \"lnot\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lnot\"\n    },\n    {\n      \"opcode\": 149,\n      \"name\": \"typeof\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof\"\n    },\n    {\n      \"opcode\": 150,\n      \"name\": \"delete\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_delete\"\n    },\n    {\n      \"opcode\": 151,\n      \"name\": \"delete_var\",\n      \"size\": 5,\n      \"assembly_handler\": \"prop_delete_var\"\n    },\n    {\n      \"opcode\": 152,\n      \"name\": \"mul\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_mul\"\n    },\n    {\n      \"opcode\": 153,\n      \"name\": \"div\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_div\"\n    },\n    {\n      \"opcode\": 154,\n      \"name\": \"mod\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_mod\"\n    },\n    {\n      \"opcode\": 155,\n      \"name\": \"add\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_add\"\n    },\n    {\n      \"opcode\": 156,\n      \"name\": \"sub\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_sub\"\n    },\n    {\n      \"opcode\": 157,\n      \"name\": \"pow\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_pow\"\n    },\n    {\n      \"opcode\": 158,\n      \"name\": \"shl\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_shl\"\n    },\n    {\n      \"opcode\": 159,\n      \"name\": \"sar\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_sar\"\n    },\n    {\n      \"opcode\": 160,\n      \"name\": \"shr\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_shr\"\n    },\n    {\n      \"opcode\": 161,\n      \"name\": \"lt\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lt\"\n    },\n    {\n      \"opcode\": 162,\n      \"name\": \"lte\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_lte\"\n    },\n    {\n      \"opcode\": 163,\n      \"name\": \"gt\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_gt\"\n    },\n    {\n      \"opcode\": 164,\n      \"name\": \"gte\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_gte\"\n    },\n    {\n      \"opcode\": 165,\n      \"name\": \"instanceof\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_instanceof\"\n    },\n    {\n      \"opcode\": 166,\n      \"name\": \"in\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_in\"\n    },\n    {\n      \"opcode\": 167,\n      \"name\": \"eq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_eq\"\n    },\n    {\n      \"opcode\": 168,\n      \"name\": \"neq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_neq\"\n    },\n    {\n      \"opcode\": 169,\n      \"name\": \"strict_eq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_strict_eq\"\n    },\n    {\n      \"opcode\": 170,\n      \"name\": \"strict_neq\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_strict_neq\"\n    },\n    {\n      \"opcode\": 171,\n      \"name\": \"and\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_and\"\n    },\n    {\n      \"opcode\": 172,\n      \"name\": \"xor\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_xor\"\n    },\n    {\n      \"opcode\": 173,\n      \"name\": \"or\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_or\"\n    },\n    {\n      \"opcode\": 174,\n      \"name\": \"is_undefined_or_null\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_undefined_or_null\"\n    },\n    {\n      \"opcode\": 175,\n      \"name\": \"private_in\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_private_in\"\n    },\n    {\n      \"opcode\": 176,\n      \"name\": \"push_bigint_i32\",\n      \"size\": 5,\n      \"assembly_handler\": \"base_push_bigint_i32\"\n    },\n    {\n      \"opcode\": 177,\n      \"name\": \"using_dispose_init\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_init\"\n    },\n    {\n      \"opcode\": 178,\n      \"name\": \"using_dispose\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_using_dispose\"\n    },\n    {\n      \"opcode\": 179,\n      \"name\": \"using_dispose_async\",\n      \"size\": 3,\n      \"assembly_handler\": \"control_using_dispose_async\"\n    },\n    {\n      \"opcode\": 180,\n      \"name\": \"using_dispose_merge\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_merge\"\n    },\n    {\n      \"opcode\": 181,\n      \"name\": \"using_dispose_end\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_using_dispose_end\"\n    },\n    {\n      \"opcode\": 182,\n      \"name\": \"using_check\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_using_check\"\n    },\n    {\n      \"opcode\": 183,\n      \"name\": \"nop\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_nop\"\n    },\n    {\n      \"opcode\": 184,\n      \"name\": \"push_minus1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_minus1\"\n    },\n    {\n      \"opcode\": 185,\n      \"name\": \"push_0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_0\"\n    },\n    {\n      \"opcode\": 186,\n      \"name\": \"push_1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_1\"\n    },\n    {\n      \"opcode\": 187,\n      \"name\": \"push_2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_2\"\n    },\n    {\n      \"opcode\": 188,\n      \"name\": \"push_3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_3\"\n    },\n    {\n      \"opcode\": 189,\n      \"name\": \"push_4\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_4\"\n    },\n    {\n      \"opcode\": 190,\n      \"name\": \"push_5\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_5\"\n    },\n    {\n      \"opcode\": 191,\n      \"name\": \"push_6\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_6\"\n    },\n    {\n      \"opcode\": 192,\n      \"name\": \"push_7\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_push_7\"\n    },\n    {\n      \"opcode\": 193,\n      \"name\": \"push_i8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_push_i8\"\n    },\n    {\n      \"opcode\": 194,\n      \"name\": \"push_i16\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_push_i16\"\n    },\n    {\n      \"opcode\": 195,\n      \"name\": \"push_const8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_push_const8\"\n    },\n    {\n      \"opcode\": 196,\n      \"name\": \"fclosure8\",\n      \"size\": 2,\n      \"assembly_handler\": \"control_fclosure8\"\n    },\n    {\n      \"opcode\": 197,\n      \"name\": \"push_empty_string\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_push_empty_string\"\n    },\n    {\n      \"opcode\": 198,\n      \"name\": \"get_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_get_loc8\"\n    },\n    {\n      \"opcode\": 199,\n      \"name\": \"put_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"values_put_loc8\"\n    },\n    {\n      \"opcode\": 200,\n      \"name\": \"set_loc8\",\n      \"size\": 2,\n      \"assembly_handler\": \"values_set_loc8\"\n    },\n    {\n      \"opcode\": 201,\n      \"name\": \"get_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc0\"\n    },\n    {\n      \"opcode\": 202,\n      \"name\": \"get_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc1\"\n    },\n    {\n      \"opcode\": 203,\n      \"name\": \"get_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc2\"\n    },\n    {\n      \"opcode\": 204,\n      \"name\": \"get_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_loc3\"\n    },\n    {\n      \"opcode\": 205,\n      \"name\": \"put_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc0\"\n    },\n    {\n      \"opcode\": 206,\n      \"name\": \"put_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc1\"\n    },\n    {\n      \"opcode\": 207,\n      \"name\": \"put_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc2\"\n    },\n    {\n      \"opcode\": 208,\n      \"name\": \"put_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_loc3\"\n    },\n    {\n      \"opcode\": 209,\n      \"name\": \"set_loc0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc0\"\n    },\n    {\n      \"opcode\": 210,\n      \"name\": \"set_loc1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc1\"\n    },\n    {\n      \"opcode\": 211,\n      \"name\": \"set_loc2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc2\"\n    },\n    {\n      \"opcode\": 212,\n      \"name\": \"set_loc3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_loc3\"\n    },\n    {\n      \"opcode\": 213,\n      \"name\": \"get_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg0\"\n    },\n    {\n      \"opcode\": 214,\n      \"name\": \"get_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg1\"\n    },\n    {\n      \"opcode\": 215,\n      \"name\": \"get_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg2\"\n    },\n    {\n      \"opcode\": 216,\n      \"name\": \"get_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"base_get_arg3\"\n    },\n    {\n      \"opcode\": 217,\n      \"name\": \"put_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg0\"\n    },\n    {\n      \"opcode\": 218,\n      \"name\": \"put_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg1\"\n    },\n    {\n      \"opcode\": 219,\n      \"name\": \"put_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg2\"\n    },\n    {\n      \"opcode\": 220,\n      \"name\": \"put_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_arg3\"\n    },\n    {\n      \"opcode\": 221,\n      \"name\": \"set_arg0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg0\"\n    },\n    {\n      \"opcode\": 222,\n      \"name\": \"set_arg1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg1\"\n    },\n    {\n      \"opcode\": 223,\n      \"name\": \"set_arg2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg2\"\n    },\n    {\n      \"opcode\": 224,\n      \"name\": \"set_arg3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_arg3\"\n    },\n    {\n      \"opcode\": 225,\n      \"name\": \"get_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref0\"\n    },\n    {\n      \"opcode\": 226,\n      \"name\": \"get_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref1\"\n    },\n    {\n      \"opcode\": 227,\n      \"name\": \"get_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref2\"\n    },\n    {\n      \"opcode\": 228,\n      \"name\": \"get_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_get_var_ref3\"\n    },\n    {\n      \"opcode\": 229,\n      \"name\": \"put_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref0\"\n    },\n    {\n      \"opcode\": 230,\n      \"name\": \"put_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref1\"\n    },\n    {\n      \"opcode\": 231,\n      \"name\": \"put_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref2\"\n    },\n    {\n      \"opcode\": 232,\n      \"name\": \"put_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_put_var_ref3\"\n    },\n    {\n      \"opcode\": 233,\n      \"name\": \"set_var_ref0\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref0\"\n    },\n    {\n      \"opcode\": 234,\n      \"name\": \"set_var_ref1\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref1\"\n    },\n    {\n      \"opcode\": 235,\n      \"name\": \"set_var_ref2\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref2\"\n    },\n    {\n      \"opcode\": 236,\n      \"name\": \"set_var_ref3\",\n      \"size\": 1,\n      \"assembly_handler\": \"values_set_var_ref3\"\n    },\n    {\n      \"opcode\": 237,\n      \"name\": \"get_length\",\n      \"size\": 1,\n      \"assembly_handler\": \"prop_get_length\"\n    },\n    {\n      \"opcode\": 238,\n      \"name\": \"if_false8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_if_false8\"\n    },\n    {\n      \"opcode\": 239,\n      \"name\": \"if_true8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_if_true8\"\n    },\n    {\n      \"opcode\": 240,\n      \"name\": \"goto8\",\n      \"size\": 2,\n      \"assembly_handler\": \"base_goto8\"\n    },\n    {\n      \"opcode\": 241,\n      \"name\": \"goto16\",\n      \"size\": 3,\n      \"assembly_handler\": \"base_goto16\"\n    },\n    {\n      \"opcode\": 242,\n      \"name\": \"call0\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call0\"\n    },\n    {\n      \"opcode\": 243,\n      \"name\": \"call1\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call1\"\n    },\n    {\n      \"opcode\": 244,\n      \"name\": \"call2\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call2\"\n    },\n    {\n      \"opcode\": 245,\n      \"name\": \"call3\",\n      \"size\": 1,\n      \"assembly_handler\": \"control_call3\"\n    },\n    {\n      \"opcode\": 246,\n      \"name\": \"is_undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_undefined\"\n    },\n    {\n      \"opcode\": 247,\n      \"name\": \"is_null\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_is_null\"\n    },\n    {\n      \"opcode\": 248,\n      \"name\": \"typeof_is_undefined\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof_is_undefined\"\n    },\n    {\n      \"opcode\": 249,\n      \"name\": \"typeof_is_function\",\n      \"size\": 1,\n      \"assembly_handler\": \"arith_typeof_is_function\"\n    }\n  ],\n  \"warning\": \"Entry/source/object validation is not behavioral coverage. Complex runtime operations may remain in C. No execution is inferred; the host C oracle does not validate assembly.\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-jetstream-default_plain",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/jetstream-shell.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/parent-final/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_default_plain___"
+    ],
+    "returncode": 0,
+    "seconds": 0.0691164579911856,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "backend-default_plain",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_default_plain___",
+      "--backend"
+    ],
+    "returncode": 0,
+    "seconds": 0.3584558339935029,
+    "stdout": "aarch64-asm\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-jetstream-default_tos",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/jetstream-shell.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/parent-final/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_default_tos_____"
+    ],
+    "returncode": 0,
+    "seconds": 0.08243399999628309,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "backend-default_tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_default_tos_____",
+      "--backend"
+    ],
+    "returncode": 0,
+    "seconds": 0.6757644579920452,
+    "stdout": "aarch64-asm-tos\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-jetstream-inline_plain",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/jetstream-shell.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_inline_plain____"
+    ],
+    "returncode": 0,
+    "seconds": 0.07090566601254977,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "backend-inline_plain",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_inline_plain____",
+      "--backend"
+    ],
+    "returncode": 0,
+    "seconds": 0.4118501670018304,
+    "stdout": "aarch64-asm\n",
+    "stderr": ""
+  },
+  {
+    "label": "build-jetstream-inline_tos",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/tools/jetstream-shell.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/opt-in/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_inline_tos______"
+    ],
+    "returncode": 0,
+    "seconds": 0.07395029100007378,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "backend-inline_tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-suite-20261114/bin/js_inline_tos______",
+      "--backend"
+    ],
+    "returncode": 0,
+    "seconds": 0.36060495900164824,
+    "stdout": "aarch64-asm-tos\n",
+    "stderr": ""
+  },
+  {
+    "label": "compiler-checks",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/asmgen",
+      "-p",
+      "test_*.py"
+    ],
+    "returncode": 0,
+    "seconds": 8.44561337500636,
+    "stdout": "",
+    "stderr": "...............................................................................................................................................\n----------------------------------------------------------------------\nRan 143 tests in 8.381s\n\nOK\n"
+  }
+]
