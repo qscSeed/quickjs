@@ -1,0 +1,1020 @@
+[
+  {
+    "label": "plain-generate",
+    "command": [
+      "python3",
+      "tools/asmgen/generate.py",
+      "--check",
+      "--output-dir",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/generated"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-core",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "quickjs.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/quickjs.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-regexp",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "libregexp.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libregexp.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-asm",
+    "command": [
+      "clang",
+      "-g",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/generated",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "quickjs-asm-aarch64.S",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/quickjs-asm-aarch64.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-archive",
+    "command": [
+      "ar",
+      "r",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/quickjs.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libregexp.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/quickjs-asm-aarch64.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/generated/handlers.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-qjs",
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/qjs.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/repl.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-runner",
+    "command": [
+      "clang",
+      "-O2",
+      "-I.",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/runner"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-line_col",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_line_col.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/line_col"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-line_col",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/line_col"
+    ],
+    "returncode": 0,
+    "stdout": "linecol oracle: 3256927 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-define_plain",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_define_plain.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/define_plain"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-define_plain",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/define_plain"
+    ],
+    "returncode": 0,
+    "stdout": "define differential: 228 checks, add=1958 replace=31 generic=392 (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-refcount",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_refcount.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-interrupt",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_interrupt.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-raw",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_raw.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/raw"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/raw"
+    ],
+    "returncode": 0,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-js_calls",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_js_calls.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_codegen.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_inline_calls.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_frame_fallback.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_constructors.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_constructors.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_protocols.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_fast_paths.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_asm_cached_properties.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_language.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_closure.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_loop.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-test_bigint.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/qjs",
+      "tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-build-disabled-define",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DQJS_ASM_DEFINE_PLAIN=0",
+      "tests/test_asm_define_plain.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/define_disabled"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-disabled-define",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/define_disabled"
+    ],
+    "returncode": 0,
+    "stdout": "define differential: 228 checks, add=0 replace=0 generic=2381 (active=0)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-generate",
+    "command": [
+      "python3",
+      "tools/asmgen/generate.py",
+      "--check",
+      "--output-dir",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/generated",
+      "--tos"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-core",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/quickjs.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-regexp",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "libregexp.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libregexp.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-asm",
+    "command": [
+      "clang",
+      "-g",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/generated",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs-asm-aarch64.S",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/quickjs-asm-aarch64.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-archive",
+    "command": [
+      "ar",
+      "r",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/quickjs.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libregexp.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/quickjs-asm-aarch64.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/generated/handlers.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-qjs",
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/qjs.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/repl.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-runner",
+    "command": [
+      "clang",
+      "-O2",
+      "-I.",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/runner"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-line_col",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_line_col.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/line_col"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-line_col",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/line_col"
+    ],
+    "returncode": 0,
+    "stdout": "linecol oracle: 3256927 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-define_plain",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_define_plain.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/define_plain"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-define_plain",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/define_plain"
+    ],
+    "returncode": 0,
+    "stdout": "define differential: 228 checks, add=1958 replace=31 generic=392 (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-refcount",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_refcount.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm-tos)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-interrupt",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_interrupt.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-raw",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_raw.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "raw bytecode: 14292 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-js_calls",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_js_calls.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_codegen.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_inline_calls.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_frame_fallback.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_constructors.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_constructors.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm constructors: 40 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_protocols.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_fast_paths.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_asm_cached_properties.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_language.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_closure.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_loop.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-test_bigint.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/qjs",
+      "tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-build-disabled-define",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_ASM_DEFINE_PLAIN=0",
+      "tests/test_asm_define_plain.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/define_disabled"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-disabled-define",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/tos/define_disabled"
+    ],
+    "returncode": 0,
+    "stdout": "define differential: 228 checks, add=0 replace=0 generic=2381 (active=0)\n",
+    "stderr": ""
+  },
+  {
+    "label": "regexp-oracle",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-Dlre_compile=oracle_lre_compile",
+      "-Dlre_exec=oracle_lre_exec",
+      "-Dlre_get_alloc_count=oracle_lre_get_alloc_count",
+      "-Dlre_get_capture_count=oracle_lre_get_capture_count",
+      "-Dlre_get_flags=oracle_lre_get_flags",
+      "-Dlre_get_groupnames=oracle_lre_get_groupnames",
+      "-Dlre_parse_escape=oracle_lre_parse_escape",
+      "-c",
+      "libregexp.c",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/regexp-switch.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "regexp-differential-build",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "tests/test_regexp_differential.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/regexp-switch.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/plain/libregexp.o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/regexp-differential"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "regexp-differential",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-port-20261114/regexp-differential"
+    ],
+    "returncode": 0,
+    "stdout": "regexp differential: 80452 executions, 1258 identical compilations, 208 identical rejections passed\n",
+    "stderr": ""
+  },
+  {
+    "label": "compiler-checks",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/asmgen",
+      "-p",
+      "test_*.py"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "...............................................................................................................................................\n----------------------------------------------------------------------\nRan 143 tests in 8.566s\n\nOK\n"
+  }
+]

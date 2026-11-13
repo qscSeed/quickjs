@@ -1,0 +1,47 @@
+# Mainline optimization port and continued execution/GC work
+
+Goal: migrate the mainline optimizations into the LLVM-handler branch, then
+continue optimizing actual execution and GC paths. Do not change GC triggers,
+thresholds, heap limits or scoring to hide pauses. Threading and algorithm
+changes remain in scope; their safety and value require measured evidence.
+
+Source baseline: mainline b795a39, fork point 21542da. The implementation
+changes to migrate are c03dec8 and 442c5c5; later mainline commits archive GC
+experiments, not additional retained algorithms. Destination starts c7065ca.
+
+| Mainline path | Status in LLVM branch | Remaining verification/work |
+| --- | --- | --- |
+| Proven linear source-span cache | Stage 1 ported | 3,256,927 boundary/random/UTF-8 oracle checks per mode pass |
+| Private threaded RegExp dispatch | Stage 1 ported | 80,452 executions, 1,258 identical compilations, 208 matching rejections; compare whole-suite after the IR batch |
+| Ordinary define_field descriptor specialization | Stage 1 ported through existing C bridge | 228 descriptor/ownership/finalizer/OOM assertions per enabled/disabled mode; fast native IR construction remains a separate optimization question |
+| Constant GC-child callback specialization | Stage 1 ported | Fixed-heap public-GC and phase measurements; no trigger-policy changes |
+| Paired floating operand loads | Pending equivalence review / IR adaptation | Inspect existing LLVM output against mainline float-pair paths; do not assume syntactic copying preserves performance |
+| Captured-variable branch fusion | Pending IR adaptation | Port guarded bytecode lookahead without changing opcode semantics, owners or interrupt behavior |
+| Primitive numeric TypedArray stores | Pending IR adaptation | Extend typed heap-store algorithm with guards, exact conversion and byte/OOM/detachment tests |
+| Primitive String / fast-array prototype reads | Pending IR adaptation | Extend ordinary typed lookup with correct receivers, lazy descriptors and exception paths |
+| Further GC execution optimization | Active investigation | Identify phase/edge costs on representative large live and cyclic heaps; evaluate algorithmic and parallel work without parameter workarounds |
+
+The current VM-owned root/child ABI, SP-relative state, x27 constant pool,
+reserved registers and root stack-overflow allowance are preserved. Do not
+merge mainline's old handwritten call-frame implementation over the IR path.
+No new per-bytecode C calls are introduced. Compact-call entry inlining remains
+an independent default-off experiment, not enabled by this port.
+
+Mainline rejected prefetch, batch-FIFO/list rewrites, primitive-array prefix,
+builtin array-marker specialization and type hints as unproven latency fixes.
+See `git show b795a39:doc/asm/GC_EXPERIMENTS.md` for exact prior controls and
+patches; those candidates are not silently reintroduced by this migration.
+
+Stage 1 evidence is under `benchmarks/mainline-port-20261114/`. It includes
+ordinary/cached bytecode, call, ownership, interrupt and protocol validation,
+143 compiler checks, and 400 differential GC graphs / 14,764,932 checks per
+release mode and C-core ASan/UBSan. The GC oracle compares callbacks, RC,
+marks, list order and finalizer traces. It retains the default automatic-GC
+policy during graph construction. Assembly memory accesses themselves are
+not compiler-sanitized; leak checking is disabled in this C-core sanitizer run.
+
+Performance gates are staged: focused RegExp/Splay/PdfJS controls accompany
+the runtime port; one complete non-PGO Octane cohort follows the remaining IR
+batch. Focused suite scores and fixed-work GC CPU times are not overall-score
+claims. Keep the full objective active until the remaining paths and the GC
+execution investigation are actually completed and verified.

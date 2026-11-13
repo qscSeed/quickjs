@@ -1,0 +1,57 @@
+{
+  "parent": "c7065cadfe39fecee832cee3c0de5d82b5243ca7",
+  "mainline": "b795a397a7ad8f1184e7282236d8d451669c062a",
+  "flags": [
+    "-g",
+    "-O2",
+    "-fwrapv",
+    "-funsigned-char",
+    "-D_GNU_SOURCE",
+    "-DCONFIG_VERSION=\"2026-06-04\"",
+    "-DCONFIG_TEMPORAL_INTL"
+  ],
+  "handlers": "O3, default shared-call path",
+  "PGO": false,
+  "LTO": false,
+  "source_sha256": {
+    "quickjs.c": "ff9019a76dadfcb5ba5d729be5283b3489f84528bb708bcf167e032624e4efba",
+    "libregexp.c": "78e107d8c649c94b2cd859abe1c235ee143a9883cf60b16816c5d7f44ba6f481",
+    "libregexp-exec.inc": "b17b17a5b0a1030743ecd7477c134e85836ba7ba4b22123255c4b26d70653c93",
+    "quickjs-asm-properties-runtime.inc": "a293636a9286d291600ddf4e7b19567ea47326e994eb50d68d63b611ef414bad",
+    "quickjs-asm.h": "cb7cd073dd01778d68f1d9a858b7c820f14e032bfbba0f9366d732ae25b689db"
+  },
+  "modes": {
+    "plain": {
+      "library_sha256": "80d2ea81ee27adc8e821295e9d1319c401eaf0c26b545a3ca2e5ffda971e2e2d",
+      "runner_sha256": "e9a660096546490123437d775dbd38db447d84f17e61753f8131775ec679f8ca",
+      "qjs_sha256": "922dff9b160a268591823ed75f2f19c28b9e116dd71ca28b01dda9e15bcb01ed",
+      "generated": {
+        "format": "macho",
+        "handlers": 666,
+        "dispatch_sites": 548,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 7,
+        "profile_instrumentation": false
+      }
+    },
+    "tos": {
+      "library_sha256": "7415bb4600fe04bb968afe1a87c032722f0e36d4f7481fce857d97e8147f0d62",
+      "runner_sha256": "e273a8aaf3a09f64c4524447b49a95987e19d66f858b1ec0e9986b251459f04b",
+      "qjs_sha256": "1c2259237b6d78765d58a6c6ce11c60a0c48a28fb854126b5b9938640a05de23",
+      "generated": {
+        "format": "macho",
+        "handlers": 924,
+        "dispatch_sites": 819,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 7,
+        "profile_instrumentation": false
+      }
+    }
+  }
+}

@@ -1,0 +1,197 @@
+[
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DQJS_ASM_GC_CHILDREN=0",
+      ".obj-mainline-port-20261114/gc/measure.c",
+      ".obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/gc/plain-0"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DQJS_ASM_GC_CHILDREN=1",
+      ".obj-mainline-port-20261114/gc/measure.c",
+      ".obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/gc/plain-1"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_gc_traversal.c",
+      ".obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/plain/gc-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/plain/gc-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 14764932 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_ASM_GC_CHILDREN=0",
+      ".obj-mainline-port-20261114/gc/measure.c",
+      ".obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/gc/tos-0"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_ASM_GC_CHILDREN=1",
+      ".obj-mainline-port-20261114/gc/measure.c",
+      ".obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/gc/tos-1"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_gc_traversal.c",
+      ".obj-mainline-port-20261114/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/tos/gc-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/tos/gc-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 14764932 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_gc_traversal.c",
+      ".obj-mainline-port-20261114/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-port-20261114/gc/oracle-sanitized"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/gc/oracle-sanitized"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 14764932 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  }
+]

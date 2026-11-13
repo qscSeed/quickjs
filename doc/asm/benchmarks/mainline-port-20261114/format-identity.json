@@ -1,0 +1,59 @@
+{
+  "before_sha256": "b17b17a5b0a1030743ecd7477c134e85836ba7ba4b22123255c4b26d70653c93",
+  "after_sha256": "2fd84b6119380f8d839f7589060e5dd2f7f7cb1ea987bf6469181831b278b031",
+  "objects": {
+    "plain": {
+      "non_debug_sections_and_relocations_identical": [
+        "__text",
+        "__literal16",
+        "__literal8",
+        "__const",
+        "__cstring",
+        "__compact_unwind"
+      ],
+      "symbols_identical": true,
+      "command": [
+        "clang",
+        "-g",
+        "-O2",
+        "-fwrapv",
+        "-funsigned-char",
+        "-D_GNU_SOURCE",
+        "-DCONFIG_VERSION=\"2026-06-04\"",
+        "-DCONFIG_TEMPORAL_INTL",
+        "-DCONFIG_ASM_AARCH64",
+        "-c",
+        "libregexp.c",
+        "-o",
+        ".obj-mainline-port-20261114/plain/libregexp-formatted.o"
+      ]
+    },
+    "tos": {
+      "non_debug_sections_and_relocations_identical": [
+        "__text",
+        "__literal16",
+        "__literal8",
+        "__const",
+        "__cstring",
+        "__compact_unwind"
+      ],
+      "symbols_identical": true,
+      "command": [
+        "clang",
+        "-g",
+        "-O2",
+        "-fwrapv",
+        "-funsigned-char",
+        "-D_GNU_SOURCE",
+        "-DCONFIG_VERSION=\"2026-06-04\"",
+        "-DCONFIG_TEMPORAL_INTL",
+        "-DCONFIG_ASM_AARCH64",
+        "-DCONFIG_ASM_TOS_CACHE",
+        "-c",
+        "libregexp.c",
+        "-o",
+        ".obj-mainline-port-20261114/tos/libregexp-formatted.o"
+      ]
+    }
+  }
+}

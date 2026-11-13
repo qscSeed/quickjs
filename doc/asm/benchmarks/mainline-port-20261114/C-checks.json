@@ -1,0 +1,86 @@
+[
+  {
+    "command": [
+      "ar",
+      "r",
+      ".obj-mainline-port-20261114/C/libquickjs.a",
+      ".obj-mainline-port-20261114/C/quickjs.o",
+      ".obj-mainline-port-20261114/C/libregexp.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      ".obj-mainline-port-20261114/C/qjs",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/qjs.o",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/plain/repl.o",
+      ".obj-mainline-port-20261114/C/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_bigint.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      ".obj-mainline-port-20261114/C/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  }
+]

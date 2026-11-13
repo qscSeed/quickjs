@@ -280,3 +280,13 @@ records both non-PGO Octane and the JetStream JavaScript subset, including all
 samples and existing async-iterator-close / cached destructuring integration
 failures reproduced by the default engines. No overall performance baseline
 is advanced.
+
+## Mainline optimization migration
+
+The first runtime batch ports source-span caching, RegExp dispatch, ordinary
+property definitions and GC callback specialization from c03dec8 / 442c5c5.
+The [migration inventory](MAINLINE_OPTIMIZATION_PORT.md) keeps the remaining
+LLVM-handler and GC algorithm/parallel work explicit. [First-batch evidence](benchmarks/mainline-port-20261114/README.md)
+includes directed native oracles, fixed-heap GC CPU/phase controls and focused
+non-PGO suite results. GC thresholds and trigger policy are unchanged; these
+focused measurements do not establish a complete-suite performance baseline.
