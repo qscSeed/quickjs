@@ -1,0 +1,40 @@
+{
+  "commit": "a32bafa959818e8b985ed93c47d2d51caa230a9e",
+  "implementation": "1d873d3 captured composition, repaired shared arithmetic and ordinary/extended lookup; accumulated mainline runtime and TypedArray ports",
+  "before": "frozen accepted c692549 implementation, before mainline port",
+  "repaired": "5e8254f implementation before captured composition",
+  "GC_candidates_retained": false,
+  "PGO": false,
+  "LTO": false,
+  "handlers": "O3",
+  "C": "O2",
+  "ASM_INLINE_CALLS": false,
+  "variants": {
+    "before_plain": {
+      "source": ".obj-entry-frame/parent-final/plain/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v0-plain",
+      "sha256": "6f125b08a7244d698643f95211e849d684ce1677eec3e300ffe09cc9c31e1328"
+    },
+    "current_plain": {
+      "source": ".obj-mainline-fusion-20261114/final/plain/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v1-plain",
+      "sha256": "0086565f0c66ff97bc4d6a2efaffccd02847ea27ae6ba1cf41b683539eee0a0f"
+    },
+    "before_tos": {
+      "source": ".obj-entry-frame/parent-final/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v2-cache",
+      "sha256": "715e00fd99cc4a3df93c65eb3641425986dde07e2bcc978ecdcb634b568d73f0"
+    },
+    "repaired_tos": {
+      "source": ".obj-mainline-repair-20261114/extended/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v3-cache",
+      "sha256": "4754d5be527119813a033dfbc4607fa47016a0cde37a51c801b835953e54c9f5"
+    },
+    "current_tos": {
+      "source": ".obj-mainline-fusion-20261114/final/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v4-cache",
+      "sha256": "ba71ed053735a8ce0ff99e132d79064755422d490371b2e4628bf92ca2d2ab75"
+    }
+  },
+  "plain_code_identity": ".obj-mainline-fusion-20261114/plain-identity.json"
+}

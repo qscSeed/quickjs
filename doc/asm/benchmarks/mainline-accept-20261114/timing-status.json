@@ -1,0 +1,40 @@
+{
+  "monitor": "wall-minus-monotonic bias sampled at 1 Hz; absolute jump >1s invalidates and stops entire cohort; caffeinate -i; no concurrent compiler/correctness jobs",
+  "stages": [
+    {
+      "phase": "octane",
+      "attempt": 1,
+      "output": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/octane",
+      "command": [
+        "python3",
+        "tools/bench-asm-codegen.py",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/octane",
+        "--bytecode-dir",
+        "../quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--rounds",
+        "3",
+        "--order",
+        "alternate",
+        "--plain",
+        "before_plain=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v0-plain",
+        "--plain",
+        "current_plain=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v1-plain",
+        "--cached",
+        "before_tos=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v2-cache",
+        "--cached",
+        "repaired_tos=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v3-cache",
+        "--cached",
+        "current_tos=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-accept-20261114/bins/v4-cache"
+      ],
+      "started": "2026-11-13T22:09:19+0000",
+      "running": false,
+      "returncode": 0,
+      "wall_seconds": 861.0803368091583,
+      "monotonic_seconds": 861.0825229169859,
+      "clock_jump_seconds": null,
+      "finished": "2026-11-13T22:23:40+0000",
+      "valid_clock": true
+    }
+  ],
+  "complete": true
+}
