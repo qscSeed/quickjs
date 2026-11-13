@@ -1,0 +1,15 @@
+Starting JetStream2
+Running WSL:
+Error in runCode:  TypeError: cannot read property 'length' of undefined
+    at next (<JetStream-realm>:99:48)
+    at peek (<JetStream-realm>:162:31)
+    at parse (<JetStream-realm>:1008:31)
+    at <anonymous> (<JetStream-realm>:33:18)
+    at buildStdlib (<JetStream-realm>:6579:16)
+    at <eval> (<JetStream-realm>:6:38)
+    at loadString (native)
+    at runCode (./JetStreamDriver.js:348:40)
+    at run (./JetStreamDriver.js:654:43)
+    at start (./JetStreamDriver.js:258:36)
+JetStream completion failed: ReferenceError: 'document' is not defined
+backend=aarch64-asm-tos source_loads=1

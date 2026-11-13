@@ -1,0 +1,17 @@
+Starting JetStream2
+Running Basic:
+Error in runCode:  TypeError: cannot read property 'length' of undefined
+    at lex (<JetStream-realm>:65:20)
+    at next (native)
+    at nextToken (<JetStream-realm>:37:36)
+    at parseStatement (<JetStream-realm>:319:32)
+    at parseStatements (<JetStream-realm>:530:39)
+    at program (<JetStream-realm>:544:48)
+    at prepare (<JetStream-realm>:29:45)
+    at expect (<JetStream-realm>:37:42)
+    at runIteration (<JetStream-realm>:42:15)
+    at <eval> (<JetStream-realm>:9:41)
+    at loadString (native)
+    at runCode (./JetStreamDriver.js:348:40)
+    at run (./JetStreamDriver.js:654:43)
+    at start (./JetStreamDriver.js:258:36)

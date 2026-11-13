@@ -297,3 +297,7 @@ inline assembly, volatile memory accesses or branch weights.
 Call-path performance candidates (result caching, frame metadata and cleanup
 alignment) remain experimental; the active call-result materialization protocol
 is unchanged. [Measurements and rejected patches](benchmarks/entry-frame-20261113/cached-result-focus/README.md).
+
+JetStream 2.2 JavaScript-subset validation covers 54 workloads in old/current
+and original-C cohorts, with frozen binaries and unmodified workload validation.
+[Protocol, per-case results and limits](benchmarks/jetstream-20261113/README.md).

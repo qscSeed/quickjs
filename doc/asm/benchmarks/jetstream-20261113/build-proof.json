@@ -1,0 +1,44 @@
+{
+  "handler_optimization": "O3",
+  "C_optimization": "O2",
+  "PGO": false,
+  "LTO": false,
+  "before": "old x27-state adopted frozen artifacts",
+  "current": "c692549",
+  "adapter_sha256": "153b68d155e95317e7676892f29232c596eafa8f0d517e5bf0ebca8110b5337e",
+  "variants": {
+    "before_plain": {
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-register-state/adopted/plain/libquickjs.a",
+      "library_sha256": "76778c56379981e5f5ac9e4166dfb328e5eade555c330752adf76167804fcf95",
+      "binary_sha256": "008d661878f358f3ba09df48319e0b9d3a49a3900f169189e98aac04b7d62b62",
+      "backend": "aarch64-asm",
+      "timing_binary": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/frozen/before_plain____"
+    },
+    "before_tos": {
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-register-state/adopted/tos/libquickjs.a",
+      "library_sha256": "6eebc3897588e96f8248d7c166229585bf413a699b281d75d423093e545c88dc",
+      "binary_sha256": "2372f2dc6355d4db261cda7e12a0c6de67b1dc6efa6dace0bbbf06ce396ae533",
+      "backend": "aarch64-asm-tos",
+      "timing_binary": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/frozen/before_tos______"
+    },
+    "current_plain": {
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/parent-final/plain/libquickjs.a",
+      "library_sha256": "063ca461c970a6d2dab12b19ba2cf69b6fea6faf4473fde0f09e47eaf1753d37",
+      "binary_sha256": "7db2b0f2594c67d7763f4dbc32483923bc2eaa6441ea8d0bbb6ece181ab794c8",
+      "backend": "aarch64-asm",
+      "timing_binary": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/frozen/current_plain___"
+    },
+    "current_tos": {
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/parent-final/tos/libquickjs.a",
+      "library_sha256": "62f23a85c427a0a66dbc009f5a3686bc622cc0a364210b1c94cdba57765970ff",
+      "binary_sha256": "bd6068a19acc803f32e5e5f068bf28256ef9c66c19be8e58a1e8f4a9ad382454",
+      "backend": "aarch64-asm-tos",
+      "timing_binary": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-jetstream/frozen/current_tos_____"
+    }
+  },
+  "equal_length_binary_paths": true,
+  "before_build_proof": "before-engine-proof.json",
+  "before_artifact_parent": "f1c2b8b5c3b9ee7331a3f21eaabfc336186f23ac",
+  "current_change_commit": "c692549",
+  "before_implementation_commit": "a293258"
+}
