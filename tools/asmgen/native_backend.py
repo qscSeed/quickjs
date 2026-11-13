@@ -11,9 +11,33 @@ def instruction(f,i,lhs):
     if op=='native_parameter':
         value='%native'+str(i.attrs['index']);t=i.result.type
         f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
+    elif op=='native_code_address':
+        name='qjs_bc_invoke_slow_'+f.spec.name
+        if not hasattr(f.m,'code_addresses'):f.m.code_addresses=set()
+        f.m.code_addresses.add(name)
+        f.assign(lhs,f'ptrtoint ptr @{name} to i64')
+    elif op=='native_inline_link':
+        label=f.m.symbol(f'qjs_bc_exit_{f.name}_{len(f.exits)}__');emitted=label+'${:uid}'
+        directives=[f'.globl {emitted}',f'.private_extern {emitted}' if f.m.apple else f'.hidden {emitted}']
+        if f.m.apple:directives.append(f'.alt_entry {emitted}')
+        instructions=['bl .+8','b '+f.m.symbol(symbol('invoke_result_'+f.spec.name)),'mov x0, x30']
+        template='\\0A'.join(directives+[emitted+':']+instructions)
+        f.assign(lhs,f'call i64 asm sideeffect "{template}", "={{x0}},~{{x30}},~{{memory}}"()')
+        f.exits.append({'symbol':label,'kind':'native_inline_link','instructions':instructions,'bindings':['x0']})
+    elif op=='native_frame_inline_allocate':
+        label=f.m.symbol(f'qjs_bc_exit_{f.name}_{len(f.exits)}__');emitted=label+'${:uid}'
+        directives=[f'.globl {emitted}',f'.private_extern {emitted}' if f.m.apple else f'.hidden {emitted}']
+        if f.m.apple:directives.append(f'.alt_entry {emitted}')
+        instructions=['mov sp, x8'];template='\\0A'.join(directives+[emitted+':']+instructions)
+        address=f.assign(f.temp(),f'ptrtoint {f.typed(a[0])} to i64')
+        child=f.assign(f.temp(),f'call i64 asm sideeffect "{template}", "={{x8}},{{x8}},~{{memory}}"(i64 {address})')
+        f.assign(lhs,f'inttoptr i64 {child} to ptr')
+        f.exits.append({'symbol':label,'kind':'native_frame_inline_allocate','instructions':instructions,'bindings':['x8']})
     elif op=='native_register':
         bank=i.attrs['bank']
         if bank=='state':
+            f.assign(lhs,f'getelementptr i8, ptr {f.state_base}, i64 0');return
+        if bank=='native_sp' and f.spec.service.startswith('frame_inline_call'):
             f.assign(lhs,f'getelementptr i8, ptr {f.state_base}, i64 0');return
         reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
         bits=f.native_banks.get(bank)
@@ -77,6 +101,8 @@ def terminal(f,t):
         if a:inst=['mov x21, x0']
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
     elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
+    elif op=='native_inline_slow':
+        f.terminal(op,['b '+f.m.symbol('qjs_bc_invoke_slow_'+f.spec.name)],[(f'x{n+1}',value) for n,(_,value) in enumerate(bindings(f,a))])
     else:
         from native_frame import terminal as frame_terminal
         frame_terminal(f,t)

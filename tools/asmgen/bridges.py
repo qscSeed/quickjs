@@ -17,7 +17,7 @@ def flow_tail(op,mode,apple,cached,output_cached,trace=False,delta=0,immediate=N
     return text+dispatch
 
 
-def generate(operations,apple,cached,trace=False,natives=()):
+def generate(operations,apple,cached,trace=False,natives=(),inline_calls=False):
     prefix='_' if apple else ''
     def symbol(name):return prefix+name
     def export(name,target=None):
@@ -54,7 +54,7 @@ def generate(operations,apple,cached,trace=False,natives=()):
         text.append(export('qjs_bc_throw_value')+publish_state()+'    CALL_C js_asm_control_throw\n    b '+symbol('qjs_bc_raise')+'\n')
     if any(op.family=='invocation' for op in operations):
         from invocation_backend import bridges as invocation_bridges
-        text.append(invocation_bridges(export,cached))
+        text.append(invocation_bridges(export,cached,inline_compact=inline_calls))
     from reference_ir import NAMES as reference_names
     from reference_backend import bridges as reference_bridges
     for op in operations:

@@ -45,6 +45,7 @@ def main():
     p.add_argument('--target')
     p.add_argument('--tos',action='store_true')
     p.add_argument('--trace',action='store_true')
+    p.add_argument('--inline-compact-calls',action='store_true',help='experimental call0..call3 frame entry inlining')
     p.add_argument('--profile-generate',action='store_true')
     p.add_argument('--profile-use',type=Path)
     p.add_argument('--objdump')
@@ -60,7 +61,8 @@ def main():
     from ir import CompileError
     try:
         compile_handlers(a.clang,a.output_dir,operations(),CONTRACT,target=a.target,cached=a.tos,trace=a.trace,
-                         profile_generate=a.profile_generate,profile_use=a.profile_use,objdump=a.objdump)
+                         profile_generate=a.profile_generate,profile_use=a.profile_use,objdump=a.objdump,
+                         inline_calls=a.inline_compact_calls)
     except (CompileError,ValueError) as error:
         raise SystemExit(str(error)) from None
 

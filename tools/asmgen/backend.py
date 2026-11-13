@@ -11,7 +11,7 @@ from reference_ir import NAMES as REFERENCE_NAMES
 
 
 class LLVMModule:
-    def __init__(self, contract, target, cached, trace=False):
+    def __init__(self, contract, target, cached, trace=False, inline_calls=False):
         from frames import validate
         validate(contract)
         self.contract=contract
@@ -19,6 +19,7 @@ class LLVMModule:
         self.target=target
         self.cached=cached and not trace
         self.trace=trace
+        self.inline_calls=inline_calls and not trace
         self.apple='apple' in target or 'darwin' in target
         self.metadata=[]
         self.functions=[]
@@ -47,6 +48,9 @@ class LLVMModule:
         return ('_' if self.apple else '')+name
 
     def add(self, program, inbound_cached):
+        from native_invocation import NAMES,add
+        if program.spec.family=='invocation' and program.spec.name in NAMES and self.inline_calls:
+            return add(self,program,inbound_cached)
         if program.spec.family=='protocol':
             from protocol_backend import add
             return add(self,program,inbound_cached)
@@ -130,6 +134,7 @@ class LLVMModule:
 
     def text(self):
         declarations=['declare i64 @llvm.read_register.i64(metadata)']
+        declarations += [f'declare hidden void @{name}()' for name in sorted(getattr(self,'code_addresses',set()))]
         for op in ('add','sub','mul'):
             declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
         features=','.join(f'+reserve-x{i}' for i in self.contract['handler_abi']['preserved'] if i not in (19,29,30))
@@ -216,7 +221,12 @@ class Function:
                 if i.op=='current_opcode':registers.add('x20')
         if state:
             from frames import state_pointer
-            self.state_base=state_pointer(self)
+            if self.spec.family=='native' and self.spec.service.startswith('frame_inline_call'):
+                # Preserve the parent across an in-function SP switch. A
+                # read_register SP expression may otherwise be rematerialized.
+                bits=self.assign(self.temp(),'call i64 asm "mov $0, sp", "=r"()')
+                self.state_base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
+            else:self.state_base=state_pointer(self)
             self.register_bases['sp']=self.state_base
         for reg in sorted(registers):
             md=self.m.md('!{!"'+reg+'"}')

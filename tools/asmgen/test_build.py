@@ -47,6 +47,13 @@ class ProfileBuildPlans(unittest.TestCase):
         self.assertNotIn('-fprofile-use',self.command(result.stdout,'quickjs.c'))
         self.assertIn('--profile-use '+str(self.profile),result.stdout)
 
+    def test_compact_call_inlining_requires_the_explicit_make_option(self):
+        before=self.plan()
+        enabled=self.plan('ASM_INLINE_CALLS=y')
+        self.assertEqual(enabled.returncode,0,enabled.stderr)
+        self.assertNotIn('--inline-compact-calls',before.stdout)
+        self.assertIn('--inline-compact-calls',enabled.stdout)
+
     def test_conflicting_scopes_fail_instead_of_silently_dropping_flags(self):
         result=self.plan('PGO_GENERATE=y','ASM_PGO_GENERATE=y')
         self.assertNotEqual(result.returncode,0)

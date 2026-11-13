@@ -61,7 +61,13 @@ def verify_instruction(p,b,i,fail):
         n=i.attrs.get('index');params=ROLES[p.spec.service][1]
         if a or not isinstance(n,int) or not 0<=n<len(params) or t!=params[n]:fail(b,'native parameter differs from its ABI lane')
     elif op=='native_register':
-        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','native_sp'):fail(b,'undeclared native register read')
+        if a or t!=P or i.attrs.get('bank') not in ('state','pc','sp','runtime','context','locals','args','native_sp','constants'):fail(b,'undeclared native register read')
+    elif op=='native_code_address':
+        if a or t!=I64 or not p.spec.service.startswith('frame_inline_call') or i.attrs.get('target')!='slow':fail(b,'invalid inline call continuation')
+    elif op=='native_frame_inline_allocate':
+        if len(a)!=1 or a[0].type!=P or t!=P or not p.spec.service.startswith('frame_inline_call'):fail(b,'invalid inline child allocation')
+    elif op=='native_inline_link':
+        if a or t!=I64 or not p.spec.service.startswith('frame_inline_call'):fail(b,'invalid local return link')
     elif op=='native_interrupt_tick':
         origin=next((i for block in p.blocks for i in block.instructions if a and i.result==a[0]),None)
         if len(a)!=1 or a[0].type!=P or t!=I1 or not p.spec.service.startswith('flow_destroyed_') or not origin or origin.op!='native_register' or origin.attrs.get('bank')!='context':fail(b,'interrupt tick requires its declared caller context')
@@ -71,7 +77,7 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
         if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
             fail(b,'positive reference count requires a live compact callee')
-        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_')):fail(b,'only copied frame arguments acquire owners')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call')):fail(b,'only copied frame arguments acquire owners')
     else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
@@ -92,6 +98,8 @@ def verify_terminal(p,b,t,fail):
         if len(t.args)!=(1 if t.op=='native_raise_sp' else 3) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'invalid native stack/result commit')
     elif t.op=='native_call_done':
         if t.args or not p.spec.service.startswith('invoke_result_tail'):fail(b,'frame completion requires its tail-call role')
+    elif t.op=='native_inline_slow':
+        if not p.spec.service.startswith('frame_inline_call') or tuple(v.type for v in t.args)!=(I64,I64,I64,I64,I32,P):fail(b,'invalid inline invocation fallback')
     else:
         from native_frame import verify_terminal as frame_terminal
         frame_terminal(p,b,t,fail)

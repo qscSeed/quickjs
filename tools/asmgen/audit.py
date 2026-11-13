@@ -40,7 +40,10 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
         size=272 if native else 176
         allowed['sp'].update(range(0 if protocol else debt,debt+size))
     cleanup=function.get('native_role') in ('frame_return_start','frame_return_init','frame_return_range','root_exit')
-    initializing=function.get('native_role') in ('frame_init_call','frame_init_ctor')
+    initializing=function.get('native_role') in ('frame_init_call','frame_init_ctor') or function.get('inline_frame',False)
+    inline=function.get('inline_frame',False)
+    if inline:
+        snapshots.add('parent_state');allowed['parent_state']=set(range(272))
     owned_area=cleanup or initializing
     if owned_area:snapshots.add('frame_values');allowed['frame_values']=set()
 
@@ -66,10 +69,19 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     while pending:
         pc=pending.popleft();state=incoming[pc];out=dict(state);ins=body[pc];op,_,args=ins.partition(' ')
         if pc in tails:
+            if inline and ins=='mov x0, x30':out.pop('x0',None)
+            if inline and ins=='mov sp, x8':
+                # Values derived from entry SP still name the parent. Only
+                # the allocation result acquires the newly committed child.
+                out={r:frozenset(('parent_state' if bank=='sp' else bank,offset) for bank,offset in values)
+                     for r,values in out.items()}
+                out['x8']=frozenset({('sp',0)})
             # Canonical boundaries are checked separately against exact machine
             # instructions. Protocol PC/VM-SP checkpoints can fall through.
             if op in ('br','b','ret'):continue
-            successor=pc+4
+            # A local link jumps over its future return stub. That stub only
+            # runs after the child has restored its parent frame/registers.
+            successor=pc+8 if inline and op=='bl' else pc+4
             previous=incoming.get(successor,{})
             joined={r:compact(previous.get(r,frozenset())|out.get(r,frozenset())) for r in previous.keys()|out.keys()}
             if successor in body and (successor not in incoming or incoming[successor]!=joined):
@@ -189,6 +201,7 @@ def audit_object(path,manifest,objdump,profile=False):
                     n.startswith(('___llvm_profile_runtime_user','__llvm_profile_runtime_user')))]
     private_dispatch=0
     native_returns=0
+    native_links=0
     native_boundary_returns=0
     for section,start,function in functions:
         ends=sorted({a for s,a in all_functions if s==section}|
@@ -232,16 +245,17 @@ def audit_object(path,manifest,objdump,profile=False):
                 # LLVM can prove a semantic exit unreachable; no code is needed.
                 continue
             for address,symbol in matches:
+                if exit['kind']=='native_inline_link':native_links+=1
                 expected=exit['instructions']
                 for j,source in enumerate(expected):
                     pc=address+4*j
                     actual=body.get(pc,'')
-                    if re.match(r'^b(?:\.[a-z]+)? ',source):
+                    if re.match(r'^b(?:l|\.[a-z]+)? ',source):
                         target=source.split()[1]
                         local=re.fullmatch(r'\.\+(\d+)',target)
                         actual_target=re.search(r'\b0x([0-9a-f]+)',actual)
                         if local:
-                            if not actual_target or int(actual_target[1],16)!=pc+int(local[1]):
+                            if pc in relocs or not actual_target or int(actual_target[1],16)!=pc+int(local[1]):
                                 raise ValueError(f'{symbol}: invalid local dispatch branch')
                         elif target not in relocs.get(pc,[]):
                             raise ValueError(f'{symbol}: jump relocation does not target {target}')
@@ -369,7 +383,15 @@ def audit_object(path,manifest,objdump,profile=False):
             raise ValueError('composite operand decoder order/width differs from descriptor '+function['name'])
         # A release build may contain only explicit bridge relocations. Profiling
         # data accesses are accepted only in a separately audited training build.
-        declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if re.match(r'^b(?:\.[a-z]+)? ',x)}
+        declared={x.split()[1] for e in function['exits'] for x in e['instructions'] if re.match(r'^b(?:l|\.[a-z]+)? ',x)}
+        addresses=set()
+        if function.get('inline_frame'):
+            from native_invocation import NAMES
+            opcode=function['opcode']
+            if opcode not in NAMES or function.get('native_role')!='frame_inline_'+opcode:
+                raise ValueError('invalid inline invocation descriptor')
+            prefix='_' if apple else ''
+            addresses={prefix+'qjs_bc_invoke_slow_'+opcode}
         for pc,targets in relocs.items():
             if start<=pc<end:
                 for target in targets:
@@ -377,7 +399,8 @@ def audit_object(path,manifest,objdump,profile=False):
                     section_name=symbols[target][1] if target in symbols else re.sub(r'\+0x[0-9a-f]+$','',target)
                     if section_name in ('__literal8','__literal16','.rodata.cst8','.rodata.cst16'):
                         constant=body.get(pc,'').split()[0] in ('adrp','adr','add','ldr','ldur')
-                    if target not in declared and not constant and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
+                    code_address=target in addresses and body.get(pc,'').split()[0] in ('adrp','adr','add','ldr')
+                    if target not in declared and not constant and not code_address and not (profile and ('__profc_' in target or '__profd_' in target or re.fullmatch(r'__llvm_prf_(?:cnts|data)(?:[+-]0x[0-9a-f]+)?',target))):
                         raise ValueError('unexpected handler relocation '+target)
     return {'format':obj.format,'handlers':len(functions),'dispatch_sites':private_dispatch,
-            'normal_calls':0,'returns':0,'native_frame_return_sites':native_returns,'native_boundary_return_sites':native_returns+native_boundary_returns,'profile_instrumentation':profile}
+            'normal_calls':0,'native_local_links':native_links,'returns':0,'native_frame_return_sites':native_returns,'native_boundary_return_sites':native_returns+native_boundary_returns,'profile_instrumentation':profile}

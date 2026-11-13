@@ -862,6 +862,90 @@ class NativeObjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
             audit_object(out/'handlers.o',functions,self.objdump)
 
+    def test_compact_call_inlining_is_opt_in_and_invalidates_cached_artifacts(self):
+        out=self.root/'inline-option'
+        specs=[s for s in operations() if s.name=='call0']
+        before=compile_handlers(self.clang,out,specs,CONTRACT,self.target,objdump=self.objdump)
+        self.assertFalse(before['inline_compact_calls'])
+        self.assertFalse(any(f.get('inline_frame') for f in before['functions']))
+        enabled=compile_handlers(self.clang,out,specs,CONTRACT,self.target,objdump=self.objdump,inline_calls=True)
+        self.assertTrue(enabled['inline_compact_calls'])
+        self.assertNotEqual(before['fingerprint'],enabled['fingerprint'])
+        self.assertNotEqual(before['object_sha256'],enabled['object_sha256'])
+        restored=compile_handlers(self.clang,out,specs,CONTRACT,self.target,objdump=self.objdump)
+        self.assertEqual(before['object_sha256'],restored['object_sha256'])
+        traced=compile_handlers(self.clang,out,specs,CONTRACT,self.target,trace=True,objdump=self.objdump,inline_calls=True)
+        self.assertFalse(traced['inline_compact_calls'])
+        self.assertFalse(any(f.get('inline_frame') for f in traced['functions']))
+
+    def test_compact_calls_inline_the_complete_hot_frame_in_both_formats(self):
+        specs=[s for s in operations() if s.name in ('call0','call1','call2','call3')]
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            for cached in (False,True):
+                with self.subTest(target=target,cached=cached):
+                    out=self.root/f'inline-{target}-{cached}'
+                    result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=cached,
+                                            profile_generate=True,objdump=self.objdump,inline_calls=True)
+                    entries=[f for f in result['functions'] if f.get('inline_frame')]
+                    self.assertEqual(len(entries),len(specs)*(2 if cached else 1))
+                    for f in entries:
+                        kinds=[e['kind'] for e in f['exits']]
+                        self.assertEqual(kinds.count('native_frame_inline_allocate'),1)
+                        self.assertEqual(kinds.count('native_inline_link'),1)
+                        self.assertIn('native_frame_commit',kinds)
+                        self.assertIn('native_frame_allocate',kinds)
+                        self.assertFalse(any('frame_init_call' in i or 'frame_enter_call' in i
+                                             for e in f['exits'] if e['kind']!='native_frame_allocate' for i in e['instructions']))
+                    self.assertEqual(result['object_audit']['normal_calls'],0)
+
+    def test_inline_link_cannot_branch_past_its_declared_entry(self):
+        out=self.root/'inline-link-mutation'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump,inline_calls=True)
+        obj=ObjectFile((out/'handlers.o').read_bytes())
+        f=next(f for f in result['functions'] if f.get('inline_frame'))
+        exit=next(e for e in f['exits'] if e['kind']=='native_inline_link')
+        address,section=next(value for name,value in obj.symbols.items() if name.startswith(exit['symbol']))
+        section=obj.sections[section];offset=section.offset+address-section.address
+        self.assertEqual(struct.unpack_from('<I',obj.data,offset)[0],0x94000002)
+        struct.pack_into('<I',obj.data,offset,0x94000003)
+        path=out/'bad-link.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'invalid local dispatch branch'):
+            audit_object(path,result['functions'],self.objdump)
+
+    def test_inline_stack_switch_cannot_change_its_declared_child_register(self):
+        out=self.root/'inline-SP-mutation'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump,inline_calls=True)
+        obj=ObjectFile((out/'handlers.o').read_bytes())
+        f=next(f for f in result['functions'] if f.get('inline_frame'))
+        exit=next(e for e in f['exits'] if e['kind']=='native_frame_inline_allocate')
+        address,section=next(value for name,value in obj.symbols.items() if name.startswith(exit['symbol']))
+        section=obj.sections[section];offset=section.offset+address-section.address
+        word=struct.unpack_from('<I',obj.data,offset)[0]
+        self.assertEqual(word,0x9100011f)  # mov sp, x8
+        struct.pack_into('<I',obj.data,offset,word+(1<<5))
+        path=out/'bad-child.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'terminal mismatch'):audit_object(path,result['functions'],self.objdump)
+
+    def test_inline_initialization_cannot_store_through_the_saved_parent(self):
+        out=self.root/'inline-parent-mutation'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump,inline_calls=True)
+        obj=ObjectFile((out/'handlers.o').read_bytes());section=obj.section('__text','.text')
+        f=next(f for f in result['functions'] if f.get('inline_frame'))
+        prefix='_' if obj.format=='macho' else '';start=obj.symbols[prefix+f['name']][0]
+        allocation=next(e for e in f['exits'] if e['kind']=='native_frame_inline_allocate')
+        allocated=next(a for name,(a,sec) in obj.symbols.items() if name.startswith(allocation['symbol']))
+        end=min([a for name,(a,sec) in obj.symbols.items() if sec==section.name and a>start
+                 and name.lstrip('_').startswith(('qjs_asm_handler_','qjs_bc_cached_','qjs_bc_resume_'))]+[section.address+section.size])
+        found=False
+        for offset in range(section.offset+allocated+4-section.address,section.offset+end-section.address,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word&0xffc00000==0xf9400000 and ((word>>10)&0xfff)*8==CONTRACT['constants']['JS_ASM_STATE_SF']:
+                struct.pack_into('<I',obj.data,offset,word&~(1<<22));found=True;break
+        self.assertTrue(found,'expected parent frame link read after the child allocation')
+        path=out/'bad-parent-write.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'store through readonly register snapshot'):
+            audit_object(path,result['functions'],self.objdump)
+
     def test_native_poll_state_base_is_part_of_the_ABI(self):
         out=self.root/'native-poll-base'
         result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)

@@ -17,6 +17,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('output',type=Path)
 p.add_argument('--artifact-root',type=Path,required=True,help='original handler worktree with frozen O3 C libraries')
 p.add_argument('--C-source-commit',default='e05db22',dest='C_commit')
+p.add_argument('--inline-compact-calls',action='store_true')
 a=p.parse_args();root=Path.cwd();out=a.output.resolve();origin=a.artifact_root.resolve()
 out.mkdir(parents=True,exist_ok=False)
 def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -41,7 +42,7 @@ for name in C_files:
 cache=root/'.obj-layered/test-cache';cache.mkdir(parents=True,exist_ok=True)
 proof={'accepted_parent':run(['git','rev-parse','HEAD']).strip(),'C_source_commit':a.C_commit,
        'C_source_sha256':C_hashes,'profile':'off','LTO':False,'handler_optimization':'O3',
-       'C_optimization':'O2','started':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'modes':{}}
+       'C_optimization':'O2','inline_compact_calls':a.inline_compact_calls,'started':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'modes':{}}
 if assembler_changes:proof['rebuilt_C_core_changes']=assembler_changes
 # Candidate groups may be frozen before their parent is accepted. Retain the
 # exact native generator/ABI inputs independently of the current Git HEAD.
@@ -53,6 +54,7 @@ for mode in ('plain','tos'):
     path=out/mode;path.mkdir()
     generate=['python3','tools/asmgen/generate.py','--check','--output-dir',path/'generated']
     if mode=='tos':generate.append('--tos')
+    if a.inline_compact_calls:generate.append('--inline-compact-calls')
     run(generate)
     flags=['-DCONFIG_ASM_AARCH64']+(['-DCONFIG_ASM_TOS_CACHE'] if mode=='tos' else [])
     run(['clang','-g','-I'+str(path/'generated'),*flags,'-c','quickjs-asm-aarch64.S','-o',path/'quickjs-asm-aarch64.o'])
