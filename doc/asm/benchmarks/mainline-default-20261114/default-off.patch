@@ -1,0 +1,167 @@
+diff --git a/Makefile b/Makefile
+index 44a9356..8f45b8a 100644
+--- a/Makefile
++++ b/Makefile
+@@ -417,7 +417,7 @@ run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_
+ .PHONY: force-build-config
+ force-build-config:
+ .quickjs-build-config: force-build-config $(PGO_USE)
+-	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' '$(PGO_GENERATE)' '$(PGO_USE)' '$(ASM_INLINE_CALLS)' > $@.tmp
++	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' '$(PGO_GENERATE)' '$(PGO_USE)' '$(ASM_INLINE_CALLS)' '$(ASM_CAPTURED_FUSION)' > $@.tmp
+ ifdef PGO_USE
+ 	@python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$(PGO_USE)" >> $@.tmp
+ endif
+@@ -735,8 +735,8 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
+ ASMGEN_SOURCES=$(filter-out tools/asmgen/test_%,$(wildcard tools/asmgen/*.py)) tools/asmgen/contract.json
+ ASMGEN_INCLUDE=$(OBJDIR)/generated/quickjs-asm-generated.S.inc
+ ASMGEN_STAMP=$(OBJDIR)/generated/.stamp
+-# Experimental compact-call entry inlining; keep the accepted default baseline.
+-ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_INLINE_CALLS),--inline-compact-calls) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
++# Experimental call inlining and captured fusion remain off by default.
++ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_INLINE_CALLS),--inline-compact-calls) $(if $(ASM_CAPTURED_FUSION),--fuse-captured-branches) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
+ ifdef ASM_PGO_GENERATE
+ ifndef PGO_GENERATE
+ LDFLAGS+=-fprofile-generate
+diff --git a/tools/asmgen/compiler.py b/tools/asmgen/compiler.py
+index ed60347..deb473c 100644
+--- a/tools/asmgen/compiler.py
++++ b/tools/asmgen/compiler.py
+@@ -40,7 +40,7 @@ def run(command):
+ 
+ 
+ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,trace=False,
+-                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False):
++                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False,captured_fusion=False):
+     clang=shutil.which(clang) or clang
+     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
+     if target.split('-')[0] not in ('aarch64','arm64') or any(x in target for x in ('windows','win32')):
+@@ -53,7 +53,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
+     if len({o.name for o in operations})!=len(operations):
+         raise CompileError('duplicate operation')
+     validation_specs=list(operations)
+-    if cached and not trace and any(op.name=='if_false8' for op in operations):
++    if captured_fusion and cached and not trace and any(op.name=='if_false8' for op in operations):
+         from captured_branch import candidate,TAIL
+         if any(candidate(op) for op in operations):validation_specs.extend(TAIL)
+     for op in validation_specs:
+@@ -72,7 +72,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
+     module=LLVMModule(contract,target,cached,trace,inline_calls)
+     module.atoms={name:index+1 for index,name in enumerate(atoms)}
+     module.length_atom=atoms.index('length')+1
+-    module.captured_fusion=module.cached and any(op.name=='if_false8' for op in operations)
++    module.captured_fusion=captured_fusion and module.cached and any(op.name=='if_false8' for op in operations)
+     programs=[]
+     for op in operations:
+         program=describe(op,contract['constants'],module.length_atom)
+@@ -105,6 +105,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
+     (output/'source-map.json').write_text(json.dumps(module.source_map,indent=2)+'\n')
+     manifest={'schema':2,'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
+               'target':target,'cached':module.cached,'trace':trace,'inline_compact_calls':module.inline_calls,'static_branch_hints':False,
++              'captured_branch_fusion':module.captured_fusion,
+               'profile':'generate' if profile_generate else 'use' if profile_use else 'off',
+               'profile_sha256':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,
+               'ir_sha256':hashlib.sha256(ir.encode()).hexdigest(),
+@@ -118,7 +119,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
+ 
+ 
+ def compile_handlers(clang,output,operations,contract,target=None,cached=False,trace=False,
+-                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False):
++                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False,captured_fusion=False):
+     """Publish a verified artifact bundle atomically under a per-directory lock."""
+     output=Path(output)
+     output.mkdir(parents=True,exist_ok=True)
+@@ -126,7 +127,7 @@ def compile_handlers(clang,output,operations,contract,target=None,cached=False,t
+     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
+     compiler_version=subprocess.check_output([clang,'--version'],text=True)
+     signature={'compiler':compiler_version,'clang':str(Path(clang).resolve()),'target':target,
+-               'cached':cached,'trace':trace,'inline_calls':inline_calls,'generate':profile_generate,'contract':contract,
++               'cached':cached,'trace':trace,'inline_calls':inline_calls,'captured_fusion':captured_fusion,'generate':profile_generate,'contract':contract,
+                'specs':[asdict(op) for op in operations],
+                'profile':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,
+                'sources':{p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+@@ -147,7 +148,7 @@ def compile_handlers(clang,output,operations,contract,target=None,cached=False,t
+         with tempfile.TemporaryDirectory(prefix='.compile-',dir=output) as temporary:
+             staging=Path(temporary)
+             result=_compile_handlers(clang,staging,operations,contract,target,cached,trace,
+-                                     profile_generate,profile_use,objdump,inline_calls)
++                                     profile_generate,profile_use,objdump,inline_calls,captured_fusion)
+             artifacts=['handlers.ll','handlers.o','quickjs-asm-generated.S.inc','source-map.json']
+             result['fingerprint']=fingerprint
+             result['artifacts']={name:hashlib.sha256((staging/name).read_bytes()).hexdigest() for name in artifacts}
+diff --git a/tools/asmgen/generate.py b/tools/asmgen/generate.py
+index 9a5ce0d..9bff394 100644
+--- a/tools/asmgen/generate.py
++++ b/tools/asmgen/generate.py
+@@ -46,6 +46,7 @@ def main():
+     p.add_argument('--tos',action='store_true')
+     p.add_argument('--trace',action='store_true')
+     p.add_argument('--inline-compact-calls',action='store_true',help='experimental call0..call3 frame entry inlining')
++    p.add_argument('--fuse-captured-branches',action='store_true',help='experimental cached captured-integer branch composition')
+     p.add_argument('--profile-generate',action='store_true')
+     p.add_argument('--profile-use',type=Path)
+     p.add_argument('--objdump')
+@@ -62,7 +63,7 @@ def main():
+     try:
+         compile_handlers(a.clang,a.output_dir,operations(),CONTRACT,target=a.target,cached=a.tos,trace=a.trace,
+                          profile_generate=a.profile_generate,profile_use=a.profile_use,objdump=a.objdump,
+-                         inline_calls=a.inline_compact_calls)
++                         inline_calls=a.inline_compact_calls,captured_fusion=a.fuse_captured_branches)
+     except (CompileError,ValueError) as error:
+         raise SystemExit(str(error)) from None
+ 
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 803eb7e..380c5da 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -703,7 +703,7 @@ class NativeObjects(unittest.TestCase):
+         for target in (self.target,'aarch64-unknown-linux-gnu'):
+             with self.subTest(target=target):
+                 result=compile_handlers(self.clang,self.root/f'fusion-{target}',specs,CONTRACT,target,
+-                                        cached=True,profile_generate=True,objdump=self.objdump)
++                                        cached=True,profile_generate=True,objdump=self.objdump,captured_fusion=True)
+                 fused=[f for f in result['functions'] if f.get('fusion_window')]
+                 self.assertEqual({f['opcode'] for f in fused},set(NAMES))
+                 self.assertTrue(all(f['vm_writes']==[] and f['vm_read_slots']==[] and not f['output_cached'] for f in fused))
+@@ -737,7 +737,7 @@ class NativeObjects(unittest.TestCase):
+         specs=[captured_branch.original('get_var_ref0'),captured_branch.TAIL[1]]
+         with patch.object(captured_branch,'TAIL',(replace(captured_branch.TAIL[0],pop=3),captured_branch.TAIL[1])):
+             with self.assertRaisesRegex(CompileError,'stack effect differs from bytecode registry: lte'):
+-                compile_handlers(self.clang,self.root/'bad-composition',specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
++                compile_handlers(self.clang,self.root/'bad-composition',specs,CONTRACT,self.target,cached=True,objdump=self.objdump,captured_fusion=True)
+ 
+     def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
+         specs=[op for op in operations() if op.name=='if_true8']
+@@ -1064,7 +1064,7 @@ class NativeObjects(unittest.TestCase):
+                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
+                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
+                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
+-                                  *({'qjs_bc_resume_unfused_cached_'+n for n in __import__('captured_branch').NAMES} if cached else set()),
++                                  *({'qjs_bc_resume_unfused_cached_'+n for n in __import__('captured_branch').NAMES} if result['captured_branch_fusion'] else set()),
+                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
+                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
+                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
+@@ -1101,6 +1101,24 @@ class NativeObjects(unittest.TestCase):
+         with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
+             audit_object(out/'handlers.o',functions,self.objdump)
+ 
++    def test_captured_fusion_is_opt_in_and_invalidates_cached_artifacts(self):
++        out=self.root/'captured-option'
++        specs=[s for s in operations() if s.name in ('get_var_ref0','if_false8')]
++        before=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
++        self.assertFalse(before['captured_branch_fusion'])
++        self.assertFalse(any(f.get('fusion_window') for f in before['functions']))
++        enabled=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump,captured_fusion=True)
++        self.assertTrue(enabled['captured_branch_fusion'])
++        self.assertNotEqual(before['fingerprint'],enabled['fingerprint'])
++        self.assertNotEqual(before['object_sha256'],enabled['object_sha256'])
++        restored=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
++        self.assertEqual(before['object_sha256'],restored['object_sha256'])
++        for cached,trace in ((False,False),(True,True)):
++            disabled=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=cached,trace=trace,
++                                      objdump=self.objdump,captured_fusion=True)
++            self.assertFalse(disabled['captured_branch_fusion'])
++            self.assertFalse(any(f.get('fusion_window') for f in disabled['functions']))
++
+     def test_compact_call_inlining_is_opt_in_and_invalidates_cached_artifacts(self):
+         out=self.root/'inline-option'
+         specs=[s for s in operations() if s.name=='call0']

@@ -40,7 +40,7 @@ def run(command):
 
 
 def _compile_handlers(clang,output,operations,contract,target=None,cached=False,trace=False,
-                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False):
+                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False,captured_fusion=False):
     clang=shutil.which(clang) or clang
     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
     if target.split('-')[0] not in ('aarch64','arm64') or any(x in target for x in ('windows','win32')):
@@ -53,7 +53,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     if len({o.name for o in operations})!=len(operations):
         raise CompileError('duplicate operation')
     validation_specs=list(operations)
-    if cached and not trace and any(op.name=='if_false8' for op in operations):
+    if captured_fusion and cached and not trace and any(op.name=='if_false8' for op in operations):
         from captured_branch import candidate,TAIL
         if any(candidate(op) for op in operations):validation_specs.extend(TAIL)
     for op in validation_specs:
@@ -72,7 +72,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     module=LLVMModule(contract,target,cached,trace,inline_calls)
     module.atoms={name:index+1 for index,name in enumerate(atoms)}
     module.length_atom=atoms.index('length')+1
-    module.captured_fusion=module.cached and any(op.name=='if_false8' for op in operations)
+    module.captured_fusion=captured_fusion and module.cached and any(op.name=='if_false8' for op in operations)
     programs=[]
     for op in operations:
         program=describe(op,contract['constants'],module.length_atom)
@@ -105,6 +105,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     (output/'source-map.json').write_text(json.dumps(module.source_map,indent=2)+'\n')
     manifest={'schema':2,'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
               'target':target,'cached':module.cached,'trace':trace,'inline_compact_calls':module.inline_calls,'static_branch_hints':False,
+              'captured_branch_fusion':module.captured_fusion,
               'profile':'generate' if profile_generate else 'use' if profile_use else 'off',
               'profile_sha256':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,
               'ir_sha256':hashlib.sha256(ir.encode()).hexdigest(),
@@ -118,7 +119,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
 
 
 def compile_handlers(clang,output,operations,contract,target=None,cached=False,trace=False,
-                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False):
+                     profile_generate=False,profile_use=None,objdump=None,inline_calls=False,captured_fusion=False):
     """Publish a verified artifact bundle atomically under a per-directory lock."""
     output=Path(output)
     output.mkdir(parents=True,exist_ok=True)
@@ -126,7 +127,7 @@ def compile_handlers(clang,output,operations,contract,target=None,cached=False,t
     target=target or subprocess.check_output([clang,'-dumpmachine'],text=True).strip()
     compiler_version=subprocess.check_output([clang,'--version'],text=True)
     signature={'compiler':compiler_version,'clang':str(Path(clang).resolve()),'target':target,
-               'cached':cached,'trace':trace,'inline_calls':inline_calls,'generate':profile_generate,'contract':contract,
+               'cached':cached,'trace':trace,'inline_calls':inline_calls,'captured_fusion':captured_fusion,'generate':profile_generate,'contract':contract,
                'specs':[asdict(op) for op in operations],
                'profile':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,
                'sources':{p.name:hashlib.sha256(p.read_bytes()).hexdigest()
@@ -147,7 +148,7 @@ def compile_handlers(clang,output,operations,contract,target=None,cached=False,t
         with tempfile.TemporaryDirectory(prefix='.compile-',dir=output) as temporary:
             staging=Path(temporary)
             result=_compile_handlers(clang,staging,operations,contract,target,cached,trace,
-                                     profile_generate,profile_use,objdump,inline_calls)
+                                     profile_generate,profile_use,objdump,inline_calls,captured_fusion)
             artifacts=['handlers.ll','handlers.o','quickjs-asm-generated.S.inc','source-map.json']
             result['fingerprint']=fingerprint
             result['artifacts']={name:hashlib.sha256((staging/name).read_bytes()).hexdigest() for name in artifacts}

@@ -283,10 +283,19 @@ is advanced.
 
 ## Mainline optimization migration
 
-The first runtime batch ports source-span caching, RegExp dispatch, ordinary
-property definitions and GC callback specialization from c03dec8 / 442c5c5.
-The [migration inventory](MAINLINE_OPTIMIZATION_PORT.md) keeps the remaining
-LLVM-handler and GC algorithm/parallel work explicit. [First-batch evidence](benchmarks/mainline-port-20261114/README.md)
-includes directed native oracles, fixed-heap GC CPU/phase controls and focused
-non-PGO suite results. GC thresholds and trigger policy are unchanged; these
-focused measurements do not establish a complete-suite performance baseline.
+The accepted port includes source-span caching, RegExp dispatch, ordinary
+property definitions, GC callback specialization, primitive TypedArray writes
+and String/array prototype reads from c03dec8 / 442c5c5. Shared IR already
+handles double add/mul; an extra shortcut was withdrawn after a regression.
+Captured branch composition is available with `ASM_CAPTURED_FUSION=y`
+(generator `--fuse-captured-branches`) but remains off by default after full
+suite case regressions. All 250 handlers remain IR-generated with either setting.
+
+The [migration inventory](MAINLINE_OPTIMIZATION_PORT.md) and [final default
+verification](benchmarks/mainline-default-20261114/README.md) link source,
+correctness and measured-control identity. Complete non-PGO Octane medians
+are +3.53% plain / +2.86% cached versus pre-port; a separate cached confirmation
+is +2.71%. The [GC execution review](GC_EXECUTION_REVIEW.md) records fixed-heap
+CPU/phase controls and additional rejected candidates. GC thresholds and
+trigger policy are unchanged; no parallel collector or general pause bound
+is claimed.

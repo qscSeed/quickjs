@@ -417,7 +417,7 @@ run-test262-debug: $(patsubst %.o, %.debug.o, $(OBJDIR)/run-test262.o $(QJS_LIB_
 .PHONY: force-build-config
 force-build-config:
 .quickjs-build-config: force-build-config $(PGO_USE)
-	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' '$(PGO_GENERATE)' '$(PGO_USE)' '$(ASM_INLINE_CALLS)' > $@.tmp
+	@printf '%s\n' '$(CC)' '$(HOST_CC)' '$(CFLAGS_OPT)' '$(LDFLAGS)' '$(LLVM_CLANG)' '$(ASM_PGO_GENERATE)' '$(ASM_PGO_USE)' '$(PGO_GENERATE)' '$(PGO_USE)' '$(ASM_INLINE_CALLS)' '$(ASM_CAPTURED_FUSION)' > $@.tmp
 ifdef PGO_USE
 	@python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$(PGO_USE)" >> $@.tmp
 endif
@@ -735,8 +735,8 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
 ASMGEN_SOURCES=$(filter-out tools/asmgen/test_%,$(wildcard tools/asmgen/*.py)) tools/asmgen/contract.json
 ASMGEN_INCLUDE=$(OBJDIR)/generated/quickjs-asm-generated.S.inc
 ASMGEN_STAMP=$(OBJDIR)/generated/.stamp
-# Experimental compact-call entry inlining; keep the accepted default baseline.
-ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_INLINE_CALLS),--inline-compact-calls) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
+# Experimental call inlining and captured fusion remain off by default.
+ASMGEN_FLAGS=$(if $(CONFIG_ASM_TOS_CACHE),--tos) $(if $(CONFIG_ASM_TRACE),--trace) $(if $(ASM_INLINE_CALLS),--inline-compact-calls) $(if $(ASM_CAPTURED_FUSION),--fuse-captured-branches) $(if $(ASM_PGO_GENERATE),--profile-generate) $(if $(ASM_PGO_USE),--profile-use $(ASM_PGO_USE))
 ifdef ASM_PGO_GENERATE
 ifndef PGO_GENERATE
 LDFLAGS+=-fprofile-generate

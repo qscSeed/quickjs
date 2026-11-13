@@ -703,7 +703,7 @@ class NativeObjects(unittest.TestCase):
         for target in (self.target,'aarch64-unknown-linux-gnu'):
             with self.subTest(target=target):
                 result=compile_handlers(self.clang,self.root/f'fusion-{target}',specs,CONTRACT,target,
-                                        cached=True,profile_generate=True,objdump=self.objdump)
+                                        cached=True,profile_generate=True,objdump=self.objdump,captured_fusion=True)
                 fused=[f for f in result['functions'] if f.get('fusion_window')]
                 self.assertEqual({f['opcode'] for f in fused},set(NAMES))
                 self.assertTrue(all(f['vm_writes']==[] and f['vm_read_slots']==[] and not f['output_cached'] for f in fused))
@@ -737,7 +737,7 @@ class NativeObjects(unittest.TestCase):
         specs=[captured_branch.original('get_var_ref0'),captured_branch.TAIL[1]]
         with patch.object(captured_branch,'TAIL',(replace(captured_branch.TAIL[0],pop=3),captured_branch.TAIL[1])):
             with self.assertRaisesRegex(CompileError,'stack effect differs from bytecode registry: lte'):
-                compile_handlers(self.clang,self.root/'bad-composition',specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
+                compile_handlers(self.clang,self.root/'bad-composition',specs,CONTRACT,self.target,cached=True,objdump=self.objdump,captured_fusion=True)
 
     def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
         specs=[op for op in operations() if op.name=='if_true8']
@@ -1064,7 +1064,7 @@ class NativeObjects(unittest.TestCase):
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
-                                  *({'qjs_bc_resume_unfused_cached_'+n for n in __import__('captured_branch').NAMES} if cached else set()),
+                                  *({'qjs_bc_resume_unfused_cached_'+n for n in __import__('captured_branch').NAMES} if result['captured_branch_fusion'] else set()),
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
@@ -1100,6 +1100,24 @@ class NativeObjects(unittest.TestCase):
         exit['instructions'][1]='mov sp, x9'
         with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
             audit_object(out/'handlers.o',functions,self.objdump)
+
+    def test_captured_fusion_is_opt_in_and_invalidates_cached_artifacts(self):
+        out=self.root/'captured-option'
+        specs=[s for s in operations() if s.name in ('get_var_ref0','if_false8')]
+        before=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
+        self.assertFalse(before['captured_branch_fusion'])
+        self.assertFalse(any(f.get('fusion_window') for f in before['functions']))
+        enabled=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump,captured_fusion=True)
+        self.assertTrue(enabled['captured_branch_fusion'])
+        self.assertNotEqual(before['fingerprint'],enabled['fingerprint'])
+        self.assertNotEqual(before['object_sha256'],enabled['object_sha256'])
+        restored=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
+        self.assertEqual(before['object_sha256'],restored['object_sha256'])
+        for cached,trace in ((False,False),(True,True)):
+            disabled=compile_handlers(self.clang,out,specs,CONTRACT,self.target,cached=cached,trace=trace,
+                                      objdump=self.objdump,captured_fusion=True)
+            self.assertFalse(disabled['captured_branch_fusion'])
+            self.assertFalse(any(f.get('fusion_window') for f in disabled['functions']))
 
     def test_compact_call_inlining_is_opt_in_and_invalidates_cached_artifacts(self):
         out=self.root/'inline-option'
