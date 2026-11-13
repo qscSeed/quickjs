@@ -1,6 +1,10 @@
 /* QuickJS assembly interpreter internal ABI, contract version 7. MIT license. */
 #ifndef QUICKJS_ASM_H
 #define QUICKJS_ASM_H
+/* Ordinary define_field descriptor specialization; keep a diagnostic control. */
+#ifndef QJS_ASM_DEFINE_PLAIN
+#define QJS_ASM_DEFINE_PLAIN 1
+#endif
 #include "quickjs-asm-layout.h"
 
 #ifndef __ASSEMBLER__

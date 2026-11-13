@@ -23,8 +23,16 @@ JSValue js_asm_prop_push_empty_string(JSAsmState *s, uint32_t atom)
 { return JS_AtomToString(s->b->realm, JS_ATOM_empty_string); }
 
 /* Value-based runtime APIs: no VM stack access or opcode algorithms. */
+#ifdef CONFIG_ASM_PROTO_LOOKUP_TEST
+static uint64_t js_asm_test_field_get_calls[3];
+#endif
 JSValue js_asm_rt_get(JSAsmState *s, JSValue obj, uint32_t atom, JSValue receiver)
 {
+#ifdef CONFIG_ASM_PROTO_LOOKUP_TEST
+    int tag=JS_VALUE_GET_TAG(receiver);
+    unsigned group=(tag==JS_TAG_STRING||tag==JS_TAG_STRING_ROPE)?0:(tag==JS_TAG_OBJECT&&JS_VALUE_GET_OBJ(receiver)->class_id==JS_CLASS_ARRAY)?1:2;
+    js_asm_test_field_get_calls[group]++;
+#endif
     s->sf->cur_pc = s->pc;
     return JS_GetPropertyInternal(s->b->realm, obj, atom, receiver, FALSE);
 }
@@ -47,8 +55,14 @@ JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
     return JS_GetPropertyValue(s->b->realm, obj, key);
 }
 
+#ifdef CONFIG_ASM_TYPED_STORE_TEST
+static unsigned js_asm_test_set_key_calls;
+#endif
 int js_asm_rt_set_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
 {
+#ifdef CONFIG_ASM_TYPED_STORE_TEST
+    js_asm_test_set_key_calls++;
+#endif
     s->sf->cur_pc = s->pc;
     return JS_SetPropertyValue(s->b->realm, obj, key, val, JS_PROP_THROW_STRICT);
 }
@@ -89,9 +103,52 @@ int js_asm_rt_define_private(JSAsmState *s, JSValue obj, JSValue field, JSValue 
     return JS_DefinePrivateField(s->b->realm, obj, field, val);
 }
 
+#ifdef CONFIG_ASM_DEFINE_PLAIN_TEST
+static uint64_t js_asm_test_define_plain[3];
+#endif
 int js_asm_rt_define(JSAsmState *s, JSValue obj, uint32_t atom, JSValue val)
 {
     s->sf->cur_pc = s->pc;
+#if QJS_ASM_DEFINE_PLAIN
+    /* define_field always supplies a complete writable, enumerable,
+     * configurable data descriptor. Ordinary objects need neither exotic
+     * dispatch nor descriptor conversion when adding such a property. Keep
+     * shape transitions/allocation in add_property, including its prototype
+     * bookkeeping and failure behavior. The incoming value is owned. */
+    if (JS_IsObject(obj)) {
+        JSObject *p = JS_VALUE_GET_OBJ(obj);
+        if (p->class_id == JS_CLASS_OBJECT && !p->is_exotic) {
+            JSProperty *pr;
+            JSShapeProperty *prs = find_own_property(&pr, p, atom);
+            if (prs && prs->flags == JS_PROP_C_W_E) {
+#ifdef CONFIG_ASM_DEFINE_PLAIN_TEST
+                js_asm_test_define_plain[1]++;
+#endif
+                /* Unlike ordinary assignment, JS_DefineProperty releases the
+                 * old value before replacing the slot. Preserve that order
+                 * for native finalizers observing C memory. */
+                JS_FreeValue(s->b->realm, pr->u.value);
+                pr->u.value = val;
+                return TRUE;
+            }
+            if (!prs && p->extensible) {
+#ifdef CONFIG_ASM_DEFINE_PLAIN_TEST
+                js_asm_test_define_plain[0]++;
+#endif
+                pr = add_property(s->b->realm, p, atom, JS_PROP_C_W_E);
+                if (unlikely(!pr)) {
+                    JS_FreeValue(s->b->realm, val);
+                    return -1;
+                }
+                pr->u.value = val;
+                return TRUE;
+            }
+        }
+    }
+#endif
+#ifdef CONFIG_ASM_DEFINE_PLAIN_TEST
+    js_asm_test_define_plain[2]++;
+#endif
     return JS_DefinePropertyValue(s->b->realm, obj, atom, val, JS_PROP_C_W_E | JS_PROP_THROW);
 }
 

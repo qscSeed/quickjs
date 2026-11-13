@@ -6674,7 +6674,17 @@ void JS_MarkValue(JSRuntime *rt, JSValueConst val, JS_MarkFunc *mark_func)
     }
 }
 
+#ifndef QJS_ASM_GC_CHILDREN
+#define QJS_ASM_GC_CHILDREN 1
+#endif
+/* Specialize the three GC traversals' constant callbacks without changing
+ * collection order, triggers or reference-count rules. C keeps its original
+ * out-of-line implementation; paired ASM builds can disable specialization. */
+#if defined(CONFIG_ASM_AARCH64) && QJS_ASM_GC_CHILDREN
+static force_inline void mark_children(JSRuntime *rt, JSGCObjectHeader *gp,
+#else
 static void mark_children(JSRuntime *rt, JSGCObjectHeader *gp,
+#endif
                           JS_MarkFunc *mark_func)
 {
     switch(js_rc(gp)->gc_obj_type) {
@@ -19546,6 +19556,9 @@ typedef struct {
     int line_num;
     int col_num;
     const uint8_t *buf_start;
+#if defined(CONFIG_ASM_AARCH64)
+    const uint8_t *linear_start, *linear_end;
+#endif
 } GetLineColCache;
 
 typedef enum JSParseFunctionEnum {
@@ -19903,6 +19916,16 @@ static int get_line_col(int *pcol_num, const uint8_t *buf, size_t len)
 static int get_line_col_cached(GetLineColCache *s, int *pcol_num, const uint8_t *ptr)
 {
     int line_num, col_num;
+#if defined(CONFIG_ASM_AARCH64)
+    const uint8_t *start = ptr < s->ptr ? ptr : s->ptr;
+    const uint8_t *end = ptr < s->ptr ? s->ptr : ptr;
+    if (s->linear_start && start >= s->linear_start && end <= s->linear_end) {
+        s->col_num += ptr - s->ptr;
+        s->ptr = ptr;
+        *pcol_num = s->col_num;
+        return s->line_num;
+    }
+#endif
     if (ptr >= s->ptr) {
         line_num = get_line_col(&col_num, s->ptr, ptr - s->ptr);
         if (line_num == 0) {
@@ -19930,6 +19953,20 @@ static int get_line_col_cached(GetLineColCache *s, int *pcol_num, const uint8_t 
             s->col_num = col_num;
         }
     }
+#if defined(CONFIG_ASM_AARCH64)
+    /* A zero-line scan whose column equals its byte length proves every
+       byte in the interval contributes exactly one column. No source byte
+       outside a previously scanned interval is skipped. */
+    if (line_num == 0 && (size_t)col_num == (size_t)(end - start)) {
+        if (s->linear_start && start <= s->linear_end && end >= s->linear_start) {
+            if (start < s->linear_start) s->linear_start = start;
+            if (end > s->linear_end) s->linear_end = end;
+        } else {
+            s->linear_start = start;
+            s->linear_end = end;
+        }
+    }
+#endif
     s->ptr = ptr;
     *pcol_num = s->col_num;
     return s->line_num;
@@ -35144,6 +35181,10 @@ static void js_parse_init(JSContext *ctx, JSParseState *s,
     s->get_line_col_cache.buf_start = s->buf_start;
     s->get_line_col_cache.line_num = 0;
     s->get_line_col_cache.col_num = 0;
+#if defined(CONFIG_ASM_AARCH64)
+    s->get_line_col_cache.linear_start = s->buf_start;
+    s->get_line_col_cache.linear_end = s->buf_start;
+#endif
 }
 
 static JSValue JS_EvalFunctionInternal(JSContext *ctx, JSValue fun_obj,
