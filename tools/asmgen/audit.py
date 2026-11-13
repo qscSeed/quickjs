@@ -17,7 +17,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     Loading a field ends the root-pointer provenance, as with the old direct
     bank load. Ordinary headers are readonly; native algorithms may write their
     fixed header and protocol regions may use their declared temporary area.
-    Cleanup loops also read the variable owned-value area. Their dynamic upper
+    Initialization writes and cleanup reads the variable owned-value area. Its dynamic upper
     bound remains the typed algorithm's responsibility, as for heap pointers.
     This checks frame/PC authority, not arbitrary memory safety.
     """
@@ -40,7 +40,9 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
         size=272 if native else 176
         allowed['sp'].update(range(0 if protocol else debt,debt+size))
     cleanup=function.get('native_role') in ('frame_return_start','frame_return_init','frame_return_range','root_exit')
-    if cleanup:snapshots.add('frame_values');allowed['frame_values']=set()
+    initializing=function.get('native_role') in ('frame_init_call','frame_init_ctor')
+    owned_area=cleanup or initializing
+    if owned_area:snapshots.add('frame_values');allowed['frame_values']=set()
 
     def compact(values):
         values=list(values);out=set()
@@ -53,8 +55,9 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
         out=[]
         for bank,start in values:
             offset=None if start is None else start+delta
-            if cleanup and bank=='sp' and offset is not None and offset>=272:
-                bank,offset='frame_values',offset-272
+            if owned_area and bank=='sp' and (offset is not None and offset>=272 or
+                                               initializing and offset is None and delta>=272):
+                bank,offset='frame_values',None if offset is None else offset-272
             out.append((bank,offset))
         return compact(out)
     def reg(name):return 'x'+name[1:] if re.fullmatch(r'[xw](?:[0-9]|1[0-7])',name) else None
@@ -79,17 +82,18 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
             immediate=re.fullmatch(r'(?:, #(-?\d+))?',suffix)
             if roots:
                 if base=='sp' and (pre or post):raise ValueError('noncanonical native SP writeback '+ins)
-                writable=(native or protocol) and all(bank=='sp' for bank,_ in roots)
+                writable=(native or protocol) and all(bank=='sp' or initializing and bank=='frame_values' for bank,_ in roots)
                 if op.startswith('st') and not writable:raise ValueError('store through readonly register snapshot '+ins)
-                if not immediate:raise ValueError('unbounded register snapshot load '+ins)
-                offset=int(immediate[1] or 0)
+                indexed=initializing and all(bank=='frame_values' for bank,_ in roots) and re.fullmatch(r', x(?:[0-9]|1[0-7])(?:, lsl #[34])?',suffix)
+                if not immediate and not indexed:raise ValueError('unbounded register snapshot load '+ins)
+                offset=int(immediate[1] or 0) if immediate else 0
                 widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
                 width=sum(widths[r] for r in re.findall(r'\b([xwdsqhb])(?:\d+|zr)\b',args[:memory.start()]))
                 if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
                 if not width or any(bank=='x20' for bank,_ in roots) and op not in ('ldrb','ldurb'):
                     raise ValueError('invalid register snapshot load '+ins)
-                if any(not (bank=='frame_values' and op.startswith('ld') and (start is None or start+offset>=0) or
-                            cleanup and bank=='sp' and start is not None and start+offset>=272 and op.startswith('ld')) and
+                if any(not (bank=='frame_values' and (initializing or op.startswith('ld')) and (start is None or start+offset>=0) or
+                            owned_area and bank=='sp' and start is not None and start+offset>=272 and (initializing or op.startswith('ld'))) and
                        (start is None or not set(range(start+offset,start+offset+width))<=allowed[bank]) for bank,start in roots):
                     raise ValueError('undeclared register snapshot load '+ins)
                 targets=args[:memory.start()]

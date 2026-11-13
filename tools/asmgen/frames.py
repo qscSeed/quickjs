@@ -19,10 +19,9 @@ def validate(contract):
 
 
 def policy(role):
-    # The poll bridge retains eight ABI lanes below the caller state. During
-    # initialization SP already names the child, while state means its parent.
+    # The poll bridge retains eight ABI lanes below the caller state. Child
+    # initialization receives its parent as a parameter; SP names the child.
     if role in ('frame_poll_result_call','frame_poll_result_ctor'):return 64,'current'
-    if role in ('frame_init_call','frame_init_ctor'):return 0,'parent'
     return 0,'current'
 
 
@@ -30,9 +29,6 @@ def state_pointer(f):
     md=f.m.md('!{!"sp"}')
     bits=f.assign(f.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
     base=f.assign(f.temp(),f'inttoptr i64 {bits} to ptr')
-    if f.state_source=='parent':
-        slot=f.gep(base,f.m.c['JS_ASM_CHILD_SAVED_SP'])
-        return f.assign(f.temp(),f'load ptr, ptr {slot}, align 8')
     return f.gep(base,f.native_stack_bytes) if f.native_stack_bytes else base
 
 

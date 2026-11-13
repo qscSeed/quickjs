@@ -44,8 +44,10 @@ def programs(C):
         p.at(ok);args=[]
         for n,t in enumerate(PARAMS):args.append(p.load(work,n*8,t))
         p.end('native_frame_poll_resume',*args,p.load(p.reg('state'),C['JS_ASM_SP'],P),kind=kind);out.append(p.build())
-        p=N(role('init'),C);child,fp,ft,rp,rt,argc,argv,copy=(p.param(n) for n in range(8))
-        parent=p.reg('state');b=p.load(p.cast('inttoptr',fp,P),C['JS_ASM_OBJECT_B'],P);sf=p.address(child,C['JS_ASM_CHILD_SF'])
+        # SP already names the allocated child. Carry the still-live parent
+        # pointer in lane 0 instead of reloading its just-saved stack copy.
+        p=N(role('init'),C);parent,fp,ft,rp,rt,argc,argv,copy=(p.param(n) for n in range(8))
+        child=p.reg('native_sp');b=p.load(p.cast('inttoptr',fp,P),C['JS_ASM_OBJECT_B'],P);sf=p.address(child,C['JS_ASM_CHILD_SF'])
         p.store(child,C['JS_ASM_PARENT'],parent);p.store(child,L['caller_context'],p.reg('context'));p.store(child,C['JS_ASM_STATE_B'],b)
         p.store(child,C['JS_ASM_STATE_SF'],sf);p.store(child,C['JS_ASM_STATE_VAR_REFS'],p.load(p.cast('inttoptr',fp,P),C['JS_ASM_OBJECT_VAR_REFS'],P))
         p.store(sf,L['frame_previous'],p.load(parent,C['JS_ASM_STATE_SF'],P));p.put(sf,L['frame_function'],(fp,ft));p.put(child,C['JS_ASM_THIS_OBJECT'],(rp,rt))
@@ -112,7 +114,7 @@ def terminal(f,t):
     elif op in ('native_frame_poll','native_frame_overflow'):f.terminal(op,['b '+f.m.symbol('qjs_bc_native_'+op.removeprefix('native_')+'_'+kind)],regs)
     elif op=='native_frame_allocate':
         regs=regs[:9]+[('x10',regs[9][1])]
-        f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]',f'str x27, [sp, #{f.m.c["JS_ASM_CHILD_CALLER_CPOOL"]}]','mov x0, sp','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
+        f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]',f'str x27, [sp, #{f.m.c["JS_ASM_CHILD_CALLER_CPOOL"]}]','mov x0, x11','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
     elif op=='native_frame_commit':
         f.terminal(op,['mov x27, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x28, x5',
                       *dispatch_instructions(f)],regs)
@@ -144,7 +146,7 @@ def audit_boundary(function,exit):
         expected=['ret x7']
     elif op=='native_frame_allocate':
         if role not in ('frame_enter_'+kind,'frame_checked_'+kind):raise ValueError('invalid frame allocation role')
-        expected=['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','str x27, [sp, #248]','mov x0, sp','mov x7, x10','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_init_'+kind)]
+        expected=['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','str x27, [sp, #248]','mov x0, x11','mov x7, x10','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_init_'+kind)]
     elif op=='native_frame_poll_resume':
         if role!='frame_poll_result_'+kind:raise ValueError('invalid frame poll continuation')
         expected=['add sp, sp, #64','mov x21, x8','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_checked_'+kind)]

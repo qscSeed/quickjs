@@ -871,6 +871,34 @@ class NativeObjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'state base policy'):
             audit_object(out/'handlers.o',functions,self.objdump)
 
+    def test_child_initialization_boundary_must_pass_its_parent(self):
+        out=self.root/'native-parent-argument'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)
+        for kind in ('call','ctor'):
+            with self.subTest(kind=kind):
+                functions=json.loads(json.dumps(result['functions']))
+                frame=next(f for f in functions if f.get('native_role')=='frame_enter_'+kind)
+                exit=next(e for e in frame['exits'] if e['kind']=='native_frame_allocate')
+                exit['instructions'][4]='mov x0, sp'
+                with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
+                    audit_object(out/'handlers.o',functions,self.objdump)
+
+    def test_cleanup_cannot_acquire_initialization_store_permission(self):
+        out=self.root/'native-cleanup-area'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)
+        obj=ObjectFile((out/'handlers.o').read_bytes())
+        function=next(f for f in result['functions'] if f.get('native_role')=='root_exit')
+        start,section=next(v for n,v in obj.symbols.items() if n.endswith(function['name']))
+        section=obj.sections[section];found=False
+        for offset in range(section.offset+start-section.address,section.offset+section.size,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word==0xf9400542:  # ldr x2, [x10, #8]: owned-slot tag in the release loop
+                struct.pack_into('<I',obj.data,offset,word&~(1<<22));found=True;break
+        self.assertTrue(found,'expected an owned-range tag read in real cleanup code')
+        path=out/'bad-cleanup-store.o';path.write_bytes(obj.data)
+        with self.assertRaisesRegex(ValueError,'store through readonly register snapshot'):
+            audit_object(path,result['functions'],self.objdump)
+
     def test_reference_continuations_support_real_ELF_instrumentation(self):
         from reference_ir import NAMES
         specs=[s for s in operations() if s.name in NAMES]

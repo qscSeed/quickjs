@@ -115,7 +115,7 @@ x0/x1 function parameters, so profiling instrumentation preserves its liveness.
 VM SP and native SP are obtained with standard `llvm.read_register`. Ordinary
 state loads are LLVM GEP/load operations based on native SP, with no state
 snapshot MOV or dedicated state register. Temporary frame sizes are explicit;
-child initialization uses saved parent SP. x27 holds the constant pool. The linked object keeps
+child initialization receives its parent in ABI lane 0. x27 holds the constant pool. The linked object keeps
 LLVM's profiling, debug and unwind sections. No compiler assembly is parsed;
 no return or machine instruction is rewritten. No LLVM fork is needed.
 

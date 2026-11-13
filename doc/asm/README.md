@@ -139,8 +139,8 @@ The VM owns a 304-byte C entry frame: the live 176-byte state prefix and a
 boundary. Internal JS calls use the existing 272-byte fixed header followed by
 copied arguments/locals/operand slots; they do not repeat the C prologue.
 Normal dispatch addresses the current state at native SP. A temporary C bridge
-addresses it at SP plus its declared scratch size; child initialization reads
-the parent base from the saved parent SP. Both layouts and base rules live in
+addresses it at SP plus its declared scratch size; child initialization receives
+the parent base in ABI lane 0 and derives the child from current SP. Both layouts and base rules live in
 `tools/asmgen/contract.json` and `frames.py`. No JS-function FP register is
 assigned or reserved for future use. The existing x29 anchors root C unwind
 rules (CFA=x29+128), including through nested JS calls. C helpers preserve
