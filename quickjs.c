@@ -18173,7 +18173,11 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
     alloca_size = sizeof(JSValue) * (arg_allocated_size + b->var_count +
                                      b->stack_size) +
         sizeof(JSVarRef *) * b->var_ref_count;
-    if (js_check_stack_overflow(rt, alloca_size))
+    if (js_check_stack_overflow(rt, alloca_size
+#ifdef JS_ASM_ENABLED
+                               + JS_ASM_ENTRY_FRAME_SIZE
+#endif
+                               ))
         return JS_ThrowStackOverflow(caller_ctx);
 
     sf->js_mode = b->js_mode;

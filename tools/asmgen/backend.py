@@ -12,6 +12,8 @@ from reference_ir import NAMES as REFERENCE_NAMES
 
 class LLVMModule:
     def __init__(self, contract, target, cached, trace=False):
+        from frames import validate
+        validate(contract)
         self.contract=contract
         self.c=contract['constants']
         self.target=target

@@ -89,15 +89,16 @@ HIDDEN js_asm_destroy_value
 #endif
 C_SYMBOL(js_asm_run):
     .cfi_startproc
-    stp x29, x30, [sp, #-JS_ASM_ROOT_FRAME_SIZE]!
-    .cfi_def_cfa_offset JS_ASM_ROOT_FRAME_SIZE
+    sub sp, sp, #JS_ASM_ENTRY_FRAME_SIZE
+    .cfi_def_cfa_offset JS_ASM_ENTRY_FRAME_SIZE
+    stp x29, x30, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X29)]
     .cfi_offset 29, (JS_ASM_ROOT_SAVE_X29 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 30, (JS_ASM_ROOT_SAVE_X30 - JS_ASM_ROOT_FRAME_SIZE)
-    stp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
-    stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
-    stp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
-    stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
-    stp x27, x28, [sp, #JS_ASM_ROOT_SAVE_X27]
+    stp x19, x20, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X19)]
+    stp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X21)]
+    stp x23, x24, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X23)]
+    stp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X25)]
+    stp x27, x28, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X27)]
     .cfi_offset 19, (JS_ASM_ROOT_SAVE_X19 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 20, (JS_ASM_ROOT_SAVE_X20 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 21, (JS_ASM_ROOT_SAVE_X21 - JS_ASM_ROOT_FRAME_SIZE)
@@ -108,8 +109,21 @@ C_SYMBOL(js_asm_run):
     .cfi_offset 26, (JS_ASM_ROOT_SAVE_X26 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 27, (JS_ASM_ROOT_SAVE_X27 - JS_ASM_ROOT_FRAME_SIZE)
     .cfi_offset 28, (JS_ASM_ROOT_SAVE_X28 - JS_ASM_ROOT_FRAME_SIZE)
-    mov x29, sp
+    add x29, sp, #JS_ASM_ENTRY_SAVE_BASE
     .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE
+    // The C record is a transfer buffer; the VM owns the live root state.
+    str x0, [sp, #JS_ASM_ENTRY_TRANSFER]
+    .set Lentry_copy_offset, 0
+    .rept JS_ASM_ENTRY_STATE_SIZE / 16
+        ldp x4, x5, [x0, #Lentry_copy_offset]
+        stp x4, x5, [sp, #Lentry_copy_offset]
+        .set Lentry_copy_offset, Lentry_copy_offset + 16
+    .endr
+    .if JS_ASM_ENTRY_STATE_SIZE % 16 == 8
+        ldr x4, [x0, #(JS_ASM_ENTRY_STATE_SIZE - 8)]
+        str x4, [sp, #(JS_ASM_ENTRY_STATE_SIZE - 8)]
+    .endif
+    mov x0, sp
     // The root prologue preserves the C ABI. Field loading and control are IR.
     b C_SYMBOL(qjs_bc_resume_native_root_init)
 Lnative_root_tables:
@@ -169,12 +183,26 @@ Ljs_constructor_enter:
 Lexit:
     b C_SYMBOL(qjs_bc_resume_native_root_exit)
 Lnative_root_epilogue:
-    ldp x19, x20, [sp, #JS_ASM_ROOT_SAVE_X19]
-    ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #JS_ASM_ROOT_SAVE_X21]
-    ldp x23, x24, [sp, #JS_ASM_ROOT_SAVE_X23]
-    ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #JS_ASM_ROOT_SAVE_X25]
-    ldp x27, x28, [sp, #JS_ASM_ROOT_SAVE_X27]
-    ldp x29, x30, [sp], #JS_ASM_ROOT_FRAME_SIZE
+    // Return the root snapshot without changing the action in x0.
+    ldr x1, [sp, #JS_ASM_ENTRY_TRANSFER]
+    .set Lentry_copy_offset, 0
+    .rept JS_ASM_ENTRY_STATE_SIZE / 16
+        ldp x4, x5, [sp, #Lentry_copy_offset]
+        stp x4, x5, [x1, #Lentry_copy_offset]
+        .set Lentry_copy_offset, Lentry_copy_offset + 16
+    .endr
+    .if JS_ASM_ENTRY_STATE_SIZE % 16 == 8
+        ldr x4, [sp, #(JS_ASM_ENTRY_STATE_SIZE - 8)]
+        str x4, [x1, #(JS_ASM_ENTRY_STATE_SIZE - 8)]
+    .endif
+    ldp x19, x20, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X19)]
+    ldp JS_ASM_REG_SP, JS_ASM_REG_DISPATCH, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X21)]
+    ldp x23, x24, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X23)]
+    ldp JS_ASM_REG_LOCALS, JS_ASM_REG_ARGS, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X25)]
+    ldp x27, x28, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X27)]
+    .cfi_def_cfa sp, JS_ASM_ENTRY_FRAME_SIZE
+    ldp x29, x30, [sp, #(JS_ASM_ENTRY_SAVE_BASE + JS_ASM_ROOT_SAVE_X29)]
+    add sp, sp, #JS_ASM_ENTRY_FRAME_SIZE
     .cfi_def_cfa sp, 0
     ret
     .cfi_def_cfa x29, JS_ASM_ROOT_FRAME_SIZE

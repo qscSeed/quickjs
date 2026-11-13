@@ -90,6 +90,10 @@
 #define JS_ASM_SHAPE_PROP_NEXT_MASK      67108863
 #define JS_ASM_SHAPE_PROP_FLAGS_SHIFT    26
 #define JS_ASM_OBJECT_EXOTIC             8
+#define JS_ASM_ENTRY_STATE_SIZE          176
+#define JS_ASM_ENTRY_SAVE_BASE           176
+#define JS_ASM_ENTRY_FRAME_SIZE          304
+#define JS_ASM_ENTRY_TRANSFER            272
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_STATE                 x27
 #define JS_ASM_REG_PC                    x20

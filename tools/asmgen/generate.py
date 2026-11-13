@@ -10,6 +10,8 @@ C = CONTRACT['constants']
 
 
 def layout():
+    from frames import validate
+    validate(CONTRACT)
     registers = CONTRACT['registers']
     aliases = {f'JS_ASM_REG_{k.upper()}':v for k,v in registers.items()
                if isinstance(v, str)}

@@ -42,6 +42,12 @@ ASM_OFFSET(JSContext, rt, JS_ASM_CTX_RT);
 ASM_OFFSET(JSContext, interrupt_counter, JS_ASM_CTX_INTERRUPT);
 _Static_assert(sizeof(JSAsmState) == 176 && sizeof(JSStackFrame) == 72,
                "assembly child frame sizes");
+_Static_assert(sizeof(JSAsmState) == JS_ASM_ENTRY_STATE_SIZE &&
+               JS_ASM_ENTRY_SAVE_BASE >= JS_ASM_ENTRY_STATE_SIZE &&
+               JS_ASM_ENTRY_SAVE_BASE % 16 == 0 && JS_ASM_ENTRY_FRAME_SIZE % 16 == 0 &&
+               JS_ASM_ENTRY_TRANSFER >= JS_ASM_ENTRY_SAVE_BASE + 96 &&
+               JS_ASM_ENTRY_TRANSFER + 8 <= JS_ASM_ENTRY_FRAME_SIZE,
+               "assembly entry owns its state and C transfer pointer");
 _Static_assert(JS_CLASS_BYTECODE_FUNCTION == JS_ASM_CLASS_BYTECODE && JS_FUNC_NORMAL == 0,
                "assembly callable classes");
 #define ASM_CLASS(name) _Static_assert(JS_CLASS_ ## name == JS_ASM_CLASS_ ## name, "assembly class " #name)
