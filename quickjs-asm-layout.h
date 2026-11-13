@@ -94,6 +94,7 @@
 #define JS_ASM_ENTRY_SAVE_BASE           176
 #define JS_ASM_ENTRY_FRAME_SIZE          304
 #define JS_ASM_ENTRY_TRANSFER            272
+#define JS_ASM_CHILD_CALLER_CPOOL        248
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21

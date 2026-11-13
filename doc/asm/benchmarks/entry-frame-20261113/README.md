@@ -7,7 +7,8 @@ space. Child frames already start with the same state prefix. Copy-in/out is
 once per C/VM entry, never per opcode or native JS call. Include the entry frame
 in the C stack-limit guard.
 
-The local V8 reference is `../chromium/src/v8/src/builtins/arm64/builtins-arm64.cc`:
+The local V8 reference is `../../chromium/src/v8/src/builtins/arm64/builtins-arm64.cc` (relative to the
+QuickJS worktree):
 `Generate_JSEntryVariant` (line 638) and `Generate_InterpreterEntryTrampoline`
 (line 1296). Borrow explicit ownership and layout of entry/function frames.
 Do not introduce a JS-function FP register. The existing x29 C unwind anchor
@@ -59,3 +60,51 @@ these are preliminary diagnostics, not overall scores. In particular do not
 promote an overall performance baseline or infer recovered Octane performance.
 The restored pool currently follows parent->b->cpool at return; that is a
 candidate for the next narrowly scoped follow-up.
+
+## Stage 3: borrowed caller pool in existing child-header padding
+
+Use the unused word at child+248 to save x27 before switching to the callee.
+Return loads that pointer directly instead of following parent->b->cpool.
+The pointer is borrowed: the parent function/frame already owns the bytecode
+and its pool, and the GC does not move it. No JSValue owner or new allocation
+is introduced. State remains 176 bytes, child header 272, root 304. C assertions
+check that the field fits between the 72-byte JSStackFrame and saved parent SP.
+The C core text is identical to stage 2 in both modes (`C-text-identity.json`).
+
+| Child region | Offset | Bytes |
+| --- | ---: | ---: |
+| State prefix, including scratch | 0 | 176 |
+| JSStackFrame | 176 | 72 |
+| Borrowed caller constant-pool pointer | 248 | 8 |
+| Parent native SP | 256 | 8 |
+| Native result continuation | 264 | 8 |
+| Copied args, locals, operand/capture area | 272 | Variable |
+
+All 135 compiler/object tests and both modes' smoke/ownership/reentry cohorts
+pass again. The canonical allocation audit now verifies the pool save too.
+The state base rules, dispatch and BL/RET protocol are unchanged.
+
+The longer diagnostic is `long-micro/`: 50M iterations, three serial rotated
+rounds, all samples retained. PGO/LTO off, C O2, handlers O3; no concurrent
+compiler or correctness jobs. The script and JS input are
+`../register-state-20261112/call-micro.py` / `micro.js`. `old` is the preceding
+x27-state artifact, `sp` is stage 2, and `pool` is stage 3. Times are milliseconds,
+lower is better, medians of complete process-independent fixed-work runs.
+
+| Case / mode | old | sp | pool |
+| --- | ---: | ---: | ---: |
+| call0 plain | 618 | 652 | 621 |
+| call0 cached | 563 | 653 | 594 |
+| missing args plain | 817 | 916 | 829 |
+| missing args cached | 877 | 1070 | 853 |
+| constant plain | 406 | 401 | 403 |
+| constant cached | 358 | 355 | 354 |
+
+Saving the caller pool improves these call diagnostics relative to stage 2.
+Versus the prior x27-state version, plain call0 is +0.49% time and cached call0
+is still +5.51%; that cached residual is not repaired/accepted as a performance
+baseline. Missing-argument samples vary substantially (e.g. old cached
+807/877/925 ms), limiting precision there. Process CPU medians are also retained
+and show the same call0 direction. These are local call/constant diagnostics,
+not Octane scores or isolated proof of a single instruction's cost. Complete
+non-PGO Octane is deferred to the next batch; no overall baseline is advanced.

@@ -118,3 +118,11 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     memcpy(&bits, &property, sizeof(bits));
     if (bits != 0xfc000000) abort();
 }
+
+/* A child saves only the caller's hot pool pointer in existing header padding.
+ * It is borrowed metadata; the function/frame owns the bytecode and pool. */
+_Static_assert(JS_ASM_CHILD_CALLER_CPOOL >= JS_ASM_CHILD_SF + sizeof(JSStackFrame) &&
+               JS_ASM_CHILD_CALLER_CPOOL + 8 <= JS_ASM_CHILD_SAVED_SP &&
+               JS_ASM_CHILD_SAVED_SP + 8 == JS_ASM_CHILD_CONTINUE &&
+               JS_ASM_CHILD_CONTINUE + 8 == JS_ASM_CHILD_HEADER,
+               "overlapping assembly child return metadata");
