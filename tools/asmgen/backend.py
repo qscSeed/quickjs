@@ -19,6 +19,7 @@ class LLVMModule:
         self.target=target
         self.cached=cached and not trace
         self.trace=trace
+        self.captured_fusion=False
         self.inline_calls=inline_calls and not trace
         self.apple='apple' in target or 'darwin' in target
         self.metadata=[]
@@ -54,6 +55,10 @@ class LLVMModule:
         if program.spec.family=='protocol':
             from protocol_backend import add
             return add(self,program,inbound_cached)
+        from captured_branch import candidate
+        if inbound_cached and self.captured_fusion and candidate(program.spec):
+            from captured_backend import add
+            return add(self,program)
         verify(program)
         function=Function(self,program,inbound_cached)
         self.functions.append(function.lower())
@@ -157,10 +162,10 @@ class Function:
         self.spec=program.spec
         self.cached=cached
         self.resume=resume
-        self.service_resume=program.entry_abi not in ('stack','truthy_complex')
+        self.service_resume=program.entry_abi not in ('stack','truthy_complex','fusion')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
         if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):self.output_cached=False
-        if self.spec.family in ('local_numeric','reference'):self.output_cached=False
+        if self.spec.family in ('local_numeric','reference','fusion'):self.output_cached=False
         if self.spec.family=='binding' and self.spec.pop:self.output_cached=False
         if self.spec.family=='invocation':self.output_cached=False
         if self.spec.family=='constructor_guard':self.output_cached=module.cached and cached
@@ -222,7 +227,7 @@ class Function:
                 if (i.op in ('state_field','state_scalar','state_slot') or
                     i.op=='frame_slot' and i.attrs['bank']=='var_refs' or
                     i.op=='native_register' and i.attrs['bank']=='state'):state=True
-                if i.op=='current_opcode':registers.add('x20')
+                if i.op in ('current_opcode','fusion_pc'):registers.add('x20')
                 if i.op=='realm_string_prototype':registers.add(self.m.contract['registers']['context'])
         if state:
             from frames import state_pointer
@@ -373,7 +378,10 @@ class Function:
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
-        if op.startswith('native_'):
+        if op in ('fusion_pc','fusion_peek'):
+            from captured_backend import instruction
+            instruction(self,i,lhs)
+        elif op.startswith('native_'):
             from native_backend import instruction
             instruction(self,i,lhs)
             if op in ('native_decref','native_retain'):self.current_native_predecessor=f'native_rc_done_{i.result.id}'
@@ -718,9 +726,9 @@ class Function:
         new=self.assign(self.temp(),f'sub nsw i32 {old}, 1');self.out(f'store i32 {new}, ptr {ptr}, align 4')
         return self.assign(self.temp(),f'icmp sgt i32 {new}, 0')
 
-    def flow(self,displacement):
+    def flow(self,displacement,branch_spec=None,release_condition=True):
         region='flow_'+str(self.serial);self.serial+=1
-        if self.spec.pop:
+        if release_condition and self.spec.pop:
             payload=self.read(self.p.inputs[0],'bits');tag=self.read(self.p.inputs[0],'tag')
             ref=self.assign(self.temp(),f'icmp slt i64 {tag}, 0')
             self.out(f'br i1 {ref}, label %{region}_release_condition, label %{region}_branch_ready')
@@ -747,7 +755,7 @@ class Function:
         if self.output_cached:bindings += [('x0','%entry_payload'),('x1','%entry_tag')]
         for cold in (False,True):
             self.lines.append(region+('_poll:' if cold else '_dispatch:'))
-            instructions=flow_tail(self.spec,mode,self.m.apple,self.m.cached,self.output_cached,self.m.trace,
+            instructions=flow_tail(branch_spec or self.spec,mode,self.m.apple,self.m.cached,self.output_cached,self.m.trace,
                                   -self.spec.pop*self.m.c['JS_ASM_VALUE_SIZE'],
                                   immediate=displacement.literal if displacement.constant else None,poll=cold)
             self.terminal('poll' if cold else 'dispatch',instructions,bindings)
@@ -755,6 +763,9 @@ class Function:
     def terminator(self,t):
         if t.op=='field_extended':
             from field_backend import terminal
+            terminal(self,t);return
+        if t.op in ('fusion_branch','fusion_miss'):
+            from captured_backend import terminal
             terminal(self,t);return
         if t.op.startswith('native_'):
             from native_backend import terminal
@@ -928,7 +939,11 @@ class Function:
                     record={'register':self.m.contract['registers']['context'],'bank':'realm.string_prototypes',
                             'fixed_index':None,'root_offset':self.m.c['JS_ASM_CTX_CLASS_PROTO'],'width':8,'writable':False}
                     if record not in banks:banks.append(record)
-        reads=None
+        reads=None;fusion_window=None
+        if self.spec.family=='fusion':
+            from captured_branch import window
+            writes=[];reads=[];fusion_window=window(self.spec)
+            banks.append({'register':'x20','bank':'fusion.bytecode','fixed_index':None,'root_offset':0,'width':fusion_window,'writable':False})
         if self.spec.family=='shuffle':
             reads=self.shuffle_read_slots()
             if self.cached:reads=[slot for slot in reads if slot!=0]
@@ -946,9 +961,9 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
-                'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume else [],
-                'decoder':self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family=='fusion' or self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
+                'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume and self.spec.family!='fusion' else [],
+                'decoder':None if self.spec.family=='fusion' else self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
                 'call_fixed_argc':self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else None,
                 'stack_selection':self.spec.family=='service_plan' and self.spec.name=='copy_data_properties',
@@ -960,6 +975,7 @@ class Function:
                 'realm_string_prototype':any(i.op=='realm_string_prototype' for b in self.p.blocks for i in b.instructions),
                 'double_pair_fast_path':any(b.name=='double_pair' for b in self.p.blocks),
                 'typed_store_kinds':sorted({i.attrs['kind'] for b in self.p.blocks for i in b.instructions if i.op=='typed_store'}),
+                'fusion_window':fusion_window,
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),

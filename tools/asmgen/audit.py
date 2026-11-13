@@ -20,6 +20,22 @@ def realm_bank(function):
     return expected
 
 
+def fusion_bank(function):
+    size=function.get('fusion_window')
+    if size is None:return None
+    fixed={f'get_var_ref{i}' for i in range(4)}
+    variable={'get_var_ref','get_var_ref_check'}
+    name=function.get('opcode');expected_size=3 if name in fixed else 5 if name in variable else None
+    if (function.get('family')!='fusion' or function.get('entry_abi')!='fusion' or not function.get('inbound_cached') or
+        function.get('pop')!=1 or function.get('push')!=0 or function.get('output_cached') or size!=expected_size or
+        function.get('vm_writes')!=[] or function.get('vm_read_slots')!=[] or function.get('pc_advance')!=0 or function.get('decoder_parts')!=[]):
+        raise ValueError('invalid captured branch bytecode permission')
+    expected={'register':'x20','bank':'fusion.bytecode','fixed_index':None,'root_offset':0,'width':size,'writable':False}
+    if [b for b in function.get('bank_reads',[]) if b['register']=='x20']!=[expected]:
+        raise ValueError('invalid readonly fusion bytecode bank')
+    return expected
+
+
 def normalize(s):
     s=s.split(';')[0].split('//')[0].strip().lower()
     s=re.sub(r'#(-?)0x([0-9a-f]+)',lambda m:'#'+m[1]+str(int(m[2],16)),s)
@@ -39,6 +55,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     snapshots=set(function.get('register_snapshots',[]))
     native=bool(function.get('native_role'))
     protocol=function.get('entry_abi')=='protocol'
+    fusion=fusion_bank(function)
     if native and 'sp' in function.get('native_registers',[]):snapshots.add('sp')
     if protocol:snapshots.add('sp')
     if not snapshots:return set()
@@ -117,7 +134,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
                 width=sum(widths[r] for r in re.findall(r'\b([xwdsqhb])(?:\d+|zr)\b',args[:memory.start()]))
                 if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
-                if not width or any(bank=='x20' for bank,_ in roots) and op not in ('ldrb','ldurb'):
+                if not width or any(bank=='x20' for bank,_ in roots) and op not in (('ldrb','ldurb','ldrh','ldurh','ldrsb','ldursb') if fusion else ('ldrb','ldurb')):
                     raise ValueError('invalid register snapshot load '+ins)
                 if any(not (bank=='frame_values' and (initializing or op.startswith('ld')) and (start is None or start+offset>=0) or
                             owned_area and bank=='sp' and start is not None and start+offset>=272 and (initializing or op.startswith('ld'))) and
@@ -126,7 +143,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 targets=args[:memory.start()]
                 if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',targets):
                     raise ValueError('protected register in frame access '+ins)
-                if base=='sp':
+                if base=='sp' or fusion and all(bank=='x20' for bank,_ in roots):
                     approved.add(pc)
             if pre or post:
                 if pre and immediate:delta=int(immediate[1] or 0)
@@ -144,12 +161,12 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 source=parts[1]
                 value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
                 out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
-                if source=='sp' and 'sp' in snapshots:approved.add(pc)
+                if source=='sp' and 'sp' in snapshots or fusion and source=='x20':approved.add(pc)
         elif op in ('add','sub') and re.fullmatch(r'x(?:[0-9]|1[0-7]), (?:x\d+|sp), #-?\d+',args):
             destination,source,value=args.split(', ')
             roots=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
             out[destination]=shifted(roots,int(value[1:])*(1 if op=='add' else -1))
-            if source=='sp' and 'sp' in snapshots:approved.add(pc)
+            if source=='sp' and 'sp' in snapshots or fusion and source=='x20':approved.add(pc)
         elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
             parts=args.split(', ');destination=reg(parts[0])
             if destination:
@@ -182,6 +199,7 @@ def audit_object(path,manifest,objdump,profile=False):
         allowed={'sp'} if any(b['register']=='sp' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) or function.get('state_slot_offsets') or function.get('native_role') and 'sp' in function.get('native_registers',[]) else set()
         if function.get('current_opcode'):allowed.add('x20')
         if realm_bank(function):allowed.add(ABI['registers']['context'])
+        if fusion_bank(function):allowed.add('x20')
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
         if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):
@@ -295,7 +313,7 @@ def audit_object(path,manifest,objdump,profile=False):
             if mnemonic in ('bl','blr','ret','retaa','retab'):
                 raise ValueError(f'{function["name"]}: unexpected call/return: {ins}')
             if re.search(r'\b(?:sp|wsp|fp|lr|[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',ins):
-                if function.get('family')=='flow' and re.fullmatch(r'(?:ldr|str) w(?:[0-9]|1[0-7]), \[x28, #552\]',ins):continue
+                if (function.get('family')=='flow' or fusion_bank(function)) and re.fullmatch(r'(?:ldr|str) w(?:[0-9]|1[0-7]), \[x28, #552\]',ins):continue
                 native_read=re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (sp|x(?:19|2[0-8]))',ins)
                 if native_read and native_read[1] in function.get('native_registers',[]):continue
                 if native_read and native_read[1] in function.get('register_snapshots',[]):continue

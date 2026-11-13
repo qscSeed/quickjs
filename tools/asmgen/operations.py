@@ -35,6 +35,7 @@ class Operation:
 
     @property
     def input_effects(self):
+        if self.family=='fusion':return (InputEffect.KEEP,)
         if self.family=='native':return ()
         if self.family=='reference':return (InputEffect.RELEASE,)*self.pop
         if self.family=='local_numeric':return (InputEffect.DISCARD_NUMBER,)*self.pop

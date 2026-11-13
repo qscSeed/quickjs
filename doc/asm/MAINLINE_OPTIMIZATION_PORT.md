@@ -16,7 +16,7 @@ experiments, not additional retained algorithms. Destination starts c7065ca.
 | Ordinary define_field descriptor specialization | Stage 1 ported through existing C bridge | 228 descriptor/ownership/finalizer/OOM assertions per enabled/disabled mode; fast native IR construction remains a separate optimization question |
 | Constant GC-child callback specialization | Stage 1 ported | Fixed-heap public-GC and phase measurements; no trigger-policy changes |
 | Cached add/mul double pairs | Already native in shared numeric IR; redundant extra shortcut withdrawn | The explicit shortcut regresses Crypto; the repaired shared numeric graph preserves IEEE/overflow/coercion semantics without new C calls |
-| Captured-variable branch fusion | Pending IR adaptation | Port guarded bytecode lookahead without changing opcode semantics, owners or interrupt behavior |
+| Captured-variable branch fusion | Stage 4 ported through a typed composition and original producer continuation | 163 compiler checks; 25,136 raw checks/mode; guard pages; 93 targeted branch-poll checks in old/new/sanitized modes; performance acceptance pending |
 | Primitive numeric TypedArray stores | Stage 3 ported through shared typed heap-store graph | 40,376 C-setter/raw-byte oracle checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
 | Primitive String / fast-array prototype reads | Stage 2 ported; ordinary/extended lookup regions repaired | 61 native oracle/receiver/realm/budget checks per mode and C-core ASan/UBSan; focused Crypto/Box2D regressions restored; accumulated full gate pending |
 | Further GC execution optimization | Active investigation | Identify phase/edge costs on representative large live and cyclic heaps; evaluate algorithmic and parallel work without parameter workarounds |
@@ -70,6 +70,14 @@ repaired with focused controls before further baseline acceptance. Do not
 quote the older 3% incremental IR median as a stable improvement: its runtime
 cache control has a valid anomalously low row. The next accumulated full gate
 follows captured-variable migration.
+
+Captured-variable migration is now implemented; its correctness checkpoint is
+`benchmarks/mainline-ir-captured-20261114/`. Ordinary handler machine code is
+unchanged from the repaired predecessor. Cached hits eliminate two dispatches;
+misses preserve the original producer ABI. The composite stack effect and
+integer comparison reuse the existing descriptions. All mainline mechanisms
+now have a retained implementation or an explicit measured redundancy/rejection
+decision. Accumulated full non-PGO acceptance is the remaining migration gate.
 
 The independent GC property-metadata snapshot candidate is archived under
 `benchmarks/gc-metadata-20261114/`, not retained. Extended exact traces and

@@ -43,6 +43,36 @@ class TypedSemantics(unittest.TestCase):
         with self.assertRaisesRegex(CompileError,'invalid frame borrow roots'):
             b.build()
 
+    def test_fusion_cannot_use_an_unrelated_opcode_ABI(self):
+        from captured_branch import describe
+        with self.assertRaisesRegex(CompileError,'fusion ABI'):
+            describe(next(op for op in operations() if op.name=='get_loc0'))
+
+    def test_fusion_guards_and_signed_target_cannot_be_bypassed(self):
+        from captured_branch import describe,original
+        from ir import verify
+        for mutation in ('window','first_edge','second_edge','captured_tag','target','cached_tag'):
+            with self.subTest(mutation=mutation):
+                program=describe(original('get_var_ref0'))
+                probes=[i for b in program.blocks for i in b.instructions if i.op=='fusion_peek']
+                if mutation=='window':probes[1].attrs['offset']=9
+                elif mutation in ('first_edge','second_edge'):
+                    probe=probes[int(mutation=='second_edge')]
+                    condition=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and i.args[0]==probe.result)
+                    branch=next(b.terminator for b in program.blocks if b.terminator.op=='branch' and b.terminator.args[0]==condition.result)
+                    branch.args=(branch.args[0],branch.args[1],branch.args[1])
+                elif mutation=='captured_tag':
+                    tag=next(i.result for b in program.blocks for i in b.instructions if i.op=='load_tag')
+                    condition=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and i.args[0]==tag)
+                    condition.args=(tag,c(8))
+                elif mutation=='target':
+                    term=next(b.terminator for b in program.blocks if b.terminator.op=='fusion_branch' and not b.terminator.attrs['taken'])
+                    term.args=(c(99),term.args[1])
+                else:
+                    tag=next(i for b in program.blocks for i in b.instructions if i.op=='tag_in')
+                    tag.attrs['tags']=frozenset([0,8])
+                with self.assertRaises(CompileError):verify(program)
+
     def numeric(self):return Builder(Operation('test','numeric',1))
     def field(self):return Builder(Operation('test','ownership',1))
 
@@ -667,6 +697,48 @@ class NativeObjects(unittest.TestCase):
                     self.assertTrue(all('x28' not in f['register_snapshots'] for f in result['functions'] if f['entry_abi']=='stack'))
                     self.assertEqual(result['object_audit']['normal_calls'],0)
 
+    def test_captured_compositions_are_audited_with_profile_and_both_object_formats(self):
+        from captured_branch import NAMES
+        specs=[op for op in operations() if op.name in (*NAMES,'if_false8')]
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            with self.subTest(target=target):
+                result=compile_handlers(self.clang,self.root/f'fusion-{target}',specs,CONTRACT,target,
+                                        cached=True,profile_generate=True,objdump=self.objdump)
+                fused=[f for f in result['functions'] if f.get('fusion_window')]
+                self.assertEqual({f['opcode'] for f in fused},set(NAMES))
+                self.assertTrue(all(f['vm_writes']==[] and f['vm_read_slots']==[] and not f['output_cached'] for f in fused))
+                self.assertEqual(result['object_audit']['normal_calls'],0)
+                for f in fused:
+                    self.assertEqual({e['kind'] for e in f['exits']},{'fusion_miss','dispatch','poll'})
+                # Mutate actual emitted code, rather than reproducing its
+                # source guards: bytecode capabilities are readonly/bounded.
+                object_path=self.root/f'fusion-{target}'/'handlers.o'
+                for mutation in ('store','offset'):
+                    obj=ObjectFile(object_path.read_bytes());section=obj.section('__text','.text')
+                    for offset in range(section.offset,section.offset+section.size,4):
+                        word=struct.unpack_from('<I',obj.data,offset)[0]
+                        if word&0xffc003e0==0x39400280: # LDRB wN,[x20,#imm]
+                            word=word&~(1<<22) if mutation=='store' else (word&~(0xfff<<10))|(9<<10)
+                            struct.pack_into('<I',obj.data,offset,word);break
+                    else:self.fail('expected an actual bounded fusion bytecode load')
+                    corrupted=self.root/f'fusion-{target}-{mutation}.o';corrupted.write_bytes(obj.data)
+                    with self.assertRaisesRegex(ValueError,'readonly register snapshot|undeclared register snapshot load'):
+                        audit_object(corrupted,result['functions'],self.objdump,profile=True)
+                functions=json.loads(json.dumps(result['functions']))
+                entry=next(f for f in functions if f.get('fusion_window'))
+                next(b for b in entry['bank_reads'] if b['register']=='x20')['width']+=1
+                with self.assertRaisesRegex(ValueError,'readonly fusion bytecode bank'):
+                    audit_object(object_path,functions,self.objdump,profile=True)
+
+    def test_composed_dependencies_must_match_the_real_opcode_stack_effects(self):
+        import captured_branch
+        from unittest.mock import patch
+        from dataclasses import replace
+        specs=[captured_branch.original('get_var_ref0'),captured_branch.TAIL[1]]
+        with patch.object(captured_branch,'TAIL',(replace(captured_branch.TAIL[0],pop=3),captured_branch.TAIL[1])):
+            with self.assertRaisesRegex(CompileError,'stack effect differs from bytecode registry: lte'):
+                compile_handlers(self.clang,self.root/'bad-composition',specs,CONTRACT,self.target,cached=True,objdump=self.objdump)
+
     def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
         specs=[op for op in operations() if op.name=='if_true8']
         out=self.root/'truthy-cache'
@@ -992,6 +1064,7 @@ class NativeObjects(unittest.TestCase):
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.name=='get_array_el3' for g in [__import__('protocol_ops').describe_protocol(__import__('dataclasses').replace(s,family='protocol'),CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='protocol' for g in [__import__('protocol_ops').describe_protocol(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},
+                                  *({'qjs_bc_resume_unfused_cached_'+n for n in __import__('captured_branch').NAMES} if cached else set()),
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},

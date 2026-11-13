@@ -52,7 +52,11 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
         r'^DEF\(\s*(\w+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\w+)\)',(ROOT/'quickjs-opcode.h').read_text(),re.M)}
     if len({o.name for o in operations})!=len(operations):
         raise CompileError('duplicate operation')
-    for op in operations:
+    validation_specs=list(operations)
+    if cached and not trace and any(op.name=='if_false8' for op in operations):
+        from captured_branch import candidate,TAIL
+        if any(candidate(op) for op in operations):validation_specs.extend(TAIL)
+    for op in validation_specs:
         if op.transient_push!=int(op.name=='gosub'):
             raise CompileError('transient finally marker differs from bytecode protocol: '+op.name)
         entry=registry.get(op.name)
@@ -68,6 +72,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     module=LLVMModule(contract,target,cached,trace,inline_calls)
     module.atoms={name:index+1 for index,name in enumerate(atoms)}
     module.length_atom=atoms.index('length')+1
+    module.captured_fusion=module.cached and any(op.name=='if_false8' for op in operations)
     programs=[]
     for op in operations:
         program=describe(op,contract['constants'],module.length_atom)

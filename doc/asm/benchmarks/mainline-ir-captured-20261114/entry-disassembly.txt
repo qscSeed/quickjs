@@ -1,0 +1,41 @@
+
+.obj-mainline-fusion-20261114/final/tos/generated/handlers.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+000000000000471c <_qjs_bc_cached_get_var_ref>:
+    471c: b50001a1     	cbnz	x1, 0x4750 <_qjs_bc_exit_qjs_bc_cached_get_var_ref_0__426>
+    4720: 39400a88     	ldrb	w8, [x20, #0x2]
+    4724: 7102891f     	cmp	w8, #0xa2
+    4728: 54000141     	b.ne	0x4750 <_qjs_bc_exit_qjs_bc_cached_get_var_ref_0__426>
+    472c: 39400e88     	ldrb	w8, [x20, #0x3]
+    4730: 7103b91f     	cmp	w8, #0xee
+    4734: 540000e1     	b.ne	0x4750 <_qjs_bc_exit_qjs_bc_cached_get_var_ref_0__426>
+    4738: 79400288     	ldrh	w8, [x20]
+    473c: f94027e9     	ldr	x9, [sp, #0x48]
+    4740: f8687928     	ldr	x8, [x9, x8, lsl #3]
+    4744: f9400d08     	ldr	x8, [x8, #0x18]
+    4748: f9400509     	ldr	x9, [x8, #0x8]
+    474c: b4000069     	cbz	x9, 0x4758 <_qjs_bc_exit_qjs_bc_cached_get_var_ref_0__426+0x8>
+
+000000000000487c <_qjs_bc_cached_get_var_ref0>:
+    487c: b5000181     	cbnz	x1, 0x48ac <_qjs_bc_exit_qjs_bc_cached_get_var_ref0_0__435>
+    4880: 39400288     	ldrb	w8, [x20]
+    4884: 7102891f     	cmp	w8, #0xa2
+    4888: 54000121     	b.ne	0x48ac <_qjs_bc_exit_qjs_bc_cached_get_var_ref0_0__435>
+    488c: 39400688     	ldrb	w8, [x20, #0x1]
+    4890: 7103b91f     	cmp	w8, #0xee
+    4894: 540000c1     	b.ne	0x48ac <_qjs_bc_exit_qjs_bc_cached_get_var_ref0_0__435>
+    4898: f94027e8     	ldr	x8, [sp, #0x48]
+    489c: f9400108     	ldr	x8, [x8]
+    48a0: f9400d08     	ldr	x8, [x8, #0x18]
+    48a4: f9400509     	ldr	x9, [x8, #0x8]
+    48a8: b4000069     	cbz	x9, 0x48b4 <_qjs_bc_exit_qjs_bc_cached_get_var_ref0_0__435+0x8>
+
+0000000000004940 <_qjs_bc_resume_unfused_cached_get_var_ref0>:
+    4940: a93f06a0     	stp	x0, x1, [x21, #-0x10]
+    4944: f94027e8     	ldr	x8, [sp, #0x48]
+    4948: f9400108     	ldr	x8, [x8]
+    494c: f9400d08     	ldr	x8, [x8, #0x18]
+    4950: a9400500     	ldp	x0, x1, [x8]
+    4954: b7f800c1     	tbnz	x1, #0x3f, 0x496c <_qjs_bc_exit_qjs_bc_resume_unfused_cached_get_var_ref0_0__440+0x14>

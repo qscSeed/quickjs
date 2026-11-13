@@ -3,6 +3,10 @@
  * Includes the VM to inspect exact stack state, with no public API changes.
  */
 #include "../quickjs.c"
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
 #ifndef JS_ASM_ENABLED
 #error This test requires an assembly backend or its host protocol model
 #endif
@@ -515,6 +519,70 @@ static int frame_operand(uint8_t *code, int *pc, const FrameCase *test)
     code[(*pc)++] = test->opcode;
     for (int i = 0; i < test->width; i++) code[(*pc)++] = (uint32_t)index >> (8 * i);
     return index;
+}
+
+
+/* Same bytecode sequences under direct/guard-miss, forward/backward and
+   hot/expired branch budgets. An owned prefix must survive every path. */
+static void captured_branch_tests(JSContext *ctx)
+{
+    const FrameCase variants[] = {
+        {OP_get_var_ref,2,2}, {OP_get_var_ref0,2,0,0}, {OP_get_var_ref1,2,0,1},
+        {OP_get_var_ref2,2,0,2}, {OP_get_var_ref3,2,0,3}, {OP_get_var_ref_check,2,2}
+    };
+    const int values[] = {INT32_MIN,-1,0,1,INT32_MAX};
+    int saved_counter=ctx->interrupt_counter;
+    JSValue prefix=JS_NewObject(ctx);
+    for(unsigned v=0;v<countof(variants);v++) for(int back=0;back<2;back++)
+    for(int poll=0;poll<2;poll++) for(int pattern=0;pattern<3;pattern++)
+    for(unsigned a=0;a<countof(values);a++) for(unsigned b=0;b<countof(values);b++) {
+        uint8_t code[32];int pc=0;
+        if(back){code[pc++]=OP_goto8;code[pc++]=3;code[pc++]=OP_push_2;code[pc++]=OP_return;}
+        code[pc++]=OP_push_const8;code[pc++]=0;
+        int index=frame_operand(code,&pc,&variants[v]);
+        code[pc++]=pattern==1?OP_lt:OP_lte;
+        code[pc++]=pattern==2?OP_if_true8:OP_if_false8;
+        int branch_operand=pc;code[pc++]=back?(uint8_t)(2-branch_operand):3;
+        code[pc++]=OP_push_1;code[pc++]=OP_return;
+        if(!back){code[pc++]=OP_push_2;code[pc++]=OP_return;}
+        JSValue pool=JS_NewInt32(ctx,values[a]),captured=JS_NewInt32(ctx,values[b]);
+        JSVarRef ref={0},*refs[300]={0};ref.pvalue=&captured;refs[index]=&ref;
+        JSValue stack[8]={JS_DupValue(ctx,prefix)};JSAsmState state;
+        ctx->interrupt_counter=poll?1+back:1000;
+        CHECK(run_raw_refs(ctx,code,pc,stack,1,&pool,NULL,NULL,refs,&state)==JS_ASM_DONE);
+        int condition=pattern==1?values[a]<values[b]:values[a]<=values[b];
+        int taken=pattern==2?condition:!condition;
+        CHECK(JS_VALUE_GET_TAG(state.result)==JS_TAG_INT&&JS_VALUE_GET_INT(state.result)==(taken?2:1));
+        int end=back&&taken?4:!back&&!taken?pc-2:pc;
+        CHECK(state.sp==stack+1&&state.pc==code+end);
+        CHECK(JS_VALUE_GET_PTR(stack[0])==JS_VALUE_GET_PTR(prefix));
+        CHECK(__js_rc(JS_VALUE_GET_PTR(prefix))->ref_count==2);
+        CHECK(ctx->interrupt_counter==(poll?JS_INTERRUPT_COUNTER_INIT:1000-1-back));
+        JS_FreeValue(ctx,state.result);JS_FreeValue(ctx,stack[0]);
+    }
+#if defined(__unix__) || defined(__APPLE__)
+    /* A failed first/second lookahead may not fetch the byte after RETURN. */
+    size_t page=sysconf(_SC_PAGESIZE);
+    uint8_t *mapping=mmap(NULL,page*2,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANON,-1,0);
+    CHECK(mapping!=MAP_FAILED&&mprotect(mapping+page,page,PROT_NONE)==0);
+    for(unsigned v=0;v<countof(variants);v++) for(int compare=0;compare<2;compare++) {
+        uint8_t local[16];int n=0;local[n++]=OP_push_const8;local[n++]=0;
+        int index=frame_operand(local,&n,&variants[v]);
+        if(compare)local[n++]=OP_lte;
+        local[n++]=OP_return;
+        uint8_t *code=mapping+page-n;memcpy(code,local,n);
+        JSValue pool=JS_NewInt32(ctx,1),captured=JS_NewInt32(ctx,2),stack[8];
+        JSVarRef ref={0},*refs[300]={0};ref.pvalue=&captured;refs[index]=&ref;
+        JSAsmState state;ctx->interrupt_counter=1000;
+        CHECK(run_raw_refs(ctx,code,n,stack,0,&pool,NULL,NULL,refs,&state)==JS_ASM_DONE);
+        CHECK(state.pc==code+n&&state.sp==stack+!compare);
+        CHECK(compare?JS_IsBool(state.result)&&JS_VALUE_GET_BOOL(state.result):JS_VALUE_GET_INT(state.result)==2);
+        if(!compare)CHECK(JS_VALUE_GET_INT(stack[0])==1);
+        JS_FreeValue(ctx,state.result);
+    }
+    CHECK(munmap(mapping,page*2)==0);
+#endif
+    JS_FreeValue(ctx,prefix);ctx->interrupt_counter=saved_counter;
 }
 
 static void frame_load_tests(JSContext *ctx)
@@ -1067,6 +1135,7 @@ int main(void)
     branch_tests(ctx);
     native_value_tests(ctx);
     frame_load_tests(ctx);
+    captured_branch_tests(ctx);
     frame_store_tests(ctx);
     checked_frame_tests(ctx);
     private_completion_tests(ctx);

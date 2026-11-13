@@ -35,6 +35,11 @@ def generate(operations,apple,cached,trace=False,natives=(),inline_calls=False):
             return dispatch()
         return ('    stp x0, x1, [x21], #16\n' if op.keep else '    stp x0, x1, [x21, #-16]\n')+dispatch()
     text=['/* Generated handler entry aliases and explicit C bridges. */\n']
+    if cached and any(op.name=='if_false8' for op in operations):
+        from captured_branch import NAMES,OPCODES
+        if any(op.name in NAMES for op in operations):
+            for name in ('lte','if_false8'):
+                text.append(f'.if OP_{name} != {OPCODES[name]}\n.error "handler opcode registry mismatch: {name}"\n.endif\n')
     from native_backend import bridges as native_bridges
     from native_ir import symbol as native_symbol
     text.append(native_bridges(natives,export,symbol))

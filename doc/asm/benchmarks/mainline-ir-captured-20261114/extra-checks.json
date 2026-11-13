@@ -1,0 +1,209 @@
+[
+  {
+    "name": "plain-old-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/plain-old-poll"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-old",
+    "command": [
+      ".obj-mainline-fusion-20261114/plain-old-poll"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-fusion-20261114/verified/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-san",
+    "command": [
+      ".obj-mainline-fusion-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-old-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/tos-old-poll"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-old",
+    "command": [
+      ".obj-mainline-fusion-20261114/tos-old-poll"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-fusion-20261114/verified/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san",
+    "command": [
+      ".obj-mainline-fusion-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "plain-release-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-fusion-20261114/verified/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/plain-release-poll"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-release",
+    "command": [
+      ".obj-mainline-fusion-20261114/plain-release-poll"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-release-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_captured_poll.c",
+      ".obj-mainline-fusion-20261114/verified/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-fusion-20261114/tos-release-poll"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-release",
+    "command": [
+      ".obj-mainline-fusion-20261114/tos-release-poll"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  }
+]
