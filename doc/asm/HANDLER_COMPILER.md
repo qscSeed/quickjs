@@ -293,3 +293,7 @@ metadata lookup. The native audit permits exactly this declared read, and an
 object-mutation check rejects an altered offset. Reference-first getter CFG
 exposes disjoint reference/TDZ cases and allows LLVM to form LDP without extra
 inline assembly, volatile memory accesses or branch weights.
+
+Call-path performance candidates (result caching, frame metadata and cleanup
+alignment) remain experimental; the active call-result materialization protocol
+is unchanged. [Measurements and rejected patches](benchmarks/entry-frame-20261113/cached-result-focus/README.md).

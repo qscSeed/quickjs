@@ -1,0 +1,165 @@
+diff --git a/quickjs-asm-layout.h b/quickjs-asm-layout.h
+index b14ea1b..e7ae5be 100644
+--- a/quickjs-asm-layout.h
++++ b/quickjs-asm-layout.h
+@@ -53,7 +53,6 @@
+ #define JS_ASM_CTX_INTERRUPT             552
+ #define JS_ASM_CHILD_HEADER              272
+ #define JS_ASM_CHILD_SF                  176
+-#define JS_ASM_CHILD_SAVED_SP            256
+ #define JS_ASM_CHILD_CONTINUE            264
+ #define JS_ASM_PC                        0
+ #define JS_ASM_SP                        8
+@@ -94,7 +93,7 @@
+ #define JS_ASM_ENTRY_SAVE_BASE           176
+ #define JS_ASM_ENTRY_FRAME_SIZE          304
+ #define JS_ASM_ENTRY_TRANSFER            272
+-#define JS_ASM_CHILD_CALLER_CPOOL        248
++#define JS_ASM_CHILD_CALLER_CPOOL        256
+ #ifdef __ASSEMBLER__
+ #define JS_ASM_REG_PC                    x20
+ #define JS_ASM_REG_SP                    x21
+diff --git a/quickjs-asm-layout.inc b/quickjs-asm-layout.inc
+index fb876f7..0a15d55 100644
+--- a/quickjs-asm-layout.inc
++++ b/quickjs-asm-layout.inc
+@@ -122,7 +122,7 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
+ /* A child saves only the caller's hot pool pointer in existing header padding.
+  * It is borrowed metadata; the function/frame owns the bytecode and pool. */
+ _Static_assert(JS_ASM_CHILD_CALLER_CPOOL >= JS_ASM_CHILD_SF + sizeof(JSStackFrame) &&
+-               JS_ASM_CHILD_CALLER_CPOOL + 8 <= JS_ASM_CHILD_SAVED_SP &&
+-               JS_ASM_CHILD_SAVED_SP + 8 == JS_ASM_CHILD_CONTINUE &&
+-               JS_ASM_CHILD_CONTINUE + 8 == JS_ASM_CHILD_HEADER,
++               JS_ASM_CHILD_CALLER_CPOOL % 16 == 0 &&
++               JS_ASM_CHILD_CALLER_CPOOL + 8 == JS_ASM_CHILD_CONTINUE &&
++               JS_ASM_CHILD_CONTINUE + 8 <= JS_ASM_CHILD_HEADER,
+                "overlapping assembly child return metadata");
+diff --git a/quickjs-asm.h b/quickjs-asm.h
+index b1c4977..e30279d 100644
+--- a/quickjs-asm.h
++++ b/quickjs-asm.h
+@@ -1,4 +1,4 @@
+-/* QuickJS assembly interpreter internal ABI, contract version 7. MIT license. */
++/* QuickJS assembly interpreter internal ABI, contract version 8. MIT license. */
+ #ifndef QUICKJS_ASM_H
+ #define QUICKJS_ASM_H
+ #include "quickjs-asm-layout.h"
+diff --git a/tools/asmgen/contract.json b/tools/asmgen/contract.json
+index 7b8416d..71b8bd7 100644
+--- a/tools/asmgen/contract.json
++++ b/tools/asmgen/contract.json
+@@ -1,5 +1,5 @@
+ {
+-  "version": 7,
++  "version": 8,
+   "constants": {
+     "JS_ASM_OBJECT_FLAGS": 16,
+     "JS_ASM_OBJECT_HTMLDDA": 17,
+@@ -53,7 +53,6 @@
+     "JS_ASM_CTX_INTERRUPT": 552,
+     "JS_ASM_CHILD_HEADER": 272,
+     "JS_ASM_CHILD_SF": 176,
+-    "JS_ASM_CHILD_SAVED_SP": 256,
+     "JS_ASM_CHILD_CONTINUE": 264,
+     "JS_ASM_PC": 0,
+     "JS_ASM_SP": 8,
+@@ -94,7 +93,7 @@
+     "JS_ASM_ENTRY_SAVE_BASE": 176,
+     "JS_ASM_ENTRY_FRAME_SIZE": 304,
+     "JS_ASM_ENTRY_TRANSFER": 272,
+-    "JS_ASM_CHILD_CALLER_CPOOL": 248
++    "JS_ASM_CHILD_CALLER_CPOOL": 256
+   },
+   "registers": {
+     "pc": "x20",
+diff --git a/tools/asmgen/native_entry.py b/tools/asmgen/native_entry.py
+index 11a8422..ffa7b33 100644
+--- a/tools/asmgen/native_entry.py
++++ b/tools/asmgen/native_entry.py
+@@ -114,7 +114,7 @@ def terminal(f,t):
+     elif op in ('native_frame_poll','native_frame_overflow'):f.terminal(op,['b '+f.m.symbol('qjs_bc_native_'+op.removeprefix('native_')+'_'+kind)],regs)
+     elif op=='native_frame_allocate':
+         regs=regs[:9]+[('x10',regs[9][1])]
+-        f.terminal(op,['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]',f'str x27, [sp, #{f.m.c["JS_ASM_CHILD_CALLER_CPOOL"]}]','mov x0, x11','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
++        f.terminal(op,['mov x11, sp','mov sp, x8',f'stp x27, x0, [sp, #{f.m.c["JS_ASM_CHILD_CALLER_CPOOL"]}]','mov x0, x11','mov x7, x10','b '+f.m.symbol(symbol('frame_init_'+kind))],regs)
+     elif op=='native_frame_commit':
+         f.terminal(op,['mov x27, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x28, x5',
+                       *dispatch_instructions(f)],regs)
+@@ -146,7 +146,7 @@ def audit_boundary(function,exit):
+         expected=['ret x7']
+     elif op=='native_frame_allocate':
+         if role not in ('frame_enter_'+kind,'frame_checked_'+kind):raise ValueError('invalid frame allocation role')
+-        expected=['mov x11, sp','mov sp, x8','stp x11, x0, [sp, #256]','str x27, [sp, #248]','mov x0, x11','mov x7, x10','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_init_'+kind)]
++        expected=['mov x11, sp','mov sp, x8','stp x27, x0, [sp, #256]','mov x0, x11','mov x7, x10','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_init_'+kind)]
+     elif op=='native_frame_poll_resume':
+         if role!='frame_poll_result_'+kind:raise ValueError('invalid frame poll continuation')
+         expected=['add sp, sp, #64','mov x21, x8','b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+symbol('frame_checked_'+kind)]
+diff --git a/tools/asmgen/native_frame.py b/tools/asmgen/native_frame.py
+index e016ca7..e428f8c 100644
+--- a/tools/asmgen/native_frame.py
++++ b/tools/asmgen/native_frame.py
+@@ -5,7 +5,9 @@ from native_ir import N,P,define,symbol,range_release,invoke_programs
+ # JSStackFrame and JSAsmState fields not used by ordinary opcode descriptions.
+ import json
+ from pathlib import Path
+-LAYOUT=json.loads(Path(__file__).with_name('contract.json').read_text())['native_layout']
++_ABI=json.loads(Path(__file__).with_name('contract.json').read_text())
++LAYOUT=_ABI['native_layout']
++FRAME=_ABI['constants']
+ 
+ def constructor(C,op):
+     roles={'prepared':(I64,I64),'returned':(I64,I64),'keep_return':(),
+@@ -65,10 +67,12 @@ def finish_frame(p,C,cursor,parent=None):
+     # The root/child guard already read this immutable frame link. Reuse that
+     # snapshot on the no-C path; destructor/close-ref resumes read it afresh.
+     if parent is None:parent=p.load(state,C['JS_ASM_PARENT'],P)
++    # The caller state is its canonical native SP. Reuse the frame link for
++    # restoration instead of saving and reloading an identical second pointer.
+     p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),p.load(state,C['JS_ASM_CHILD_CALLER_CPOOL'],P),
+           p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
+           p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),
+-          p.load(state,C['JS_ASM_CHILD_SAVED_SP'],P),p.load(state,C['JS_ASM_CHILD_CONTINUE']))
++          parent,p.load(state,C['JS_ASM_CHILD_CONTINUE']))
+ 
+ def verify_terminal(p,b,t,fail):
+     expected={'native_ctor_enter':(I64,I64,I64,I64,I32,P,I64),
+@@ -82,6 +86,19 @@ def verify_terminal(p,b,t,fail):
+     if tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid native frame terminal ABI')
+     if t.op=='native_ctor_enter' and p.spec.service!='ctor_prepared':fail(b,'constructor entry needs its prepared-receiver role')
+     if t.op=='native_frame_return' and p.spec.service not in ('frame_return_start','frame_return_init','frame_return_range','root_exit'):fail(b,'frame restore requires completed cleanup')
++    if t.op=='native_frame_return':
++        definitions={i.result:i for block in p.blocks for i in block.instructions}
++        def loaded_base(value,offset):
++            load=definitions.get(value)
++            address=definitions.get(load.args[0]) if load and load.op=='load' else None
++            if (address and address.op=='address' and address.attrs=={'scale':1,'offset':offset} and
++                address.args[1].constant and address.args[1].literal==0):return address.args[0]
++        parent=t.args[8];state=loaded_base(parent,FRAME['JS_ASM_PARENT'])
++        origin=definitions.get(state)
++        if (not origin or origin.op!='native_register' or origin.attrs['bank']!='state' or
++            loaded_base(t.args[6],FRAME['JS_ASM_PC'])!=parent or
++            loaded_base(t.args[7],FRAME['JS_ASM_SP'])!=parent):
++            fail(b,'native SP restore must reuse the parent state of PC/SP')
+ 
+ def terminal(f,t):
+     from native_backend import bindings
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index f0fb7bd..455d4d5 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -145,6 +145,15 @@ class TypedSemantics(unittest.TestCase):
+         p.end('native_frame_return',c(0),c(0),*[c(0,P)]*7,c(0))
+         with self.assertRaisesRegex(CompileError,'completed cleanup'):p.build()
+ 
++    def test_native_SP_restore_cannot_substitute_an_unrelated_pointer(self):
++        from native_frame import cleanup
++        from native_ir import P
++        from ir import verify
++        p=next(p for p in cleanup(CONTRACT['constants']) if p.spec.service=='frame_return_range')
++        t=next(b.terminator for b in p.blocks if b.terminator.op=='native_frame_return')
++        args=list(t.args);args[8]=c(0,P);t.args=tuple(args)
++        with self.assertRaisesRegex(CompileError,'reuse the parent state'):verify(p)
++
+     def test_generic_release_cannot_assume_a_live_callee(self):
+         from native_ir import N,define
+         define('test_generic_release','call')

@@ -1,0 +1,89 @@
+diff --git a/tools/asmgen/ir.py b/tools/asmgen/ir.py
+index 1470924..ee93e4d 100644
+--- a/tools/asmgen/ir.py
++++ b/tools/asmgen/ir.py
+@@ -491,7 +491,7 @@ def verify(program):
+         t=b.terminator
+         if t.op == 'branch' and t.args[0].type != I1:
+             fail(b,'branch condition must be boolean')
+-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
++        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_result_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+             fail(b,'unknown terminator')
+         if t.op.startswith('native_'):
+             from native_ir import verify_terminal
+diff --git a/tools/asmgen/native_backend.py b/tools/asmgen/native_backend.py
+index 1577fd5..91a1569 100644
+--- a/tools/asmgen/native_backend.py
++++ b/tools/asmgen/native_backend.py
+@@ -63,10 +63,11 @@ def terminal(f,t):
+     if op=='native_service':
+         f.terminal('native_C_boundary',['b '+f.m.symbol('qjs_bc_native_service_'+f.p.spec.service+'_'+str(f.p.blocks.index(f.current_native_block)))],[(f'x{i+1}',v) for i,(_,v) in enumerate(bindings(f,a))])
+     elif op=='native_jump':f.terminal('native_continuation',['b '+f.m.symbol(symbol(t.attrs['target']))],bindings(f,a))
+-    elif op in ('native_dispatch','native_property_commit'):
++    elif op in ('native_dispatch','native_result_commit'):
+         sp=bindings(f,a[:1])[0][1];regs=[('x10',sp)];inst=['mov x21, x10']
+         cached=t.attrs.get('cached',False) if op=='native_dispatch' else f.m.cached
+-        if op=='native_property_commit':
++        if op=='native_result_commit':
++            f.output_cached=cached
+             if cached:regs += [('x0',f.v(a[1])),('x1',f.v(a[2]))]
+             else:f.store_value(f.v(a[0]),-16,f.v(a[1]),f.v(a[2]))
+         elif cached:regs += [('x0',f.v(a[1])),('x1',f.v(a[2]))]
+diff --git a/tools/asmgen/native_ir.py b/tools/asmgen/native_ir.py
+index 25040f0..4ddcaf6 100644
+--- a/tools/asmgen/native_ir.py
++++ b/tools/asmgen/native_ir.py
+@@ -88,7 +88,7 @@ def verify_terminal(p,b,t,fail):
+         if len(t.args)!=(3 if t.attrs['cached'] else 1) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'native dispatch requires its final stack and optional owner')
+     elif t.op=='native_raise':
+         if t.args:fail(b,'native exception boundary has no argument')
+-    elif t.op in ('native_raise_sp','native_property_commit'):
++    elif t.op in ('native_raise_sp','native_result_commit'):
+         if len(t.args)!=(1 if t.op=='native_raise_sp' else 3) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'invalid native stack/result commit')
+     elif t.op=='native_call_done':
+         if t.args or not p.spec.service.startswith('invoke_result_tail'):fail(b,'frame completion requires its tail-call role')
+@@ -148,7 +148,7 @@ def property_programs(op,C,length_atom):
+ 
+ def property_commit(p,C,op,pair):
+     delta=16*(((2 if op.keep else 1)-(1 if op.family=='field' else 2)))
+-    p.end('native_property_commit',p.address(p.reg('sp'),delta),*pair)
++    p.end('native_result_commit',p.address(p.reg('sp'),delta),*pair)
+ 
+ 
+ def invoke_programs(op,C):
+@@ -187,7 +187,7 @@ def invoke_cleanup(p,C,op,cursor,unroll=False,result=None,argv=None):
+     p.at(done)
+     slots=2 if 'method' in op.name or op.name=='call_constructor' else 1
+     final=p.address(argv,(1-slots)*16)
+-    p.put(final,-16,result);p.dispatch(final)
++    p.end('native_result_commit',final,*result)
+ 
+ 
+ def programs(ops,C,length_atom,cached=False):
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index f0fb7bd..6a7a1cc 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -871,6 +871,22 @@ class NativeObjects(unittest.TestCase):
+         with self.assertRaisesRegex(ValueError,'state base policy'):
+             audit_object(out/'handlers.o',functions,self.objdump)
+ 
++    def test_call_result_uses_the_declared_storage_mode_after_cleanup(self):
++        specs=[s for s in operations() if s.name in ('call0','call1','call_constructor')]
++        for cached in (False,True):
++            result=compile_handlers(self.clang,self.root/f'call-result-{cached}',specs,CONTRACT,self.target,cached=cached,objdump=self.objdump)
++            for opcode in ('call0','call1','call_constructor'):
++                for phase in ('result','cleanup'):
++                    with self.subTest(cached=cached,opcode=opcode,phase=phase):
++                        f=next(f for f in result['functions'] if f.get('native_role')=='invoke_'+phase+'_'+opcode)
++                        self.assertEqual(f['output_cached'],cached)
++                        exits=[e for e in f['exits'] if e['kind']=='native_dispatch']
++                        self.assertTrue(exits)
++                        table='x23, w9' if cached else 'x22, w23'
++                        for exit in exits:
++                            self.assertIn('ldr x9, ['+table+', uxtw #3]',exit['instructions'])
++                            if cached:self.assertTrue({'x0','x1'}<=set(exit['bindings']))
++
+     def test_child_initialization_boundary_must_pass_its_parent(self):
+         out=self.root/'native-parent-argument'
+         result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)

@@ -1,0 +1,33 @@
+{
+  "source_sha256": "d60e9fd4dd3ab856646a26f748a4d933ba1132dd4bb99625b247aec48e08f1d2",
+  "engine_commit": "c69254974a40f6d40f29c9b004b4942cf8979526",
+  "iterations": 20000000,
+  "rounds": 3,
+  "cases": [
+    "call0",
+    "call1",
+    "missing"
+  ],
+  "binaries": {
+    "base": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/alignment-equal-bin/base____________________",
+      "sha256": "839408261488fe91d71489dab64ac3317106c989d2d6aad46981178acfccc198"
+    },
+    "a16": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/alignment-equal-bin/a16_____________________",
+      "sha256": "3d9349ada7a47becae02bb60172e3497714d2b3e7011a859fd0db1815a2587fd"
+    },
+    "a32": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/alignment-equal-bin/a32_____________________",
+      "sha256": "069fbc45cd22b753ee91ce1a8f8a12543ce80c32ad59ff261cac06a57f5cb618"
+    },
+    "a64": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-entry-frame/alignment-equal-bin/a64_____________________",
+      "sha256": "4b23da6bd37c314f068de609357c72cd84c8d3951f5b5b1e7be70784e1681f0f"
+    }
+  },
+  "started": "2026-11-13T16:08:44+0800",
+  "order": "alternate forward/reverse within each case; rotate case order by round",
+  "command": "qjs micro.js CASE ITERATIONS; no PGO, no simultaneous compiler/benchmark jobs",
+  "finished": "2026-11-13T16:08:56+0800"
+}
