@@ -1,0 +1,30 @@
+{
+  "base_commit": "a32bafa959818e8b985ed93c47d2d51caa230a9e",
+  "candidate": "Move the first next-opcode guard before the cached tag guard; no other semantic/code change",
+  "PGO": false,
+  "LTO": false,
+  "handlers": "O3",
+  "C": "O2",
+  "rounds": 6,
+  "suites": [
+    "NavierStokes",
+    "zlib"
+  ],
+  "variants": {
+    "unfused": {
+      "source": ".obj-mainline-repair-20261114/extended/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v0-cache",
+      "sha256": "4754d5be527119813a033dfbc4607fa47016a0cde37a51c801b835953e54c9f5"
+    },
+    "tag_first": {
+      "source": ".obj-mainline-fusion-20261114/final/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v1-cache",
+      "sha256": "ba71ed053735a8ce0ff99e132d79064755422d490371b2e4628bf92ca2d2ab75"
+    },
+    "peek_first": {
+      "source": ".obj-fusion-miss-20261114/peek-first/tos/runner",
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v2-cache",
+      "sha256": "acfa706c4898b9bea96a65e2ff088f16ab2948e13799797b64f2e6b15adc0c9b"
+    }
+  }
+}

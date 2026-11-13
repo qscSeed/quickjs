@@ -45,11 +45,11 @@ def window(spec):return sum(1+op.pc_advance for op in (original(spec.name),*TAIL
 def describe(spec):
     g=Builder(composed(spec),entry_abi='fusion')
     miss=g.block('unfused_producer')
-    g.guard(g.tag_in(g.inputs[0],{0}),miss)
     pc=g.emit('fusion_pc',BYTECODE)
     prefix=spec.pc_advance
     first=g.emit('fusion_peek',I8,pc,offset=prefix)
     g.guard(g.compare('eq',first,c(OPCODES['lte'],I8)),miss)
+    g.guard(g.tag_in(g.inputs[0],{0}),miss)
     second=g.emit('fusion_peek',I8,pc,offset=prefix+1)
     g.guard(g.compare('eq',second,c(OPCODES['if_false8'],I8)),miss)
     index=g.cast('zext',g.emit('fusion_peek',I16,pc,offset=0),I64) if spec.decoder else c(spec.fixed_index)

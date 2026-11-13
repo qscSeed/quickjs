@@ -1,0 +1,70 @@
+{
+  "monitor": "wall-minus-monotonic bias sampled at 1 Hz; absolute jump >1s invalidates and stops entire cohort; caffeinate -i; no concurrent compiler/correctness jobs",
+  "stages": [
+    {
+      "phase": "NavierStokes",
+      "attempt": 1,
+      "output": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/NavierStokes",
+      "command": [
+        "python3",
+        "tools/bench-asm-codegen.py",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/NavierStokes",
+        "--bytecode-dir",
+        "../quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--rounds",
+        "6",
+        "--order",
+        "rotate",
+        "--suite",
+        "NavierStokes",
+        "--cached",
+        "unfused=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v0-cache",
+        "--cached",
+        "tag_first=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v1-cache",
+        "--cached",
+        "peek_first=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v2-cache"
+      ],
+      "started": "2026-11-13T22:27:37+0000",
+      "running": false,
+      "returncode": 0,
+      "wall_seconds": 38.35038733482361,
+      "monotonic_seconds": 38.350624084006995,
+      "clock_jump_seconds": null,
+      "finished": "2026-11-13T22:28:16+0000",
+      "valid_clock": true
+    },
+    {
+      "phase": "zlib",
+      "attempt": 1,
+      "output": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/zlib",
+      "command": [
+        "python3",
+        "tools/bench-asm-codegen.py",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/zlib",
+        "--bytecode-dir",
+        "../quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--rounds",
+        "6",
+        "--order",
+        "rotate",
+        "--suite",
+        "zlib",
+        "--cached",
+        "unfused=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v0-cache",
+        "--cached",
+        "tag_first=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v1-cache",
+        "--cached",
+        "peek_first=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-fusion-miss-20261114/bins/v2-cache"
+      ],
+      "started": "2026-11-13T22:28:16+0000",
+      "running": false,
+      "returncode": 0,
+      "wall_seconds": 387.568745136261,
+      "monotonic_seconds": 387.56888083400554,
+      "clock_jump_seconds": null,
+      "finished": "2026-11-13T22:34:43+0000",
+      "valid_clock": true
+    }
+  ],
+  "complete": true
+}

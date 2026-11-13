@@ -1,0 +1,452 @@
+[
+  {
+    "name": "tos-gen",
+    "command": [
+      "python3",
+      "tools/asmgen/generate.py",
+      "--check",
+      "--output-dir",
+      ".obj-fusion-miss-20261114/peek-first/tos/generated",
+      "--tos"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-asm",
+    "command": [
+      "clang",
+      "-g",
+      "-I.obj-fusion-miss-20261114/peek-first/tos/generated",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs-asm-aarch64.S",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/quickjs-asm-aarch64.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-ar",
+    "command": [
+      "ar",
+      "r",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      ".obj-fusion-miss-20261114/peek-first/tos/quickjs.o",
+      ".obj-fusion-miss-20261114/peek-first/tos/quickjs-asm-aarch64.o",
+      ".obj-fusion-miss-20261114/peek-first/tos/generated/handlers.o"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-qjs",
+    "command": [
+      "clang",
+      "-g",
+      "-rdynamic",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/qjs.o",
+      "../quickjs-llvm-handlers/.obj-handlerc-all-ir/stage1/tos/repl.o",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-runner",
+    "command": [
+      "clang",
+      "-O2",
+      "-I.",
+      "tools/octane-bytecode.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/runner"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-captured_poll",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_captured_poll.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/captured_poll"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-captured_poll",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/captured_poll"
+    ],
+    "returncode": 0,
+    "stdout": "captured poll: 93 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-typed_store",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_typed_store.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/typed_store"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-typed_store",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/typed_store"
+    ],
+    "returncode": 0,
+    "stdout": "typed store: 40376 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-proto_lookup",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-proto_lookup",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/proto_lookup"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-raw",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_raw.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-raw",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/raw"
+    ],
+    "returncode": 0,
+    "stdout": "raw bytecode: 25136 checks passed (AArch64 backend)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-js_calls",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_js_calls.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-js_calls",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/js_calls"
+    ],
+    "returncode": 0,
+    "stdout": "asm JS calls: 210 checks, C ordinary-bytecode fallbacks=0, polls=14, base constructors=2854, C base-constructor fallbacks=0\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-refcount",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_refcount.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-refcount",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/refcount"
+    ],
+    "returncode": 0,
+    "stdout": "asm ownership: 421 checks passed (aarch64-asm-tos)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-build-interrupt",
+    "command": [
+      "clang",
+      "-g",
+      "-O2",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "tests/test_asm_interrupt.c",
+      ".obj-fusion-miss-20261114/peek-first/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-fusion-miss-20261114/peek-first/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-interrupt",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/interrupt"
+    ],
+    "returncode": 0,
+    "stdout": "ok interrupt and context reuse\nok nested native eval and interrupt propagation\nok JavaScript and native reentry stack limits\nasm interrupt integration: 34 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_captured_cache.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_captured_cache.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm captured cache: 24 checks passed\nasm captured comparisons: 98 total checks passed\nasm captured branch checks: 101 total checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_numeric_paths.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_numeric_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm numeric paths: 82 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_indexed_paths.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_indexed_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm indexed paths: 149 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_codegen.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_codegen.js"
+    ],
+    "returncode": 0,
+    "stdout": "codegen differential: cases=16399 checksum=3225258874\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_cached_properties.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_cached_properties.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm cached properties: 78 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_tos.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_tos.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm top cache: 1738 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_protocols.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_protocols.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm protocols: 64 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_inline_calls.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_inline_calls.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm inline calls: 3808 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_frame_fallback.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_frame_fallback.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm frame fallback: 1792 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_asm_fast_paths.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_asm_fast_paths.js"
+    ],
+    "returncode": 0,
+    "stdout": "asm fast paths: 57 checks passed\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_language.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_language.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_closure.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_closure.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-test_loop.js",
+    "command": [
+      ".obj-fusion-miss-20261114/peek-first/tos/qjs",
+      "tests/test_loop.js"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
