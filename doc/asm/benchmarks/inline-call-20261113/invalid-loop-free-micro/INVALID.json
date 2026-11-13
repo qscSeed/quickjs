@@ -1,0 +1,56 @@
+{
+  "valid_for_performance": false,
+  "reason": "Machine sleep during timing; Date.now wall time includes suspend, process CPU and monotonic time do not. Exclude the entire cohort; do not trim individual samples.",
+  "examples": [
+    {
+      "name": "constructor",
+      "n": 50000000,
+      "checksum": 0,
+      "wall_ms": 16176,
+      "round": 4,
+      "variant": "loopfree_tos",
+      "process_wall_ms": 2489.060249994509,
+      "process_cpu_ms": 2358.856999999995
+    },
+    {
+      "name": "missing",
+      "n": 50000000,
+      "checksum": 0,
+      "wall_ms": 553049,
+      "round": 5,
+      "variant": "loopfree_plain",
+      "process_wall_ms": 1148.4978329972364,
+      "process_cpu_ms": 1036.8920000000173
+    },
+    {
+      "name": "constructor",
+      "n": 50000000,
+      "checksum": 0,
+      "wall_ms": 1074687,
+      "round": 5,
+      "variant": "before_tos",
+      "process_wall_ms": 2471.4419579977402,
+      "process_cpu_ms": 2368.708000000021
+    },
+    {
+      "name": "constant",
+      "n": 50000000,
+      "checksum": 62500000,
+      "wall_ms": 967307,
+      "round": 5,
+      "variant": "before_plain",
+      "process_wall_ms": 517.7329580037622,
+      "process_cpu_ms": 406.78800000001524
+    },
+    {
+      "name": "call0",
+      "n": 50000000,
+      "checksum": 0,
+      "wall_ms": 388134,
+      "round": 5,
+      "variant": "loopfree_tos",
+      "process_wall_ms": 689.6422080026241,
+      "process_cpu_ms": 576.3690000000025
+    }
+  ]
+}

@@ -262,3 +262,15 @@ See [cached-consumer optimization](CACHE_CONSUMERS.md) for controls, correctness
 scope and the current complete-bytecode comparison. The earlier
 [execution-only tuning](EXECUTION_TUNING.md) is the `c064083` checkpoint; its
 numbers are not the current candidate's performance result.
+
+## Compact-call entry inlining experiment
+
+`make CONFIG_ASM_AARCH64=y ASM_INLINE_CALLS=y` composes call0..call3 guards,
+frame sizing and borrowed-argument initialization into their LLVM handlers.
+The generator spelling is `--inline-compact-calls`. Both interpreter modes
+share the same algorithm; padding and other call formats retain shared IR.
+Trace mode retains the existing entry. The option is off by default: cached
+small-call microbenchmarks improve, but full Octane is essentially flat and
+the multiple-local diagnostic has a regression risk. The default generated
+text is verified unchanged. See the [implementation, checks and complete
+measurements](benchmarks/inline-call-20261113/README.md).

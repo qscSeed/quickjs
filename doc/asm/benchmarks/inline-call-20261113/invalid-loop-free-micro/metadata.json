@@ -1,0 +1,40 @@
+{
+  "source_sha256": "9d686cf3659353a2829ceca88d8dce5a26c0d36e874113997310748431d055d0",
+  "engine_commit": "936675e5867a100e490fa815f872460655585b59",
+  "iterations": 50000000,
+  "rounds": 5,
+  "cases": [
+    "loop",
+    "call0",
+    "call1",
+    "call2",
+    "call3",
+    "missing",
+    "locals8",
+    "method3",
+    "constructor",
+    "constant"
+  ],
+  "binaries": {
+    "before_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/before_plain____",
+      "sha256": "c233efa2b6cbbde7c3083d94f78ae91866b5906d504c23f0eef8514bbcae86ce"
+    },
+    "before_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/before_tos______",
+      "sha256": "5871f10b466ee53fce80cb065e619e6e0dab50ad627abaa761f1aa23e8d2670b"
+    },
+    "loopfree_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/loopfree_plain__",
+      "sha256": "101e3829524e0c7067691b3bedfffb281fdfbfb98d718cab00d0c332e5b331e3"
+    },
+    "loopfree_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/loopfree_tos____",
+      "sha256": "80a1e4fa214e8652e5a1399fa13ce2b163b1e2f8b639cd771cfe4e0897abcfa8"
+    }
+  },
+  "started": "2026-11-13T20:44:09+0800",
+  "order": "alternate forward/reverse within each case; rotate case order by round",
+  "command": "qjs micro.js CASE ITERATIONS; no PGO, no simultaneous compiler/benchmark jobs",
+  "finished": "2026-11-13T21:37:30+0800"
+}

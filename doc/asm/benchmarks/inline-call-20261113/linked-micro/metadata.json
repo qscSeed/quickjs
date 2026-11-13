@@ -1,0 +1,48 @@
+{
+  "source_sha256": "9d686cf3659353a2829ceca88d8dce5a26c0d36e874113997310748431d055d0",
+  "engine_commit": "936675e5867a100e490fa815f872460655585b59",
+  "iterations": 50000000,
+  "rounds": 5,
+  "cases": [
+    "loop",
+    "call0",
+    "call1",
+    "call2",
+    "call3",
+    "missing",
+    "method3",
+    "locals8",
+    "constructor",
+    "constant"
+  ],
+  "binaries": {
+    "before_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/before_plain____",
+      "sha256": "c233efa2b6cbbde7c3083d94f78ae91866b5906d504c23f0eef8514bbcae86ce"
+    },
+    "before_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/before_tos______",
+      "sha256": "5871f10b466ee53fce80cb065e619e6e0dab50ad627abaa761f1aa23e8d2670b"
+    },
+    "facts_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/facts_plain_____",
+      "sha256": "4a43879760392090d8c48740ee1922d51cef45210931404ed35817d58ea70e23"
+    },
+    "facts_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/facts_tos_______",
+      "sha256": "4b1e70586841ed30696e436629dd8c8fe45f5724379e635ff594e5d651cef1a0"
+    },
+    "linked_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/linked_plain____",
+      "sha256": "818b69dceb2f602d4bfbeb050931658dfcf058254f8b50a21c469405ea2121c1"
+    },
+    "linked_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-inline-call/bin/linked_tos______",
+      "sha256": "8c9ca4f8356493f3614045e821cba41fd3a22aea940b791ec4f0c295699e749f"
+    }
+  },
+  "started": "2026-11-13T20:15:58+0800",
+  "order": "alternate forward/reverse within each case; rotate case order by round",
+  "command": "qjs micro.js CASE ITERATIONS; no PGO, no simultaneous compiler/benchmark jobs",
+  "finished": "2026-11-13T20:20:57+0800"
+}
