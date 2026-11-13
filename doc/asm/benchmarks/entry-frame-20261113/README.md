@@ -108,3 +108,12 @@ baseline. Missing-argument samples vary substantially (e.g. old cached
 and show the same call0 direction. These are local call/constant diagnostics,
 not Octane scores or isolated proof of a single instruction's cost. Complete
 non-PGO Octane is deferred to the next batch; no overall baseline is advanced.
+
+
+## Complete Octane follow-up
+
+The [same-batch full non-PGO comparison](octane/README.md) is now complete:
+12 valid runs, three rounds per mode/version. Plain median 7566->7706 (+1.85%),
+cached 8377->8317 (-0.72%). The plain baseline is noisy (CV 4.19%), and cached
+is lower in all three paired rounds. No stable overall improvement is claimed
+and no performance baseline is promoted. All metrics/samples remain in totals.
