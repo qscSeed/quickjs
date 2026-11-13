@@ -1,0 +1,38 @@
+
+.obj-mainline-repair-20261114/extended/plain/generated/handlers.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000001520 <_qjs_asm_handler_get_field>:
+    1520: b8404688     	ldr	w8, [x20], #0x4
+    1524: f85f82a9     	ldur	x9, [x21, #-0x8]
+    1528: b100053f     	cmn	x9, #0x1
+    152c: 54000921     	b.ne	0x1650 <_qjs_bc_exit_qjs_asm_handler_get_field_4__136+0x8>
+    1530: f85f02a4     	ldur	x4, [x21, #-0x10]
+    1534: aa0403e9     	mov	x9, x4
+    1538: f9400d2a     	ldr	x10, [x9, #0x18]
+    153c: b940194b     	ldr	w11, [x10, #0x18]
+    1540: 0a08016c     	and	w12, w11, w8
+    1544: 9100e14d     	add	x13, x10, #0x38
+    1548: b86c59ac     	ldr	w12, [x13, w12, uxtw #2]
+    154c: 3400014c     	cbz	w12, 0x1574 <_qjs_asm_handler_get_field+0x54>
+    1550: 8b0b09ab     	add	x11, x13, x11, lsl #2
+    1554: 9100116b     	add	x11, x11, #0x4
+    1558: 5100058c     	sub	w12, w12, #0x1
+    155c: 8b2c4d6d     	add	x13, x11, w12, uxtw #3
+    1560: 294039ad     	ldp	w13, w14, [x13]
+    1564: 6b0801df     	cmp	w14, w8
+    1568: 54000240     	b.eq	0x15b0 <_qjs_bc_exit_qjs_asm_handler_get_field_5__131+0x10>
+    156c: 720065ac     	ands	w12, w13, #0x3ffffff
+    1570: 54ffff41     	b.ne	0x1558 <_qjs_asm_handler_get_field+0x38>
+    1574: 39404129     	ldrb	w9, [x9, #0x10]
+    1578: 371805c9     	tbnz	w9, #0x3, 0x1630 <_qjs_bc_exit_qjs_asm_handler_get_field_3__134+0x10>
+    157c: f9401949     	ldr	x9, [x10, #0x30]
+    1580: b5fffdc9     	cbnz	x9, 0x1538 <_qjs_asm_handler_get_field+0x18>
+    1584: b85fc088     	ldur	w8, [x4, #-0x4]
+    1588: 51000508     	sub	w8, w8, #0x1
+    158c: b81fc088     	stur	w8, [x4, #-0x4]
+    1590: 7100011f     	cmp	w8, #0x0
+    1594: 5400054d     	b.le	0x163c <_qjs_bc_exit_qjs_asm_handler_get_field_6__135+0x8>
+    1598: 52800068     	mov	w8, #0x3                ; =3
+    159c: a93f22bf     	stp	xzr, x8, [x21, #-0x10]

@@ -1,0 +1,75 @@
+[
+  {
+    "name": "plain-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-repair-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "plain-san",
+    "command": [
+      ".obj-mainline-repair-20261114/plain-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "tests/test_asm_proto_lookup.c",
+      ".obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      ".obj-mainline-repair-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "tos-san",
+    "command": [
+      ".obj-mainline-repair-20261114/tos-san-probe"
+    ],
+    "returncode": 0,
+    "stdout": "prototype lookup: 61 checks passed (active=1)\n",
+    "stderr": ""
+  }
+]

@@ -54,14 +54,14 @@ class LLVMModule:
         if program.spec.family=='protocol':
             from protocol_backend import add
             return add(self,program,inbound_cached)
-        if inbound_cached and program.spec.family=='numeric' and program.spec.name in ('add','mul'):
-            from operations import numeric
-            program=numeric(program.spec,prefer_double_pair=True)
         verify(program)
         function=Function(self,program,inbound_cached)
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        if program.spec.family=='field' and program.spec.name in ('get_field','get_field2'):
+            from field_backend import add
+            add(self,program.spec,inbound_cached)
         if not inbound_cached and program.spec.family=='numeric' and program.spec.name in REFERENCE_NAMES:
             from reference_ir import phases,describe_reference
             for phase in phases(program.spec):
@@ -151,7 +151,7 @@ class LLVMModule:
 
 
 class Function:
-    def __init__(self,module,program,cached,resume=False):
+    def __init__(self,module,program,cached,resume=False,entry_name=None):
         self.m=module
         self.p=program
         self.spec=program.spec
@@ -178,6 +178,7 @@ class Function:
                    'qjs_bc_resume_service_'+self.spec.name if program.entry_abi.startswith('service_') else
                    'qjs_bc_resume_int_'+self.spec.name if self.service_resume else
                    'qjs_bc_cached_'+self.spec.name if cached else 'qjs_asm_handler_'+self.spec.name)
+        if entry_name is not None:self.name=entry_name
         if self.spec.family=='native':
             from native_ir import symbol
             self.name=symbol(self.spec.service);self.output_cached=False
@@ -428,6 +429,8 @@ class Function:
             self.load_state(lhs,i.result.type.value,offset)
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
+        elif op=='field_atom':
+            self.assign(lhs,'trunc i64 %entry_aux to i32')
         elif op=='state_field':
             offset=self.m.c[STATE_FIELDS[i.attrs['field']][1]]
             self.load_state(lhs,'ptr',offset)
@@ -750,6 +753,9 @@ class Function:
             self.terminal('poll' if cold else 'dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='field_extended':
+            from field_backend import terminal
+            terminal(self,t);return
         if t.op.startswith('native_'):
             from native_backend import terminal
             terminal(self,t);return
@@ -940,7 +946,7 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_','environment_','atom_')) else self.spec.pc_advance,
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
                 'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume else [],
                 'decoder':self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',

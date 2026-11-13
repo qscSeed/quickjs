@@ -392,13 +392,15 @@ def verify(program):
         from service_plans import PLANS
         plan=PLANS[program.spec.name]
         atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
+    from field_backend import valid as field_valid
+    field_abi=field_valid(program)
     from native_ir import valid as native_valid
     native_abi=native_valid(program)
     if program.spec.family=='native' and not native_abi:raise CompileError(f'{name}: undeclared native continuation ABI')
     from reference_ir import valid as reference_valid
     reference_abi=reference_valid(program)
     if program.spec.family=='reference' and not reference_abi:raise CompileError(f'{name}: undeclared comparison continuation ABI')
-    if not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    if not field_abi and not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -453,7 +455,7 @@ def verify(program):
     if program.borrow_roots!=roots or not roots <= allowed_roots:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
-    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi):
+    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     definitions = {}
     for b in program.blocks:
@@ -498,8 +500,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_extended','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
+        if t.op=='field_extended':
+            from field_backend import verify_terminal
+            verify_terminal(program,b,t,fail,definitions)
         if t.op.startswith('native_'):
             from native_ir import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -635,6 +640,10 @@ def check_types(program,b,i,fail,definitions,dom):
     if i.op=='runtime_result':
         if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void','binding_int','environment_int','atom_property_bool','atom_property_status') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
+        return
+    if i.op=='field_atom':
+        from field_backend import valid
+        if not valid(program) or args or t!=I32:fail(b,'field atom requires its declared extended continuation')
         return
     if i.op in ('runtime_lane','runtime_ok','vm_top','current_opcode','state_scalar'):
         from runtime_ir import verify_instruction
@@ -851,6 +860,9 @@ def verify_effects(program, definitions, fail):
                     fail(b,'ownership accumulates around loop')
                 live.add(token)
         t=b.terminator
+        if t.op=='field_extended':
+            if live!=set(inputs):fail(b,'extended continuation must preserve its receiver')
+            live.clear()
         if t.op in ('reference_finish','reference_service'):
             from reference_ir import verify_owners
             verify_owners(program,b,t,live,inputs,fail)

@@ -22,6 +22,17 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_extended_field_atom_requires_its_continuation_ABI(self):
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('field_atom',I32);b.slow()
+        with self.assertRaisesRegex(CompileError,'declared extended continuation'):b.build()
+
+    def test_extended_field_handoff_cannot_change_the_decoded_atom(self):
+        from ir import verify
+        program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+        term=next(b.terminator for b in program.blocks if b.terminator.op=='field_extended')
+        term.args=(c(0,I32),)
+        with self.assertRaisesRegex(CompileError,'original decoded atom'):verify(program)
+
     def test_realm_prototype_read_is_not_a_general_register_escape(self):
         b=Builder(Operation('test','numeric',1));b.realm_string_prototype();b.slow()
         with self.assertRaisesRegex(CompileError,'realm prototype read requires'):
@@ -607,7 +618,7 @@ class NativeObjects(unittest.TestCase):
 
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],9)
+        self.assertEqual(a['handlers'],11)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
@@ -652,6 +663,8 @@ class NativeObjects(unittest.TestCase):
                     self.assertEqual(len(entries),4 if cached else 2)
                     self.assertEqual({f['opcode'] for f in entries},{'get_field','get_field2'})
                     self.assertTrue(all('x28' in f['register_snapshots'] for f in entries))
+                    self.assertTrue(all(f['entry_abi']=='field_extended' for f in entries))
+                    self.assertTrue(all('x28' not in f['register_snapshots'] for f in result['functions'] if f['entry_abi']=='stack'))
                     self.assertEqual(result['object_audit']['normal_calls'],0)
 
     def test_truthiness_ir_continuation_preserves_register_cached_owner(self):
@@ -703,7 +716,7 @@ class NativeObjects(unittest.TestCase):
         self.assertNotIn('branch_weights',ir)
         self.assertFalse(self.release['static_branch_hints'])
 
-    def test_double_pair_specialization_is_only_for_cached_add_and_mul(self):
+    def test_cached_numbers_use_exact_native_math_without_duplicate_pair_checks(self):
         specs=[op for op in operations() if op.name in ('add','mul','sub')]
         for target in (self.target,'aarch64-unknown-linux-gnu'):
             with self.subTest(target=target):
@@ -711,8 +724,7 @@ class NativeObjects(unittest.TestCase):
                 result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=True,
                                         profile_generate=True,objdump=self.objdump)
                 direct=[f for f in result['functions'] if f.get('double_pair_fast_path')]
-                self.assertEqual({f['opcode'] for f in direct},{'add','mul'})
-                self.assertTrue(all(f['inbound_cached'] for f in direct))
+                self.assertEqual(direct,[])
                 self.assertEqual(result['object_audit']['normal_calls'],0)
                 # The compiler's input keeps exact IEEE arithmetic: no
                 # reassociation, signed-zero relaxation or finite-only flags.
@@ -741,11 +753,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],9)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],11)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,9,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,11,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -839,13 +851,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],9)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],11)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],6)
+        self.assertEqual(result['object_audit']['handlers'],7)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -923,7 +935,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],9)
+        self.assertEqual(result['handlers'],11)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 
@@ -983,6 +995,8 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_int_'+n for n in ('if_true','if_false','if_true8','if_false8','lnot','typeof_is_function')},
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
+                                  *{'qjs_bc_resume_extended_'+mode+'_'+name for mode in (('plain','cached') if cached else ('plain',))
+                                    for name in ('get_field','get_field2')},
                                   *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack','service_plan') and s.name not in ('invalid',)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.family=='service_plan' for phase in __import__('atom_ir').phases(__import__('service_plans').PLANS[s.name])},
                                   *{'qjs_bc_resume_environment_'+phase+'_'+s.name for s in specs if s.family=='environment' for phase in __import__('environment_ir').PHASES[s.name]},

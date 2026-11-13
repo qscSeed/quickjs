@@ -1,0 +1,90 @@
+
+.obj-mainline-repair-20261114/extended/tos/generated/handlers.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+00000000000000c0 <_qjs_bc_cached_add>:
+      c0: f85e82a9     	ldur	x9, [x21, #-0x18]
+      c4: aa010128     	orr	x8, x9, x1
+      c8: b5000088     	cbnz	x8, 0xd8 <_qjs_bc_cached_add+0x18>
+      cc: b85e02a8     	ldur	w8, [x21, #-0x20]
+      d0: 2b000108     	adds	w8, w8, w0
+      d4: 54000427     	b.vc	0x158 <_qjs_bc_exit_qjs_bc_cached_add_2__6+0x14>
+      d8: b4000249     	cbz	x9, 0x120 <_qjs_bc_exit_qjs_bc_cached_add_0__5+0x8>
+      dc: f100213f     	cmp	x9, #0x8
+      e0: 540001c1     	b.ne	0x118 <_qjs_bc_exit_qjs_bc_cached_add_0__5>
+      e4: fc5e02a0     	ldur	d0, [x21, #-0x20]
+      e8: f100203f     	cmp	x1, #0x8
+      ec: 54000240     	b.eq	0x134 <_qjs_bc_exit_qjs_bc_cached_add_0__5+0x1c>
+      f0: b5000141     	cbnz	x1, 0x118 <_qjs_bc_exit_qjs_bc_cached_add_0__5>
+      f4: 1e620001     	scvtf	d1, w0
+      f8: 1e612800     	fadd	d0, d0, d1
+      fc: 9e660000     	fmov	x0, d0
+     100: 52800101     	mov	w1, #0x8                ; =8
+
+0000000000002028 <_qjs_asm_handler_get_field>:
+    2028: b8404688     	ldr	w8, [x20], #0x4
+    202c: f85f82a9     	ldur	x9, [x21, #-0x8]
+    2030: b100053f     	cmn	x9, #0x1
+    2034: 54000901     	b.ne	0x2154 <_qjs_bc_exit_qjs_asm_handler_get_field_4__213+0x8>
+    2038: f85f02a4     	ldur	x4, [x21, #-0x10]
+    203c: aa0403e9     	mov	x9, x4
+    2040: f9400d2a     	ldr	x10, [x9, #0x18]
+    2044: b940194b     	ldr	w11, [x10, #0x18]
+    2048: 0a08016c     	and	w12, w11, w8
+    204c: 9100e14d     	add	x13, x10, #0x38
+    2050: b86c59ac     	ldr	w12, [x13, w12, uxtw #2]
+    2054: 3400014c     	cbz	w12, 0x207c <_qjs_asm_handler_get_field+0x54>
+    2058: 8b0b09ab     	add	x11, x13, x11, lsl #2
+    205c: 9100116b     	add	x11, x11, #0x4
+    2060: 5100058c     	sub	w12, w12, #0x1
+    2064: 8b2c4d6d     	add	x13, x11, w12, uxtw #3
+    2068: 294039ad     	ldp	w13, w14, [x13]
+    206c: 6b0801df     	cmp	w14, w8
+    2070: 54000240     	b.eq	0x20b8 <_qjs_bc_exit_qjs_asm_handler_get_field_5__208+0x10>
+    2074: 720065ac     	ands	w12, w13, #0x3ffffff
+    2078: 54ffff41     	b.ne	0x2060 <_qjs_asm_handler_get_field+0x38>
+    207c: 39404129     	ldrb	w9, [x9, #0x10]
+    2080: 371805a9     	tbnz	w9, #0x3, 0x2134 <_qjs_bc_exit_qjs_asm_handler_get_field_3__211+0x10>
+    2084: f9401949     	ldr	x9, [x10, #0x30]
+    2088: b5fffdc9     	cbnz	x9, 0x2040 <_qjs_asm_handler_get_field+0x18>
+    208c: b85fc088     	ldur	w8, [x4, #-0x4]
+    2090: 51000508     	sub	w8, w8, #0x1
+    2094: b81fc088     	stur	w8, [x4, #-0x4]
+    2098: 7100011f     	cmp	w8, #0x0
+    209c: 5400052d     	b.le	0x2140 <_qjs_bc_exit_qjs_asm_handler_get_field_6__212+0x8>
+    20a0: d2800000     	mov	x0, #0x0                ; =0
+    20a4: 52800061     	mov	w1, #0x3                ; =3
+
+000000000000233c <_qjs_bc_cached_get_field>:
+    233c: aa0003e4     	mov	x4, x0
+    2340: b8404688     	ldr	w8, [x20], #0x4
+    2344: b100043f     	cmn	x1, #0x1
+    2348: 54000901     	b.ne	0x2468 <_qjs_bc_exit_qjs_bc_cached_get_field_4__227+0x8>
+    234c: aa0403e9     	mov	x9, x4
+    2350: f9400d2a     	ldr	x10, [x9, #0x18]
+    2354: b940194b     	ldr	w11, [x10, #0x18]
+    2358: 0a08016c     	and	w12, w11, w8
+    235c: 9100e14d     	add	x13, x10, #0x38
+    2360: b86c59ac     	ldr	w12, [x13, w12, uxtw #2]
+    2364: 3400014c     	cbz	w12, 0x238c <_qjs_bc_cached_get_field+0x50>
+    2368: 8b0b09ab     	add	x11, x13, x11, lsl #2
+    236c: 9100116b     	add	x11, x11, #0x4
+    2370: 5100058c     	sub	w12, w12, #0x1
+    2374: 8b2c4d6d     	add	x13, x11, w12, uxtw #3
+    2378: 294039ad     	ldp	w13, w14, [x13]
+    237c: 6b0801df     	cmp	w14, w8
+    2380: 54000240     	b.eq	0x23c8 <_qjs_bc_exit_qjs_bc_cached_get_field_5__222+0x10>
+    2384: 720065ac     	ands	w12, w13, #0x3ffffff
+    2388: 54ffff41     	b.ne	0x2370 <_qjs_bc_cached_get_field+0x34>
+    238c: 39404129     	ldrb	w9, [x9, #0x10]
+    2390: 37180589     	tbnz	w9, #0x3, 0x2440 <_qjs_bc_exit_qjs_bc_cached_get_field_2__225+0x8>
+    2394: f9401949     	ldr	x9, [x10, #0x30]
+    2398: b5fffdc9     	cbnz	x9, 0x2350 <_qjs_bc_cached_get_field+0x14>
+    239c: b85fc088     	ldur	w8, [x4, #-0x4]
+    23a0: 51000508     	sub	w8, w8, #0x1
+    23a4: b81fc088     	stur	w8, [x4, #-0x4]
+    23a8: 7100011f     	cmp	w8, #0x0
+    23ac: 5400054d     	b.le	0x2454 <_qjs_bc_exit_qjs_bc_cached_get_field_6__226+0x8>
+    23b0: d2800000     	mov	x0, #0x0                ; =0
+    23b4: 52800061     	mov	w1, #0x3                ; =3

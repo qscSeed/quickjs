@@ -15,10 +15,10 @@ experiments, not additional retained algorithms. Destination starts c7065ca.
 | Private threaded RegExp dispatch | Stage 1 ported | 80,452 executions, 1,258 identical compilations, 208 matching rejections; compare whole-suite after the IR batch |
 | Ordinary define_field descriptor specialization | Stage 1 ported through existing C bridge | 228 descriptor/ownership/finalizer/OOM assertions per enabled/disabled mode; fast native IR construction remains a separate optimization question |
 | Constant GC-child callback specialization | Stage 1 ported | Fixed-heap public-GC and phase measurements; no trigger-policy changes |
-| Cached add/mul double-pair shortcut | Stage 2 ported through the shared arithmetic builder | Mainline bypasses mixed-number conversion, not paired memory loads; exact IEEE/overflow/coercion tests pass; performance gate pending |
+| Cached add/mul double pairs | Already native in shared numeric IR; redundant extra shortcut withdrawn | The explicit shortcut regresses Crypto; the repaired shared numeric graph preserves IEEE/overflow/coercion semantics without new C calls |
 | Captured-variable branch fusion | Pending IR adaptation | Port guarded bytecode lookahead without changing opcode semantics, owners or interrupt behavior |
 | Primitive numeric TypedArray stores | Stage 3 ported through shared typed heap-store graph | 40,376 C-setter/raw-byte oracle checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
-| Primitive String / fast-array prototype reads | Stage 2 ported through shared typed lookup | 61 native oracle/receiver/realm/budget checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
+| Primitive String / fast-array prototype reads | Stage 2 ported; ordinary/extended lookup regions repaired | 61 native oracle/receiver/realm/budget checks per mode and C-core ASan/UBSan; focused Crypto/Box2D regressions restored; accumulated full gate pending |
 | Further GC execution optimization | Active investigation | Identify phase/edge costs on representative large live and cyclic heaps; evaluate algorithmic and parallel work without parameter workarounds |
 
 The current VM-owned root/child ABI, SP-relative state, x27 constant pool,
@@ -61,3 +61,12 @@ the C setter's operands/ownership. A new commit effect avoids inventing a
 replaced JSValue owner for raw TypedArray storage. No bytecode-level C call
 is added. Complete non-PGO comparison of the accumulated port is next; the
 captured-variable fusion and deeper GC investigation remain outstanding.
+
+The accumulated b103259 full non-PGO checkpoint and regression isolation are
+under `benchmarks/mainline-full-20261114/`; repair evidence is under
+`benchmarks/mainline-ir-repair-20261114/`. The complete suite's positive total
+medians did not hide the Crypto and Box2D regressions: both are subsequently
+repaired with focused controls before further baseline acceptance. Do not
+quote the older 3% incremental IR median as a stable improvement: its runtime
+cache control has a valid anomalously low row. The next accumulated full gate
+follows captured-variable migration.

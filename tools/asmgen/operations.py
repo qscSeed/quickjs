@@ -218,7 +218,7 @@ def as_number(g,operand,slow):
     return g.merge(F64,[(iv,integer),(fv,floating)])
 
 
-def numeric(spec,prefer_double_pair=False):
+def numeric(spec):
     g=Builder(spec)
     if spec.pop==1:
         return unary(g)
@@ -227,8 +227,7 @@ def numeric(spec,prefer_double_pair=False):
     name=spec.name
     b,a=g.inputs
     integer, floating, slow = [g.block(n) for n in ('integers','numbers','slow')]
-    paired=g.block('double_pair_guard') if prefer_double_pair and name in ('add','mul') else None
-    g.branch(both_integers(g,a,b),integer,paired or floating)
+    g.branch(both_integers(g,a,b),integer,floating)
     g.at(integer)
     av,bv=g.read(a,'int'),g.read(b,'int')
     if name in ('add','sub','mul'):
@@ -253,12 +252,6 @@ def numeric(spec,prefer_double_pair=False):
         g.finish(quotient)
     else:
         g.finish(g.compare(COMPARISONS[name][0],av,bv))
-    if paired:
-        # Storage-ABI specialization of the same arithmetic description.
-        # Integer overflow/negative-zero still enter the mixed-number path.
-        direct=g.block('double_pair')
-        g.at(paired);g.branch(g.binary('and',g.tag_in(a,{8}),g.tag_in(b,{8})),direct,floating)
-        g.at(direct);g.finish(g.binary('f'+name,g.read(a,'float'),g.read(b,'float')))
     g.at(floating)
     af,bf=as_number(g,a,slow),as_number(g,b,slow)
     g.finish(g.compare(COMPARISONS[name][1],af,bf) if name in COMPARISONS else g.binary('f'+name,af,bf))
@@ -328,22 +321,24 @@ def unary(g):
     return g.build()
 
 
-def field_read(spec, constants, length_atom):
-    g=Builder(spec)
+def field_read(spec, constants, length_atom,extended_entry=False):
+    g=Builder(spec,entry_abi='field_extended' if extended_entry else 'stack')
+    if extended_entry:g.phase='extended'
     receiver=g.inputs[0]
-    object_entry, primitive, slow = [g.block(n) for n in ('object_entry','primitive','slow')]
+    object_entry=g.block('object_entry')
+    primitive,slow=g.block('primitive'),g.block('slow')
     loop, lookup, candidate, collision, found, value = [g.block(n) for n in
         ('prototype_loop','hash_chain','candidate','collision','found','value')]
-    missing, prototype, absent, string_length = [g.block(n) for n in
-        ('missing','prototype','absent','string_length')]
+    missing, prototype, absent = [g.block(n) for n in ('missing','prototype','absent')]
+    string_length=g.block('string_length') if extended_entry or spec.length else None
     # The atom is an explicit input node, resolved from bytecode by the bridge.
-    atom=g.emit('atom',I32)
+    atom=g.emit('field_atom' if extended_entry else 'atom',I32)
+    incoming=[]
     g.branch(g.tag_in(receiver,{-1}),object_entry,primitive)
     g.at(object_entry)
-    first=g.pointer(receiver,OBJECT)
-    g.jump(loop)
+    incoming.append((g.pointer(receiver,OBJECT),object_entry));g.jump(loop)
     g.at(loop)
-    obj=g.merge(OBJECT,[(first,object_entry)])
+    obj=g.merge(OBJECT,incoming)
     shape=g.load_field('object.shape',obj)
     mask=g.load_field('shape.mask',shape)
     bucket=g.cast('zext',g.binary('and',atom,mask),I64)
@@ -373,7 +368,7 @@ def field_read(spec, constants, length_atom):
     values=g.load_field('object.values',obj)
     slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
     result=g.load_value(slot,receiver)
-    if not spec.length:
+    if extended_entry:
         # Object chains are rooted by the receiver; primitive chains by the
         # executing function's realm. Both roots stay live until the retain.
         result=JSValue(result.payload,result.tag,'borrowed',
@@ -382,7 +377,7 @@ def field_read(spec, constants, length_atom):
     g.at(missing)
     object_flags=g.load_field('object.flags',obj)
     exotic=g.binary('and',object_flags,c(constants['JS_ASM_OBJECT_EXOTIC'],I8))
-    if not spec.length:
+    if not spec.length and extended_entry:
         array_miss=g.block('fast_array_nonindex_miss')
         g.branch(g.compare('ne',exotic,c(0,I8)),array_miss,prototype)
         g.at(array_miss)
@@ -390,6 +385,10 @@ def field_read(spec, constants, length_atom):
         g.guard(g.compare('eq',g.load_field('object.class',obj),c(constants['JS_ASM_CLASS_ARRAY'],I16)),slow)
         g.guard(g.compare('eq',g.binary('and',atom,c(0x80000000,I32)),c(0,I32)),slow)
         g.jump(prototype)
+    elif not spec.length:
+        extended=g.block('extended_exotic_lookup')
+        g.branch(g.compare('ne',exotic,c(0,I8)),extended,prototype)
+        g.at(extended).end('field_extended',atom)
     else:
         g.branch(g.compare('ne',exotic,c(0,I8)),slow,prototype)
     g.at(prototype)
@@ -398,27 +397,30 @@ def field_read(spec, constants, length_atom):
     g.add_incoming(obj,proto,prototype)
     g.at(absent).finish(g.immediate(c(0),3))
     g.at(primitive)
-    string=g.tag_in(receiver,{-7,-6})
-    length=g.compare('eq',atom,c(length_atom,I32))
-    if not spec.length:
-        string_property,string_check=g.block('string_nonlength_property'),g.block('string_length_check')
-        g.branch(string,string_check,slow)
-        g.at(string_check);g.branch(length,string_length,string_property)
-        g.at(string_property)
-        # Integer atoms may denote own string characters and must use C.
-        g.guard(g.compare('eq',g.binary('and',atom,c(0x80000000,I32)),c(0,I32)),slow)
-        proto_slot=g.realm_string_prototype()
-        prototype_value=g.load_value(proto_slot,FrameRoot('realm'))
-        g.guard(g.compare('eq',prototype_value.tag,c(-1)),slow)
-        first_proto=g.cast('inttoptr',prototype_value.payload,OBJECT)
-        g.guard(g.compare('ne',first_proto,c(0,OBJECT)),slow)
-        string_ready=g.current;g.jump(loop);g.add_incoming(obj,first_proto,string_ready)
+    if not extended_entry and not spec.length:
+        g.end('field_extended',atom)
     else:
-        g.branch(g.binary('and',string,length),string_length,slow)
-    g.at(string_length)
-    ptr=g.pointer(receiver,BYTES)
-    raw=g.load_field('string.length',ptr)
-    g.finish(g.binary('and',raw,c(0x7fffffff,I32)))
+        string=g.tag_in(receiver,{-7,-6})
+        length=g.compare('eq',atom,c(length_atom,I32))
+        if not spec.length:
+            string_property,string_check=g.block('string_nonlength_property'),g.block('string_length_check')
+            g.branch(string,string_check,slow)
+            g.at(string_check);g.branch(length,string_length,string_property)
+            g.at(string_property)
+            # Integer atoms may denote own string characters and must use C.
+            g.guard(g.compare('eq',g.binary('and',atom,c(0x80000000,I32)),c(0,I32)),slow)
+            proto_slot=g.realm_string_prototype()
+            prototype_value=g.load_value(proto_slot,FrameRoot('realm'))
+            g.guard(g.compare('eq',prototype_value.tag,c(-1)),slow)
+            first_proto=g.cast('inttoptr',prototype_value.payload,OBJECT)
+            g.guard(g.compare('ne',first_proto,c(0,OBJECT)),slow)
+            string_ready=g.current;g.jump(loop);g.add_incoming(obj,first_proto,string_ready)
+        else:
+            g.branch(g.binary('and',string,length),string_length,slow)
+        g.at(string_length)
+        ptr=g.pointer(receiver,BYTES)
+        raw=g.load_field('string.length',ptr)
+        g.finish(g.binary('and',raw,c(0x7fffffff,I32)))
     g.at(slow).slow()
     return g.build()
 

@@ -1,0 +1,43 @@
+{
+  "current_commit": "b103259ddcc43e879ec79b0896500fc2a55171a4",
+  "before": "c7065ca pre-mainline-port accepted default (frozen c692549 implementation)",
+  "runtime": "c318163 stage-1 runtime only",
+  "current": "b103259 runtime + prototype + cached double-pair + TypedArray store IR",
+  "handlers": "O3",
+  "C": "O2",
+  "PGO": false,
+  "LTO": false,
+  "ASM_INLINE_CALLS": false,
+  "variants": {
+    "before_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v0-plain",
+      "source": ".obj-entry-frame/parent-final/plain/runner",
+      "sha256": "6f125b08a7244d698643f95211e849d684ce1677eec3e300ffe09cc9c31e1328"
+    },
+    "before_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v0-cache",
+      "source": ".obj-entry-frame/parent-final/tos/runner",
+      "sha256": "715e00fd99cc4a3df93c65eb3641425986dde07e2bcc978ecdcb634b568d73f0"
+    },
+    "runtime_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v1-plain",
+      "source": ".obj-mainline-port-20261114/plain/runner",
+      "sha256": "e9a660096546490123437d775dbd38db447d84f17e61753f8131775ec679f8ca"
+    },
+    "runtime_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v1-cache",
+      "source": ".obj-mainline-port-20261114/tos/runner",
+      "sha256": "e273a8aaf3a09f64c4524447b49a95987e19d66f858b1ec0e9986b251459f04b"
+    },
+    "current_plain": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v2-plain",
+      "source": ".obj-mainline-typed-20261114/final/plain/runner",
+      "sha256": "3fefc5d3b921255ec9fb4ad1a87ccd65a11c5deeafdfd1b18dd385c6bbcfcb3a"
+    },
+    "current_tos": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-full-20261114/bins/v2-cache",
+      "source": ".obj-mainline-typed-20261114/final/tos/runner",
+      "sha256": "be4a69532d1ff649da90c7dbc1aad96ac33829886cc4a276ac5f29e05bd64d1d"
+    }
+  }
+}
