@@ -85,3 +85,13 @@ sanitizers pass, but public-pause median changes are small relative to
 variation and the cached phase diagnostic reverses direction. Default GC
 parameters and collection policy remain unchanged. Further scan/free and
 parallel execution investigation stays active.
+
+The second independent candidate, immediate GC list transfer without transient
+NULL stores, is archived under `benchmarks/gc-list-move-20261114/` and also not
+retained. Independent old callbacks/free driver, 648 list permutations, 400
+graph pairs and both C-core sanitizer modes pass. Million/two-million-node
+public GC controls show small, workload-specific changes; one positive
+exploratory contrast does not establish a general pause gain. The root-layout
+control localizes much of the long scan to promotion/visit-order work rather
+than a changed threshold or simply the heap size. This is a measured direction
+for deeper work, not a claim that a parallel collector has been implemented.

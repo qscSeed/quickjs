@@ -1,0 +1,58 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -6803,13 +6803,23 @@
+     }
+ }
+ 
++/* GC list transfers have no observer between unlink and relink. Avoid
++   list_del's transient NULL poisoning when the node is immediately linked
++   again. Read the target tail AFTER unlink, including same-list moves. */
++static inline void gc_move_tail(struct list_head *el, struct list_head *head)
++{
++    struct list_head *prev = el->prev, *next = el->next;
++    prev->next = next;
++    next->prev = prev;
++    list_add_tail(el, head);
++}
++
+ static void gc_decref_child(JSRuntime *rt, JSGCObjectHeader *p)
+ {
+     assert(js_rc(p)->ref_count > 0);
+     js_rc(p)->ref_count--;
+     if (js_rc(p)->ref_count == 0 && js_rc(p)->mark == 1) {
+-        list_del(&p->link);
+-        list_add_tail(&p->link, &rt->tmp_obj_list);
++        gc_move_tail(&p->link, &rt->tmp_obj_list);
+     }
+ }
+ 
+@@ -6829,8 +6839,7 @@
+         mark_children(rt, p, gc_decref_child);
+         js_rc(p)->mark = 1;
+         if (js_rc(p)->ref_count == 0) {
+-            list_del(&p->link);
+-            list_add_tail(&p->link, &rt->tmp_obj_list);
++            gc_move_tail(&p->link, &rt->tmp_obj_list);
+         }
+     }
+ }
+@@ -6841,8 +6850,7 @@
+     if (js_rc(p)->ref_count == 1) {
+         /* ref_count was 0: remove from tmp_obj_list and add at the
+            end of gc_obj_list */
+-        list_del(&p->link);
+-        list_add_tail(&p->link, &rt->gc_obj_list);
++        gc_move_tail(&p->link, &rt->gc_obj_list);
+         js_rc(p)->mark = 0; /* reset the mark for the next GC call */
+     }
+ }
+@@ -6906,8 +6914,7 @@
+             free_gc_object(rt, p);
+             break;
+         default:
+-            list_del(&p->link);
+-            list_add_tail(&p->link, &rt->gc_zero_ref_count_list);
++            gc_move_tail(&p->link, &rt->gc_zero_ref_count_list);
+             break;
+         }
+     }

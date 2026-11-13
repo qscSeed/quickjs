@@ -1,0 +1,8 @@
+{
+  "source_before_sha256": "ff9019a76dadfcb5ba5d729be5283b3489f84528bb708bcf167e032624e4efba",
+  "candidate_sha256": "4df0c88cf59b937c0b50d0e8debe107041077095dd7ea3d07a5892851d084193",
+  "changed_moves": 4,
+  "stage": "prepared; no engine change retained",
+  "hypothesis": "Fuse immediate unlink/relink of GC nodes, eliminating transient NULL stores without another graph traversal, allocations or callback/list order changes. Exercise both all externally rooted survivors and one external root per surviving 16-node cycle.",
+  "oracle": "Old mark walker, child callbacks and free-cycles driver are frozen independently."
+}
