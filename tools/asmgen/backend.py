@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,c,verify)
 from bridges import flow_tail
 from reference_ir import NAMES as REFERENCE_NAMES
 
@@ -376,7 +376,7 @@ class Function:
             from native_backend import instruction
             instruction(self,i,lhs)
             if op in ('native_decref','native_retain'):self.current_native_predecessor=f'native_rc_done_{i.result.id}'
-        elif op in ('heap_replace','array_length_store','array_count_store'):
+        elif op in ('heap_replace','array_length_store','array_count_store','typed_store'):
             from heap_backend import instruction
             instruction(self,i,lhs)
         elif op in ('atom_result','atom_nonzero','atom_aux'):
@@ -483,7 +483,7 @@ class Function:
             self.assign(lhs,f'{op} {args[0].type.value} {a}, {self.v(args[1])}')
         elif op=='compare':
             self.assign(lhs,f'{"fcmp" if args[0].type==F64 else "icmp"} {i.attrs["predicate"]} {args[0].type.value} {a}, {self.v(args[1])}')
-        elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','bitcast','inttoptr','ptrtoint'):
+        elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','fptrunc','bitcast','inttoptr','ptrtoint'):
             self.assign(lhs,f'{op} {self.typed(args[0])} to {i.result.type.value}')
         elif op=='fneg':
             self.assign(lhs,f'fneg double {a}')
@@ -767,6 +767,9 @@ class Function:
             from heap_backend import complete
             complete(self,t.args[0])
             return
+        if t.op=='typed_complete':
+            from service_completion import complete
+            complete(self,c(0,I32));return
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_backend import terminal
             terminal(self,t)
@@ -950,6 +953,7 @@ class Function:
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
                 'realm_string_prototype':any(i.op=='realm_string_prototype' for b in self.p.blocks for i in b.instructions),
                 'double_pair_fast_path':any(b.name=='double_pair' for b in self.p.blocks),
+                'typed_store_kinds':sorted({i.attrs['kind'] for b in self.p.blocks for i in b.instructions if i.op=='typed_store'}),
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),

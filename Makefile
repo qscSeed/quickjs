@@ -687,6 +687,9 @@ $(OBJDIR)/test_asm_define_plain: $(OBJDIR)/tests/test_asm_define_plain.o $(filte
 $(OBJDIR)/test_asm_proto_lookup: $(OBJDIR)/tests/test_asm_proto_lookup.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
+$(OBJDIR)/test_asm_typed_store: $(OBJDIR)/tests/test_asm_typed_store.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
 $(OBJDIR)/test_gc_traversal: $(OBJDIR)/tests/test_gc_traversal.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
@@ -697,7 +700,7 @@ $(OBJDIR)/test_regexp_differential: $(OBJDIR)/tests/test_regexp_differential.o $
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 # For cross testing, e.g. WINE='qemu-aarch64 -L /usr/aarch64-linux-gnu'.
-test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount $(OBJDIR)/test_asm_line_col $(OBJDIR)/test_asm_define_plain $(OBJDIR)/test_regexp_differential $(OBJDIR)/test_gc_traversal $(OBJDIR)/test_asm_proto_lookup
+test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount $(OBJDIR)/test_asm_line_col $(OBJDIR)/test_asm_define_plain $(OBJDIR)/test_regexp_differential $(OBJDIR)/test_gc_traversal $(OBJDIR)/test_asm_proto_lookup $(OBJDIR)/test_asm_typed_store
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_cached_properties.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
@@ -719,6 +722,7 @@ test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)
 	$(WINE) $(OBJDIR)/test_regexp_differential
 	$(WINE) $(OBJDIR)/test_gc_traversal
 	$(WINE) $(OBJDIR)/test_asm_proto_lookup
+	$(WINE) $(OBJDIR)/test_asm_typed_store
 	python3 tools/asm-coverage.py --generated-dir $(OBJDIR)/generated
 	$(WINE) ./qjs$(EXE) tests/test_asm_interpreter.js
 

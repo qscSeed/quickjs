@@ -44,7 +44,10 @@ def describe_heap(spec,constants):
         replace(g,slot,g.move_operand(g.inputs[0]),receiver)
     else:
         key=g.inputs[1];g.guard(g.tag_in(key,{0}),slow)
-        g.guard(g.compare('eq',g.load_field('object.class',obj),c(constants['JS_ASM_CLASS_ARRAY'],I16)),slow)
+        dense,typed=g.block('dense_array'),g.block('typed_array')
+        class_id=g.load_field('object.class',obj)
+        g.branch(g.compare('eq',class_id,c(constants['JS_ASM_CLASS_ARRAY'],I16)),dense,typed)
+        g.at(dense)
         index=g.read(key,'int');count=g.load_field('array.count',obj)
         existing,append=g.block('existing_element'),g.block('append_element')
         g.branch(g.compare('ult',index,count),existing,append)
@@ -78,6 +81,8 @@ def describe_heap(spec,constants):
         g.emit('array_count_store',I1,obj,next_count,receiver)
         slot=g.address(g.load_field('array.values',obj),g.cast('zext',index,I64),16,kind=SLOT)
         replace(g,slot,g.move_operand(g.inputs[0]),receiver,True)
+        from typed_store import describe
+        g.at(typed);describe(g,constants,obj,class_id,slow)
     g.at(slow).end('service',*arguments(g,plan,decoded))
     return g.build()
 

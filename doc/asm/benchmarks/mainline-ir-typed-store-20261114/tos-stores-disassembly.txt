@@ -1,0 +1,687 @@
+00000000000092d8 <_qjs_asm_handler_put_array_el>:
+    92d8: a97f1aa5     	ldp	x5, x6, [x21, #-0x10]
+    92dc: a97e12a3     	ldp	x3, x4, [x21, #-0x20]
+    92e0: a97d0aa1     	ldp	x1, x2, [x21, #-0x30]
+    92e4: b100045f     	cmn	x2, #0x1
+    92e8: fa400880     	ccmp	x4, #0x0, #0x0, eq
+    92ec: 54000060     	b.eq	0x92f8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962+0x8>
+00000000000092f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>:
+    92f0: 14000000     	b	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    92f4: d4200020     	brk	#0x1
+    92f8: 79402428     	ldrh	w8, [x1, #0x12]
+    92fc: 7100091f     	cmp	w8, #0x2
+    9300: 54000321     	b.ne	0x9364 <_qjs_bc_exit_qjs_asm_handler_put_array_el_4__963+0x14>
+    9304: b9403828     	ldr	w8, [x1, #0x38]
+    9308: 6b03011f     	cmp	w8, w3
+    930c: 54000569     	b.ls	0x93b8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_4__963+0x68>
+    9310: f9401828     	ldr	x8, [x1, #0x30]
+    9314: d37c7c69     	ubfiz	x9, x3, #4, #32
+    9318: 8b090109     	add	x9, x8, x9
+    931c: a9402124     	ldp	x4, x8, [x9]
+    9320: a9001925     	stp	x5, x6, [x9]
+    9324: b6f800c8     	tbz	x8, #0x3f, 0x933c <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962+0x4c>
+    9328: b85fc089     	ldur	w9, [x4, #-0x4]
+    932c: 51000529     	sub	w9, w9, #0x1
+    9330: b81fc089     	stur	w9, [x4, #-0x4]
+    9334: 7100013f     	cmp	w9, #0x0
+    9338: 54000c2d     	b.le	0x94bc <_qjs_bc_exit_qjs_asm_handler_put_array_el_14__966+0x14>
+    933c: b85fc028     	ldur	w8, [x1, #-0x4]
+    9340: 51000508     	sub	w8, w8, #0x1
+    9344: b81fc028     	stur	w8, [x1, #-0x4]
+    9348: 7100011f     	cmp	w8, #0x0
+    934c: 5400086d     	b.le	0x9458 <_qjs_bc_exit_qjs_asm_handler_put_array_el_8__964+0x14>
+0000000000009350 <_qjs_bc_exit_qjs_asm_handler_put_array_el_4__963>:
+    9350: d100c2b5     	sub	x21, x21, #0x30
+    9354: 38401689     	ldrb	w9, [x20], #0x1
+    9358: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    935c: d61f0120     	br	x9
+    9360: d4200020     	brk	#0x1
+    9364: 51005509     	sub	w9, w8, #0x15
+    9368: 7100313f     	cmp	w9, #0xc
+    936c: 54fffc22     	b.hs	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    9370: b9403829     	ldr	w9, [x1, #0x38]
+    9374: 6b03013f     	cmp	w9, w3
+    9378: 54fffbc9     	b.ls	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    937c: 7100611f     	cmp	w8, #0x18
+    9380: 5400078d     	b.le	0x9470 <_qjs_bc_exit_qjs_asm_handler_put_array_el_2__965+0x8>
+    9384: 7100691f     	cmp	w8, #0x1a
+    9388: 54000c4d     	b.le	0x9510 <_qjs_bc_exit_qjs_asm_handler_put_array_el_20__968+0x14>
+    938c: 71006d1f     	cmp	w8, #0x1b
+    9390: 54001200     	b.eq	0x95d0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_17__971+0x14>
+    9394: 71007d1f     	cmp	w8, #0x1f
+    9398: 54001540     	b.eq	0x9640 <_qjs_bc_exit_qjs_asm_handler_put_array_el_23__973+0x14>
+    939c: 7100811f     	cmp	w8, #0x20
+    93a0: 54fffa81     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93a4: f10020df     	cmp	x6, #0x8
+    93a8: 54001560     	b.eq	0x9654 <_qjs_bc_exit_qjs_asm_handler_put_array_el_23__973+0x28>
+    93ac: b5fffa26     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93b0: 1e6200a0     	scvtf	d0, w5
+    93b4: 140000a9     	b	0x9658 <_qjs_bc_exit_qjs_asm_handler_put_array_el_23__973+0x2c>
+    93b8: 54fff9c1     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93bc: 39404028     	ldrb	w8, [x1, #0x10]
+    93c0: 52800249     	mov	w9, #0x12               ; =18
+    93c4: 6a28013f     	bics	wzr, w9, w8
+    93c8: 54fff941     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93cc: f9400c28     	ldr	x8, [x1, #0x18]
+    93d0: f9401909     	ldr	x9, [x8, #0x30]
+    93d4: b4000069     	cbz	x9, 0x93e0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_4__963+0x90>
+    93d8: 39404129     	ldrb	w9, [x9, #0x10]
+    93dc: 3607f8a9     	tbz	w9, #0x0, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93e0: f9401029     	ldr	x9, [x1, #0x20]
+    93e4: f940052a     	ldr	x10, [x9, #0x8]
+    93e8: b5fff84a     	cbnz	x10, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93ec: 1100046a     	add	w10, w3, #0x1
+    93f0: b940282b     	ldr	w11, [x1, #0x28]
+    93f4: 6b0b015f     	cmp	w10, w11
+    93f8: 54fff7c8     	b.hi	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    93fc: b940012b     	ldr	w11, [x9]
+    9400: 6b0b015f     	cmp	w10, w11
+    9404: 540000c9     	b.ls	0x941c <_qjs_bc_exit_qjs_asm_handler_put_array_el_4__963+0xcc>
+    9408: b940190b     	ldr	w11, [x8, #0x18]
+    940c: 8b0b0908     	add	x8, x8, x11, lsl #2
+    9410: 3940fd08     	ldrb	w8, [x8, #0x3f]
+    9414: 361ff6e8     	tbz	w8, #0x3, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    9418: a9007d2a     	stp	x10, xzr, [x9]
+    941c: b900382a     	str	w10, [x1, #0x38]
+    9420: f9401828     	ldr	x8, [x1, #0x30]
+    9424: d37c7c69     	ubfiz	x9, x3, #4, #32
+    9428: 8b090108     	add	x8, x8, x9
+    942c: a9001905     	stp	x5, x6, [x8]
+    9430: b85fc028     	ldur	w8, [x1, #-0x4]
+    9434: 51000508     	sub	w8, w8, #0x1
+    9438: b81fc028     	stur	w8, [x1, #-0x4]
+    943c: 7100011f     	cmp	w8, #0x0
+    9440: 540015cd     	b.le	0x96f8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_30__977+0x8>
+0000000000009444 <_qjs_bc_exit_qjs_asm_handler_put_array_el_8__964>:
+    9444: d100c2b5     	sub	x21, x21, #0x30
+    9448: 38401689     	ldrb	w9, [x20], #0x1
+    944c: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9450: d61f0120     	br	x9
+    9454: d4200020     	brk	#0x1
+    9458: d2800000     	mov	x0, #0x0                ; =0
+    945c: aa0103e4     	mov	x4, x1
+    9460: d2800001     	mov	x1, #0x0                ; =0
+    9464: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009468 <_qjs_bc_exit_qjs_asm_handler_put_array_el_2__965>:
+    9468: 14000000     	b	0x9468 <_qjs_bc_exit_qjs_asm_handler_put_array_el_2__965>
+    946c: d4200020     	brk	#0x1
+    9470: 7100591f     	cmp	w8, #0x16
+    9474: 540002ac     	b.gt	0x94c8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_1__967+0x8>
+    9478: 7100551f     	cmp	w8, #0x15
+    947c: 540006e0     	b.eq	0x9558 <_qjs_bc_exit_qjs_asm_handler_put_array_el_26__969+0x14>
+    9480: 7100591f     	cmp	w8, #0x16
+    9484: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    9488: 54fff341     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    948c: f9401828     	ldr	x8, [x1, #0x30]
+    9490: 38234905     	strb	w5, [x8, w3, uxtw]
+    9494: b85fc028     	ldur	w8, [x1, #-0x4]
+    9498: 51000508     	sub	w8, w8, #0x1
+    949c: b81fc028     	stur	w8, [x1, #-0x4]
+    94a0: 7100011f     	cmp	w8, #0x0
+    94a4: 5400136d     	b.le	0x9710 <_qjs_bc_exit_qjs_asm_handler_put_array_el_6__978+0x8>
+00000000000094a8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_14__966>:
+    94a8: d100c2b5     	sub	x21, x21, #0x30
+    94ac: 38401689     	ldrb	w9, [x20], #0x1
+    94b0: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    94b4: d61f0120     	br	x9
+    94b8: d4200020     	brk	#0x1
+    94bc: aa0803e5     	mov	x5, x8
+00000000000094c0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_1__967>:
+    94c0: 14000000     	b	0x94c0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_1__967>
+    94c4: d4200020     	brk	#0x1
+    94c8: 71005d1f     	cmp	w8, #0x17
+    94cc: 54000680     	b.eq	0x959c <_qjs_bc_exit_qjs_asm_handler_put_array_el_11__970+0x14>
+    94d0: 7100611f     	cmp	w8, #0x18
+    94d4: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    94d8: 54fff0c1     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    94dc: f9401828     	ldr	x8, [x1, #0x30]
+    94e0: d37f7c69     	ubfiz	x9, x3, #1, #32
+    94e4: 78296905     	strh	w5, [x8, x9]
+    94e8: b85fc028     	ldur	w8, [x1, #-0x4]
+    94ec: 51000508     	sub	w8, w8, #0x1
+    94f0: b81fc028     	stur	w8, [x1, #-0x4]
+    94f4: 7100011f     	cmp	w8, #0x0
+    94f8: 5400118d     	b.le	0x9728 <_qjs_bc_exit_qjs_asm_handler_put_array_el_12__979+0x8>
+00000000000094fc <_qjs_bc_exit_qjs_asm_handler_put_array_el_20__968>:
+    94fc: d100c2b5     	sub	x21, x21, #0x30
+    9500: 38401689     	ldrb	w9, [x20], #0x1
+    9504: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9508: d61f0120     	br	x9
+    950c: d4200020     	brk	#0x1
+    9510: 7100651f     	cmp	w8, #0x19
+    9514: 540007a0     	b.eq	0x9608 <_qjs_bc_exit_qjs_asm_handler_put_array_el_29__972+0x14>
+    9518: 7100691f     	cmp	w8, #0x1a
+    951c: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    9520: 54ffee81     	b.ne	0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    9524: f9401828     	ldr	x8, [x1, #0x30]
+    9528: d37e7c69     	ubfiz	x9, x3, #2, #32
+    952c: b8296905     	str	w5, [x8, x9]
+    9530: b85fc028     	ldur	w8, [x1, #-0x4]
+    9534: 51000508     	sub	w8, w8, #0x1
+    9538: b81fc028     	stur	w8, [x1, #-0x4]
+    953c: 7100011f     	cmp	w8, #0x0
+    9540: 5400100d     	b.le	0x9740 <_qjs_bc_exit_qjs_asm_handler_put_array_el_18__980+0x8>
+0000000000009544 <_qjs_bc_exit_qjs_asm_handler_put_array_el_26__969>:
+    9544: d100c2b5     	sub	x21, x21, #0x30
+    9548: 38401689     	ldrb	w9, [x20], #0x1
+    954c: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9550: d61f0120     	br	x9
+    9554: d4200020     	brk	#0x1
+    9558: b5ffecc6     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    955c: 0aa57ca8     	bic	w8, w5, w5, asr #31
+    9560: 52801fe9     	mov	w9, #0xff               ; =255
+    9564: 7103fd1f     	cmp	w8, #0xff
+    9568: 1a89b108     	csel	w8, w8, w9, lt
+    956c: f9401829     	ldr	x9, [x1, #0x30]
+    9570: 38234928     	strb	w8, [x9, w3, uxtw]
+    9574: b85fc028     	ldur	w8, [x1, #-0x4]
+    9578: 51000508     	sub	w8, w8, #0x1
+    957c: b81fc028     	stur	w8, [x1, #-0x4]
+    9580: 7100011f     	cmp	w8, #0x0
+    9584: 54000ead     	b.le	0x9758 <_qjs_bc_exit_qjs_asm_handler_put_array_el_24__981+0x8>
+0000000000009588 <_qjs_bc_exit_qjs_asm_handler_put_array_el_11__970>:
+    9588: d100c2b5     	sub	x21, x21, #0x30
+    958c: 38401689     	ldrb	w9, [x20], #0x1
+    9590: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9594: d61f0120     	br	x9
+    9598: d4200020     	brk	#0x1
+    959c: b5ffeaa6     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    95a0: f9401828     	ldr	x8, [x1, #0x30]
+    95a4: 38234905     	strb	w5, [x8, w3, uxtw]
+    95a8: b85fc028     	ldur	w8, [x1, #-0x4]
+    95ac: 51000508     	sub	w8, w8, #0x1
+    95b0: b81fc028     	stur	w8, [x1, #-0x4]
+    95b4: 7100011f     	cmp	w8, #0x0
+    95b8: 54000dcd     	b.le	0x9770 <_qjs_bc_exit_qjs_asm_handler_put_array_el_9__982+0x8>
+00000000000095bc <_qjs_bc_exit_qjs_asm_handler_put_array_el_17__971>:
+    95bc: d100c2b5     	sub	x21, x21, #0x30
+    95c0: 38401689     	ldrb	w9, [x20], #0x1
+    95c4: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    95c8: d61f0120     	br	x9
+    95cc: d4200020     	brk	#0x1
+    95d0: b5ffe906     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    95d4: f9401828     	ldr	x8, [x1, #0x30]
+    95d8: d37e7c69     	ubfiz	x9, x3, #2, #32
+    95dc: b8296905     	str	w5, [x8, x9]
+    95e0: b85fc028     	ldur	w8, [x1, #-0x4]
+    95e4: 51000508     	sub	w8, w8, #0x1
+    95e8: b81fc028     	stur	w8, [x1, #-0x4]
+    95ec: 7100011f     	cmp	w8, #0x0
+    95f0: 54000ccd     	b.le	0x9788 <_qjs_bc_exit_qjs_asm_handler_put_array_el_15__983+0x8>
+00000000000095f4 <_qjs_bc_exit_qjs_asm_handler_put_array_el_29__972>:
+    95f4: d100c2b5     	sub	x21, x21, #0x30
+    95f8: 38401689     	ldrb	w9, [x20], #0x1
+    95fc: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9600: d61f0120     	br	x9
+    9604: d4200020     	brk	#0x1
+    9608: b5ffe746     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    960c: f9401828     	ldr	x8, [x1, #0x30]
+    9610: d37f7c69     	ubfiz	x9, x3, #1, #32
+    9614: 78296905     	strh	w5, [x8, x9]
+    9618: b85fc028     	ldur	w8, [x1, #-0x4]
+    961c: 51000508     	sub	w8, w8, #0x1
+    9620: b81fc028     	stur	w8, [x1, #-0x4]
+    9624: 7100011f     	cmp	w8, #0x0
+    9628: 54000bcd     	b.le	0x97a0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_27__984+0x8>
+000000000000962c <_qjs_bc_exit_qjs_asm_handler_put_array_el_23__973>:
+    962c: d100c2b5     	sub	x21, x21, #0x30
+    9630: 38401689     	ldrb	w9, [x20], #0x1
+    9634: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9638: d61f0120     	br	x9
+    963c: d4200020     	brk	#0x1
+    9640: f10020df     	cmp	x6, #0x8
+    9644: 54000240     	b.eq	0x968c <_qjs_bc_exit_qjs_asm_handler_put_array_el_35__974+0x14>
+    9648: b5ffe546     	cbnz	x6, 0x92f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_0__962>
+    964c: 1e6200a0     	scvtf	d0, w5
+    9650: 14000010     	b	0x9690 <_qjs_bc_exit_qjs_asm_handler_put_array_el_35__974+0x18>
+    9654: 9e6700a0     	fmov	d0, x5
+    9658: f9401828     	ldr	x8, [x1, #0x30]
+    965c: d37d7c69     	ubfiz	x9, x3, #3, #32
+    9660: fc296900     	str	d0, [x8, x9]
+    9664: b85fc028     	ldur	w8, [x1, #-0x4]
+    9668: 51000508     	sub	w8, w8, #0x1
+    966c: b81fc028     	stur	w8, [x1, #-0x4]
+    9670: 7100011f     	cmp	w8, #0x0
+    9674: 540002ad     	b.le	0x96c8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_32__975+0x14>
+0000000000009678 <_qjs_bc_exit_qjs_asm_handler_put_array_el_35__974>:
+    9678: d100c2b5     	sub	x21, x21, #0x30
+    967c: 38401689     	ldrb	w9, [x20], #0x1
+    9680: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9684: d61f0120     	br	x9
+    9688: d4200020     	brk	#0x1
+    968c: 9e6700a0     	fmov	d0, x5
+    9690: 1e624000     	fcvt	s0, d0
+    9694: f9401828     	ldr	x8, [x1, #0x30]
+    9698: d37e7c69     	ubfiz	x9, x3, #2, #32
+    969c: bc296900     	str	s0, [x8, x9]
+    96a0: b85fc028     	ldur	w8, [x1, #-0x4]
+    96a4: 51000508     	sub	w8, w8, #0x1
+    96a8: b81fc028     	stur	w8, [x1, #-0x4]
+    96ac: 7100011f     	cmp	w8, #0x0
+    96b0: 5400018d     	b.le	0x96e0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_33__976+0x8>
+00000000000096b4 <_qjs_bc_exit_qjs_asm_handler_put_array_el_32__975>:
+    96b4: d100c2b5     	sub	x21, x21, #0x30
+    96b8: 38401689     	ldrb	w9, [x20], #0x1
+    96bc: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    96c0: d61f0120     	br	x9
+    96c4: d4200020     	brk	#0x1
+    96c8: d2800000     	mov	x0, #0x0                ; =0
+    96cc: aa0103e4     	mov	x4, x1
+    96d0: d2800001     	mov	x1, #0x0                ; =0
+    96d4: 92800005     	mov	x5, #-0x1               ; =-1
+00000000000096d8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_33__976>:
+    96d8: 14000000     	b	0x96d8 <_qjs_bc_exit_qjs_asm_handler_put_array_el_33__976>
+    96dc: d4200020     	brk	#0x1
+    96e0: d2800000     	mov	x0, #0x0                ; =0
+    96e4: aa0103e4     	mov	x4, x1
+    96e8: d2800001     	mov	x1, #0x0                ; =0
+    96ec: 92800005     	mov	x5, #-0x1               ; =-1
+00000000000096f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_30__977>:
+    96f0: 14000000     	b	0x96f0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_30__977>
+    96f4: d4200020     	brk	#0x1
+    96f8: d2800000     	mov	x0, #0x0                ; =0
+    96fc: aa0103e4     	mov	x4, x1
+    9700: d2800001     	mov	x1, #0x0                ; =0
+    9704: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009708 <_qjs_bc_exit_qjs_asm_handler_put_array_el_6__978>:
+    9708: 14000000     	b	0x9708 <_qjs_bc_exit_qjs_asm_handler_put_array_el_6__978>
+    970c: d4200020     	brk	#0x1
+    9710: d2800000     	mov	x0, #0x0                ; =0
+    9714: aa0103e4     	mov	x4, x1
+    9718: d2800001     	mov	x1, #0x0                ; =0
+    971c: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009720 <_qjs_bc_exit_qjs_asm_handler_put_array_el_12__979>:
+    9720: 14000000     	b	0x9720 <_qjs_bc_exit_qjs_asm_handler_put_array_el_12__979>
+    9724: d4200020     	brk	#0x1
+    9728: d2800000     	mov	x0, #0x0                ; =0
+    972c: aa0103e4     	mov	x4, x1
+    9730: d2800001     	mov	x1, #0x0                ; =0
+    9734: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009738 <_qjs_bc_exit_qjs_asm_handler_put_array_el_18__980>:
+    9738: 14000000     	b	0x9738 <_qjs_bc_exit_qjs_asm_handler_put_array_el_18__980>
+    973c: d4200020     	brk	#0x1
+    9740: d2800000     	mov	x0, #0x0                ; =0
+    9744: aa0103e4     	mov	x4, x1
+    9748: d2800001     	mov	x1, #0x0                ; =0
+    974c: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009750 <_qjs_bc_exit_qjs_asm_handler_put_array_el_24__981>:
+    9750: 14000000     	b	0x9750 <_qjs_bc_exit_qjs_asm_handler_put_array_el_24__981>
+    9754: d4200020     	brk	#0x1
+    9758: d2800000     	mov	x0, #0x0                ; =0
+    975c: aa0103e4     	mov	x4, x1
+    9760: d2800001     	mov	x1, #0x0                ; =0
+    9764: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009768 <_qjs_bc_exit_qjs_asm_handler_put_array_el_9__982>:
+    9768: 14000000     	b	0x9768 <_qjs_bc_exit_qjs_asm_handler_put_array_el_9__982>
+    976c: d4200020     	brk	#0x1
+    9770: d2800000     	mov	x0, #0x0                ; =0
+    9774: aa0103e4     	mov	x4, x1
+    9778: d2800001     	mov	x1, #0x0                ; =0
+    977c: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009780 <_qjs_bc_exit_qjs_asm_handler_put_array_el_15__983>:
+    9780: 14000000     	b	0x9780 <_qjs_bc_exit_qjs_asm_handler_put_array_el_15__983>
+    9784: d4200020     	brk	#0x1
+    9788: d2800000     	mov	x0, #0x0                ; =0
+    978c: aa0103e4     	mov	x4, x1
+    9790: d2800001     	mov	x1, #0x0                ; =0
+    9794: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009798 <_qjs_bc_exit_qjs_asm_handler_put_array_el_27__984>:
+    9798: 14000000     	b	0x9798 <_qjs_bc_exit_qjs_asm_handler_put_array_el_27__984>
+    979c: d4200020     	brk	#0x1
+    97a0: d2800000     	mov	x0, #0x0                ; =0
+    97a4: aa0103e4     	mov	x4, x1
+    97a8: d2800001     	mov	x1, #0x0                ; =0
+    97ac: 92800005     	mov	x5, #-0x1               ; =-1
+00000000000097b0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_21__985>:
+    97b0: 14000000     	b	0x97b0 <_qjs_bc_exit_qjs_asm_handler_put_array_el_21__985>
+    97b4: d4200020     	brk	#0x1
+0000000000009830 <_qjs_bc_cached_put_array_el>:
+    9830: aa0103e6     	mov	x6, x1
+    9834: a97e12a3     	ldp	x3, x4, [x21, #-0x20]
+    9838: a97d0aa1     	ldp	x1, x2, [x21, #-0x30]
+    983c: b100045f     	cmn	x2, #0x1
+    9840: fa400880     	ccmp	x4, #0x0, #0x0, eq
+    9844: 540000a0     	b.eq	0x9858 <_qjs_bc_exit_qjs_bc_cached_put_array_el_0__991+0x8>
+    9848: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+    984c: aa0003e5     	mov	x5, x0
+0000000000009850 <_qjs_bc_exit_qjs_bc_cached_put_array_el_0__991>:
+    9850: 14000000     	b	0x9850 <_qjs_bc_exit_qjs_bc_cached_put_array_el_0__991>
+    9854: d4200020     	brk	#0x1
+    9858: 79402428     	ldrh	w8, [x1, #0x12]
+    985c: 7100091f     	cmp	w8, #0x2
+    9860: 54000321     	b.ne	0x98c4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_4__992+0x14>
+    9864: b9403828     	ldr	w8, [x1, #0x38]
+    9868: 6b03011f     	cmp	w8, w3
+    986c: 54000569     	b.ls	0x9918 <_qjs_bc_exit_qjs_bc_cached_put_array_el_4__992+0x68>
+    9870: f9401828     	ldr	x8, [x1, #0x30]
+    9874: d37c7c69     	ubfiz	x9, x3, #4, #32
+    9878: 8b090108     	add	x8, x8, x9
+    987c: a9401504     	ldp	x4, x5, [x8]
+    9880: a9001900     	stp	x0, x6, [x8]
+    9884: b6f800c5     	tbz	x5, #0x3f, 0x989c <_qjs_bc_exit_qjs_bc_cached_put_array_el_0__991+0x4c>
+    9888: b85fc088     	ldur	w8, [x4, #-0x4]
+    988c: 51000508     	sub	w8, w8, #0x1
+    9890: b81fc088     	stur	w8, [x4, #-0x4]
+    9894: 7100011f     	cmp	w8, #0x0
+    9898: 54000c4d     	b.le	0x9a20 <_qjs_bc_exit_qjs_bc_cached_put_array_el_14__995+0x14>
+    989c: b85fc028     	ldur	w8, [x1, #-0x4]
+    98a0: 51000508     	sub	w8, w8, #0x1
+    98a4: b81fc028     	stur	w8, [x1, #-0x4]
+    98a8: 7100011f     	cmp	w8, #0x0
+    98ac: 5400086d     	b.le	0x99b8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_8__993+0x14>
+00000000000098b0 <_qjs_bc_exit_qjs_bc_cached_put_array_el_4__992>:
+    98b0: d100c2b5     	sub	x21, x21, #0x30
+    98b4: 38401689     	ldrb	w9, [x20], #0x1
+    98b8: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    98bc: d61f0120     	br	x9
+    98c0: d4200020     	brk	#0x1
+    98c4: 51005509     	sub	w9, w8, #0x15
+    98c8: 7100313f     	cmp	w9, #0xc
+    98cc: 54fffbe2     	b.hs	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    98d0: b9403829     	ldr	w9, [x1, #0x38]
+    98d4: 6b03013f     	cmp	w9, w3
+    98d8: 54fffb89     	b.ls	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    98dc: 7100611f     	cmp	w8, #0x18
+    98e0: 540007ad     	b.le	0x99d4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_2__994+0x8>
+    98e4: 7100691f     	cmp	w8, #0x1a
+    98e8: 54000c6d     	b.le	0x9a74 <_qjs_bc_exit_qjs_bc_cached_put_array_el_20__997+0x14>
+    98ec: 71006d1f     	cmp	w8, #0x1b
+    98f0: 54001220     	b.eq	0x9b34 <_qjs_bc_exit_qjs_bc_cached_put_array_el_17__1000+0x14>
+    98f4: 71007d1f     	cmp	w8, #0x1f
+    98f8: 54001560     	b.eq	0x9ba4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_23__1002+0x14>
+    98fc: 7100811f     	cmp	w8, #0x20
+    9900: 54fffa41     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9904: f10020df     	cmp	x6, #0x8
+    9908: 54001580     	b.eq	0x9bb8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_23__1002+0x28>
+    990c: b5fff9e6     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9910: 1e620000     	scvtf	d0, w0
+    9914: 140000aa     	b	0x9bbc <_qjs_bc_exit_qjs_bc_cached_put_array_el_23__1002+0x2c>
+    9918: 54fff981     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    991c: 39404028     	ldrb	w8, [x1, #0x10]
+    9920: 52800249     	mov	w9, #0x12               ; =18
+    9924: 6a28013f     	bics	wzr, w9, w8
+    9928: 54fff901     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    992c: f9400c28     	ldr	x8, [x1, #0x18]
+    9930: f9401909     	ldr	x9, [x8, #0x30]
+    9934: b4000069     	cbz	x9, 0x9940 <_qjs_bc_exit_qjs_bc_cached_put_array_el_4__992+0x90>
+    9938: 39404129     	ldrb	w9, [x9, #0x10]
+    993c: 3607f869     	tbz	w9, #0x0, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9940: f9401029     	ldr	x9, [x1, #0x20]
+    9944: f940052a     	ldr	x10, [x9, #0x8]
+    9948: b5fff80a     	cbnz	x10, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    994c: 1100046a     	add	w10, w3, #0x1
+    9950: b940282b     	ldr	w11, [x1, #0x28]
+    9954: 6b0b015f     	cmp	w10, w11
+    9958: 54fff788     	b.hi	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    995c: b940012b     	ldr	w11, [x9]
+    9960: 6b0b015f     	cmp	w10, w11
+    9964: 540000c9     	b.ls	0x997c <_qjs_bc_exit_qjs_bc_cached_put_array_el_4__992+0xcc>
+    9968: b940190b     	ldr	w11, [x8, #0x18]
+    996c: 8b0b0908     	add	x8, x8, x11, lsl #2
+    9970: 3940fd08     	ldrb	w8, [x8, #0x3f]
+    9974: 361ff6a8     	tbz	w8, #0x3, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9978: a9007d2a     	stp	x10, xzr, [x9]
+    997c: b900382a     	str	w10, [x1, #0x38]
+    9980: f9401828     	ldr	x8, [x1, #0x30]
+    9984: d37c7c69     	ubfiz	x9, x3, #4, #32
+    9988: 8b090108     	add	x8, x8, x9
+    998c: a9001900     	stp	x0, x6, [x8]
+    9990: b85fc028     	ldur	w8, [x1, #-0x4]
+    9994: 51000508     	sub	w8, w8, #0x1
+    9998: b81fc028     	stur	w8, [x1, #-0x4]
+    999c: 7100011f     	cmp	w8, #0x0
+    99a0: 5400162d     	b.le	0x9c64 <_qjs_bc_exit_qjs_bc_cached_put_array_el_30__1006+0x8>
+00000000000099a4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_8__993>:
+    99a4: d100c2b5     	sub	x21, x21, #0x30
+    99a8: 38401689     	ldrb	w9, [x20], #0x1
+    99ac: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    99b0: d61f0120     	br	x9
+    99b4: d4200020     	brk	#0x1
+    99b8: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+    99bc: d2800000     	mov	x0, #0x0                ; =0
+    99c0: aa0103e4     	mov	x4, x1
+    99c4: d2800001     	mov	x1, #0x0                ; =0
+    99c8: 92800005     	mov	x5, #-0x1               ; =-1
+00000000000099cc <_qjs_bc_exit_qjs_bc_cached_put_array_el_2__994>:
+    99cc: 14000000     	b	0x99cc <_qjs_bc_exit_qjs_bc_cached_put_array_el_2__994>
+    99d0: d4200020     	brk	#0x1
+    99d4: 7100591f     	cmp	w8, #0x16
+    99d8: 540002ac     	b.gt	0x9a2c <_qjs_bc_exit_qjs_bc_cached_put_array_el_1__996+0x8>
+    99dc: 7100551f     	cmp	w8, #0x15
+    99e0: 540006e0     	b.eq	0x9abc <_qjs_bc_exit_qjs_bc_cached_put_array_el_26__998+0x14>
+    99e4: 7100591f     	cmp	w8, #0x16
+    99e8: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    99ec: 54fff2e1     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    99f0: f9401828     	ldr	x8, [x1, #0x30]
+    99f4: 38234900     	strb	w0, [x8, w3, uxtw]
+    99f8: b85fc028     	ldur	w8, [x1, #-0x4]
+    99fc: 51000508     	sub	w8, w8, #0x1
+    9a00: b81fc028     	stur	w8, [x1, #-0x4]
+    9a04: 7100011f     	cmp	w8, #0x0
+    9a08: 540013cd     	b.le	0x9c80 <_qjs_bc_exit_qjs_bc_cached_put_array_el_6__1007+0x8>
+0000000000009a0c <_qjs_bc_exit_qjs_bc_cached_put_array_el_14__995>:
+    9a0c: d100c2b5     	sub	x21, x21, #0x30
+    9a10: 38401689     	ldrb	w9, [x20], #0x1
+    9a14: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9a18: d61f0120     	br	x9
+    9a1c: d4200020     	brk	#0x1
+    9a20: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+0000000000009a24 <_qjs_bc_exit_qjs_bc_cached_put_array_el_1__996>:
+    9a24: 14000000     	b	0x9a24 <_qjs_bc_exit_qjs_bc_cached_put_array_el_1__996>
+    9a28: d4200020     	brk	#0x1
+    9a2c: 71005d1f     	cmp	w8, #0x17
+    9a30: 54000680     	b.eq	0x9b00 <_qjs_bc_exit_qjs_bc_cached_put_array_el_11__999+0x14>
+    9a34: 7100611f     	cmp	w8, #0x18
+    9a38: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    9a3c: 54fff061     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9a40: f9401828     	ldr	x8, [x1, #0x30]
+    9a44: d37f7c69     	ubfiz	x9, x3, #1, #32
+    9a48: 78296900     	strh	w0, [x8, x9]
+    9a4c: b85fc028     	ldur	w8, [x1, #-0x4]
+    9a50: 51000508     	sub	w8, w8, #0x1
+    9a54: b81fc028     	stur	w8, [x1, #-0x4]
+    9a58: 7100011f     	cmp	w8, #0x0
+    9a5c: 5400120d     	b.le	0x9c9c <_qjs_bc_exit_qjs_bc_cached_put_array_el_12__1008+0x8>
+0000000000009a60 <_qjs_bc_exit_qjs_bc_cached_put_array_el_20__997>:
+    9a60: d100c2b5     	sub	x21, x21, #0x30
+    9a64: 38401689     	ldrb	w9, [x20], #0x1
+    9a68: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9a6c: d61f0120     	br	x9
+    9a70: d4200020     	brk	#0x1
+    9a74: 7100651f     	cmp	w8, #0x19
+    9a78: 540007a0     	b.eq	0x9b6c <_qjs_bc_exit_qjs_bc_cached_put_array_el_29__1001+0x14>
+    9a7c: 7100691f     	cmp	w8, #0x1a
+    9a80: fa4008c0     	ccmp	x6, #0x0, #0x0, eq
+    9a84: 54ffee21     	b.ne	0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9a88: f9401828     	ldr	x8, [x1, #0x30]
+    9a8c: d37e7c69     	ubfiz	x9, x3, #2, #32
+    9a90: b8296900     	str	w0, [x8, x9]
+    9a94: b85fc028     	ldur	w8, [x1, #-0x4]
+    9a98: 51000508     	sub	w8, w8, #0x1
+    9a9c: b81fc028     	stur	w8, [x1, #-0x4]
+    9aa0: 7100011f     	cmp	w8, #0x0
+    9aa4: 540010ad     	b.le	0x9cb8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_18__1009+0x8>
+0000000000009aa8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_26__998>:
+    9aa8: d100c2b5     	sub	x21, x21, #0x30
+    9aac: 38401689     	ldrb	w9, [x20], #0x1
+    9ab0: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9ab4: d61f0120     	br	x9
+    9ab8: d4200020     	brk	#0x1
+    9abc: b5ffec66     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9ac0: 0aa07c08     	bic	w8, w0, w0, asr #31
+    9ac4: 52801fe9     	mov	w9, #0xff               ; =255
+    9ac8: 7103fd1f     	cmp	w8, #0xff
+    9acc: 1a89b108     	csel	w8, w8, w9, lt
+    9ad0: f9401829     	ldr	x9, [x1, #0x30]
+    9ad4: 38234928     	strb	w8, [x9, w3, uxtw]
+    9ad8: b85fc028     	ldur	w8, [x1, #-0x4]
+    9adc: 51000508     	sub	w8, w8, #0x1
+    9ae0: b81fc028     	stur	w8, [x1, #-0x4]
+    9ae4: 7100011f     	cmp	w8, #0x0
+    9ae8: 54000f6d     	b.le	0x9cd4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_24__1010+0x8>
+0000000000009aec <_qjs_bc_exit_qjs_bc_cached_put_array_el_11__999>:
+    9aec: d100c2b5     	sub	x21, x21, #0x30
+    9af0: 38401689     	ldrb	w9, [x20], #0x1
+    9af4: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9af8: d61f0120     	br	x9
+    9afc: d4200020     	brk	#0x1
+    9b00: b5ffea46     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9b04: f9401828     	ldr	x8, [x1, #0x30]
+    9b08: 38234900     	strb	w0, [x8, w3, uxtw]
+    9b0c: b85fc028     	ldur	w8, [x1, #-0x4]
+    9b10: 51000508     	sub	w8, w8, #0x1
+    9b14: b81fc028     	stur	w8, [x1, #-0x4]
+    9b18: 7100011f     	cmp	w8, #0x0
+    9b1c: 54000ead     	b.le	0x9cf0 <_qjs_bc_exit_qjs_bc_cached_put_array_el_9__1011+0x8>
+0000000000009b20 <_qjs_bc_exit_qjs_bc_cached_put_array_el_17__1000>:
+    9b20: d100c2b5     	sub	x21, x21, #0x30
+    9b24: 38401689     	ldrb	w9, [x20], #0x1
+    9b28: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9b2c: d61f0120     	br	x9
+    9b30: d4200020     	brk	#0x1
+    9b34: b5ffe8a6     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9b38: f9401828     	ldr	x8, [x1, #0x30]
+    9b3c: d37e7c69     	ubfiz	x9, x3, #2, #32
+    9b40: b8296900     	str	w0, [x8, x9]
+    9b44: b85fc028     	ldur	w8, [x1, #-0x4]
+    9b48: 51000508     	sub	w8, w8, #0x1
+    9b4c: b81fc028     	stur	w8, [x1, #-0x4]
+    9b50: 7100011f     	cmp	w8, #0x0
+    9b54: 54000dcd     	b.le	0x9d0c <_qjs_bc_exit_qjs_bc_cached_put_array_el_15__1012+0x8>
+0000000000009b58 <_qjs_bc_exit_qjs_bc_cached_put_array_el_29__1001>:
+    9b58: d100c2b5     	sub	x21, x21, #0x30
+    9b5c: 38401689     	ldrb	w9, [x20], #0x1
+    9b60: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9b64: d61f0120     	br	x9
+    9b68: d4200020     	brk	#0x1
+    9b6c: b5ffe6e6     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9b70: f9401828     	ldr	x8, [x1, #0x30]
+    9b74: d37f7c69     	ubfiz	x9, x3, #1, #32
+    9b78: 78296900     	strh	w0, [x8, x9]
+    9b7c: b85fc028     	ldur	w8, [x1, #-0x4]
+    9b80: 51000508     	sub	w8, w8, #0x1
+    9b84: b81fc028     	stur	w8, [x1, #-0x4]
+    9b88: 7100011f     	cmp	w8, #0x0
+    9b8c: 54000ced     	b.le	0x9d28 <_qjs_bc_exit_qjs_bc_cached_put_array_el_27__1013+0x8>
+0000000000009b90 <_qjs_bc_exit_qjs_bc_cached_put_array_el_23__1002>:
+    9b90: d100c2b5     	sub	x21, x21, #0x30
+    9b94: 38401689     	ldrb	w9, [x20], #0x1
+    9b98: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9b9c: d61f0120     	br	x9
+    9ba0: d4200020     	brk	#0x1
+    9ba4: f10020df     	cmp	x6, #0x8
+    9ba8: 54000240     	b.eq	0x9bf0 <_qjs_bc_exit_qjs_bc_cached_put_array_el_35__1003+0x14>
+    9bac: b5ffe4e6     	cbnz	x6, 0x9848 <_qjs_bc_cached_put_array_el+0x18>
+    9bb0: 1e620000     	scvtf	d0, w0
+    9bb4: 14000010     	b	0x9bf4 <_qjs_bc_exit_qjs_bc_cached_put_array_el_35__1003+0x18>
+    9bb8: 9e670000     	fmov	d0, x0
+    9bbc: f9401828     	ldr	x8, [x1, #0x30]
+    9bc0: d37d7c69     	ubfiz	x9, x3, #3, #32
+    9bc4: fc296900     	str	d0, [x8, x9]
+    9bc8: b85fc028     	ldur	w8, [x1, #-0x4]
+    9bcc: 51000508     	sub	w8, w8, #0x1
+    9bd0: b81fc028     	stur	w8, [x1, #-0x4]
+    9bd4: 7100011f     	cmp	w8, #0x0
+    9bd8: 540002ad     	b.le	0x9c2c <_qjs_bc_exit_qjs_bc_cached_put_array_el_32__1004+0x14>
+0000000000009bdc <_qjs_bc_exit_qjs_bc_cached_put_array_el_35__1003>:
+    9bdc: d100c2b5     	sub	x21, x21, #0x30
+    9be0: 38401689     	ldrb	w9, [x20], #0x1
+    9be4: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9be8: d61f0120     	br	x9
+    9bec: d4200020     	brk	#0x1
+    9bf0: 9e670000     	fmov	d0, x0
+    9bf4: 1e624000     	fcvt	s0, d0
+    9bf8: f9401828     	ldr	x8, [x1, #0x30]
+    9bfc: d37e7c69     	ubfiz	x9, x3, #2, #32
+    9c00: bc296900     	str	s0, [x8, x9]
+    9c04: b85fc028     	ldur	w8, [x1, #-0x4]
+    9c08: 51000508     	sub	w8, w8, #0x1
+    9c0c: b81fc028     	stur	w8, [x1, #-0x4]
+    9c10: 7100011f     	cmp	w8, #0x0
+    9c14: 540001ad     	b.le	0x9c48 <_qjs_bc_exit_qjs_bc_cached_put_array_el_33__1005+0x8>
+0000000000009c18 <_qjs_bc_exit_qjs_bc_cached_put_array_el_32__1004>:
+    9c18: d100c2b5     	sub	x21, x21, #0x30
+    9c1c: 38401689     	ldrb	w9, [x20], #0x1
+    9c20: f8695ac9     	ldr	x9, [x22, w9, uxtw #3]
+    9c24: d61f0120     	br	x9
+    9c28: d4200020     	brk	#0x1
+    9c2c: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+    9c30: d2800000     	mov	x0, #0x0                ; =0
+    9c34: aa0103e4     	mov	x4, x1
+    9c38: d2800001     	mov	x1, #0x0                ; =0
+    9c3c: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009c40 <_qjs_bc_exit_qjs_bc_cached_put_array_el_33__1005>:
+    9c40: 14000000     	b	0x9c40 <_qjs_bc_exit_qjs_bc_cached_put_array_el_33__1005>
+    9c44: d4200020     	brk	#0x1
+    9c48: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+    9c4c: d2800000     	mov	x0, #0x0                ; =0
+    9c50: aa0103e4     	mov	x4, x1
+    9c54: d2800001     	mov	x1, #0x0                ; =0
+    9c58: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009c5c <_qjs_bc_exit_qjs_bc_cached_put_array_el_30__1006>:
+    9c5c: 14000000     	b	0x9c5c <_qjs_bc_exit_qjs_bc_cached_put_array_el_30__1006>
+    9c60: d4200020     	brk	#0x1
+    9c64: a93f1aa0     	stp	x0, x6, [x21, #-0x10]
+    9c68: d2800000     	mov	x0, #0x0                ; =0
+    9c6c: aa0103e4     	mov	x4, x1
+    9c70: d2800001     	mov	x1, #0x0                ; =0
+    9c74: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009c78 <_qjs_bc_exit_qjs_bc_cached_put_array_el_6__1007>:
+    9c78: 14000000     	b	0x9c78 <_qjs_bc_exit_qjs_bc_cached_put_array_el_6__1007>
+    9c7c: d4200020     	brk	#0x1
+    9c80: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9c84: d2800000     	mov	x0, #0x0                ; =0
+    9c88: aa0103e4     	mov	x4, x1
+    9c8c: d2800001     	mov	x1, #0x0                ; =0
+    9c90: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009c94 <_qjs_bc_exit_qjs_bc_cached_put_array_el_12__1008>:
+    9c94: 14000000     	b	0x9c94 <_qjs_bc_exit_qjs_bc_cached_put_array_el_12__1008>
+    9c98: d4200020     	brk	#0x1
+    9c9c: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9ca0: d2800000     	mov	x0, #0x0                ; =0
+    9ca4: aa0103e4     	mov	x4, x1
+    9ca8: d2800001     	mov	x1, #0x0                ; =0
+    9cac: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009cb0 <_qjs_bc_exit_qjs_bc_cached_put_array_el_18__1009>:
+    9cb0: 14000000     	b	0x9cb0 <_qjs_bc_exit_qjs_bc_cached_put_array_el_18__1009>
+    9cb4: d4200020     	brk	#0x1
+    9cb8: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9cbc: d2800000     	mov	x0, #0x0                ; =0
+    9cc0: aa0103e4     	mov	x4, x1
+    9cc4: d2800001     	mov	x1, #0x0                ; =0
+    9cc8: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009ccc <_qjs_bc_exit_qjs_bc_cached_put_array_el_24__1010>:
+    9ccc: 14000000     	b	0x9ccc <_qjs_bc_exit_qjs_bc_cached_put_array_el_24__1010>
+    9cd0: d4200020     	brk	#0x1
+    9cd4: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9cd8: d2800000     	mov	x0, #0x0                ; =0
+    9cdc: aa0103e4     	mov	x4, x1
+    9ce0: d2800001     	mov	x1, #0x0                ; =0
+    9ce4: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009ce8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_9__1011>:
+    9ce8: 14000000     	b	0x9ce8 <_qjs_bc_exit_qjs_bc_cached_put_array_el_9__1011>
+    9cec: d4200020     	brk	#0x1
+    9cf0: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9cf4: d2800000     	mov	x0, #0x0                ; =0
+    9cf8: aa0103e4     	mov	x4, x1
+    9cfc: d2800001     	mov	x1, #0x0                ; =0
+    9d00: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009d04 <_qjs_bc_exit_qjs_bc_cached_put_array_el_15__1012>:
+    9d04: 14000000     	b	0x9d04 <_qjs_bc_exit_qjs_bc_cached_put_array_el_15__1012>
+    9d08: d4200020     	brk	#0x1
+    9d0c: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9d10: d2800000     	mov	x0, #0x0                ; =0
+    9d14: aa0103e4     	mov	x4, x1
+    9d18: d2800001     	mov	x1, #0x0                ; =0
+    9d1c: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009d20 <_qjs_bc_exit_qjs_bc_cached_put_array_el_27__1013>:
+    9d20: 14000000     	b	0x9d20 <_qjs_bc_exit_qjs_bc_cached_put_array_el_27__1013>
+    9d24: d4200020     	brk	#0x1
+    9d28: a93f7ea0     	stp	x0, xzr, [x21, #-0x10]
+    9d2c: d2800000     	mov	x0, #0x0                ; =0
+    9d30: aa0103e4     	mov	x4, x1
+    9d34: d2800001     	mov	x1, #0x0                ; =0
+    9d38: 92800005     	mov	x5, #-0x1               ; =-1
+0000000000009d3c <_qjs_bc_exit_qjs_bc_cached_put_array_el_21__1014>:
+    9d3c: 14000000     	b	0x9d3c <_qjs_bc_exit_qjs_bc_cached_put_array_el_21__1014>
+    9d40: d4200020     	brk	#0x1

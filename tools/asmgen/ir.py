@@ -498,7 +498,7 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
         if t.op.startswith('native_'):
             from native_ir import verify_terminal
@@ -511,6 +511,9 @@ def verify(program):
             verify_terminal(program,b,t,fail,definitions,dom)
         if t.op=='heap_complete':
             if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared replaced-owner completion')
+        if t.op=='typed_complete':
+            from typed_store import verify_terminal
+            verify_terminal(program,b,t,fail,definitions,dom)
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_ir import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -596,6 +599,10 @@ def check_types(program,b,i,fail,definitions,dom):
         return
     if i.op in ('heap_replace','array_length_store','array_count_store'):
         from heap_ir import verify_instruction
+        verify_instruction(program,b,i,fail,definitions,dom)
+        return
+    if i.op=='typed_store':
+        from typed_store import verify_instruction
         verify_instruction(program,b,i,fail,definitions,dom)
         return
     if i.op in ('atom_result','atom_nonzero','atom_aux'):
@@ -702,6 +709,9 @@ def check_types(program,b,i,fail,definitions,dom):
     elif i.op=='fpext':
         if args[0].type!=F32 or t!=F64:
             fail(b,'floating extension requires float to double')
+    elif i.op=='fptrunc':
+        if args[0].type!=F64 or t!=F32:
+            fail(b,'floating truncation requires double to float')
     elif i.op=='bitcast':
         if (args[0].type,t) not in ((F64,I64),(I64,F64)):
             fail(b,'value bitcast requires double bits to i64, or i64 bits to double')
@@ -819,17 +829,18 @@ def verify_effects(program, definitions, fail):
                 required = {-1} if i.result.type == OBJECT else {-7,-6} if i.result.type == BYTES else set()
                 if not required or not facts[i.args[0].slot] <= required:
                     fail(b,'pointer operand lacks an object/string tag guard')
-            if i.op=='heap_replace':
-                pointer,value,receiver=i.args
+            if i.op in ('heap_replace','typed_store'):
+                pointer,value,receiver=i.args[:3]
                 check_owner(b,value)
                 if value.token not in live or receiver.owner not in live or facts[receiver.slot]!={-1}:fail(b,'heap replacement requires its live input and object receiver')
+                if i.op=='typed_store' and not facts[0] <= ({0,8} if i.attrs['kind'].startswith('FLOAT') else {0}):fail(b,'typed store may only consume a proven primitive number')
                 live.remove(value.token)
                 from service_plans import PLANS
                 for slot in PLANS[program.spec.name].consumed:
                     if slot==0:continue
                     if facts[slot]!={0} or program.inputs[slot].owner not in live:fail(b,'array store may only discard a proven integer key')
                     live.remove(program.inputs[slot].owner)
-                live.add('heap.'+str(i.result.id))
+                if i.op=='heap_replace':live.add('heap.'+str(i.result.id))
             if i.op=='retain':
                 js=i.args[0]
                 check_owner(b,js)
@@ -848,6 +859,9 @@ def verify_effects(program, definitions, fail):
             from service_plans import PLANS
             consumed={program.inputs[slot].owner for slot in PLANS[program.spec.name].consumed}
             if t.args[0].ownership!='replaced' or live!=(set(inputs)-consumed)|{t.args[0].token}:fail(b,'heap completion must release its replaced owner and preserve exactly the receiver')
+            live.clear()
+        if t.op=='typed_complete':
+            if live!={program.inputs[2].owner}:fail(b,'typed completion must preserve exactly its receiver')
             live.clear()
         if t.op in ('atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate'):
             from atom_ir import verify_owners

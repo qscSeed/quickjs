@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 from operations import Operation,operations,describe
-from ir import Builder,CompileError,JSValue,I1,I32,I64,F32,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
+from ir import Builder,CompileError,JSValue,I1,I16,I32,I64,F32,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
 from compiler import compile_handlers,tool
 from audit import audit_object,normalize
 from objectfile import ObjectFile,fix_root_cfi
@@ -222,6 +222,76 @@ class TypedSemantics(unittest.TestCase):
         store=next(i for b in program.blocks for i in b.instructions if i.op=='heap_replace' and not i.attrs['initialize'])
         store.attrs['initialize']=True
         with self.assertRaisesRegex(CompileError,'guarded append'):verify(program)
+
+    def typed_store(self,kind='FLOAT64'):
+        from heap_ir import describe_heap
+        program=describe_heap(next(op for op in operations() if op.name=='put_array_el'),CONTRACT['constants'])
+        store=next(i for b in program.blocks for i in b.instructions if i.op=='typed_store' and i.attrs['kind']==kind)
+        return program,store
+
+    def test_typed_store_cannot_change_element_width_or_index(self):
+        from ir import verify
+        for mutation in ('width','index','offset','pointer'):
+            with self.subTest(mutation=mutation):
+                program,store=self.typed_store()
+                address=next(i for b in program.blocks for i in b.instructions if i.result==store.args[0])
+                if mutation=='width':address.attrs['scale']=1
+                if mutation=='index':address.args=(address.args[0],c(0))
+                if mutation=='offset':address.attrs['offset']=8
+                if mutation=='pointer':
+                    from ir import BYTES
+                    store.args=(c(0,BYTES),*store.args[1:])
+                with self.assertRaisesRegex(CompileError,'typed store address requires'):verify(program)
+
+    def test_typed_store_requires_exact_class_and_unsigned_bounds(self):
+        from ir import verify
+        for mutation in ('class','signed_bounds','class_false_edge','bounds_false_edge'):
+            with self.subTest(mutation=mutation):
+                program,store=self.typed_store()
+                if mutation.startswith('class'):
+                    condition=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and
+                                   i.attrs['predicate']=='eq' and i.args[1].constant and
+                                   i.args[1].literal==CONTRACT['constants']['JS_ASM_CLASS_FLOAT64_ARRAY'])
+                else:
+                    # There are two array bounds tests: select the typed one by
+                    # its key SSA identity (the store address uses that key).
+                    address=next(i for b in program.blocks for i in b.instructions if i.result==store.args[0])
+                    wide=next(i for b in program.blocks for i in b.instructions if i.result==address.args[1])
+                    condition=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and
+                                   i.attrs['predicate']=='ult' and i.args[0]==wide.args[0])
+                if mutation=='class':condition.args=(condition.args[0],c(31,I16))
+                elif mutation=='signed_bounds':condition.attrs['predicate']='slt'
+                else:
+                    branch=next(b.terminator for b in program.blocks if b.terminator.op=='branch' and b.terminator.args[0]==condition.result)
+                    branch.args=(branch.args[0],branch.args[1],branch.args[1])
+                with self.assertRaisesRegex(CompileError,'exact class and unsigned bounds guard edges'):verify(program)
+
+    def test_typed_store_scalar_type_and_owner_are_checked(self):
+        from ir import verify
+        for mutation in ('scalar','owner'):
+            program,store=self.typed_store()
+            if mutation=='scalar':store.args=(*store.args[:3],c(0,I32))
+            else:store.args=(store.args[0],store.args[1],program.inputs[1],store.args[3])
+            with self.assertRaisesRegex(CompileError,'input value, receiver and element type'):verify(program)
+
+    def test_typed_completion_cannot_skip_the_store(self):
+        from ir import verify
+        program,store=self.typed_store()
+        block=next(b for b in program.blocks if store in b.instructions)
+        block.terminator.args=(c(True,I1),)
+        with self.assertRaisesRegex(CompileError,'committed primitive store'):verify(program)
+
+    def test_typed_store_cannot_read_or_transfer_its_consumed_operands_again(self):
+        from ir import verify
+        program,store=self.typed_store()
+        block=next(b for b in program.blocks if store in b.instructions)
+        slow=next(b for b in program.blocks if b.name=='property_service')
+        block.terminator=type(block.terminator)('jump',(slow,),{},block.terminator.source)
+        with self.assertRaisesRegex(CompileError,'ownership|consumed|live input'):verify(program)
+
+    def test_float_truncation_cannot_accept_an_integer(self):
+        b=self.numeric();b.finish(b.cast('fptrunc',c(0,I32),F32))
+        with self.assertRaisesRegex(CompileError,'double to float'):b.build()
 
     def test_append_cannot_initialize_an_unrelated_existing_slot(self):
         from heap_ir import describe_heap
@@ -648,6 +718,23 @@ class NativeObjects(unittest.TestCase):
                 # reassociation, signed-zero relaxation or finite-only flags.
                 ir=(out/'handlers.ll').read_text()
                 self.assertNotRegex(ir,r'f(?:add|mul) (?:fast|nsz|nnan|ninf|reassoc)')
+
+    def test_typed_stores_preserve_both_ABIs_and_profile_instrumentation(self):
+        specs=[op for op in operations() if op.name=='put_array_el']
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            for cached in (False,True):
+                with self.subTest(target=target,cached=cached):
+                    out=self.root/f'typed-stores-{target}-{cached}'
+                    result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=cached,
+                                            profile_generate=True,objdump=self.objdump)
+                    stores=[f for f in result['functions'] if f.get('typed_store_kinds')]
+                    self.assertEqual(len(stores),2 if cached else 1)
+                    for store in stores:
+                        self.assertEqual(set(store['typed_store_kinds']),{'UINT8C','INT8','UINT8','INT16','UINT16','INT32','UINT32','FLOAT32','FLOAT64'})
+                    self.assertEqual(result['object_audit']['normal_calls'],0)
+                    ir=(out/'handlers.ll').read_text()
+                    self.assertIn('fptrunc double',ir)
+                    for type in ('i8','i16','i32','float','double'):self.assertIn('store '+type+' ',ir)
 
     def test_profile_sections_are_preserved_only_in_training(self):
         release=ObjectFile((self.root/'release/handlers.o').read_bytes())

@@ -1,0 +1,1517 @@
+{
+  "parent": "d0af2ddd1de9ee68904f7cb50c038d4a719f45a1",
+  "PGO": false,
+  "LTO": false,
+  "handlers": "O3",
+  "C": "O2",
+  "inline_compact_calls": false,
+  "sources": {
+    "tests/test_asm_typed_store.c": "412757bfe12c5290ab858ec77dea7d0e88c580212583b1854da83a305c7413e4",
+    "quickjs.c": "ff9019a76dadfcb5ba5d729be5283b3489f84528bb708bcf167e032624e4efba",
+    "tools/asmgen/reference_backend.py": "b051198cc4bb9c58d895b1b2d75f5ff07aba5a52301f83db40d2e2366122cb26",
+    "tools/asmgen/bridges.py": "4155fdbc8c749d8045bbee9c507fd0a0ff7aad4634d3c76e937d916f524b3bd0",
+    "tools/asmgen/protocol_backend.py": "3e85f500c050270a9eadc63943c89f2e2f51d468cfa8d8ce29e243d5c7c79bd2",
+    "tools/asmgen/test_frames.py": "2f785a99a61099322fcb45e9e3abad7ea9099080e1bb4f6d60caace5d8844761",
+    "tools/asmgen/backend.py": "8b1da81414306c9c0953cff1051a2e694046d6471be6613db1d59a252cc3fd2b",
+    "tools/asmgen/compiler.py": "b10cd1509efd11596579aea08b78d1bbb20c728d1f8274fe1e643c2e9e5a186d",
+    "tools/asmgen/bindings_ir.py": "06bad38756c7675af8ea9f8daee1ba7c0cdd83b9eb2c4c80f3709e1b7c01961c",
+    "tools/asmgen/audit.py": "723de34bc1d029adb93bff8ac0ab57b3b49adc5a33c8e3aa1da88cad6c48bfe9",
+    "tools/asmgen/service_plans.py": "3934aee8508bc7c706f4fb708a38d8d68cedd99a55dd6f4f99c0af1aa0490929",
+    "tools/asmgen/native_control.py": "8a8070540513826f336794a854c649c398282e16258ac2bd954dcc52709aa1a9",
+    "tools/asmgen/runtime_ir.py": "cf55ee3978a382997d0d19f6b28a85a03fab88c1192f335449b1d7591b3d0682",
+    "tools/asmgen/generate.py": "87ab9038ad67b4d2a10f74d69f05ca87844c2cf30379277a4fe051bc047525aa",
+    "tools/asmgen/error_ir.py": "c46b35d6bb4b60e75902b0b80afa2251a8850c943a49b93aeeb408f87ca45654",
+    "tools/asmgen/native_backend.py": "dbbfa4cdbd2354d992345b5e5c4a058998dea3d100d6889fc339d78a60a04643",
+    "tools/asmgen/environment_ir.py": "1508750eff5b8156cd49625f639c7a62a7c4dfd3fd4d71403eb1156cf423f037",
+    "tools/asmgen/native_ir.py": "64da047ce5b12ac70698bdfcb6a5b3566fee3369842e030d2ad96cee33472e6c",
+    "tools/asmgen/heap_backend.py": "ad1a07d8b65cc058e33db3bce411e011287567831c95c246ec191f773a09bd6d",
+    "tools/asmgen/protocol_ir.py": "173e1b35530c27a30d8d21cc093253c00a8370ad8c88c5eb0d01ee64d94df0a6",
+    "tools/asmgen/control_flow.py": "f53f31895c59af3fd41c2f08bb87f3910c946fbe89449ad26c6056643bf712b2",
+    "tools/asmgen/reference_ir.py": "a06a6546258ee85f6de305ee3e40ac5cd73cebfc5ecb4692a6cfccc0d6fa6bfd",
+    "tools/asmgen/service_completion.py": "e3619d9cbb57e3004298cb4e927c5e7bebf7511991c50eee8d9c1afcb656ca44",
+    "tools/asmgen/typed_store.py": "8978c7436fabb3d69bf3886b1516152280c7e849687a6b670707cec4f890b3a2",
+    "tools/asmgen/ir.py": "4861632c1ffb18cdb2646d3f8ce36a0f00b53dd863549cfefa48edea8d9817cb",
+    "tools/asmgen/local_numeric.py": "70d006740c2eee2536994331302e294f7a1876132d7e6364faafaf317c18ec52",
+    "tools/asmgen/operations.py": "ba37224ee8ddeb6bedb74f4fca2711898d5b0311c6b56b3076fcd9993207a3fb",
+    "tools/asmgen/native_invocation.py": "50cb76e274fa1ab8ade5e733bec8b9b0d636e72083d96c6964b1904781c51456",
+    "tools/asmgen/native_frame.py": "39338fb6eb0404bf5a8ad10358c449e6abf9d6445a3168914d29e111410cf417",
+    "tools/asmgen/test_build.py": "4f4244a324c3b0d67cde5bc1d5db1a6548820fd5dcf38864c16991ca0d6bb0e0",
+    "tools/asmgen/native_entry.py": "8bce5742565ec5200c8e7772cf13f7ab86dc4158b46b7a84a167181eecbe5eb8",
+    "tools/asmgen/environment_backend.py": "bcfb89a764f238b3b4c5a7e850e13431e383872db353ba6228e0ea22935c70b3",
+    "tools/asmgen/frames.py": "a1626bb154436a34d74e0f35bdd6075ae176448b457924a29ac520c0a49420e8",
+    "tools/asmgen/protocol_ops.py": "edd6fca10194b2de388ffca6122055ca0ac5b055ea305cb1e2069057f522f118",
+    "tools/asmgen/simple_control.py": "2f4059a9d2d88576715644a1bc254e40feba5c74ede8dbf1cfaa9227931e66be",
+    "tools/asmgen/atom_backend.py": "79d7a9038504f893614a0d50e9ed5a633b251db0c748ddc00a8c62cc52235583",
+    "tools/asmgen/heap_ir.py": "8472ec21fd7cec122c8aa189a8dadb31fe319e344acf34ecf82bac982f3d18eb",
+    "tools/asmgen/bindings_backend.py": "227c0ab365b56960561d13079e5a688fa5e47c18c5f73e8a017695f2eb01217f",
+    "tools/asmgen/invocation.py": "5b037eaa38220668c3506a3f29d9fdf54cfb1c0f483fabf33985eee51fd0d81b",
+    "tools/asmgen/atom_ir.py": "af4a9c7505983d04078c9bd1ed64e294ae65a76c397b3818cb38c42a0884b9cb",
+    "tools/asmgen/invocation_backend.py": "3347ecdd13d433af440cdcaad30c728472b7d6342f8e14a26db0d340e0e287c9",
+    "tools/asmgen/runtime_backend.py": "eeed5c738cf762f124f78e5257666b55fc7a42ed48e608a92db639ea677d3f80",
+    "tools/asmgen/objectfile.py": "258633bb9c5127c4ec63a3b39bf31c0569760acbab54becda0bcb60e665bce9c",
+    "tools/asmgen/frame_control.py": "ff9d73471f7e5828b3b2a71c41b666347f6713be099092e1dd663fe9702959fc",
+    "tools/asmgen/constructor_frame.py": "c878c2e4bbdfe1ad4b538366ce529f05e9aa8e6a3396e5bebc5be03eb3126160",
+    "tools/asmgen/test_codegen.py": "815167219c4f5e898ac28d7ceeaad63e82372d9e2ed72b3420da297781c28d8a",
+    "tools/asmgen/contract.json": "5a3929fd2168b7762fcf1b3e2b49d38905e6f3ac4f7d3d7f582120efde29fac6"
+  },
+  "modes": {
+    "plain": {
+      "hashes": {
+        "qjs": "a9304b69f0b29d77a4fd3a092a9af8c4c0b2a3cecf063c9764eb50d166896cde",
+        "runner": "3fefc5d3b921255ec9fb4ad1a87ccd65a11c5deeafdfd1b18dd385c6bbcfcb3a",
+        "libquickjs.a": "8e030ea537bc50fd2c7411b25d8331b4a80b108c9e370fc25ae128cbdcec03d6",
+        "generated/handlers.o": "2edf8755703a67fcf2ea17b247a893871882d58afc067c459dff2a365552c814",
+        "generated/handlers.ll": "0eea428960ee26d778200fae5ef494796c8d06cb513ff18da5288b57205b86ce"
+      },
+      "object_audit": {
+        "format": "macho",
+        "handlers": 666,
+        "dispatch_sites": 557,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 7,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 666,
+        "entry_pc_advances_removed": 16
+      },
+      "functions": [
+        {
+          "name": "qjs_asm_handler_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": false,
+          "entry_abi": "stack",
+          "phase": "",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [
+            "FLOAT32",
+            "FLOAT64",
+            "INT16",
+            "INT32",
+            "INT8",
+            "UINT16",
+            "UINT32",
+            "UINT8",
+            "UINT8C"
+          ],
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_0__",
+              "kind": "service",
+              "instructions": [
+                "b _qjs_bc_service_plain_put_array_el"
+              ],
+              "bindings": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_1__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_2__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_3__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_4__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_5__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_6__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_7__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_8__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_9__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_10__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_11__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_12__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_13__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_14__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_15__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_16__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_17__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_18__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_19__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_20__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_21__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_22__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_23__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_24__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_25__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_26__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_27__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_28__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_29__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_30__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_31__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_32__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_33__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_34__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_35__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            }
+          ]
+        }
+      ]
+    },
+    "tos": {
+      "hashes": {
+        "qjs": "538730b752b8f8f4fac5f4e413d144b5aaecb127a033676e4d2d911bd603de1a",
+        "runner": "be4a69532d1ff649da90c7dbc1aad96ac33829886cc4a276ac5f29e05bd64d1d",
+        "libquickjs.a": "85bb172b7715cf0c25e2d1a8e5f433fcedc6c93e0c02c8cfbedc3448d3ad8f61",
+        "generated/handlers.o": "08a8d981a6484373092efeb05a6a4a54776415590c42a85c738d6471359b4896",
+        "generated/handlers.ll": "1618b82242f1e377109ac18290ee78c953fc0273fa6185fb93e5823ff4197fd4"
+      },
+      "object_audit": {
+        "format": "macho",
+        "handlers": 924,
+        "dispatch_sites": 839,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 7,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 924,
+        "entry_pc_advances_removed": 49
+      },
+      "functions": [
+        {
+          "name": "qjs_asm_handler_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": false,
+          "entry_abi": "stack",
+          "phase": "",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [
+            "FLOAT32",
+            "FLOAT64",
+            "INT16",
+            "INT32",
+            "INT8",
+            "UINT16",
+            "UINT32",
+            "UINT8",
+            "UINT8C"
+          ],
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_0__",
+              "kind": "service",
+              "instructions": [
+                "b _qjs_bc_service_plain_put_array_el"
+              ],
+              "bindings": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_1__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_2__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_3__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_4__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_5__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_6__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_7__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_8__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_9__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_10__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_11__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_12__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_13__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_14__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_15__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_16__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_17__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_18__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_19__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_20__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_21__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_22__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_23__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_24__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_25__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_26__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_27__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_28__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_29__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_30__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_31__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_32__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_33__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_34__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_asm_handler_put_array_el_35__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_cached_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": true,
+          "continuation": false,
+          "entry_abi": "stack",
+          "phase": "",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [
+            "FLOAT32",
+            "FLOAT64",
+            "INT16",
+            "INT32",
+            "INT8",
+            "UINT16",
+            "UINT32",
+            "UINT8",
+            "UINT8C"
+          ],
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": [
+            1,
+            2
+          ],
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_0__",
+              "kind": "service",
+              "instructions": [
+                "b _qjs_bc_service_cached_put_array_el"
+              ],
+              "bindings": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_1__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_2__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_3__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_4__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_5__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_heap_destroy_put_array_el"
+              ],
+              "bindings": [
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_6__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_7__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_8__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_9__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_10__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_11__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_12__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_13__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_14__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_15__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_16__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_17__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_18__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_19__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_20__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_21__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_22__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_23__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_24__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_25__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_26__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_27__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_28__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_29__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_30__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_31__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_32__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_33__",
+              "kind": "destroy",
+              "instructions": [
+                "b _qjs_bc_release1_put_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1",
+                "x4",
+                "x5"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_34__",
+              "kind": "exception",
+              "instructions": [
+                "sub x21, x21, #48",
+                "b _qjs_bc_raise"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_cached_put_array_el_35__",
+              "kind": "dispatch",
+              "instructions": [
+                "sub x21, x21, #48",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

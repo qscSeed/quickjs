@@ -3,7 +3,12 @@ from ir import I32,c
 
 
 def instruction(f,i,lhs):
-    if i.op=='heap_replace':
+    if i.op=='typed_store':
+        pointer,_,_,scalar=i.args
+        width={'i8':1,'i16':2,'i32':4,'float':4,'double':8}[scalar.type.value]
+        f.out(f'store {f.typed(scalar)}, ptr {f.v(pointer)}, align {width}')
+        f.assign(lhs,'or i1 true, false')
+    elif i.op=='heap_replace':
         slot,value,receiver=i.args
         if i.attrs.get('initialize'):payload,tag='0','3'
         else:

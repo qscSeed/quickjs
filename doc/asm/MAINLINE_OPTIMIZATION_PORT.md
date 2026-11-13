@@ -17,7 +17,7 @@ experiments, not additional retained algorithms. Destination starts c7065ca.
 | Constant GC-child callback specialization | Stage 1 ported | Fixed-heap public-GC and phase measurements; no trigger-policy changes |
 | Cached add/mul double-pair shortcut | Stage 2 ported through the shared arithmetic builder | Mainline bypasses mixed-number conversion, not paired memory loads; exact IEEE/overflow/coercion tests pass; performance gate pending |
 | Captured-variable branch fusion | Pending IR adaptation | Port guarded bytecode lookahead without changing opcode semantics, owners or interrupt behavior |
-| Primitive numeric TypedArray stores | Pending IR adaptation | Extend typed heap-store algorithm with guards, exact conversion and byte/OOM/detachment tests |
+| Primitive numeric TypedArray stores | Stage 3 ported through shared typed heap-store graph | 40,376 C-setter/raw-byte oracle checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
 | Primitive String / fast-array prototype reads | Stage 2 ported through shared typed lookup | 61 native oracle/receiver/realm/budget checks per mode, old fallback control and C-core ASan/UBSan; performance gate pending |
 | Further GC execution optimization | Active investigation | Identify phase/edge costs on representative large live and cyclic heaps; evaluate algorithmic and parallel work without parameter workarounds |
 
@@ -53,3 +53,11 @@ call. Normal and cached property reads share their semantic graph. Cached
 add/mul select an optional direct-double branch from the same arithmetic
 builder; ordinary arithmetic remains on its existing graph. This is a
 correctness checkpoint, not yet an accepted performance-baseline advance.
+
+Stage 3 evidence is under `benchmarks/mainline-ir-typed-store-20261114/`.
+The graph has explicit primitive conversion and one scalar-store commit,
+followed by the existing receiver-release protocol. Failed guards preserve
+the C setter's operands/ownership. A new commit effect avoids inventing a
+replaced JSValue owner for raw TypedArray storage. No bytecode-level C call
+is added. Complete non-PGO comparison of the accumulated port is next; the
+captured-variable fusion and deeper GC investigation remain outstanding.
