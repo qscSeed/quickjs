@@ -4,8 +4,8 @@
  */
 .macro ARITH_SLOW name
 Larith_slow_\name:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [sp, #JS_ASM_PC]
+    mov x0, sp
     CALL_C js_asm_arith_\name
     b C_SYMBOL(qjs_bc_resume_native_arith_result_\name)
 .endm

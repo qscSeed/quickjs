@@ -627,7 +627,7 @@ class NativeObjects(unittest.TestCase):
         section=obj.sections[section];found=False
         for offset in range(section.offset+start-section.address,section.offset+section.size,4):
             load=struct.unpack_from('<I',obj.data,offset)[0]
-            if load&0xffffffe0==0xf9402760:  # ldr xN, [x27, #72]
+            if load&0xffffffe0==0xf94027e0:  # ldr xN, [sp, #72]
                 struct.pack_into('<I',obj.data,offset,change(load));found=True;break
         self.assertTrue(found,'expected a direct state-root load without a MOV')
         file=self.root/name;file.write_bytes(obj.data);return file
@@ -642,6 +642,13 @@ class NativeObjects(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'undeclared register snapshot load'):
             audit_object(file,self.pushes['functions'],self.objdump)
 
+    def test_SP_based_state_reads_do_not_authorize_FP_or_SP_writes(self):
+        for word in (0x910003fd, 0x910043ff, 0xf84087e8):
+            # mov x29, sp; add sp, sp, #16; ldr x8, [sp], #8
+            file=self.mutate_snapshot_load(lambda _:word,'bad-state-SP.o')
+            with self.assertRaisesRegex(ValueError,'protected register|SP writeback'):
+                audit_object(file,self.pushes['functions'],self.objdump)
+
     def test_readonly_snapshot_authority_survives_a_CFG_join(self):
         obj=ObjectFile((self.root/'pushes/handlers.o').read_bytes())
         function=next(f for f in self.pushes['functions'] if f['opcode']=='get_var_ref0')
@@ -650,7 +657,7 @@ class NativeObjects(unittest.TestCase):
         # One edge preserves the state alias in x9, the other clears it.
         # The merged store must still be rejected on the state-alias edge.
         struct.pack_into('<IIIII',obj.data,offset,
-                         0xaa1b03e8,  # mov x8, x27
+                         0x910003e8,  # mov x8, sp
                          0xaa0803e9,  # mov x9, x8
                          0x34000040,  # cbz w0, .+8
                          0xaa1f03e9,  # mov x9, xzr
@@ -853,6 +860,15 @@ class NativeObjects(unittest.TestCase):
         exit=next(e for e in frame['exits'] if e['kind']=='native_frame_allocate')
         exit['instructions'][1]='mov sp, x9'
         with self.assertRaisesRegex(ValueError,'canonical frame boundary'):
+            audit_object(out/'handlers.o',functions,self.objdump)
+
+    def test_native_poll_state_base_is_part_of_the_ABI(self):
+        out=self.root/'native-poll-base'
+        result=compile_handlers(self.clang,out,[s for s in operations() if s.name=='call0'],CONTRACT,self.target,objdump=self.objdump)
+        functions=json.loads(json.dumps(result['functions']))
+        frame=next(f for f in functions if f.get('native_role')=='frame_poll_result_call')
+        frame['native_stack_bytes']=0
+        with self.assertRaisesRegex(ValueError,'state base policy'):
             audit_object(out/'handlers.o',functions,self.objdump)
 
     def test_reference_continuations_support_real_ELF_instrumentation(self):

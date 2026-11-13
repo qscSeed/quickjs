@@ -1,4 +1,6 @@
 """Lower comparison cleanup to IR; retain only fixed C-call ABI bridges."""
+from frames import publish_state, state_argument
+
 from reference_ir import NAMES,release_order
 
 def terminal(f,t):
@@ -24,14 +26,14 @@ def terminal(f,t):
 def bridges(spec,export,symbol):
     text=[]
     text.append(export('qjs_bc_compare_service_'+spec.name))
-    text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n')
+    text.append('    stp x20, x21, [sp, #JS_ASM_PC]\n')
     if spec.name.startswith('strict'):
         text.append('    mov x0, x28\n    ldp x1, x2, [x21, #-32]\n    ldp x3, x4, [x21, #-16]\n    CALL_C js_asm_strict_compare\n')
         text.append('    b '+symbol('qjs_bc_resume_reference_value_'+spec.name)+'\n')
     else:
-        text.append('    mov x0, x27\n    CALL_C js_asm_arith_'+spec.name+'\n    b '+symbol('qjs_bc_resume_native_arith_result_'+spec.name)+'\n')
+        text.append(state_argument()+'    CALL_C js_asm_arith_'+spec.name+'\n    b '+symbol('qjs_bc_resume_native_arith_result_'+spec.name)+'\n')
     for slot,phase in ((1,'reference_second'),(0,'reference_commit')):
         text.append(export(f'qjs_bc_compare_destroy_{slot}_{spec.name}'))
-        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
+        text.append('    stp x0, x1, [sp, #-16]!\n    mov x1, x4\n    mov x2, x5\n'+publish_state(16)+'    CALL_C js_asm_destroy_value\n    ldp x0, x1, [sp], #16\n')
         text.append('    b '+symbol('qjs_bc_resume_'+phase+'_'+spec.name)+'\n')
     return ''.join(text)

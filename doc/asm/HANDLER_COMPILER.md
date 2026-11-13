@@ -5,13 +5,12 @@ Its source language is a typed Python embedded DSL. Authors describe values,
 branches, loops, layout fields and ownership; they do not write LLVM strings,
 SSA names, physical registers or separate cache-mode algorithms.
 
-The current set contains 215 opcode descriptions, including numeric/property
-reads, frame accesses, stack transformations, branches, checked accesses,
-return/exception markers, C-result producers, basic iterator services and
-generator suspension. It produces 215 plain entries or 430 cache/plain entries,
-plus 115 shared IR destruction/service continuations. Another 35 valid runtime
-slots remain handwritten. The [complete migration work](ALL_HANDLER_MIGRATION.md)
-records the successive batches; this is not yet full opcode coverage.
+All 250 valid opcode descriptions share plain and cached lowering. Native
+call-frame and post-service algorithms are also IR; physical dispatch,
+register/SP commits, C ABI bridges and root save/restore remain assembly.
+The [complete migration work](ALL_HANDLER_MIGRATION.md) records the successive
+batches. The current frame layout is described in
+[entry-frame evidence](benchmarks/entry-frame-20261113/README.md).
 The [frequency-directed migration](FREQUENCY_MIGRATION.md) records the measured
 priority, frame ownership rules and correctness/performance evidence.
 
@@ -40,6 +39,7 @@ operations.py + contract.json + opcode/atom registries
 | `tools/asmgen/control_flow.py` | Branch, ToBoolean and type-predicate semantics |
 | `tools/asmgen/ir.py` | Typed builder, CFG, layout schema and verifier |
 | `tools/asmgen/contract.json` | Private layout, tags, registers, root frame and ownership contract |
+| `tools/asmgen/frames.py` | State prefix, SP-relative base policy and C bridge publication |
 | `tools/asmgen/backend.py` | Storage-mode lowering, dispatch exits, LLVM/debug metadata |
 | `tools/asmgen/bridges.py` | Explicit cold C/VM boundary assembly and entry aliases |
 | `tools/asmgen/objectfile.py` | ELF64/Mach-O section/symbol view and DWARF normalization |
@@ -99,7 +99,8 @@ The normal path is reached by the existing dispatch table's branch directly
 to the native symbol. There is no new entry trampoline, `BL`, `RET`, per-opcode
 C wrapper or general opcode fallback. Explicit exits inline the next dispatch
 or branch to an existing cold semantic boundary. Native object auditing rejects
-machine-stack accesses, calls/returns, protected-register use, undeclared VM
+undeclared native-stack accesses or SP changes, calls/returns outside native
+continuation boundaries, protected-register use, undeclared VM
 stores and escaping branches/relocations. Register exhaustion fails the build
 rather than accepting spills or a compiler prologue.
 
@@ -111,7 +112,10 @@ checks the resulting machine code independently of that option.
 The backend emits ordinary LLVM functions with explicit jump exits and
 `unreachable`, not artificial returns. Cached input is represented by ordinary
 x0/x1 function parameters, so profiling instrumentation preserves its liveness.
-VM SP is obtained with standard `llvm.read_register`. The linked object keeps
+VM SP and native SP are obtained with standard `llvm.read_register`. Ordinary
+state loads are LLVM GEP/load operations based on native SP, with no state
+snapshot MOV or dedicated state register. Temporary frame sizes are explicit;
+child initialization uses saved parent SP. x27 holds the constant pool. The linked object keeps
 LLVM's profiling, debug and unwind sections. No compiler assembly is parsed;
 no return or machine instruction is rewritten. No LLVM fork is needed.
 

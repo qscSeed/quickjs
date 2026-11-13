@@ -1,4 +1,6 @@
 """Native JS frame sizing/initialization as SSA, sharing call/constructor logic."""
+from frames import state_argument
+
 from ir import I1,I8,I16,I32,I64,c
 from native_ir import N,P,define,symbol
 from native_frame import LAYOUT as L
@@ -70,7 +72,7 @@ def programs(C):
         capacity=p.cast('zext',p.load(b,C['JS_ASM_B_STACK_SIZE'],I16),I64);refs=p.address(stack,index=capacity,scale=16)
         count=p.cast('zext',p.load(b,C['JS_ASM_B_REF_COUNT'],I16),I64);end=p.address(refs,index=count,scale=8);fill(p,refs,end,8,c(0));p.store(sf,L['frame_refs'],refs)
         p.store(p.reg('runtime'),C['JS_ASM_RT_CURRENT_FRAME'],sf)
-        p.end('native_frame_commit',child,p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
+        p.end('native_frame_commit',p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(b,C['JS_ASM_B_CODE'],P),stack,arguments,locals_,p.load(b,C['JS_ASM_B_REALM'],P));out.append(p.build())
     return out
 
 def size_and_allocate(p,C,kind,args,b):
@@ -126,11 +128,11 @@ def bridges(export,sym):
     out=[]
     for kind in ('call','ctor'):
         out.append(export('qjs_bc_native_frame_poll_'+kind))
-        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n    mov x0, x27\n    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
+        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n'+state_argument(64)+'    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
         out.append(export('qjs_bc_native_frame_overflow_'+kind))
-        out.append('    stp x0, x30, [sp, #-16]!\n    mov x0, x27\n    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
+        out.append('    stp x0, x30, [sp, #-16]!\n'+state_argument(16)+'    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
         if kind=='ctor':out.append('    ret x16\n')
-        else:out.append('    ldr x21, [x27, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
+        else:out.append('    ldr x21, [sp, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
     return ''.join(out)
 
 def audit_boundary(function,exit):

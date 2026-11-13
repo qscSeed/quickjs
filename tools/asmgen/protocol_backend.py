@@ -4,6 +4,8 @@ Existing C services are reached through fixed thin bridges. LLVM regions never
 call C or allocate a native frame; scratch is allocated/released at audited
 jump boundaries. All computation, tag tests, loops and refcounts remain IR.
 """
+from frames import publish_state
+
 from copy import copy
 from ir import I64,I32
 from protocol_ir import V,P,N,W,B,SIZES,SIG,successors
@@ -56,6 +58,7 @@ def publish(module,f,g,cached,decoders,extra):
       'value_size':16,'vm_read_depth':max([g.spec.pop,*[-o//16 for o in g.stack_reads],1]),
       'vm_read_slots':None,'vm_writes':sorted({o+k for o in g.stack_writes for k in (0,8)}|({-16,-8} if cached else set())),
       'bank_reads':[],'vm_top':True,'pc_snapshot':True,'stack_selection':True,
+      'native_stack_bytes':0 if extra['primary'] else extra['frame_bytes'],'state_source':'current',
       'protocol_frame_bytes':extra['frame_bytes'],'protocol_vm_addresses':sorted(addresses),'exits':f.exits}
     metadata['bank_reads']=[{'register':'x25','bank':'locals','fixed_index':None,'root_offset':None,'indexed':g.spec.name in ('inc_loc','dec_loc','add_loc'),'writable':g.spec.name in ('inc_loc','dec_loc','add_loc')}]
     module.functions.append('\n'.join(f.lines));module.manifest.append(metadata)
@@ -64,6 +67,7 @@ def publish(module,f,g,cached,decoders,extra):
 class Region:
     def __init__(self,f,g,entry):
         self.f=f;self.g=g;self.entry=entry;self.offsets,self.size=g.offsets();self.decoders=[]
+        self.f.native_stack_bytes=self.size
     def assign(self,text):return self.f.assign(self.f.temp(),text)
     def load(self,p,t):return self.assign(f'load {LLVM[t]}, ptr {p}, align {min(SIZES[t],8)}')
     def store(self,p,t,v):self.f.out(f'store {LLVM[t]} {v}, ptr {p}, align {min(SIZES[t],8)}')
@@ -82,9 +86,10 @@ class Region:
             code='ptrtoint' if s==P else 'inttoptr' if t==P else 'sext' if a[1] and SIZES[s]<SIZES[t] else 'zext' if SIZES[s]<SIZES[t] else 'trunc'
             return self.assign(f'{code} {LLVM[s]} {v} to {LLVM[t]}')
         if op=='register':
+            if a[0]=='state':return self.f.state_base
             reg=self.f.m.contract['registers'][a[0]]
             if a[0]=='pc':return self.assign(f'call i64 asm sideeffect "mov $0, {reg}", "=r,~{{memory}}"()')
-            if a[0] in ('state','sp'):
+            if a[0]=='sp':
                 value=self.assign(f'call i64 asm sideeffect "mov $0, {reg}", "=r,~{{memory}}"()')
             else:
                 md=self.f.m.md('!{!"'+reg+'"}');value=self.assign(f'call i64 @llvm.read_register.i64(metadata {md})')
@@ -108,7 +113,10 @@ class Region:
     def lower(self):
         f=self.f
         f.lines.append(f'define hidden void @{f.name}(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) #0 !dbg {f.subprogram} {{')
-        f.lines.append('entry:');f.root_cfi();f.assign('%work','inttoptr i64 %entry_aux to ptr');f.out(f'br label %b{self.entry.id}')
+        f.lines.append('entry:');f.root_cfi();
+        from frames import state_pointer
+        f.state_base=state_pointer(f)
+        f.assign('%work','inttoptr i64 %entry_aux to ptr');f.out(f'br label %b{self.entry.id}')
         todo=[self.entry];seen=set()
         while todo:
             b=todo.pop(0)
@@ -161,5 +169,5 @@ def bridges(graph,export,symbol):
     for b in graph.calls:
         key,args,out,target=b.terminator.args;sig=SIG[key]
         text.append(export(f'qjs_bc_protocol_call_{graph.spec.name}_{b.id}'))
-        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, '+('x28' if sig.context else 'x27')+'\n    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
+        text.append(publish_state(graph.offsets()[1],context=sig.context)+'    CALL_C '+sig.symbol+'\n    mov x2, sp\n    b '+symbol(phase_name(graph.spec,target))+'\n')
     return ''.join(text)

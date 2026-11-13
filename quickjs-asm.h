@@ -1,10 +1,11 @@
-/* QuickJS assembly interpreter internal ABI, contract version 5. MIT license. */
+/* QuickJS assembly interpreter internal ABI, contract version 6. MIT license. */
 #ifndef QUICKJS_ASM_H
 #define QUICKJS_ASM_H
 #include "quickjs-asm-layout.h"
 
 #ifndef __ASSEMBLER__
-/* Fixed offsets above are public to this internal ABI; other fields are private. */
+/* Shared live frame prefix. js_asm_run copies the C entry/exit record to/from
+ * VM-owned native-stack storage; handlers derive it from SP + temporary bytes. */
 typedef struct JSAsmState {
     const uint8_t *pc;
     JSValue *sp;
@@ -22,7 +23,7 @@ typedef struct JSAsmState {
     JSValue *stack_buf;
     /* NULL at a C entry; otherwise an assembly-owned child frame. */
     struct JSAsmState *parent;
-    /* Two VM scratch cells; independent of native SP and C callee saves. */
+    /* Two VM scratch cells, part of the live prefix (not C callee saves). */
     uint64_t scratch[4];
 } JSAsmState;
 

@@ -1,4 +1,6 @@
 """Encoded throw-error kind dispatch; named C APIs create the exception."""
+from frames import publish_state
+
 from operations import Operation
 from ir import Builder,I32,c
 
@@ -28,4 +30,4 @@ def verify_terminal(program,b,t,fail):
 
 
 def bridges(export,symbol):
-    return ''.join(export('qjs_bc_error_'+role)+'    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))
+    return ''.join(export('qjs_bc_error_'+role)+publish_state()+'    CALL_C js_asm_control_error_'+role+'\n    b '+symbol('qjs_bc_raise')+'\n' for role in (*ERRORS,'kind'))

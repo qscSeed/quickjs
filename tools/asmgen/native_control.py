@@ -8,7 +8,7 @@ def root_programs(C):
     out=[];p=N('root_init',C);state=p.param(0);status=p.param(1)
     b=p.load(state,C['JS_ASM_STATE_B'],P);sf=p.load(state,C['JS_ASM_STATE_SF'],P);ctx=p.load(b,C['JS_ASM_B_REALM'],P)
     from native_frame import LAYOUT as L
-    p.end('native_root_commit',status,state,p.load(state,C['JS_ASM_PC'],P),p.load(state,C['JS_ASM_SP'],P),p.load(ctx,C['JS_ASM_CTX_RT'],P),ctx,
+    p.end('native_root_commit',status,p.load(b,C['JS_ASM_B_CPOOL'],P),p.load(state,C['JS_ASM_PC'],P),p.load(state,C['JS_ASM_SP'],P),p.load(ctx,C['JS_ASM_CTX_RT'],P),ctx,
           p.load(sf,L['frame_args'],P),p.load(sf,L['frame_locals'],P));out.append(p.build())
     p=N('root_action',C);status=p.param(0);next_,action=p.block('next_opcode'),p.block('action');p.branch(p.compare('eq',status,c(0,I32)),next_,action)
     p.at(next_);p.dispatch(p.reg('sp'));p.at(action)

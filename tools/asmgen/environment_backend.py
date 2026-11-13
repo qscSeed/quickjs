@@ -1,4 +1,6 @@
 """Read-only VM state slots and typed environment C ABI boundaries."""
+from frames import publish_state
+
 from ir import STATE_SLOTS
 from environment_ir import SERVICES,PHASES
 
@@ -6,8 +8,7 @@ from environment_ir import SERVICES,PHASES
 def instruction(f,i,lhs):
     if i.op=='state_slot':
         offset=f.m.c[STATE_SLOTS[i.attrs['field']]]
-        bits=f.assign(f.temp(),f'call i64 asm sideeffect "add $0, x27, #{offset}", "=r,~{{memory}}"()')
-        f.assign(lhs,f'inttoptr i64 {bits} to ptr')
+        f.assign(lhs,f'getelementptr i8, ptr {f.state_base}, i64 {offset}')
     else:f.assign(lhs,'inttoptr i64 %entry_payload to ptr')
 
 
@@ -29,6 +30,6 @@ def bridges(op,export,symbol):
     text=[]
     for phase in (*PHASES[op.name],*(['bad'] if op.name=='special_object' else [])):
         text.append(export('qjs_bc_environment_'+phase+'_'+op.name))
-        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n    CALL_C '+SERVICES[phase]+'\n')
+        text.append(publish_state()+'    CALL_C '+SERVICES[phase]+'\n')
         text.append('    brk #1\n' if phase=='bad' else '    b '+symbol('qjs_bc_resume_environment_'+phase+'_'+op.name)+'\n')
     return ''.join(text)

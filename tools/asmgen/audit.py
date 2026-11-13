@@ -11,19 +11,36 @@ def normalize(s):
     return re.sub(r'\s+',' ',s)
 
 
-def audit_snapshot_memory(body,relocs,function):
-    """Follow readonly fixed-bank snapshots through GPRs and CFG joins.
+def audit_snapshot_memory(body,relocs,function,tails=()):
+    """Follow state/PC capabilities through GPR aliases and CFG joins.
 
     Loading a field ends the root-pointer provenance, as with the old direct
-    bank load. This checks state-header/PC authority, not arbitrary heap safety.
+    bank load. Ordinary headers are readonly; native algorithms may write their
+    fixed header and protocol regions may use their declared temporary area.
+    Cleanup loops also read the variable owned-value area. Their dynamic upper
+    bound remains the typed algorithm's responsibility, as for heap pointers.
+    This checks frame/PC authority, not arbitrary memory safety.
     """
     snapshots=set(function.get('register_snapshots',[]))
-    if not snapshots:return
+    native=bool(function.get('native_role'))
+    protocol=function.get('entry_abi')=='protocol'
+    if native and 'sp' in function.get('native_registers',[]):snapshots.add('sp')
+    if protocol:snapshots.add('sp')
+    if not snapshots:return set()
+    approved=set()
     allowed={r:set() for r in snapshots}
     for bank in function.get('bank_reads',[]):
         if bank['register'] in allowed and bank.get('root_offset') is not None:
             allowed[bank['register']].update(range(bank['root_offset'],bank['root_offset']+bank.get('width',8)))
     if 'x20' in snapshots:allowed['x20'].add(-1)
+    for offset in function.get('state_slot_offsets',[]):
+        allowed['sp'].update(range(offset,offset+16))
+    debt=function.get('native_stack_bytes',0)
+    if 'sp' in snapshots and (native or protocol):
+        size=272 if native else 176
+        allowed['sp'].update(range(0 if protocol else debt,debt+size))
+    cleanup=function.get('native_role') in ('frame_return_start','frame_return_init','frame_return_range','root_exit')
+    if cleanup:snapshots.add('frame_values');allowed['frame_values']=set()
 
     def compact(values):
         values=list(values);out=set()
@@ -32,19 +49,38 @@ def audit_snapshot_memory(body,relocs,function):
             out.update({(bank,None)} if None in offsets or len(offsets)>4 else {(bank,o) for o in offsets})
         return frozenset(out)
 
-    def shifted(values,delta):return compact((r,None if o is None else o+delta) for r,o in values)
+    def shifted(values,delta):
+        out=[]
+        for bank,start in values:
+            offset=None if start is None else start+delta
+            if cleanup and bank=='sp' and offset is not None and offset>=272:
+                bank,offset='frame_values',offset-272
+            out.append((bank,offset))
+        return compact(out)
     def reg(name):return 'x'+name[1:] if re.fullmatch(r'[xw](?:[0-9]|1[0-7])',name) else None
     def aliases(state,name):return state.get(reg(name),frozenset())
     incoming={min(body):{}};pending=deque(incoming)
     while pending:
         pc=pending.popleft();state=incoming[pc];out=dict(state);ins=body[pc];op,_,args=ins.partition(' ')
-        memory=re.search(r'\[(x(?:[0-9]|[12][0-9]|30))\b([^\]]*)\](!)?(.*)$',args)
+        if pc in tails:
+            # Canonical boundaries are checked separately against exact machine
+            # instructions. Protocol PC/VM-SP checkpoints can fall through.
+            if op in ('br','b','ret'):continue
+            successor=pc+4
+            previous=incoming.get(successor,{})
+            joined={r:compact(previous.get(r,frozenset())|out.get(r,frozenset())) for r in previous.keys()|out.keys()}
+            if successor in body and (successor not in incoming or incoming[successor]!=joined):
+                incoming[successor]=joined;pending.append(successor)
+            continue
+        memory=re.search(r'\[(sp|x(?:[0-9]|[12][0-9]|30))\b([^\]]*)\](!)?(.*)$',args)
         if op.startswith(('ld','st')) and memory:
             base,suffix,pre,post=memory.groups()
             roots=frozenset({(base,0)}) if base in snapshots else aliases(state,base)
             immediate=re.fullmatch(r'(?:, #(-?\d+))?',suffix)
             if roots:
-                if op.startswith('st'):raise ValueError('store through readonly register snapshot '+ins)
+                if base=='sp' and (pre or post):raise ValueError('noncanonical native SP writeback '+ins)
+                writable=(native or protocol) and all(bank=='sp' for bank,_ in roots)
+                if op.startswith('st') and not writable:raise ValueError('store through readonly register snapshot '+ins)
                 if not immediate:raise ValueError('unbounded register snapshot load '+ins)
                 offset=int(immediate[1] or 0)
                 widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
@@ -52,8 +88,15 @@ def audit_snapshot_memory(body,relocs,function):
                 if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
                 if not width or any(bank=='x20' for bank,_ in roots) and op not in ('ldrb','ldurb'):
                     raise ValueError('invalid register snapshot load '+ins)
-                if any(start is None or not set(range(start+offset,start+offset+width))<=allowed[bank] for bank,start in roots):
+                if any(not (bank=='frame_values' and op.startswith('ld') and (start is None or start+offset>=0) or
+                            cleanup and bank=='sp' and start is not None and start+offset>=272 and op.startswith('ld')) and
+                       (start is None or not set(range(start+offset,start+offset+width))<=allowed[bank]) for bank,start in roots):
                     raise ValueError('undeclared register snapshot load '+ins)
+                targets=args[:memory.start()]
+                if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',targets):
+                    raise ValueError('protected register in frame access '+ins)
+                if base=='sp':
+                    approved.add(pc)
             if pre or post:
                 if pre and immediate:delta=int(immediate[1] or 0)
                 else:
@@ -70,9 +113,12 @@ def audit_snapshot_memory(body,relocs,function):
                 source=parts[1]
                 value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
                 out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
-        elif op in ('add','sub') and re.fullmatch(r'x\d+, x\d+, #-?\d+',args):
+                if source=='sp' and 'sp' in snapshots:approved.add(pc)
+        elif op in ('add','sub') and re.fullmatch(r'x(?:[0-9]|1[0-7]), (?:x\d+|sp), #-?\d+',args):
             destination,source,value=args.split(', ')
-            out[destination]=shifted(aliases(state,source),int(value[1:])*(1 if op=='add' else -1))
+            roots=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
+            out[destination]=shifted(roots,int(value[1:])*(1 if op=='add' else -1))
+            if source=='sp' and 'sp' in snapshots:approved.add(pc)
         elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
             parts=args.split(', ');destination=reg(parts[0])
             if destination:
@@ -91,6 +137,7 @@ def audit_snapshot_memory(body,relocs,function):
             joined={r:compact(previous.get(r,frozenset())|out.get(r,frozenset())) for r in previous.keys()|out.keys()}
             if successor not in incoming or joined!=previous:
                 incoming[successor]=joined;pending.append(successor)
+    return approved
 
 
 def audit_object(path,manifest,objdump,profile=False):
@@ -101,7 +148,7 @@ def audit_object(path,manifest,objdump,profile=False):
     for function in manifest:
         if function.get('native_role') and function.get('dispatch_opcode') not in ('w9','w23'):raise ValueError('invalid native dispatch register ABI')
         snapshots=set(function.get('register_snapshots',[]))
-        allowed={'x27'} if any(b['register']=='x27' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) else set()
+        allowed={'sp'} if any(b['register']=='sp' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) or function.get('state_slot_offsets') or function.get('native_role') and 'sp' in function.get('native_registers',[]) else set()
         if function.get('current_opcode'):allowed.add('x20')
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
@@ -159,6 +206,8 @@ def audit_object(path,manifest,objdump,profile=False):
                 native_returns+=1
             if function.get('protocol_frame_bytes'):
                 size=function['protocol_frame_bytes']
+                if function.get('native_stack_bytes')!=(size if function['entry_abi']=='protocol' else 0):
+                    raise ValueError('invalid protocol state base policy')
                 native_sp=[x for x in exit['instructions'] if re.search(r'\bsp\b',x)]
                 expected=([f'sub sp, sp, #{size}','mov x2, sp'] if exit['kind']=='protocol_enter' else [f'add sp, sp, #{size}'] if exit['kind'] in ('dispatch','exception') else [])
                 if size%16 or not 16<=size<=4096 or native_sp!=expected:raise ValueError('invalid protocol scratch frame boundary')
@@ -201,9 +250,12 @@ def audit_object(path,manifest,objdump,profile=False):
                     private_dispatch+=1
         if not tails:
             raise ValueError('handler has no verified exit '+function['name'])
-        audit_snapshot_memory(body,relocs,function)
+        from frames import policy
+        if function.get('native_role') and (function.get('native_stack_bytes',0),function.get('state_source','current'))!=policy(function['native_role']):
+            raise ValueError('invalid native state base policy')
+        frame_access=audit_snapshot_memory(body,relocs,function,tails)
         for pc,ins in body.items():
-            if not start<=pc<end or pc in tails:
+            if not start<=pc<end or pc in tails or pc in frame_access:
                 continue
             mnemonic=ins.split()[0]
             if mnemonic in ('bl','blr','ret','retaa','retab'):
@@ -216,7 +268,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 if function.get('protocol_frame_bytes'):
                     address=re.fullmatch(r'(sub|add) x(?:[0-9]|1[0-7]), x21, #(\d+)',ins)
                     if address and int(address[2])*(-1 if address[1]=='sub' else 1) in function.get('protocol_vm_addresses',[]):continue
-                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x27|x25|x26|x27)',ins):
+                if function.get('protocol_frame_bytes') and re.fullmatch(r'mov x(?:[0-9]|1[0-7]), (?:x25|x26)',ins):
                     continue
                 # Read/write only declared operand cells through the live VM SP.
                 load=re.fullmatch(r'(ldur\w*|ldr\w*|ldp|stur\w*|str\w*|stp) (.+), \[x21(?:, #(-?\d+))?\]',ins)
@@ -251,7 +303,7 @@ def audit_object(path,manifest,objdump,profile=False):
                 peek_op='ldrsw' if function.get('branch_offset_bits')==64 and function.get('decoder')=='i32' else expected.get(function.get('decoder'))
                 if peek and function.get('decoder_mode')=='peek' and peek[1]==peek_op and peek[2]==('x' if function.get('branch_offset_bits')==64 else 'w'):
                     continue
-                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), x27, #(\d+)',ins)
+                state_slot=re.fullmatch(r'add x(?:[0-9]|1[0-7]), sp, #(\d+)',ins)
                 if state_slot and int(state_slot[1]) in function.get('state_slot_offsets',[]):
                     continue
                 if function.get('stack_selection') and re.fullmatch(r'(?:sub|add) x(?:[0-9]|1[0-7]), x21, (?:w(?:[0-9]|1[0-7]), (?:uxtw|sxtw) #4|x(?:[0-9]|1[0-7])(?:, lsl #4)?)',ins):
@@ -293,7 +345,7 @@ def audit_object(path,manifest,objdump,profile=False):
                         if valid:break
                     else:raise ValueError('undeclared frame bank read '+ins)
                     continue
-                bank_address=re.fullmatch(r'add x(?:[0-9]|1[0-7]), (x(?:25|26)), (?:x(?:[0-9]|1[0-7])(?:, lsl #4)?|w(?:[0-9]|1[0-7]), uxtw #4)',ins)
+                bank_address=re.fullmatch(r'add x(?:[0-9]|1[0-7]), (x(?:25|26|27)), (?:x(?:[0-9]|1[0-7])(?:, lsl #4)?|w(?:[0-9]|1[0-7]), uxtw #4)',ins)
                 if bank_address and any(b['register']==bank_address[1] and b['fixed_index'] is None for b in function.get('bank_reads',[])):
                     continue
                 raise ValueError(f'{function["name"]}: touches protected register/stack: {ins}')

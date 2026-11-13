@@ -59,7 +59,7 @@
 #else
     ldrb w23, [JS_ASM_REG_PC], #1
 #ifdef CONFIG_ASM_TRACE
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [sp, #JS_ASM_PC]
     mov w0, w23
     CALL_C js_asm_trace_hit
 #endif
@@ -147,17 +147,17 @@ Lnative_root_tables:
 
 /* Error/suspension continuations are cold shared paths, not normal dispatch. */
 Lexception:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [sp, #JS_ASM_PC]
+    mov x0, sp
     CALL_C js_asm_raise_exception
-    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [sp, #JS_ASM_SP]
 Laction:
     b C_SYMBOL(qjs_bc_resume_native_root_action)
 Lbad_ret:
-    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_PC]
-    mov x0, JS_ASM_REG_STATE
+    stp JS_ASM_REG_PC, JS_ASM_REG_SP, [sp, #JS_ASM_PC]
+    mov x0, sp
     CALL_C js_asm_bad_ret
-    ldr JS_ASM_REG_SP, [JS_ASM_REG_STATE, #JS_ASM_SP]
+    ldr JS_ASM_REG_SP, [sp, #JS_ASM_SP]
     b Laction
 
 #include "quickjs-asm-generated.S.inc"

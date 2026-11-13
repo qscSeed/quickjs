@@ -1,0 +1,67 @@
+[
+  {
+    "name": "elf-profile",
+    "audit": {
+      "format": "elf",
+      "handlers": 924,
+      "dispatch_sites": 822,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": true
+    },
+    "unwind": {
+      "root_frame_fdes": 924,
+      "entry_pc_advances_removed": 546
+    },
+    "command": [
+      "/usr/bin/clang",
+      "-target",
+      "aarch64-unknown-linux-gnu",
+      "-O3",
+      "-Wno-override-module",
+      "-mllvm",
+      "-enable-machine-outliner=never",
+      "-fprofile-generate",
+      "-c",
+      "-x",
+      "ir",
+      ".obj-entry-frame/elf-profile/handlers.ll",
+      "-o",
+      ".obj-entry-frame/elf-profile/handlers.o"
+    ]
+  },
+  {
+    "name": "trace",
+    "audit": {
+      "format": "macho",
+      "handlers": 666,
+      "dispatch_sites": 548,
+      "normal_calls": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 7,
+      "profile_instrumentation": false
+    },
+    "unwind": {
+      "root_frame_fdes": 666,
+      "entry_pc_advances_removed": 14
+    },
+    "command": [
+      "/usr/bin/clang",
+      "-target",
+      "arm64-apple-darwin27.2.0",
+      "-O3",
+      "-Wno-override-module",
+      "-mllvm",
+      "-enable-machine-outliner=never",
+      "-c",
+      "-x",
+      "ir",
+      ".obj-entry-frame/trace/handlers.ll",
+      "-o",
+      ".obj-entry-frame/trace/handlers.o"
+    ]
+  }
+]

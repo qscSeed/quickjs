@@ -175,6 +175,9 @@ class Function:
             self.name=symbol(self.spec.service);self.output_cached=False
         if self.spec.family=='protocol':
             self.name=('qjs_bc_cached_' if cached else 'qjs_asm_handler_')+self.spec.name if program.phase=='entry' else 'qjs_bc_resume_protocol_'+program.phase+'_'+self.spec.name
+        from frames import policy
+        self.native_stack_bytes,self.state_source=policy(self.spec.service) if self.spec.family=='native' else (0,'current')
+        self.state_base=None
         self.lines=[]
         self.serial=0
         self.exits=[]
@@ -202,20 +205,26 @@ class Function:
         return self.m.c[reference] if isinstance(reference,str) else reference
 
     def snapshot_memory_bases(self):
-        # Each function is a no-C region. Named reserved-register reads let
-        # LLVM use the physical base directly; GEP/load stay ordinary IR.
-        registers=set()
+        # Each entry is a no-C, fixed-native-SP region. Read SP once in its
+        # dominating entry block; LLVM can fold ordinary GEP/loads into SP.
+        registers=set();state=False
         for block in self.p.blocks:
             for i in block.instructions:
-                if i.op in ('state_field','state_scalar') or i.op=='frame_slot' and i.attrs['bank'] in ('var_refs','constants'):registers.add('x27')
+                if (i.op in ('state_field','state_scalar','state_slot') or
+                    i.op=='frame_slot' and i.attrs['bank']=='var_refs' or
+                    i.op=='native_register' and i.attrs['bank']=='state'):state=True
                 if i.op=='current_opcode':registers.add('x20')
+        if state:
+            from frames import state_pointer
+            self.state_base=state_pointer(self)
+            self.register_bases['sp']=self.state_base
         for reg in sorted(registers):
             md=self.m.md('!{!"'+reg+'"}')
             bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
             self.register_bases[reg]=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr')
 
     def load_state(self,lhs,llvm_type,offset):
-        pointer=self.gep(self.register_bases['x27'],offset)
+        pointer=self.gep(self.state_base,offset)
         return self.assign(lhs,f'load {llvm_type}, ptr {pointer}, align {4 if llvm_type=="i32" else 8}')
 
     def block(self,b):
@@ -305,7 +314,8 @@ class Function:
                     self.native_banks={}
                     for bank in dict.fromkeys(i.attrs['bank'] for block in self.p.blocks for i in block.instructions if i.op=='native_register'):
                         if sum(i.op=='native_register' and i.attrs['bank']==bank for block in self.p.blocks for i in block.instructions)<2:continue
-                        reg='sp' if bank=='native_sp' else self.m.contract['registers'][bank]
+                        if bank in ('state','native_sp'):continue
+                        reg=self.m.contract['registers'][bank]
                         self.native_banks[bank]=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
@@ -426,14 +436,10 @@ class Function:
                 self.assign(lhs,f'call i32 asm sideeffect "{opcode} ${{0:w}}, [x20], #{width}", "=r,~{{memory}}"()')
         elif op=='frame_slot':
             bank=i.attrs['bank']
-            register=self.m.contract['registers']['state' if bank in ('var_refs','constants') else bank]
+            register=None if bank=='var_refs' else self.m.contract['registers'][bank]
             if bank=='var_refs':
                 offset=self.m.c['JS_ASM_STATE_VAR_REFS']
                 base=self.load_state(self.temp(),'ptr',offset)
-            elif bank=='constants':
-                bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
-                pointer=self.gep(bytecode,self.m.c['JS_ASM_B_CPOOL'])
-                base=self.assign(self.temp(),f'load ptr, ptr {pointer}, align 8')
             else:
                 md=self.m.md('!{!"'+register+'"}')
                 bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
@@ -782,7 +788,7 @@ class Function:
         elif t.op=='return':
             payload,tag=self.pack(t.args[0])
             instructions=['sub x21, x21, #16'] if self.spec.pop else []
-            instructions += [f'stp x0, x1, [x27, #{self.m.c["JS_ASM_RESULT"]}]',
+            instructions += [f'stp x0, x1, [sp, #{self.m.c["JS_ASM_RESULT"]}]',
                              f'mov w0, #{self.m.c["JS_ASM_DONE"]}','b '+self.m.symbol('qjs_bc_resume_native_root_exit')]
             self.terminal('frame_return',instructions,[('x0',payload),('x1',tag)])
         elif t.op=='push_jump':
@@ -880,16 +886,16 @@ class Function:
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank
-            register=self.m.contract['registers']['state' if bank in ('var_refs','constants') else bank]
-            banks=[{'register':register,'bank':bank,'fixed_index':self.spec.fixed_index,
-                    'root_offset':self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else self.m.c['JS_ASM_STATE_B'] if bank=='constants' else None,
+            register=None if bank=='var_refs' else self.m.contract['registers'][bank]
+            banks=[{'register':'sp' if bank=='var_refs' else register,'bank':bank,'fixed_index':self.spec.fixed_index,
+                    'root_offset':self.native_stack_bytes+self.m.c['JS_ASM_STATE_VAR_REFS'] if bank=='var_refs' else None,
                     'indexed':self.spec.family=='local_numeric','writable':self.spec.family in ('store','checked_store','clear_frame','binding','local_numeric') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
                 if i.op in ('state_field','state_scalar'):
                     field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
                     offset=self.layout_offset(field[1])
-                    record={'register':'x27','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':offset,'width':4 if field[0]==I32 else 8,'writable':False}
+                    record={'register':'sp','bank':'state.'+i.attrs['field'],'fixed_index':None,'root_offset':self.native_stack_bytes+offset,'width':4 if field[0]==I32 else 8,'writable':False}
                     if record not in banks:banks.append(record)
         reads=None
         if self.spec.family=='shuffle':
@@ -923,6 +929,7 @@ class Function:
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
                 'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),
+                'native_stack_bytes':self.native_stack_bytes,'state_source':self.state_source,
                 'bank_reads':banks,'value_size':size,
                 'vm_read_slots':reads,'vm_writes':sorted(set(writes)),'exits':self.exits}
 

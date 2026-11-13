@@ -1,4 +1,6 @@
 """Explicit binding result/index ABI and fixed semantic-service bridges."""
+from frames import publish_state
+
 from ir import JSValue
 
 
@@ -35,7 +37,7 @@ def bridges(op,export,symbol):
     text=[]
     for role in (*phases(op),*ERRORS):
         text.append(export('qjs_bc_binding_'+role+'_'+op.name))
-        text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
+        text.append(publish_state())
         service={'get':'global_get','has':'global_has','set':'global_set'}.get(role,role)
         text.append('    CALL_C js_asm_binding_'+service+'\n')
         if role in ERRORS:text.append('    b '+symbol('qjs_bc_raise')+'\n')

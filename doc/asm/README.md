@@ -121,7 +121,7 @@ ABI, not a stable embedder API.
 
 | Register | Meaning |
 | --- | --- |
-| x19 | JSAsmState pointer |
+| x19 | Unused by generated handlers; no dedicated state/JS-function FP register |
 | x20 | Live PC, pointing to the operand immediately after fetch |
 | x21 | JSValue SP, one past the top |
 | x22 | Absolute handler-pointer table |
@@ -132,14 +132,20 @@ ABI, not a stable embedder API.
 | x0 / x1 | Owned top value in cached mode; C arguments/results at materialized boundaries |
 | x2-x17 | Scratch and AAPCS64 C arguments/results; w9 fetches cached-mode opcodes |
 | x18 | Untouched, platform-reserved |
-| x29 / x30 | Machine frame / link registers |
+| x29 / x30 | Root C unwind anchor / native link register |
 
-The C entry frame is 128 bytes and saves x19-x30 once. Internal JS calls do
-not repeat that C prologue: a 272-byte header contains the state, two scratch
-cells, runtime frame and return metadata. Scratch cells are relative to x19,
-independent of native SP. The machine stack remains 16-byte aligned and CFA
-stays anchored to the root x29 throughout internal calls. C semantic helpers
-preserve x19-x28 by AAPCS64. See [JS_CALL_ABI.md](JS_CALL_ABI.md).
+The VM owns a 304-byte C entry frame: the live 176-byte state prefix and a
+128-byte C callee-save area. The C `JSAsmState` is copied in/out once at that
+boundary. Internal JS calls use the existing 272-byte fixed header followed by
+copied arguments/locals/operand slots; they do not repeat the C prologue.
+Normal dispatch addresses the current state at native SP. A temporary C bridge
+addresses it at SP plus its declared scratch size; child initialization reads
+the parent base from the saved parent SP. Both layouts and base rules live in
+`tools/asmgen/contract.json` and `frames.py`. No JS-function FP register is
+assigned or reserved for future use. The existing x29 anchors root C unwind
+rules (CFA=x29+128), including through nested JS calls. C helpers preserve
+x20-x28 by AAPCS64. See [entry-frame evidence](benchmarks/entry-frame-20261113/README.md)
+and [JS_CALL_ABI.md](JS_CALL_ABI.md).
 
 JSValue payload is at +0, tag at +8. This fork's refcount is at **payload - 4**,
 not the classic QuickJS object header. Layouts/tags/flags used by assembly have

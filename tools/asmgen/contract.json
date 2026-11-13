@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "constants": {
     "JS_ASM_OBJECT_FLAGS": 16,
     "JS_ASM_OBJECT_HTMLDDA": 17,
@@ -96,7 +96,6 @@
     "JS_ASM_ENTRY_TRANSFER": 272
   },
   "registers": {
-    "state": "x27",
     "pc": "x20",
     "sp": "x21",
     "dispatch": "x22",
@@ -109,7 +108,8 @@
       "x0",
       "x1"
     ],
-    "platform_reserved": "x18"
+    "platform_reserved": "x18",
+    "constants": "x27"
   },
   "handler_abi": {
     "result": [

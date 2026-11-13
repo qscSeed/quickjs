@@ -1,4 +1,6 @@
 """LLVM lowering and narrow fixed-register/stack/C ABI terminals."""
+from frames import publish_state
+
 from ir import I1,I8,I16,I32,I64,Pointer
 from native_ir import P,ROLES,SERVICES,symbol
 
@@ -10,9 +12,16 @@ def instruction(f,i,lhs):
         value='%native'+str(i.attrs['index']);t=i.result.type
         f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
     elif op=='native_register':
-        bank=i.attrs['bank'];reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
+        bank=i.attrs['bank']
+        if bank=='state':
+            f.assign(lhs,f'getelementptr i8, ptr {f.state_base}, i64 0');return
+        reg='sp' if bank=='native_sp' else f.m.contract['registers'][bank]
         bits=f.native_banks.get(bank)
-        if bits is None:bits=f.assign(f.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
+        if bits is None:
+            if bank=='native_sp':
+                md=f.m.md('!{!"sp"}')
+                bits=f.assign(f.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+            else:bits=f.assign(f.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
         f.assign(lhs,f'inttoptr i64 {bits} to ptr')
     elif op=='native_interrupt_tick':
         hot=f.interrupt_tick(f.v(a[0]));f.assign(lhs,f'or i1 {hot}, false')
@@ -75,7 +84,7 @@ def terminal(f,t):
 def add(module,program):
     from backend import Function
     f=Function(module,program,False);f.output_cached=False
-    module.functions.append(f.lower());metadata=f.manifest();metadata['native_registers']=sorted({'sp' if i.attrs['bank']=='native_sp' else module.contract['registers'][i.attrs['bank']] for b in program.blocks for i in b.instructions if i.op=='native_register'})
+    module.functions.append(f.lower());metadata=f.manifest();metadata['native_registers']=sorted({'sp' if i.attrs['bank'] in ('state','native_sp') else module.contract['registers'][i.attrs['bank']] for b in program.blocks for i in b.instructions if i.op=='native_register'})
     metadata['dispatch_opcode']='w9' if module.cached else 'w23'
     metadata['native_role']=program.spec.service;metadata['ownership_contract']=ROLES[program.spec.service][2]
     module.manifest.append(metadata);module.source_map[f.name]=f.mapping()
@@ -88,5 +97,5 @@ def bridges(programs,export,sym):
             if t.op!='native_service':continue
             target,args,ctx=SERVICES[t.attrs['key']]
             out.append(export('qjs_bc_native_service_'+p.spec.service+'_'+str(n)))
-            out.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, '+('x28' if ctx else 'x27')+'\n    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
+            out.append(publish_state(context=ctx)+'    CALL_C '+target+'\n    b '+sym(symbol(t.attrs['resume']))+'\n')
     return ''.join(out)

@@ -65,7 +65,7 @@ def finish_frame(p,C,cursor,parent=None):
     # The root/child guard already read this immutable frame link. Reuse that
     # snapshot on the no-C path; destructor/close-ref resumes read it afresh.
     if parent is None:parent=p.load(state,C['JS_ASM_PARENT'],P)
-    p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),parent,
+    p.end('native_frame_return',*p.value(state,C['JS_ASM_RESULT']),p.load(state,LAYOUT['caller_context'],P),p.load(p.load(parent,C['JS_ASM_STATE_B'],P),C['JS_ASM_B_CPOOL'],P),
           p.load(prev,LAYOUT['frame_args'],P),p.load(prev,LAYOUT['frame_locals'],P),
           p.load(parent,C['JS_ASM_PC'],P),p.load(parent,C['JS_ASM_SP'],P),
           p.load(state,C['JS_ASM_CHILD_SAVED_SP'],P),p.load(state,C['JS_ASM_CHILD_CONTINUE']))

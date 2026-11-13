@@ -1,4 +1,6 @@
 """C ABI carrying one owned atom without adding semantic C calls."""
+from frames import publish_state
+
 from ir import JSValue,I64
 
 
@@ -35,11 +37,11 @@ def bridges(op,export,symbol):
     from service_plans import PLANS
     plan=PLANS[op.name];text=[]
     def entry(role):text.append(export('qjs_bc_'+role+'_'+op.name))
-    def sync():text.append('    stp x20, x21, [x27, #JS_ASM_PC]\n    mov x0, x27\n')
+    def sync(stack_bytes=0):text.append(publish_state(stack_bytes))
     entry('atom_convert');sync();text.append('    CALL_C js_asm_rt_atom\n    b '+symbol('qjs_bc_resume_atom_'+op.name)+'\n')
-    entry('atom_property');text.append('    str x8, [sp, #-16]!\n');sync()
+    entry('atom_property');text.append('    str x8, [sp, #-16]!\n');sync(16)
     text.append('    CALL_C '+plan.symbol+'\n    ldr x2, [sp], #16\n    b '+symbol('qjs_bc_resume_property_'+op.name)+'\n')
-    entry('atom_free');text.append('    stp x0, x1, [sp, #-16]!\n    mov w1, w6\n');sync()
+    entry('atom_free');text.append('    stp x0, x1, [sp, #-16]!\n    mov w1, w6\n');sync(16)
     text.append('    CALL_C js_asm_rt_free_atom\n    ldp x0, x1, [sp], #16\n    b '+symbol('qjs_bc_resume_service_'+op.name)+'\n')
     entry('atom_raise');text.append('    b '+symbol('qjs_bc_raise')+'\n')
     if plan.object_guard is not None:

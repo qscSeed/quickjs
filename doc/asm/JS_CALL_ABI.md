@@ -2,7 +2,9 @@
 
 This report describes the original internal-call checkpoint. The current cache
 register mapping and later measurements are in [CACHE_CONSUMERS.md](CACHE_CONSUMERS.md).
-Its state/frame sizes remain unchanged.
+The current SP-relative state and VM-owned root frame are documented in
+[entry-frame evidence](benchmarks/entry-frame-20261113/README.md); the register
+table below describes the historical checkpoint, not the current ABI.
 
 Ordinary `call`, `call0`–`call3`, `call_method` and their tail-call variants now
 switch to the callee in the same `js_asm_run` invocation. They neither call
