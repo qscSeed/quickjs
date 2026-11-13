@@ -70,3 +70,10 @@ repaired with focused controls before further baseline acceptance. Do not
 quote the older 3% incremental IR median as a stable improvement: its runtime
 cache control has a valid anomalously low row. The next accumulated full gate
 follows captured-variable migration.
+
+The independent GC property-metadata snapshot candidate is archived under
+`benchmarks/gc-metadata-20261114/`, not retained. Extended exact traces and
+sanitizers pass, but public-pause median changes are small relative to
+variation and the cached phase diagnostic reverses direction. Default GC
+parameters and collection policy remain unchanged. Further scan/free and
+parallel execution investigation stays active.

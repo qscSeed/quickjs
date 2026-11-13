@@ -1,0 +1,19 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -6696,10 +6696,13 @@
+             int i;
+             sh = p->shape;
+             mark_func(rt, &sh->header);
+-            /* mark all the fields */
++            /* GC's three child callbacks only change RC/mark/list state.
++               Snapshot the stable property metadata across those writes. */
++            int prop_count = sh->prop_count;
++            JSProperty *properties = p->prop;
+             prs = get_shape_prop(sh);
+-            for(i = 0; i < sh->prop_count; i++) {
+-                JSProperty *pr = &p->prop[i];
++            for(i = 0; i < prop_count; i++) {
++                JSProperty *pr = &properties[i];
+                 if (prs->atom != JS_ATOM_NULL) {
+                     if (prs->flags & JS_PROP_TMASK) {
+                         if ((prs->flags & JS_PROP_TMASK) == JS_PROP_GETSET) {

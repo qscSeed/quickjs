@@ -1,0 +1,15 @@
+{
+  "parent": "b103259ddcc43e879ec79b0896500fc2a55171a4",
+  "stage": "prepared only, not compiled, not measured, not retained",
+  "before_sha256": "ff9019a76dadfcb5ba5d729be5283b3489f84528bb708bcf167e032624e4efba",
+  "candidate_sha256": "9354c6a1f8808940f634472c9d094325dfd0caec7b30dced70e46bf145d3f281",
+  "hypothesis": "Snapshot stable shape property count and object property base during mark_children, removing redundant metadata reloads without extra graph traversal or lists. Never apply the same assumption to free_object: releases can run finalizers.",
+  "validation_next": [
+    "400 exact native graph oracle traces, release and C-core ASan/UBSan",
+    "Expand ordinary-object property fixture because existing graph class stores most edges in opaque payload",
+    "Same fixed-heap public JS_RunGC and phase diagnostics, original thresholds/heap limits, current actual binary plus rebuilt identical control",
+    "Inspect emitted loop metadata loads before timing",
+    "Original JS correctness and full non-PGO suite gate if candidate passes fixed-work controls"
+  ],
+  "parallelism_analysis": "Current child callbacks mutate shared non-atomic RC/mark fields and intrusive lists; direct multi-worker reuse is unsafe. High-fan-in shapes would also contend under naive atomic updates. A deferred-edge/reduction scheme needs a separate representation, costed collection and merge phases, and custom-marker/finalizer contract tests; it is not implemented by this candidate."
+}

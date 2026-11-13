@@ -1,0 +1,327 @@
+[
+  {
+    "label": "plain-before-build-ordinary-traversal",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-before.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-before-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-before-oracle",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-before-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-before-build-measure",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-before.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/measure.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-before-measure"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-candidate-build-ordinary-traversal",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-candidate-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-candidate-oracle",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-candidate-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "plain-candidate-build-measure",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/measure.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-candidate-measure"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/plain/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-san"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "plain-san",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/plain-san"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-before-build-ordinary-traversal",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-before.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-before-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-before-oracle",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-before-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-before-build-measure",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-before.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/measure.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-before-measure"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-candidate-build-ordinary-traversal",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-candidate-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-candidate-oracle",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-candidate-ordinary-traversal"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  },
+  {
+    "label": "tos-candidate-build-measure",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/measure.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-candidate-measure"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-san-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-I/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-O1",
+      "-fsanitize=address,undefined",
+      "-fno-omit-frame-pointer",
+      "-DQJS_GC_SOURCE=\"/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/quickjs-candidate.c\"",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/ordinary-traversal.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-mainline-repair-20261114/extended/tos/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-san"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "tos-san",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-gc-metadata-20261114/tos-san"
+    ],
+    "returncode": 0,
+    "stdout": "GC traversal: 400 differential graph cases; 15719276 checks; callback/refcount/mark/list/finalizer traces identical (active=1)\n",
+    "stderr": ""
+  }
+]
