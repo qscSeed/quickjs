@@ -1,5 +1,10 @@
 # Current default: whole-program PGO on Octane
 
+An [independent same-binary retest](../whole-program-pgo-retest-20261116/README.md)
+is recorded separately: +2.86% plain / +2.05% cached, with no rebuild or profile
+change. That report also separates throughput effects from latency variation
+and explains the geometric-mean scoring comparison with the older 6% result.
+
 Engine implementation ea369f4, both ordinary and single-top-cache modes.
 Generated handlers O3, C translation units O2; the experimental group adds
 standard LLVM instrumentation PGO to **both C and handlers**. LTO, compact-call

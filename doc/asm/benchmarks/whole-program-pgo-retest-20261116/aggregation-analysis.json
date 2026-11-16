@@ -1,0 +1,92 @@
+{
+  "note": "Diagnostic only: geometric mean of 15 per-component paired ratios and then of four rounds; excludes both latency metrics. Official totals and all samples remain unchanged. Historical and current engines differ.",
+  "uniform_six_percent_gain_total_percent": 6.0,
+  "one_component_ten_percent_of_seventeen_total_percent": 0.5622226892775695,
+  "cohorts": {
+    "historical_96": {
+      "plain": {
+        "diagnostic_throughput_only_paired_geomean_percent": 1.0259157126108587,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          3.1134219108866823,
+          -0.6719884626446682,
+          -1.4225875485754935,
+          3.173182583938905
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": 6.57184994234461,
+          "MandreelLatency": -7.167770457717937
+        }
+      },
+      "tos": {
+        "diagnostic_throughput_only_paired_geomean_percent": 5.578860408448971,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          4.616455861315094,
+          8.3916416346427,
+          3.924807331615532,
+          5.436954983535092
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": 12.23831452973323,
+          "MandreelLatency": -2.86591863961031
+        }
+      }
+    },
+    "current_initial": {
+      "plain": {
+        "diagnostic_throughput_only_paired_geomean_percent": 2.6825993138945625,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          2.004821897729814,
+          2.896500724425244,
+          2.3529636578733415,
+          3.482207775870383
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": -3.5017434398421754,
+          "MandreelLatency": -1.8592898966382942
+        }
+      },
+      "tos": {
+        "diagnostic_throughput_only_paired_geomean_percent": 2.5592413069332576,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          2.912694884532896,
+          2.4491061038169892,
+          2.4117226070513365,
+          2.464258679733544
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": 13.60701681099783,
+          "MandreelLatency": -5.067829822626468
+        }
+      }
+    },
+    "current_retest": {
+      "plain": {
+        "diagnostic_throughput_only_paired_geomean_percent": 2.9677407077203455,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          3.623254688858446,
+          2.582520872155669,
+          3.2251982600851825,
+          2.444444740914209
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": 8.493714576436219,
+          "MandreelLatency": -2.430602186627162
+        }
+      },
+      "tos": {
+        "diagnostic_throughput_only_paired_geomean_percent": 2.796076339277165,
+        "diagnostic_throughput_only_paired_rounds_percent": [
+          2.57622767465171,
+          2.908054733983989,
+          2.086424006800902,
+          3.619637699053291
+        ],
+        "latency_paired_geomean_percent": {
+          "SplayLatency": 2.0111126904838406,
+          "MandreelLatency": -4.923749748592776
+        }
+      }
+    }
+  },
+  "historical_current_corpus_and_driver_hashes_equal": true
+}
