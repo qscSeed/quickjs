@@ -1,0 +1,34 @@
+{
+  "monitor": "wall-minus-monotonic bias sampled at 1 Hz; absolute jump >1s invalidates and stops entire cohort; caffeinate -i; no concurrent compiler/correctness jobs",
+  "stages": [
+    {
+      "phase": "octane",
+      "attempt": 1,
+      "output": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/anchor/octane",
+      "command": [
+        "python3",
+        "tools/bench-asm-codegen.py",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/anchor/octane",
+        "--bytecode-dir",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--rounds",
+        "2",
+        "--order",
+        "alternate",
+        "--cached",
+        "historical_off=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/anchor/bins/v0-cache",
+        "--cached",
+        "rebuilt_off=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/anchor/bins/v1-cache"
+      ],
+      "started": "2026-11-16T02:27:39+0000",
+      "running": false,
+      "returncode": 0,
+      "wall_seconds": 228.98123288154602,
+      "monotonic_seconds": 228.98206779098837,
+      "clock_jump_seconds": null,
+      "finished": "2026-11-16T02:31:28+0000",
+      "valid_clock": true
+    }
+  ],
+  "complete": true
+}

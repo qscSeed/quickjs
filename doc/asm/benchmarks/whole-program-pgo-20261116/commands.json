@@ -1,0 +1,1746 @@
+[
+  {
+    "label": "plain-off-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off",
+      "PGO_GENERATE=",
+      "PGO_USE=",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-make.log"
+  },
+  {
+    "label": "plain-off-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off",
+      "PGO_GENERATE=",
+      "PGO_USE=",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-members.log"
+  },
+  {
+    "label": "plain-off-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-runner-build.log"
+  },
+  {
+    "label": "plain-train-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train",
+      "PGO_GENERATE=y",
+      "PGO_USE=",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-train-make.log"
+  },
+  {
+    "label": "plain-train-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train",
+      "PGO_GENERATE=y",
+      "PGO_USE=",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-train-members.log"
+  },
+  {
+    "label": "plain-train-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-generate",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-train-runner-build.log"
+  },
+  {
+    "label": "plain-octane-training",
+    "command": [
+      "python3",
+      "tools/handlerc.py",
+      "train",
+      "--binary",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-runner",
+      "--manifest",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/train/generated/manifest.json",
+      "--output",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/octane.profdata",
+      "--",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-octane-training.log"
+  },
+  {
+    "label": "plain-training-test_asm_codegen.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-test_asm_codegen.js.log"
+  },
+  {
+    "label": "plain-training-test_language.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-test_language.js.log"
+  },
+  {
+    "label": "plain-training-test_closure.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-test_closure.js.log"
+  },
+  {
+    "label": "plain-training-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-raw.log"
+  },
+  {
+    "label": "plain-training-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-js_calls.log"
+  },
+  {
+    "label": "plain-training-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-refcount.log"
+  },
+  {
+    "label": "plain-training-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/train-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-interrupt.log"
+  },
+  {
+    "label": "plain-training-qjsc",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/training-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/hello.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-qjsc.log"
+  },
+  {
+    "label": "plain-training-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/training-hello"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-training-hello.log"
+  },
+  {
+    "label": "plain-merge-profile",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "merge",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/octane.profdata",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3540-9557536216085634544_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3542-9557536216085634544_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3543-9557536216085634544_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3544-5358081443995959580_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3545-5358185287721536796_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3546-5358138029117388060_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3547-15873301975151506565_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3548-2155917841012014419_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/aux/3552-15866479406044718213_0.profraw",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/merged.profdata"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-merge-profile.log"
+  },
+  {
+    "label": "plain-profile-counts",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "show",
+      "--all-functions",
+      "--counts",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/merged.profdata"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-profile-counts.log"
+  },
+  {
+    "label": "plain-use-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use",
+      "PGO_GENERATE=",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/merged.profdata",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-make.log"
+  },
+  {
+    "label": "plain-use-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use",
+      "PGO_GENERATE=",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/merged.profdata",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-members.log"
+  },
+  {
+    "label": "plain-use-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-use=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/merged.profdata",
+      "-Werror=profile-instr-out-of-date",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/use/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-runner-build.log"
+  },
+  {
+    "label": "plain-off-check-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-raw.log"
+  },
+  {
+    "label": "plain-off-check-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-js_calls.log"
+  },
+  {
+    "label": "plain-off-check-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-refcount.log"
+  },
+  {
+    "label": "plain-off-check-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-interrupt.log"
+  },
+  {
+    "label": "plain-off-check-asm-captured_cache",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_captured_cache.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-captured_cache.log"
+  },
+  {
+    "label": "plain-off-check-asm-numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_numeric_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-numeric_paths.log"
+  },
+  {
+    "label": "plain-off-check-asm-indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_indexed_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-indexed_paths.log"
+  },
+  {
+    "label": "plain-off-check-asm-codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-codegen.log"
+  },
+  {
+    "label": "plain-off-check-asm-cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_cached_properties.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-cached_properties.log"
+  },
+  {
+    "label": "plain-off-check-asm-tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_tos.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-tos.log"
+  },
+  {
+    "label": "plain-off-check-asm-protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_protocols.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-protocols.log"
+  },
+  {
+    "label": "plain-off-check-asm-inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_inline_calls.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-inline_calls.log"
+  },
+  {
+    "label": "plain-off-check-asm-frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_frame_fallback.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-frame_fallback.log"
+  },
+  {
+    "label": "plain-off-check-asm-fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_fast_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-fast_paths.log"
+  },
+  {
+    "label": "plain-off-check-asm-constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_constructors.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-asm-constructors.log"
+  },
+  {
+    "label": "plain-off-check-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-language.log"
+  },
+  {
+    "label": "plain-off-check-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-closure.log"
+  },
+  {
+    "label": "plain-off-check-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_loop.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-loop.log"
+  },
+  {
+    "label": "plain-off-check-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_bigint.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-bigint.log"
+  },
+  {
+    "label": "plain-off-check-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_builtin.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-builtin.log"
+  },
+  {
+    "label": "plain-off-check-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/off-qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_intl.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-off-check-intl.log"
+  },
+  {
+    "label": "plain-use-check-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-raw.log"
+  },
+  {
+    "label": "plain-use-check-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-js_calls.log"
+  },
+  {
+    "label": "plain-use-check-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-refcount.log"
+  },
+  {
+    "label": "plain-use-check-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-interrupt.log"
+  },
+  {
+    "label": "plain-use-check-asm-captured_cache",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_captured_cache.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-captured_cache.log"
+  },
+  {
+    "label": "plain-use-check-asm-numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_numeric_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-numeric_paths.log"
+  },
+  {
+    "label": "plain-use-check-asm-indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_indexed_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-indexed_paths.log"
+  },
+  {
+    "label": "plain-use-check-asm-codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-codegen.log"
+  },
+  {
+    "label": "plain-use-check-asm-cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_cached_properties.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-cached_properties.log"
+  },
+  {
+    "label": "plain-use-check-asm-tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_tos.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-tos.log"
+  },
+  {
+    "label": "plain-use-check-asm-protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_protocols.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-protocols.log"
+  },
+  {
+    "label": "plain-use-check-asm-inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_inline_calls.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-inline_calls.log"
+  },
+  {
+    "label": "plain-use-check-asm-frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_frame_fallback.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-frame_fallback.log"
+  },
+  {
+    "label": "plain-use-check-asm-fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_fast_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-fast_paths.log"
+  },
+  {
+    "label": "plain-use-check-asm-constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_constructors.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-asm-constructors.log"
+  },
+  {
+    "label": "plain-use-check-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-language.log"
+  },
+  {
+    "label": "plain-use-check-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-closure.log"
+  },
+  {
+    "label": "plain-use-check-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_loop.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-loop.log"
+  },
+  {
+    "label": "plain-use-check-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_bigint.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-bigint.log"
+  },
+  {
+    "label": "plain-use-check-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_builtin.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-builtin.log"
+  },
+  {
+    "label": "plain-use-check-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_intl.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-check-intl.log"
+  },
+  {
+    "label": "plain-use-qjsc",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/hello.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-qjsc.log"
+  },
+  {
+    "label": "plain-use-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/bin/use-hello"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/plain-use-hello.log"
+  },
+  {
+    "label": "tos-off-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off",
+      "PGO_GENERATE=",
+      "PGO_USE=",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-make.log"
+  },
+  {
+    "label": "tos-off-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off",
+      "PGO_GENERATE=",
+      "PGO_USE=",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-members.log"
+  },
+  {
+    "label": "tos-off-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-runner-build.log"
+  },
+  {
+    "label": "tos-train-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train",
+      "PGO_GENERATE=y",
+      "PGO_USE=",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-train-make.log"
+  },
+  {
+    "label": "tos-train-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train",
+      "PGO_GENERATE=y",
+      "PGO_USE=",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-train-members.log"
+  },
+  {
+    "label": "tos-train-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-generate",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-train-runner-build.log"
+  },
+  {
+    "label": "tos-octane-training",
+    "command": [
+      "python3",
+      "tools/handlerc.py",
+      "train",
+      "--binary",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-runner",
+      "--manifest",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/train/generated/manifest.json",
+      "--output",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/octane.profdata",
+      "--",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-octane-training.log"
+  },
+  {
+    "label": "tos-training-test_asm_codegen.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-test_asm_codegen.js.log"
+  },
+  {
+    "label": "tos-training-test_language.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-test_language.js.log"
+  },
+  {
+    "label": "tos-training-test_closure.js",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-test_closure.js.log"
+  },
+  {
+    "label": "tos-training-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-raw.log"
+  },
+  {
+    "label": "tos-training-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-js_calls.log"
+  },
+  {
+    "label": "tos-training-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-refcount.log"
+  },
+  {
+    "label": "tos-training-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/train-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-interrupt.log"
+  },
+  {
+    "label": "tos-training-qjsc",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/training-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/hello.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-qjsc.log"
+  },
+  {
+    "label": "tos-training-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/training-hello"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-training-hello.log"
+  },
+  {
+    "label": "tos-merge-profile",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "merge",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/octane.profdata",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4852-9558464025930964464_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4853-9558464025930964464_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4854-9558464025930964464_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4855-5359009253841289500_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4856-5359113097566866716_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4859-5359065838962717980_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4860-15874229784996836485_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4861-2156845650857344339_0.profraw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/aux/4865-15867407215890048133_0.profraw",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/merged.profdata"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-merge-profile.log"
+  },
+  {
+    "label": "tos-profile-counts",
+    "command": [
+      "/Library/Developer/CommandLineTools/usr/bin/llvm-profdata",
+      "show",
+      "--all-functions",
+      "--counts",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/merged.profdata"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-profile-counts.log"
+  },
+  {
+    "label": "tos-use-make",
+    "command": [
+      "make",
+      "-j6",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use",
+      "PGO_GENERATE=",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/merged.profdata",
+      "qjs",
+      "qjsc",
+      "libquickjs.a",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use/test_asm_raw",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use/test_asm_js_calls",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use/test_asm_refcount",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use/test_asm_interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-make.log"
+  },
+  {
+    "label": "tos-use-members",
+    "command": [
+      "make",
+      "-s",
+      "--no-print-directory",
+      "-f",
+      "Makefile",
+      "-f",
+      "-",
+      "CONFIG_CLANG=y",
+      "CONFIG_ASM_AARCH64=y",
+      "CONFIG_ASM_TOS_CACHE=y",
+      "CONFIG_LTO=",
+      "CONFIG_ASM_TRACE=",
+      "ASM_INLINE_CALLS=",
+      "ASM_CAPTURED_FUSION=",
+      "OBJDIR=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use",
+      "PGO_GENERATE=",
+      "PGO_USE=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/merged.profdata",
+      "pgo-object-list"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-members.log"
+  },
+  {
+    "label": "tos-use-runner-build",
+    "command": [
+      "clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Wno-unused-parameter",
+      "-Werror",
+      "-I.",
+      "-fprofile-use=/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/merged.profdata",
+      "-Werror=profile-instr-out-of-date",
+      "tools/octane-bytecode.c",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/use/libquickjs.a",
+      "-lm",
+      "-lpthread",
+      "-ldl",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-runner"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bootstrap/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-runner-build.log"
+  },
+  {
+    "label": "tos-off-check-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-raw.log"
+  },
+  {
+    "label": "tos-off-check-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-js_calls.log"
+  },
+  {
+    "label": "tos-off-check-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-refcount.log"
+  },
+  {
+    "label": "tos-off-check-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-interrupt.log"
+  },
+  {
+    "label": "tos-off-check-asm-captured_cache",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_captured_cache.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-captured_cache.log"
+  },
+  {
+    "label": "tos-off-check-asm-numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_numeric_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-numeric_paths.log"
+  },
+  {
+    "label": "tos-off-check-asm-indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_indexed_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-indexed_paths.log"
+  },
+  {
+    "label": "tos-off-check-asm-codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-codegen.log"
+  },
+  {
+    "label": "tos-off-check-asm-cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_cached_properties.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-cached_properties.log"
+  },
+  {
+    "label": "tos-off-check-asm-tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_tos.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-tos.log"
+  },
+  {
+    "label": "tos-off-check-asm-protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_protocols.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-protocols.log"
+  },
+  {
+    "label": "tos-off-check-asm-inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_inline_calls.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-inline_calls.log"
+  },
+  {
+    "label": "tos-off-check-asm-frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_frame_fallback.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-frame_fallback.log"
+  },
+  {
+    "label": "tos-off-check-asm-fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_fast_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-fast_paths.log"
+  },
+  {
+    "label": "tos-off-check-asm-constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_constructors.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-asm-constructors.log"
+  },
+  {
+    "label": "tos-off-check-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-language.log"
+  },
+  {
+    "label": "tos-off-check-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-closure.log"
+  },
+  {
+    "label": "tos-off-check-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_loop.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-loop.log"
+  },
+  {
+    "label": "tos-off-check-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_bigint.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-bigint.log"
+  },
+  {
+    "label": "tos-off-check-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_builtin.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-builtin.log"
+  },
+  {
+    "label": "tos-off-check-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/off-qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_intl.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-off-check-intl.log"
+  },
+  {
+    "label": "tos-use-check-raw",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-raw"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-raw.log"
+  },
+  {
+    "label": "tos-use-check-js_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-js_calls"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-js_calls.log"
+  },
+  {
+    "label": "tos-use-check-refcount",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-refcount"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-refcount.log"
+  },
+  {
+    "label": "tos-use-check-interrupt",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-interrupt"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-interrupt.log"
+  },
+  {
+    "label": "tos-use-check-asm-captured_cache",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_captured_cache.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-captured_cache.log"
+  },
+  {
+    "label": "tos-use-check-asm-numeric_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_numeric_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-numeric_paths.log"
+  },
+  {
+    "label": "tos-use-check-asm-indexed_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_indexed_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-indexed_paths.log"
+  },
+  {
+    "label": "tos-use-check-asm-codegen",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_codegen.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-codegen.log"
+  },
+  {
+    "label": "tos-use-check-asm-cached_properties",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_cached_properties.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-cached_properties.log"
+  },
+  {
+    "label": "tos-use-check-asm-tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_tos.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-tos.log"
+  },
+  {
+    "label": "tos-use-check-asm-protocols",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_protocols.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-protocols.log"
+  },
+  {
+    "label": "tos-use-check-asm-inline_calls",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_inline_calls.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-inline_calls.log"
+  },
+  {
+    "label": "tos-use-check-asm-frame_fallback",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_frame_fallback.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-frame_fallback.log"
+  },
+  {
+    "label": "tos-use-check-asm-fast_paths",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_fast_paths.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-fast_paths.log"
+  },
+  {
+    "label": "tos-use-check-asm-constructors",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_asm_constructors.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-asm-constructors.log"
+  },
+  {
+    "label": "tos-use-check-language",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_language.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-language.log"
+  },
+  {
+    "label": "tos-use-check-closure",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_closure.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-closure.log"
+  },
+  {
+    "label": "tos-use-check-loop",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_loop.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-loop.log"
+  },
+  {
+    "label": "tos-use-check-bigint",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_bigint.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-bigint.log"
+  },
+  {
+    "label": "tos-use-check-builtin",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_builtin.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-builtin.log"
+  },
+  {
+    "label": "tos-use-check-intl",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-qjs",
+      "--experimental",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/tests/test_intl.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-check-intl.log"
+  },
+  {
+    "label": "tos-use-qjsc",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source/qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/hello.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-qjsc.log"
+  },
+  {
+    "label": "tos-use-hello",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/bin/use-hello"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/source",
+    "returncode": 0,
+    "LLVM_PROFILE_FILE": null,
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/logs/tos-use-hello.log"
+  }
+]

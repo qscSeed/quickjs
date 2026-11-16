@@ -1,5 +1,8 @@
 # Whole-program PGO with O3 handlers
 
+Historical 96-handler checkpoint. The current 250-handler implementation is
+measured separately in the [2026-11-16 whole-program PGO report](benchmarks/whole-program-pgo-20261116/README.md).
+
 Date: 2026-11-10. Engine checkpoint `056acac`, based on O3 change `7dd573a`.
 This resumes whole-program PGO at the user's request, covering all target C
 translation units and the current 96 generated operation descriptions.

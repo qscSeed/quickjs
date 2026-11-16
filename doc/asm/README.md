@@ -299,3 +299,11 @@ is +2.71%. The [GC execution review](GC_EXECUTION_REVIEW.md) records fixed-heap
 CPU/phase controls and additional rejected candidates. GC thresholds and
 trigger policy are unchanged; no parallel collector or general pause bound
 is claimed.
+
+The [11/16 whole-program PGO measurement](benchmarks/whole-program-pgo-20261116/README.md)
+uses the current default with independently trained C and handler profiles.
+Four full alternating rounds give +1.91% plain / +2.70% cached versus same-batch
+non-PGO controls. PGO remains opt-in. The report also rechecks the actual older
+8800-range binary: its runtime code/data matches the rebuilt default and both
+score around 8600–8700 in the direct current-batch anchor control. Historical
+and current absolute totals must not be mixed to estimate the PGO effect.

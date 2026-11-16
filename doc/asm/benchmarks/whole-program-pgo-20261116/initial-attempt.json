@@ -1,0 +1,17 @@
+{
+  "failure": {
+    "label": "plain-training-qjsc",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/plain/bin/train-qjsc",
+      "-o",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/plain/bin/training-hello",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/plain/hello.js"
+    ],
+    "cwd": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/source",
+    "returncode": 1,
+    "LLVM_PROFILE_FILE": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/plain/aux/%p-%m.profraw",
+    "log": "/Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/logs/plain-training-qjsc.log"
+  },
+  "stderr": "clang: error: no such file or directory: '/usr/local/lib/quickjs/libquickjs.a'\n",
+  "corrected_action": "Invoke qjsc from source build directory; repeat all preparation in fresh retry output; no original-attempt profiles reused."
+}
