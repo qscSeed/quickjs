@@ -66,6 +66,7 @@
     /* The byte-sized opcode keeps corrupt/unused values on the original
        abort path without adding a bounds branch to every valid dispatch. */
 #define L_reop_REOP_invalid L_reop_default
+    RESearchPrefix search = re_search_prefix(bc_buf, cbuf_type);
     static void * const dispatch_table[256] = {
 #define DEF(id, size) &&L_reop_REOP_ ## id,
 #include "libregexp-opcode.h"
@@ -198,6 +199,18 @@
                 goto no_match;
             RE_NEXT();
         RE_CASE(REOP_split_goto_first)
+#if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_EXEC)
+            if (pc == search.split_operand) {
+                /* Leave the callback-triggering attempt to the interpreter.
+                   Its capture restoration and timeout position stay exact. */
+                size_t limit = (s->interrupt_counter - 1) / 2;
+                size_t available = cbuf_end - cptr;
+                size_t skipped = re_skip_impossible_starts(&search, s->cbuf, cptr,
+                                       available < limit ? available : limit);
+                cptr += skipped;
+                s->interrupt_counter -= 2 * skipped;
+            }
+#endif
         RE_CASE(REOP_split_next_first)
             {
                 const uint8_t *pc1;

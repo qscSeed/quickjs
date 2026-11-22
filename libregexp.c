@@ -2737,6 +2737,105 @@ typedef struct {
     StackElem static_stack_buf[32]; /* static stack to avoid allocation in most cases */
 } REExecContext;
 
+#if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_EXEC)
+/* Recognize the compiler's unanchored search prefix in both freshly compiled
+   and serialized programs. A rejected candidate has no observable effects
+   except the backtrack and backward-jump interrupt ticks. */
+typedef struct {
+    const uint8_t *split_operand;
+    int opcode;
+    unsigned low, high;
+} RESearchPrefix;
+
+static inline RESearchPrefix re_search_prefix(const uint8_t *bc, int input_type)
+{
+    RESearchPrefix search = { 0 };
+    const uint8_t *p = bc + RE_HEADER_LEN;
+    uint32_t length = get_u32(bc + RE_HEADER_BYTECODE_LEN);
+    if (input_type != 0 || length < 14 ||
+        p[0] != REOP_split_goto_first || get_u32(p + 1) != 6 ||
+        p[5] != REOP_any || p[6] != REOP_goto ||
+        get_u32(p + 7) != (uint32_t)-11 ||
+        p[11] != REOP_save_start || p[12] != 0)
+        return search;
+    /* These assertions consume no input. Captures are restored at a failed
+       start. The bound keeps all capture saves on the existing static stack. */
+    unsigned pos = 13;
+    for (int i = 0; i < 4 && pos < length; i++) {
+        if (p[pos] == REOP_save_start)
+            pos += 2;
+        else if (p[pos] == REOP_word_boundary || p[pos] == REOP_word_boundary_i ||
+                 p[pos] == REOP_not_word_boundary || p[pos] == REOP_not_word_boundary_i)
+            pos++;
+        else
+            break;
+    }
+    if (pos >= length)
+        return search;
+    search.opcode = p[pos];
+    switch (search.opcode) {
+    case REOP_char:
+    case REOP_char_i:
+        if (length - pos < 3)
+            return search;
+        search.low = get_u16(p + pos + 1);
+        if (search.opcode == REOP_char_i &&
+            ((search.low | 32) < 'a' || (search.low | 32) > 'z'))
+            return search;
+        break;
+    case REOP_range:
+        if (length - pos < 7 || get_u16(p + pos + 1) != 1)
+            return search;
+        search.low = get_u16(p + pos + 3);
+        search.high = get_u16(p + pos + 5);
+        break;
+    case REOP_space:
+    case REOP_not_space:
+    case REOP_line_start:
+        break;
+    default:
+        return search;
+    }
+    search.split_operand = p + 1;
+    return search;
+}
+
+static inline size_t re_skip_impossible_starts(const RESearchPrefix *search,
+                                                const uint8_t *start,
+                                                const uint8_t *p, size_t len)
+{
+    const uint8_t *next;
+    size_t i;
+    switch (search->opcode) {
+    case REOP_char:
+        if (search->low > UINT8_MAX)
+            return len;
+        next = memchr(p, search->low, len);
+        return next ? (size_t)(next - p) : len;
+    case REOP_char_i:
+        for (i = 0; i < len; ++i) {
+            if (p[i] >= 128 || (p[i] | 32) == (search->low | 32))
+                break;
+        }
+        return i;
+    case REOP_range:
+        for (i = 0; i < len; ++i) {
+            if (p[i] >= search->low && p[i] <= search->high)
+                break;
+        }
+        return i;
+    case REOP_line_start:
+        return p == start ? 0 : len;
+    default:
+        for (i = 0; i < len; i++) {
+            if (!!lre_is_space_byte(p[i]) == (search->opcode == REOP_space))
+                break;
+        }
+        return i;
+    }
+}
+#endif
+
 static int lre_poll_timeout(REExecContext *s)
 {
     if (unlikely(--s->interrupt_counter <= 0)) {
