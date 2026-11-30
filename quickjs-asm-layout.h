@@ -47,6 +47,13 @@
 #define JS_ASM_OBJECT_B                  40
 #define JS_ASM_OBJECT_VAR_REFS           48
 #define JS_ASM_CLASS_BYTECODE            13
+#define JS_ASM_CLASS_C_FUNCTION          12
+#define JS_ASM_CFUNC_BUILTIN_ID          60
+#define JS_ASM_STRING_DATA               12
+#define JS_ASM_BUILTIN_CHAR_CODE_AT      1
+#define JS_ASM_BUILTIN_IMUL              2
+#define JS_ASM_BUILTIN_SQRT              3
+#define JS_ASM_BUILTIN_PUSH              4
 #define JS_ASM_RT_STACK_LIMIT            1232
 #define JS_ASM_RT_CURRENT_FRAME          1264
 #define JS_ASM_CTX_RT                    16

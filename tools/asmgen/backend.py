@@ -141,7 +141,7 @@ class LLVMModule:
             self.source_map[resume.name]=resume.mapping()
 
     def text(self):
-        declarations=['declare i64 @llvm.read_register.i64(metadata)']
+        declarations=['declare i64 @llvm.read_register.i64(metadata)', 'declare double @llvm.sqrt.f64(double)', 'declare i32 @llvm.fptosi.sat.i32.f64(double)']
         declarations += [f'declare hidden void @{name}()' for name in sorted(getattr(self,'code_addresses',set()))]
         for op in ('add','sub','mul'):
             declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
@@ -496,6 +496,9 @@ class Function:
             self.assign(lhs,f'{"fcmp" if args[0].type==F64 else "icmp"} {i.attrs["predicate"]} {args[0].type.value} {a}, {self.v(args[1])}')
         elif op in ('zext','sext','trunc','sitofp','uitofp','fpext','fptrunc','bitcast','inttoptr','ptrtoint'):
             self.assign(lhs,f'{op} {self.typed(args[0])} to {i.result.type.value}')
+        elif op in ('fsqrt','fptosi_sat'):
+            intrinsic = 'double @llvm.sqrt.f64' if op=='fsqrt' else 'i32 @llvm.fptosi.sat.i32.f64'
+            self.assign(lhs,f'call {intrinsic}({self.typed(args[0])})')
         elif op=='fneg':
             self.assign(lhs,f'fneg double {a}')
         elif op=='select':

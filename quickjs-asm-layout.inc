@@ -7,6 +7,14 @@ _Static_assert((int)offsetof(JSMallocBlockHeader, ref_count) -
 _Static_assert(JS_TAG_OBJECT == JS_ASM_TAG_OBJECT &&
                JS_TAG_FLOAT64 == JS_ASM_TAG_FLOAT64 &&
                JS_TAG_EXCEPTION == JS_ASM_TAG_EXCEPTION, "generated fragment tags");
+#ifdef CONFIG_ASM_AARCH64
+ASM_OFFSET(JSObject, u.cfunc.builtin_id, JS_ASM_CFUNC_BUILTIN_ID);
+_Static_assert(JS_ASM_CLASS_C_FUNCTION == JS_CLASS_C_FUNCTION, "builtin function class");
+#ifndef DUMP_LEAKS
+ASM_OFFSET(JSString, u.str8, JS_ASM_STRING_DATA);
+ASM_OFFSET(JSString, u.str16, JS_ASM_STRING_DATA);
+#endif
+#endif
 ASM_OFFSET(JSObject, class_id, JS_ASM_OBJECT_CLASS);
 ASM_OFFSET(JSObject, weakref_count, JS_ASM_OBJECT_FLAGS + 4);
 ASM_OFFSET(JSObject, shape, JS_ASM_OBJECT_SHAPE);

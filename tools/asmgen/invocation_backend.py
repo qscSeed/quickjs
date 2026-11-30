@@ -52,7 +52,14 @@ def bridges(export,cached,inline_compact=False):
             # The local alias resolves the generated helper without a C call.
             text.append('    adr x16, '+slow+'\n    bl Ljs_call_enter\n'+resume+':\n    b C_SYMBOL('+native_symbol('invoke_result_'+mode)+')\n')
         text.append(export('qjs_bc_invoke_slow_'+mode))
-        text.append('    stp x5, x6, [sp, #JS_ASM_SCRATCH]\n'+slow+':\n')
+        text.append('    stp x5, x6, [sp, #JS_ASM_SCRATCH]\n')
+        from builtin_ir import supports
+        if supports(mode):
+            text.append('    b C_SYMBOL('+native_symbol('builtin_'+mode)+')\n')
+            text.append(export('qjs_bc_builtin_miss_'+mode))
+            text.append('    ldp x5, x6, [sp, #JS_ASM_SCRATCH]\n    ldp x1, x2, [x6, #-16]\n')
+            if method:text.append('    ldp x3, x4, [x6, #-32]\n')
+        text.append(slow+':\n')
         if not method:text.append('    mov w3, w5\n    mov x4, x6\n')
         text.append(publish_state())
         target='C_SYMBOL('+native_symbol('invoke_result_'+mode)+')' if inlined else resume

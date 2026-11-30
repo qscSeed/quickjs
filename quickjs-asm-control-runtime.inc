@@ -45,10 +45,17 @@ static unsigned js_asm_test_c_bytecode_calls;
 static unsigned js_asm_test_base_constructor_entries;
 static unsigned js_asm_test_c_base_constructors;
 static unsigned js_asm_test_small_apply_calls;
+#ifdef CONFIG_ASM_AARCH64
+static unsigned js_asm_test_builtin_misses[JS_ASM_BUILTIN_PUSH + 1];
+#endif
 static void js_asm_test_call(JSValue func)
 {
     if (JS_IsObject(func)) {
         JSObject *p = JS_VALUE_GET_OBJ(func);
+#ifdef CONFIG_ASM_AARCH64
+        if (p->class_id == JS_CLASS_C_FUNCTION && p->u.cfunc.builtin_id)
+            js_asm_test_builtin_misses[p->u.cfunc.builtin_id]++;
+#endif
         if (p->class_id == JS_CLASS_BYTECODE_FUNCTION &&
             p->u.func.function_bytecode->func_kind == JS_FUNC_NORMAL)
             js_asm_test_c_bytecode_calls++;

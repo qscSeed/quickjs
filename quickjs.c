@@ -1057,6 +1057,9 @@ struct JSObject {
             uint8_t length;
             uint8_t cproto;
             int16_t magic;
+#ifdef CONFIG_ASM_AARCH64
+            uint8_t builtin_id; /* immutable, internal; occupies existing padding */
+#endif
         } cfunc;
         /* array part for fast arrays and typed arrays */
         struct { /* JS_CLASS_ARRAY, JS_CLASS_ARGUMENTS, JS_CLASS_MAPPED_ARGUMENTS, JS_CLASS_UINT8C_ARRAY..JS_CLASS_FLOAT64_ARRAY */
@@ -6071,6 +6074,9 @@ static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
     p->u.cfunc.length = length;
     p->u.cfunc.cproto = cproto;
     p->u.cfunc.magic = magic;
+#ifdef CONFIG_ASM_AARCH64
+    p->u.cfunc.builtin_id = 0;
+#endif
     p->is_constructor = (cproto == JS_CFUNC_constructor ||
                          cproto == JS_CFUNC_constructor_magic ||
                          cproto == JS_CFUNC_constructor_or_func ||
@@ -37608,6 +37614,10 @@ static JSValue JS_NewObjectProtoList(JSContext *ctx, JSValueConst proto,
     return obj;
 }
 
+#ifdef CONFIG_ASM_AARCH64
+static uint8_t js_asm_builtin_id(const JSCFunctionListEntry *e);
+#endif
+
 static JSValue JS_InstantiateFunctionListItem2(JSContext *ctx, JSObject *p,
                                                JSAtom atom, void *opaque)
 {
@@ -37618,6 +37628,10 @@ static JSValue JS_InstantiateFunctionListItem2(JSContext *ctx, JSObject *p,
     case JS_DEF_CFUNC:
         val = JS_NewCFunction2(ctx, e->u.func.cfunc.generic,
                                e->name, e->u.func.length, e->u.func.cproto, e->magic);
+#ifdef CONFIG_ASM_AARCH64
+        if (!JS_IsException(val))
+            JS_VALUE_GET_OBJ(val)->u.cfunc.builtin_id = js_asm_builtin_id(e);
+#endif
         break;
     case JS_DEF_PROP_STRING:
         val = JS_NewAtomString(ctx, e->u.str);
@@ -47056,6 +47070,36 @@ static const JSCFunctionListEntry js_math_funcs[] = {
     JS_PROP_DOUBLE_DEF("SQRT1_2", 0.7071067811865476, 0 ),
     JS_PROP_DOUBLE_DEF("SQRT2", 1.4142135623730951, 0 ),
 };
+
+#ifdef CONFIG_ASM_AARCH64
+/* The JS-visible name and the owning property are both mutable. Only the
+   registered native ABI and implementation identify these leaf builtins. */
+static uint8_t js_asm_builtin_id(const JSCFunctionListEntry *e)
+{
+    JSCFunctionType fn = e->u.func.cfunc;
+    switch (e->u.func.cproto) {
+    case JS_CFUNC_generic:
+#ifndef DUMP_LEAKS
+        if (fn.generic == js_string_charCodeAt && e->u.func.length == 1)
+            return JS_ASM_BUILTIN_CHAR_CODE_AT;
+#endif
+        if (fn.generic == js_math_imul && e->u.func.length == 2)
+            return JS_ASM_BUILTIN_IMUL;
+        break;
+    case JS_CFUNC_f_f:
+        if (fn.f_f == sqrt && e->u.func.length == 1)
+            return JS_ASM_BUILTIN_SQRT;
+        break;
+    case JS_CFUNC_generic_magic:
+        if (fn.generic_magic == js_array_push && e->magic == 0 && e->u.func.length == 1)
+            return JS_ASM_BUILTIN_PUSH;
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
+#endif
 
 static const JSCFunctionListEntry js_math_obj[] = {
     JS_OBJECT_DEF("Math", js_math_funcs, countof(js_math_funcs), JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE ),

@@ -706,6 +706,7 @@ $(OBJDIR)/test_regexp_differential: $(OBJDIR)/tests/test_regexp_differential.o $
 test-asm: qjs$(EXE) $(OBJDIR)/test_asm_js_calls $(OBJDIR)/test_asm_raw $(OBJDIR)/test_asm_interrupt $(OBJDIR)/test_asm_refcount $(OBJDIR)/test_asm_line_col $(OBJDIR)/test_asm_define_plain $(OBJDIR)/test_regexp_differential $(OBJDIR)/test_gc_traversal $(OBJDIR)/test_asm_proto_lookup $(OBJDIR)/test_asm_typed_store $(OBJDIR)/test_asm_captured_poll
 	$(WINE) ./qjs$(EXE) tests/test_asm_fast_paths.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_cached_properties.js
+	$(WINE) ./qjs$(EXE) --std tests/test_asm_builtin_calls.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_captured_cache.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_tos.js
 	$(WINE) ./qjs$(EXE) tests/test_asm_numeric_paths.js

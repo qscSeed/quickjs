@@ -77,7 +77,7 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
         if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
             fail(b,'positive reference count requires a live compact callee')
-        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call')):fail(b,'only copied frame arguments acquire owners')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_')):fail(b,'only copied frame arguments acquire owners')
     else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
@@ -98,6 +98,10 @@ def verify_terminal(p,b,t,fail):
         if len(t.args)!=(1 if t.op=='native_raise_sp' else 3) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'invalid native stack/result commit')
     elif t.op=='native_call_done':
         if t.args or not p.spec.service.startswith('invoke_result_tail'):fail(b,'frame completion requires its tail-call role')
+    elif t.op=='native_builtin_fallback':
+        from builtin_ir import supports
+        if t.args or not supports(p.spec.name) or p.spec.service != 'builtin_'+p.spec.name:
+            fail(b,'builtin miss requires the original invocation operands')
     elif t.op=='native_inline_slow':
         if not p.spec.service.startswith('frame_inline_call') or tuple(v.type for v in t.args)!=(I64,I64,I64,I64,I32,P):fail(b,'invalid inline invocation fallback')
     else:
@@ -207,7 +211,11 @@ def programs(ops,C,length_atom,cached=False):
             from native_control import flow_programs
             result+=flow_programs(op,C,cached)
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
-        if op.family=='invocation' and op.name!='call_constructor':result+=invoke_programs(op,C)
+        if op.family=='invocation' and op.name!='call_constructor':
+            from builtin_ir import describe_builtin, supports
+            result+=invoke_programs(op,C)
+            if supports(op.name):
+                result.append(describe_builtin(op,C))
     from native_frame import constructor,cleanup
     ctor=next((o for o in ops if o.name=='call_constructor'),None)
     if ctor:result+=constructor(C,ctor)

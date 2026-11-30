@@ -215,6 +215,17 @@ int main(void)
     eval_int(ctx, "foreignFunction.apply(null,[])", 31);
     eval_int(ctx, "Math.max.apply(null,[7,11])", 11);
     CHECK(js_asm_test_small_apply_calls >= small_apply_calls + 4);
+#if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_LEAKS)
+    unsigned saved[JS_ASM_BUILTIN_PUSH + 1];
+    eval_int(ctx, "var leafArray=[1,2,3]; leafArray.pop()", 3);
+    ctx->interrupt_counter = 1000;
+    memcpy(saved, js_asm_test_builtin_misses, sizeof(saved));
+    eval_int(ctx, "'Z'.charCodeAt(0) + Math.imul(2,3) + Math.sqrt(9) + leafArray.push(4)", 102);
+    CHECK(memcmp(saved, js_asm_test_builtin_misses, sizeof(saved)) == 0);
+    eval_int(ctx, "'Z'.charCodeAt(0.5) + Math.imul('2',3) + Math.sqrt('9') + leafArray.push(5,6)", 104);
+    for (unsigned i = 1; i <= JS_ASM_BUILTIN_PUSH; i++)
+        CHECK(js_asm_test_builtin_misses[i] == saved[i] + 1);
+#endif
     native_realm = other;
     eval_int(ctx, "foreignApplyProbe.apply(null,[4])", 5);
     native_realm = ctx;
@@ -238,6 +249,17 @@ int main(void)
     JS_FreeValue(ctx, JS_GetException(ctx));
     CHECK(rt->current_stack_frame == NULL);
     JS_SetInterruptHandler(rt, NULL, NULL);
+#if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_LEAKS)
+    eval_int(ctx, "var beforeInterruptedPush = leafArray.length; 1", 1);
+    JS_SetInterruptHandler(rt, abort_interrupt, NULL);
+    ctx->interrupt_counter = 1000;
+    const char *interrupted_push = "nativeArmInterrupt(); leafArray.push(7)";
+    interrupted = JS_Eval(ctx, interrupted_push, strlen(interrupted_push), "<builtin-interrupt>", JS_EVAL_TYPE_GLOBAL);
+    CHECK(JS_IsException(interrupted));
+    JS_FreeValue(ctx, JS_GetException(ctx));
+    JS_SetInterruptHandler(rt, NULL, NULL);
+    eval_int(ctx, "leafArray.length === beforeInterruptedPush", 1);
+#endif
     // Both constructor polls must abort before the body; the second happens
     // after allocating the separately owned receiver, which must be released.
     for (int count = 1; count <= 2; count++) {

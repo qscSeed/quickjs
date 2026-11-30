@@ -101,6 +101,8 @@ def terminal(f,t):
         if a:inst=['mov x21, x0']
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
     elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
+    elif op=='native_builtin_fallback':
+        f.terminal(op,['b '+f.m.symbol('qjs_bc_builtin_miss_'+f.spec.name)])
     elif op=='native_inline_slow':
         f.terminal(op,['b '+f.m.symbol('qjs_bc_invoke_slow_'+f.spec.name)],[(f'x{n+1}',value) for n,(_,value) in enumerate(bindings(f,a))])
     else:
