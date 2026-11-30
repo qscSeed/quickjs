@@ -1,0 +1,146 @@
+
+.obj-builtin/tos/candidate:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+00000001000d6670 <_qjs_bc_resume_native_builtin_call_method>:
+1000d6670:     	cmn	x2, #1
+1000d6674:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6678:     	ldrh	w8, [x1, #18]
+1000d667c:     	cmp	w8, #12
+1000d6680:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6684:     	ldrb	w10, [x1, #60]
+1000d6688:     	cbz	w10, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d668c:     	mov	x8, x28
+1000d6690:     	ldr	w9, [x8, #552]
+1000d6694:     	cmp	w9, #2
+1000d6698:     	b.lt	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d669c:     	mov	x11, x24
+1000d66a0:     	ldr	x11, [x11, #1232]
+1000d66a4:     	sub	x12, sp, #1024
+1000d66a8:     	cmp	x12, x11
+1000d66ac:     	b.hs	0x1000d66b8 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x8>
+
+00000001000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>:
+1000d66b0:     	b	0x1000c2e28 <_qjs_bc_builtin_miss_call_method>
+1000d66b4:     	brk	#0x1
+1000d66b8:     	cmp	w10, #2
+1000d66bc:     	b.gt	0x1000d66fc <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x4c>
+1000d66c0:     	cmp	w10, #1
+1000d66c4:     	b.eq	0x1000d67c4 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x114>
+1000d66c8:     	cmp	w10, #2
+1000d66cc:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d66d0:     	cmp	w5, #2
+1000d66d4:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d66d8:     	ldr	x10, [x6, #8]
+1000d66dc:     	ldr	x11, [x6, #24]
+1000d66e0:     	orr	x10, x11, x10
+1000d66e4:     	cbnz	x10, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d66e8:     	mov	x1, #0                  ; =0x0
+1000d66ec:     	ldr	w10, [x6, #16]
+1000d66f0:     	ldr	w11, [x6]
+1000d66f4:     	mul	w0, w11, w10
+1000d66f8:     	b	0x1000d686c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1bc>
+1000d66fc:     	cmp	w10, #3
+1000d6700:     	b.eq	0x1000d6808 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x158>
+1000d6704:     	cmp	w10, #4
+1000d6708:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d670c:     	cmp	w5, #1
+1000d6710:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6714:     	cmn	x4, #1
+1000d6718:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d671c:     	ldrh	w10, [x3, #18]
+1000d6720:     	cmp	w10, #2
+1000d6724:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6728:     	ldrb	w10, [x3, #16]
+1000d672c:     	mov	w11, #18                ; =0x12
+1000d6730:     	bics	wzr, w11, w10
+1000d6734:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6738:     	ldr	x12, [x3, #24]
+1000d673c:     	ldr	x10, [x12, #48]
+1000d6740:     	cbz	x10, 0x1000d674c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x9c>
+1000d6744:     	ldrb	w10, [x10, #16]
+1000d6748:     	tbz	w10, #0, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d674c:     	ldr	x10, [x3, #32]
+1000d6750:     	ldr	x11, [x10, #8]
+1000d6754:     	cbnz	x11, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6758:     	ldr	w13, [x10]
+1000d675c:     	ldr	w11, [x3, #56]
+1000d6760:     	cmp	w11, w13
+1000d6764:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6768:     	mov	w13, #2147483646        ; =0x7ffffffe
+1000d676c:     	cmp	w11, w13
+1000d6770:     	b.hi	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6774:     	ldr	w13, [x3, #40]
+1000d6778:     	cmp	w11, w13
+1000d677c:     	b.hs	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6780:     	ldr	w13, [x12, #24]
+1000d6784:     	add	x12, x12, x13, lsl #2
+1000d6788:     	ldrb	w12, [x12, #63]
+1000d678c:     	tbz	w12, #3, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6790:     	ldp	x12, x13, [x6]
+1000d6794:     	ldr	x14, [x3, #48]
+1000d6798:     	add	x14, x14, x11, lsl #4
+1000d679c:     	tbz	x13, #63, 0x1000d67ac <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0xfc>
+1000d67a0:     	ldur	w15, [x12, #-4]
+1000d67a4:     	add	w15, w15, #1
+1000d67a8:     	stur	w15, [x12, #-4]
+1000d67ac:     	mov	x1, #0                  ; =0x0
+1000d67b0:     	stp	x12, x13, [x14]
+1000d67b4:     	add	w0, w11, #1
+1000d67b8:     	str	x0, [x10]
+1000d67bc:     	str	w0, [x3, #56]
+1000d67c0:     	b	0x1000d686c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1bc>
+1000d67c4:     	cmp	w5, #1
+1000d67c8:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d67cc:     	cmn	x4, #7
+1000d67d0:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d67d4:     	ldr	x10, [x6, #8]
+1000d67d8:     	cbnz	x10, 0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d67dc:     	ldr	x10, [x6]
+1000d67e0:     	ldr	w11, [x3]
+1000d67e4:     	and	w12, w11, #0x7fffffff
+1000d67e8:     	cmp	w12, w10
+1000d67ec:     	b.ls	0x1000d6858 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1a8>
+1000d67f0:     	mov	w10, w10
+1000d67f4:     	mov	x1, #0                  ; =0x0
+1000d67f8:     	tbnz	w11, #31, 0x1000d6864 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1b4>
+1000d67fc:     	add	x10, x3, x10
+1000d6800:     	ldrb	w0, [x10, #12]
+1000d6804:     	b	0x1000d686c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1bc>
+1000d6808:     	cmp	w5, #1
+1000d680c:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d6810:     	ldr	x10, [x6, #8]
+1000d6814:     	tst	x10, #0xfffffffffffffff7
+1000d6818:     	b.ne	0x1000d66b0 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054>
+1000d681c:     	ldr	x11, [x6]
+1000d6820:     	scvtf	d0, w11
+1000d6824:     	fmov	d1, x11
+1000d6828:     	cmp	x10, #0
+1000d682c:     	fcsel	d0, d0, d1, eq
+1000d6830:     	fsqrt	d0, d0
+1000d6834:     	fcvtzs	w10, d0
+1000d6838:     	scvtf	d1, w10
+1000d683c:     	fmov	x11, d0
+1000d6840:     	fmov	x12, d1
+1000d6844:     	cmp	x11, x12
+1000d6848:     	csel	x0, x10, x11, eq
+1000d684c:     	mov	w10, #8                 ; =0x8
+1000d6850:     	csel	x1, xzr, x10, eq
+1000d6854:     	b	0x1000d686c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1bc>
+1000d6858:     	mov	x0, #9221120237041090560 ; =0x7ff8000000000000
+1000d685c:     	mov	w1, #8                  ; =0x8
+1000d6860:     	b	0x1000d686c <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_0__2054+0x1bc>
+1000d6864:     	add	x10, x3, x10, lsl #1
+1000d6868:     	ldrh	w0, [x10, #12]
+1000d686c:     	sub	w9, w9, #1
+1000d6870:     	str	w9, [x8, #552]
+1000d6874:     	mov	x8, x20
+1000d6878:     	mov	x9, x21
+1000d687c:     	stp	x8, x9, [sp]
+1000d6880:     	ldr	x9, [sp, #64]
+1000d6884:     	str	x8, [x9, #48]
+
+00000001000d6888 <_qjs_bc_exit_qjs_bc_resume_native_builtin_call_method_1__2055>:
+1000d6888:     	b	0x1000d658c <_qjs_bc_resume_native_invoke_result_call_method>
+1000d688c:     	brk	#0x1
