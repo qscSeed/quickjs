@@ -221,6 +221,10 @@ int main(void)
     ctx->interrupt_counter = 1000;
     memcpy(saved, js_asm_test_builtin_misses, sizeof(saved));
     eval_int(ctx, "'Z'.charCodeAt(0) + Math.imul(2,3) + Math.sqrt(9) + leafArray.push(4)", 102);
+    eval_int(ctx, "var leafImul = Math.imul, leafSqrt = Math.sqrt;"
+                  "leafImul(-6, 7) + leafSqrt(9)", -39);
+    test_tail(ctx, "(function(){return Math.imul(-6,7)})", 1, -42);
+    test_tail(ctx, "(function(){return 'abc'.charCodeAt(1)})", 1, 98);
     CHECK(memcmp(saved, js_asm_test_builtin_misses, sizeof(saved)) == 0);
     eval_int(ctx, "'Z'.charCodeAt(0.5) + Math.imul('2',3) + Math.sqrt('9') + leafArray.push(5,6)", 104);
     for (unsigned i = 1; i <= JS_ASM_BUILTIN_PUSH; i++)
@@ -250,7 +254,8 @@ int main(void)
     CHECK(rt->current_stack_frame == NULL);
     JS_SetInterruptHandler(rt, NULL, NULL);
 #if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_LEAKS)
-    eval_int(ctx, "var beforeInterruptedPush = leafArray.length; 1", 1);
+    /* Leave spare capacity so the same push would succeed in IR with a hot tick. */
+    eval_int(ctx, "leafArray.pop(); var beforeInterruptedPush = leafArray.length; 1", 1);
     JS_SetInterruptHandler(rt, abort_interrupt, NULL);
     ctx->interrupt_counter = 1000;
     const char *interrupted_push = "nativeArmInterrupt(); leafArray.push(7)";
