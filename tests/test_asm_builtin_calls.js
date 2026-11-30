@@ -67,4 +67,11 @@ try { same(Math.sqrt(9), 10); same(sqrt(9), 3); }
 finally { Math.sqrt = sqrt; }
 same(new Proxy(imul, {apply() {return 51}})(3, 4), 51);
 same(imul.bind(null, 3)(4), 12);
+function applyOne(f, value) { return f(value); }
+for (const [f, x, result] of [[sqrt, 64, 8], [Math.abs, -7, 7], [x => x + 2, 8, 10],
+                               [new Proxy(sqrt, {apply() { return 11 }}), 9, 11],
+                               [sqrt.bind(null), 144, 12], [sqrt, "169", 13]])
+    same(applyOne(f, x), result);
+throws(() => applyOne(0, 4), TypeError);
+throws(() => applyOne({}, 4), TypeError);
 print("asm builtin calls: " + checks + " checks");

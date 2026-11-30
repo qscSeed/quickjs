@@ -47,8 +47,10 @@
 #define JS_ASM_OBJECT_B                  40
 #define JS_ASM_OBJECT_VAR_REFS           48
 #define JS_ASM_CLASS_BYTECODE            13
-#define JS_ASM_CLASS_C_FUNCTION          12
-#define JS_ASM_CFUNC_BUILTIN_ID          60
+#define JS_ASM_OBJECT_CALL_ENTRY         17
+#define JS_ASM_CALL_ENTRY_SHIFT          1
+#define JS_ASM_CALL_GENERIC              0
+#define JS_ASM_CALL_BYTECODE             5
 #define JS_ASM_STRING_DATA               12
 #define JS_ASM_BUILTIN_CHAR_CODE_AT      1
 #define JS_ASM_BUILTIN_IMUL              2

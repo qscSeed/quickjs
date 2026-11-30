@@ -3,7 +3,7 @@
 Shared frame routines remain the sole algorithm definitions. Only cold exits
 marshal their generic ABI; the hot region carries its facts directly in SSA.
 """
-from ir import I16,I32,I64,c,verify
+from ir import I8,I16,I32,I64,c,verify
 from native_ir import N,P,define,symbol
 
 NAMES=tuple('call'+str(n) for n in range(4))
@@ -19,8 +19,17 @@ def describe(op,C,cached):
     p.store(state,C['JS_ASM_SCRATCH'],c(op.literal));p.store(state,C['JS_ASM_SCRATCH']+8,argv)
     object_,bytecode,slow=p.block('function_object'),p.block('function_bytecode'),p.block('C_callable')
     p.branch(p.compare('eq',ft,c(-1)),object_,slow);p.at(object_)
-    obj=p.cast('inttoptr',fp,P);class_=p.load(obj,C['JS_ASM_OBJECT_CLASS'],I16)
-    p.branch(p.compare('eq',class_,c(C['JS_ASM_CLASS_BYTECODE'],I16)),bytecode,slow)
+    obj=p.cast('inttoptr',fp,P)
+    from builtin_ir import supports
+    if supports(op.name):
+        flags = p.load(obj, C['JS_ASM_OBJECT_CALL_ENTRY'], I8)
+        slot = p.binary('lshr', flags, c(C['JS_ASM_CALL_ENTRY_SHIFT'], I8))
+        registered = p.block('registered_callable')
+        p.branch(p.compare('eq', slot, c(C['JS_ASM_CALL_BYTECODE'], I8)), bytecode, registered)
+        p.at(registered).end('native_inline_slow', fp, ft, c(0), c(3), argc, argv, slot)
+    else:
+        class_=p.load(obj,C['JS_ASM_OBJECT_CLASS'],I16)
+        p.branch(p.compare('eq',class_,c(C['JS_ASM_CLASS_BYTECODE'],I16)),bytecode,slow)
     p.at(slow);p.end('native_inline_slow',fp,ft,c(0),c(3),argc,argv)
     p.at(bytecode);b=p.load(obj,C['JS_ASM_OBJECT_B'],P)
     # Link locally over the future result stub, without entering a helper.

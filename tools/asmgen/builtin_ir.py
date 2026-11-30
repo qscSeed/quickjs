@@ -101,51 +101,39 @@ def push(p, argv, receiver, miss):
     return result, c(0)
 
 
-def describe_builtin(op, C):
-    role = 'builtin_' + op.name
-    # Lane 0 is reserved for the C-state argument. The existing invocation
-    # boundary supplies function, receiver, argc and argv in lanes 1..6.
-    define(role, op.name, (I64, I64, I64, I64, I64, I32, P),
-           'borrow original operands; return immediate result; push retains one element')
+# The slots are assigned at installation. Each leaf is shared by all call opcodes.
+BUILTINS = (
+    ('CHAR_CODE_AT', 1, char_code_at),
+    ('IMUL', 2, imul),
+    ('SQRT', 1, sqrt),
+    ('PUSH', 1, push),
+)
+
+
+def programs(C):
+    return [describe_builtin(name, arity, leaf, C) for name, arity, leaf in BUILTINS]
+
+
+def describe_builtin(name, arity, leaf, C):
+    role = 'builtin_' + name.lower()
+    # x0 and x7 are opcode-specific miss and result continuations. The
+    # function and its arguments stay rooted until the caller consumes them.
+    define(role, 'call', (I64, I64, I64, I64, I64, I32, P, I64),
+           'borrow rooted call operands; push retains one element')
     p = N(role, C)
-    func, ftag, rp, rt, argc, argv = [p.param(i) for i in range(1, 7)]
-    miss, success = p.block('generic_call'), p.block('builtin_result')
-    p.guard(p.compare('eq', ftag, c(-1)), miss)
-    fn = p.cast('inttoptr', func, P)
-    cls = p.load(fn, C['JS_ASM_OBJECT_CLASS'], I16)
-    p.guard(p.compare('eq', cls, c(C['JS_ASM_CLASS_C_FUNCTION'], I16)), miss)
-    builtin = p.load(fn, C['JS_ASM_CFUNC_BUILTIN_ID'], I8)
-    p.guard(p.compare('ne', builtin, c(0, I8)), miss)
+    miss = p.block('generic_call')
+    fallback, result = p.param(0), p.param(7)
+    argc, argv = p.param(5), p.param(6)
+    receiver = (p.param(3), p.param(4))
+    p.guard(p.compare('eq', argc, c(arity, I32)), miss)
     ctx = p.reg('context')
     tick = p.load(ctx, C['JS_ASM_CTX_INTERRUPT'], I32)
     p.guard(p.compare('sgt', tick, c(1, I32)), miss)
-    # Near the native stack limit let the usual C entry perform its own
-    # build-specific stack check. The successful leaves allocate no frame.
     limit = p.load(p.reg('runtime'), C['JS_ASM_RT_STACK_LIMIT'], P)
     p.guard(p.compare('uge', p.address(p.reg('state'), -1024), limit), miss)
-
-    leaves = [('IMUL', 2, imul), ('SQRT', 1, sqrt)]
-    if 'method' in op.name:
-        leaves = [('CHAR_CODE_AT', 1, char_code_at), *leaves, ('PUSH', 1, push)]
-    if op.name[-1].isdigit():
-        leaves = [leaf for leaf in leaves if leaf[1] == op.literal]
-    results = []
-    for i, (name, arity, leaf) in enumerate(leaves):
-        body = p.block(name.lower())
-        next_test = miss if i + 1 == len(leaves) else p.block('next_builtin')
-        p.branch(p.compare('eq', builtin, c(C['JS_ASM_BUILTIN_' + name], I8)), body, next_test)
-        p.at(body)
-        if not op.name[-1].isdigit():
-            p.guard(p.compare('eq', argc, c(arity, I32)), miss)
-        bits, tag = leaf(p, argv, (rp, rt), miss)
-        results.append((bits, tag, p.current))
-        p.jump(success)
-        p.at(next_test)
-    p.at(miss).end('native_builtin_fallback')
-    p.at(success)
-    bits = p.merge(I64, [(bits, b) for bits, tag, b in results])
-    tag = p.merge(I64, [(tag, b) for bits, tag, b in results])
+    bits, tag = leaf(p, argv, receiver, miss)
     p.store(ctx, C['JS_ASM_CTX_INTERRUPT'], p.binary('sub', tick, c(1, I32)))
     publish(p, C)
-    p.jump_native('invoke_result_' + op.name, bits, tag)
+    p.end('native_builtin_result', result, bits, tag)
+    p.at(miss).end('native_builtin_fallback', fallback)
     return p.build()

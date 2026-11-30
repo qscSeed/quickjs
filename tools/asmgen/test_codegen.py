@@ -157,6 +157,25 @@ class TypedSemantics(unittest.TestCase):
         fast.terminator.attrs['proof']=c(True,I1)
         with self.assertRaisesRegex(CompileError,'requires its function guard'):verify(program)
 
+    def test_registered_call_rejects_an_invented_entry(self):
+        from invocation import describe_invocation
+        from ir import I8, verify
+        program = describe_invocation(next(op for op in operations() if op.name == 'call1'))
+        term = program.entry.terminator
+        term.args = (*term.args[:4], c(1, I8))
+        with self.assertRaisesRegex(CompileError, 'registered entry'):
+            verify(program)
+
+    def test_shared_builtin_cannot_return_to_the_fallback_link(self):
+        from builtin_ir import describe_builtin, sqrt
+        from ir import verify
+        program = describe_builtin('SQRT', 1, sqrt, CONTRACT['constants'])
+        exits = {b.terminator.op: b.terminator for b in program.blocks}
+        result = exits['native_builtin_result']
+        result.args = (*exits['native_builtin_fallback'].args, *result.args[1:])
+        with self.assertRaisesRegex(CompileError, 'caller-supplied continuation'):
+            verify(program)
+
     def test_native_parameter_must_match_declared_lane(self):
         from native_ir import N,define
         define('test_lane','call',(I32,))

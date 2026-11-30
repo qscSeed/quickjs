@@ -102,9 +102,13 @@ def terminal(f,t):
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
     elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
     elif op=='native_builtin_fallback':
-        f.terminal(op,['b '+f.m.symbol('qjs_bc_builtin_miss_'+f.spec.name)])
+        f.terminal(op, ['br x0'], [('x0', f.v(a[0]))])
+    elif op=='native_builtin_result':
+        link, bits, tag = map(f.v, a)
+        f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])
     elif op=='native_inline_slow':
-        f.terminal(op,['b '+f.m.symbol('qjs_bc_invoke_slow_'+f.spec.name)],[(f'x{n+1}',value) for n,(_,value) in enumerate(bindings(f,a))])
+        route = 'entry_' if len(a) == 7 else 'slow_'
+        f.terminal(op,['b '+f.m.symbol('qjs_bc_invoke_'+route+f.spec.name)],[(f'x{n+1}',value) for n,(_,value) in enumerate(bindings(f,a))])
     else:
         from native_frame import terminal as frame_terminal
         frame_terminal(f,t)

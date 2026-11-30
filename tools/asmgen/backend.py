@@ -211,7 +211,7 @@ class Function:
                 if i.op=='retain' and hasattr(i,'result'):
                     self.end_labels[b]=f'retain_done_{i.result.id}'
                 if i.op in ('native_decref','native_retain'):self.end_labels[b]=f'native_rc_done_{i.result.id}'
-                if i.op=='call_is_bytecode':self.end_labels[b]=f'call_guard_done_{i.result.id}'
+                if i.op in ('call_is_bytecode','call_entry'):self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
 
     def layout_offset(self,reference):
@@ -397,7 +397,7 @@ class Function:
         elif op in ('binding_index','binding_slot','binding_flags'):
             from bindings_backend import instruction
             instruction(self,i,lhs)
-        elif op in ('call_argv','call_is_bytecode'):
+        elif op in ('call_argv','call_is_bytecode','call_entry'):
             from invocation_backend import instruction
             instruction(self,i,lhs)
         elif op=='operand':

@@ -53,8 +53,8 @@ static void js_asm_test_call(JSValue func)
     if (JS_IsObject(func)) {
         JSObject *p = JS_VALUE_GET_OBJ(func);
 #ifdef CONFIG_ASM_AARCH64
-        if (p->class_id == JS_CLASS_C_FUNCTION && p->u.cfunc.builtin_id)
-            js_asm_test_builtin_misses[p->u.cfunc.builtin_id]++;
+        if (p->class_id == JS_CLASS_C_FUNCTION && p->asm_call_entry)
+            js_asm_test_builtin_misses[p->asm_call_entry]++;
 #endif
         if (p->class_id == JS_CLASS_BYTECODE_FUNCTION &&
             p->u.func.function_bytecode->func_kind == JS_FUNC_NORMAL)

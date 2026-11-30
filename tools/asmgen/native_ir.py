@@ -98,12 +98,20 @@ def verify_terminal(p,b,t,fail):
         if len(t.args)!=(1 if t.op=='native_raise_sp' else 3) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'invalid native stack/result commit')
     elif t.op=='native_call_done':
         if t.args or not p.spec.service.startswith('invoke_result_tail'):fail(b,'frame completion requires its tail-call role')
-    elif t.op=='native_builtin_fallback':
-        from builtin_ir import supports
-        if t.args or not supports(p.spec.name) or p.spec.service != 'builtin_'+p.spec.name:
-            fail(b,'builtin miss requires the original invocation operands')
+    elif t.op in ('native_builtin_fallback', 'native_builtin_result'):
+        from builtin_ir import BUILTINS
+        success = t.op == 'native_builtin_result'
+        params = {i.result: i for block in p.blocks for i in block.instructions}
+        link = params.get(t.args[0]) if t.args else None
+        if (p.spec.service not in {'builtin_'+name.lower() for name, _, _ in BUILTINS}
+                or tuple(v.type for v in t.args) != ((I64,I64,I64) if success else (I64,))
+                or not link or link.op != 'native_parameter' or link.attrs['index'] != (7 if success else 0)):
+            fail(b,'builtin exit requires its caller-supplied continuation')
     elif t.op=='native_inline_slow':
-        if not p.spec.service.startswith('frame_inline_call') or tuple(v.type for v in t.args)!=(I64,I64,I64,I64,I32,P):fail(b,'invalid inline invocation fallback')
+        from builtin_ir import supports
+        lanes = (I64,I64,I64,I64,I32,P)
+        valid_lanes = (lanes, lanes+(I8,)) if supports(p.spec.name) else (lanes,)
+        if not p.spec.service.startswith('frame_inline_call') or tuple(v.type for v in t.args) not in valid_lanes:fail(b,'invalid inline invocation fallback')
     else:
         from native_frame import verify_terminal as frame_terminal
         frame_terminal(p,b,t,fail)
@@ -212,10 +220,10 @@ def programs(ops,C,length_atom,cached=False):
             result+=flow_programs(op,C,cached)
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
         if op.family=='invocation' and op.name!='call_constructor':
-            from builtin_ir import describe_builtin, supports
             result+=invoke_programs(op,C)
-            if supports(op.name):
-                result.append(describe_builtin(op,C))
+    from builtin_ir import programs as builtin_programs, supports
+    if any(op.family == 'invocation' and supports(op.name) for op in ops):
+        result += builtin_programs(C)
     from native_frame import constructor,cleanup
     ctor=next((o for o in ops if o.name=='call_constructor'),None)
     if ctor:result+=constructor(C,ctor)

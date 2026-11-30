@@ -43,6 +43,9 @@
 #include "cutils.h"
 #include "list.h"
 #include "quickjs.h"
+#ifdef CONFIG_ASM_AARCH64
+#include "quickjs-asm-layout.h"
+#endif
 #include "libregexp.h"
 #include "libunicode.h"
 #include "dtoa.h"
@@ -1015,6 +1018,10 @@ struct JSObject {
     uint8_t has_immutable_prototype : 1; /* cannot modify the prototype */
     uint8_t tmp_mark : 1; /* used in JS_WriteObjectRec() */
     uint8_t is_HTMLDDA : 1; /* specific annex B IsHtmlDDA behavior */
+#ifdef CONFIG_ASM_AARCH64
+    /* Interpreter entry selected when the object is created or its builtin is installed. */
+    uint8_t asm_call_entry : 7;
+#endif
     uint16_t class_id; /* see JS_CLASS_x */
     /* count the number of weak references to this object. The object
        structure is freed only if header.ref_count = 0 and
@@ -1057,9 +1064,6 @@ struct JSObject {
             uint8_t length;
             uint8_t cproto;
             int16_t magic;
-#ifdef CONFIG_ASM_AARCH64
-            uint8_t builtin_id; /* immutable, internal; occupies existing padding */
-#endif
         } cfunc;
         /* array part for fast arrays and typed arrays */
         struct { /* JS_CLASS_ARRAY, JS_CLASS_ARGUMENTS, JS_CLASS_MAPPED_ARGUMENTS, JS_CLASS_UINT8C_ARRAY..JS_CLASS_FLOAT64_ARRAY */
@@ -5741,6 +5745,10 @@ static JSValue JS_NewObjectFromShape(JSContext *ctx, JSShape *sh, JSClassID clas
     p->has_immutable_prototype = 0;
     p->tmp_mark = 0;
     p->is_HTMLDDA = 0;
+#ifdef CONFIG_ASM_AARCH64
+    p->asm_call_entry = class_id == JS_CLASS_BYTECODE_FUNCTION ?
+        JS_ASM_CALL_BYTECODE : JS_ASM_CALL_GENERIC;
+#endif
     p->weakref_count = 0;
     p->u.opaque = NULL;
     p->shape = sh;
@@ -6051,6 +6059,11 @@ static int js_method_set_properties(JSContext *ctx, JSValueConst func_obj,
     return 0;
 }
 
+#ifdef CONFIG_ASM_AARCH64
+static uint8_t js_asm_builtin_entry(JSCFunction *func, JSCFunctionEnum cproto,
+                                    int length, int magic);
+#endif
+
 /* Note: at least 'length' arguments will be readable in 'argv' */
 static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
                                 const char *name,
@@ -6075,7 +6088,7 @@ static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
     p->u.cfunc.cproto = cproto;
     p->u.cfunc.magic = magic;
 #ifdef CONFIG_ASM_AARCH64
-    p->u.cfunc.builtin_id = 0;
+    p->asm_call_entry = js_asm_builtin_entry(func, cproto, length, magic);
 #endif
     p->is_constructor = (cproto == JS_CFUNC_constructor ||
                          cproto == JS_CFUNC_constructor_magic ||
@@ -6483,6 +6496,9 @@ static void free_object(JSRuntime *rt, JSObject *p)
 
     /* fail safe */
     p->class_id = 0;
+#ifdef CONFIG_ASM_AARCH64
+    p->asm_call_entry = JS_ASM_CALL_GENERIC;
+#endif
     p->u.opaque = NULL;
     p->u.func.var_refs = NULL;
     p->u.func.home_object = NULL;
@@ -37614,10 +37630,6 @@ static JSValue JS_NewObjectProtoList(JSContext *ctx, JSValueConst proto,
     return obj;
 }
 
-#ifdef CONFIG_ASM_AARCH64
-static uint8_t js_asm_builtin_id(const JSCFunctionListEntry *e);
-#endif
-
 static JSValue JS_InstantiateFunctionListItem2(JSContext *ctx, JSObject *p,
                                                JSAtom atom, void *opaque)
 {
@@ -37628,10 +37640,6 @@ static JSValue JS_InstantiateFunctionListItem2(JSContext *ctx, JSObject *p,
     case JS_DEF_CFUNC:
         val = JS_NewCFunction2(ctx, e->u.func.cfunc.generic,
                                e->name, e->u.func.length, e->u.func.cproto, e->magic);
-#ifdef CONFIG_ASM_AARCH64
-        if (!JS_IsException(val))
-            JS_VALUE_GET_OBJ(val)->u.cfunc.builtin_id = js_asm_builtin_id(e);
-#endif
         break;
     case JS_DEF_PROP_STRING:
         val = JS_NewAtomString(ctx, e->u.str);
@@ -47074,30 +47082,31 @@ static const JSCFunctionListEntry js_math_funcs[] = {
 #ifdef CONFIG_ASM_AARCH64
 /* The JS-visible name and the owning property are both mutable. Only the
    registered native ABI and implementation identify these leaf builtins. */
-static uint8_t js_asm_builtin_id(const JSCFunctionListEntry *e)
+static uint8_t js_asm_builtin_entry(JSCFunction *func, JSCFunctionEnum cproto,
+                                    int length, int magic)
 {
-    JSCFunctionType fn = e->u.func.cfunc;
-    switch (e->u.func.cproto) {
+    JSCFunctionType fn = { .generic = func };
+    switch (cproto) {
     case JS_CFUNC_generic:
 #ifndef DUMP_LEAKS
-        if (fn.generic == js_string_charCodeAt && e->u.func.length == 1)
+        if (fn.generic == js_string_charCodeAt && length == 1)
             return JS_ASM_BUILTIN_CHAR_CODE_AT;
 #endif
-        if (fn.generic == js_math_imul && e->u.func.length == 2)
+        if (fn.generic == js_math_imul && length == 2)
             return JS_ASM_BUILTIN_IMUL;
         break;
     case JS_CFUNC_f_f:
-        if (fn.f_f == sqrt && e->u.func.length == 1)
+        if (fn.f_f == sqrt && length == 1)
             return JS_ASM_BUILTIN_SQRT;
         break;
     case JS_CFUNC_generic_magic:
-        if (fn.generic_magic == js_array_push && e->magic == 0 && e->u.func.length == 1)
+        if (fn.generic_magic == js_array_push && magic == 0 && length == 1)
             return JS_ASM_BUILTIN_PUSH;
         break;
     default:
         break;
     }
-    return 0;
+    return JS_ASM_CALL_GENERIC;
 }
 #endif
 

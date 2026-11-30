@@ -217,10 +217,22 @@ int main(void)
     CHECK(js_asm_test_small_apply_calls >= small_apply_calls + 4);
 #if defined(CONFIG_ASM_AARCH64) && !defined(DUMP_LEAKS)
     unsigned saved[JS_ASM_BUILTIN_PUSH + 1];
+    /* API-created functions use the same entry registry as lazy stdlib properties.
+       Mark the alias HTMLDDA to exercise both fields in the packed header. */
+    JSCFunctionType root_fn = { .f_f = sqrt };
+    JSValue root_alias = JS_NewCFunction2(ctx, root_fn.generic, "unrelatedName",
+                                          1, JS_CFUNC_f_f, 0);
+    CHECK(!JS_IsException(root_alias));
+    JS_SetIsHTMLDDA(ctx, root_alias);
+    CHECK(JS_VALUE_GET_OBJ(root_alias)->asm_call_entry == JS_ASM_BUILTIN_SQRT);
+    global = JS_GetGlobalObject(ctx);
+    JS_SetPropertyStr(ctx, global, "rootAlias", root_alias);
+    JS_FreeValue(ctx, global);
     eval_int(ctx, "var leafArray=[1,2,3]; leafArray.pop()", 3);
     ctx->interrupt_counter = 1000;
     memcpy(saved, js_asm_test_builtin_misses, sizeof(saved));
     eval_int(ctx, "'Z'.charCodeAt(0) + Math.imul(2,3) + Math.sqrt(9) + leafArray.push(4)", 102);
+    eval_int(ctx, "rootAlias(64) + (typeof rootAlias === 'undefined') + (rootAlias == null)", 10);
     eval_int(ctx, "var leafImul = Math.imul, leafSqrt = Math.sqrt;"
                   "leafImul(-6, 7) + leafSqrt(9)", -39);
     test_tail(ctx, "(function(){return Math.imul(-6,7)})", 1, -42);
