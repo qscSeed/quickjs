@@ -62,6 +62,63 @@ class TypedSemantics(unittest.TestCase):
                 with self.assertRaisesRegex(CompileError,'cached slot requires'):
                     verify(program)
 
+    def ic_continuation(self):
+        from native_ir import property_programs
+        from field_getters import programs as getters
+        from feedback_ir import programs
+        op=next(o for o in operations() if o.name=='get_field')
+        property_programs(op,CONTRACT['constants'],ATOMS.index('length')+1)
+        getters(op,CONTRACT['constants'])
+        return programs(op,CONTRACT['constants'])[0]
+
+    def test_weak_ic_holder_rejects_missing_or_forged_validity_guards(self):
+        from ir import verify
+        from native_ir import P
+        for check in ('nonnull','valid'):
+            with self.subTest(check=check):
+                p=self.ic_continuation()
+                d={i.result:i for b in p.blocks for i in b.instructions}
+                for b in p.blocks:
+                    t=b.terminator
+                    if t.op!='branch':continue
+                    i=d.get(t.args[0])
+                    if not i or i.op!='compare':continue
+                    target=(i.attrs['predicate']=='ne' and i.args[1].type==P) if check=='nonnull' else (i.attrs['predicate']=='eq' and i.args[1]==c(1,I32))
+                    if target:t.args=(c(True,I1),*t.args[1:]);break
+                else:self.fail('validity guard was not generated')
+                with self.assertRaisesRegex(CompileError,'nonnull and live validity guards'):verify(p)
+
+    def test_weak_ic_holder_cannot_use_a_forged_cell(self):
+        from ir import verify
+        from native_ir import P
+        p=self.ic_continuation()
+        i=next(i for b in p.blocks for i in b.instructions if i.op=='native_ic_holder')
+        i.args=(c(0,P),)
+        with self.assertRaisesRegex(CompileError,'guarded feedback handler'):verify(p)
+
+    def test_ic_special_handoff_cannot_drop_receiver_class_guard(self):
+        from ir import verify
+        p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+        d={i.result:i for b in p.blocks for i in b.instructions}
+        for b in p.blocks:
+            t=b.terminator
+            i=d.get(t.args[0]) if t.op=='branch' else None
+            if i and i.op=='compare' and any((x:=d.get(v)) and x.op=='field' and x.attrs['field']=='handler.class' for v in i.args):
+                t.args=(c(True,I1),*t.args[1:]);break
+        else:self.fail('special receiver class guard was not generated')
+        with self.assertRaisesRegex(CompileError,'cached slot requires'):verify(p)
+
+    def test_ic_special_and_cold_exits_preserve_the_decoded_atom(self):
+        from ir import verify
+        p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+        t=next(b.terminator for b in p.blocks if b.terminator.op=='ic_special')
+        t.args=(t.args[0],c(0,I32),t.args[2])
+        with self.assertRaisesRegex(CompileError,'original decoded atom'):verify(p)
+        for exit in ('native_ic_miss','native_ic_fallback'):
+            p=self.ic_continuation();t=next(b.terminator for b in p.blocks if b.terminator.op==exit)
+            t.args=(c(0,I32),)
+            with self.assertRaisesRegex(CompileError,'original atom'):verify(p)
+
     def test_accessor_cannot_use_a_fabricated_descriptor(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
         b.end('field_accessor',c(16<<26,I32),c(0,SLOT))
@@ -783,7 +840,7 @@ class NativeObjects(unittest.TestCase):
 
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],19)
+        self.assertEqual(a['handlers'],20)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
@@ -960,11 +1017,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],19)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],20)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,19,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,20,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -1058,13 +1115,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],19)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],20)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],15)
+        self.assertEqual(result['object_audit']['handlers'],16)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -1142,7 +1199,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],19)
+        self.assertEqual(result['handlers'],20)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 

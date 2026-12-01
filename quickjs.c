@@ -1005,6 +1005,7 @@ struct JSShape {
     JSShape *shape_hash_next; /* in JSRuntime.shape_hash[h] list */
     JSObject *proto;
     uint64_t ic_shape_id; /* invalidated before a structural mutation */
+    JSICDependency *ic_dependencies;
     uint32_t hash_table[]; /* prop_hash_mask + 1 elements */
     /* followed by JSShapeProperty prop[prop_size]; */
 };
@@ -1363,6 +1364,7 @@ static JSValue js_typed_array_constructor_ta(JSContext *ctx,
                                              int classid, uint32_t len);
 static BOOL typed_array_is_oob(JSObject *p);
 static int js_typed_array_get_length_unsafe(JSContext *ctx, JSValueConst obj);
+static JSValue js_typed_array_get_length(JSContext *ctx, JSValueConst this_val);
 static JSValue JS_ThrowTypeErrorDetachedArrayBuffer(JSContext *ctx);
 static JSValue JS_ThrowTypeErrorArrayBufferOOB(JSContext *ctx);
 static JSVarRef *js_create_var_ref(JSContext *ctx, BOOL is_lexical);
@@ -5288,6 +5290,20 @@ static inline uint64_t js_ic_new_shape_id(JSRuntime *rt)
     return ++rt->ic_shape_counter;
 }
 
+static inline void js_ic_invalidate_shape(JSShape *shape)
+{
+    JSICDependency *dependency;
+    while ((dependency = shape->ic_dependencies) != NULL) {
+        dependency->cell->valid = 0;
+        shape->ic_dependencies = dependency->next;
+        if (dependency->next)
+            dependency->next->previous = &shape->ic_dependencies;
+        dependency->shape = NULL;
+        dependency->next = NULL;
+        dependency->previous = NULL;
+    }
+}
+
 static int init_shape_hash(JSRuntime *rt)
 {
     rt->shape_hash_bits = 4;   /* 16 shapes */
@@ -5391,6 +5407,7 @@ static inline JSShape *js_new_shape_nohash(JSContext *ctx, JSObject *proto,
     sh->deleted_prop_count = 0;
     sh->is_hashed = FALSE;
     sh->ic_shape_id = js_ic_new_shape_id(rt);
+    sh->ic_dependencies = NULL;
     return sh;
 }
 
@@ -5437,12 +5454,14 @@ static JSShape *js_clone_shape(JSContext *ctx, JSShape *sh1)
     sh = js_malloc(ctx, size);
     if (!sh)
         return NULL;
+    js_ic_invalidate_shape(sh1);
     memcpy(&sh->header + 1, &sh1->header + 1,
            size - sizeof(JSGCObjectHeader));
     js_rc(sh)->ref_count = 1;
     add_gc_object(ctx->rt, &sh->header, JS_GC_OBJ_TYPE_SHAPE);
     sh->is_hashed = FALSE;
     sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
+    sh->ic_dependencies = NULL;
     if (sh->proto) {
         JS_DupValue(ctx, JS_MKPTR(JS_TAG_OBJECT, sh->proto));
     }
@@ -5464,6 +5483,7 @@ static void js_free_shape0(JSRuntime *rt, JSShape *sh)
     JSShapeProperty *pr;
 
     assert(js_rc(sh)->ref_count == 0);
+    js_ic_invalidate_shape(sh);
     if (sh->is_hashed)
         js_shape_hash_unlink(rt, sh);
     if (sh->proto != NULL) {
@@ -5521,6 +5541,7 @@ static no_inline int resize_properties(JSContext *ctx, JSShape **psh,
     sh = js_malloc(ctx, get_shape_size(new_hash_size, new_size));
     if (!sh)
         return -1;
+    js_ic_invalidate_shape(old_sh);
     remove_gc_object(&old_sh->header);
 
     js_rc(sh)->ref_count = 1;
@@ -5585,6 +5606,7 @@ static int compact_properties(JSContext *ctx, JSObject *p)
     sh = js_malloc(ctx, get_shape_size(new_hash_size, new_size));
     if (!sh)
         return -1;
+    js_ic_invalidate_shape(old_sh);
     remove_gc_object(&old_sh->header);
 
     js_rc(sh)->ref_count = 1;
@@ -5637,6 +5659,8 @@ static int add_shape_property(JSContext *ctx, JSShape **psh,
     JSShapeProperty *pr, *prop;
     uint32_t hash_mask, new_shape_hash = 0;
     intptr_t h;
+
+    js_ic_invalidate_shape(sh);
 
     /* update the shape hash */
     if (sh->is_hashed) {
@@ -7084,9 +7108,23 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
         js_func_size += b->feedback->allocation_size;
         memory_used_count++;
         for (slot = 0; slot < b->feedback->slot_count; slot++) {
-            if (b->feedback->slots[slot].state == JS_IC_POLYMORPHIC) {
+            JSICFeedbackSlot *entry = &b->feedback->slots[slot];
+            JSICHandler *handlers = &entry->monomorphic;
+            uint32_t count = entry->state == JS_IC_MONOMORPHIC;
+            if (entry->state == JS_IC_POLYMORPHIC) {
                 js_func_size += JS_IC_MAX_POLYMORPHIC * sizeof(JSICHandler);
                 memory_used_count++;
+                handlers = entry->polymorphic;
+                count = entry->count;
+            }
+            for (uint32_t i = 0; i < count; i++) {
+                JSICValidityCell *cell = handlers[i].validity;
+                if (cell) {
+                    /* A copied handler shares bookkeeping, never its holder. */
+                    hp->js_func_size += (sizeof(*cell) + cell->dependency_count *
+                        sizeof(JSICDependency)) / (double)cell->ref_count;
+                    hp->memory_used_count += 1.0 / cell->ref_count;
+                }
             }
         }
     }
@@ -9430,6 +9468,7 @@ static JSProperty *add_property(JSContext *ctx,
                     return NULL;
                 p->prop = new_prop;
             }
+            js_ic_invalidate_shape(sh);
             p->shape = js_dup_shape(new_sh);
             js_free_shape(ctx->rt, sh);
             return &p->prop[new_sh->prop_count - 1];
@@ -10523,6 +10562,7 @@ static int js_shape_prepare_update(JSContext *ctx, JSObject *p,
     uint32_t idx = 0;    /* prevent warning */
 
     sh = p->shape;
+    js_ic_invalidate_shape(sh);
     if (sh->is_hashed) {
         if (js_rc(sh)->ref_count != 1) {
             if (pprs)
@@ -10655,6 +10695,9 @@ int JS_DefineProperty(JSContext *ctx, JSValueConst this_obj,
                         }
                     }
                 }
+                if (((flags & JS_PROP_HAS_GET) && new_getter != pr->u.getset.getter) ||
+                    ((flags & JS_PROP_HAS_SET) && new_setter != pr->u.getset.setter))
+                    js_ic_invalidate_shape(p->shape);
                 if (flags & JS_PROP_HAS_GET) {
                     if (pr->u.getset.getter)
                         JS_FreeValue(ctx, JS_MKPTR(JS_TAG_OBJECT, pr->u.getset.getter));
@@ -17603,6 +17646,7 @@ static JSVarRef *js_closure_define_global_var(JSContext *ctx, JSClosureVar *cv,
                 (prs->flags & JS_PROP_CONFIGURABLE)) {
                 /* This global-binding update changes flags directly rather
                  * than going through js_shape_prepare_update(). */
+                js_ic_invalidate_shape(p->shape);
                 p->shape->ic_shape_id = js_ic_new_shape_id(ctx->rt);
                 /* update the property flags if possible when
                    declaring a global function */

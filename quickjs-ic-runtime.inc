@@ -110,14 +110,69 @@ js_ic_feedback_find(JSFeedbackVector *feedback, uint32_t pc_offset)
     return NULL;
 }
 
+static void js_ic_cell_release(JSRuntime *rt, JSICValidityCell *cell)
+{
+    uint32_t i;
+    if (!cell)
+        return;
+    assert(cell->ref_count != 0);
+    if (--cell->ref_count)
+        return;
+    for (i = 0; i < cell->dependency_count; i++) {
+        JSICDependency *dependency = &cell->dependencies[i];
+        if (dependency->shape) {
+            *dependency->previous = dependency->next;
+            if (dependency->next)
+                dependency->next->previous = dependency->previous;
+        }
+    }
+    js_free_rt(rt, cell);
+}
+
+static JSICValidityCell *js_ic_cell_new(JSRuntime *rt, JSObject *root,
+    JSObject *holder, uint32_t depth, BOOL watch_root)
+{
+    size_t count = (size_t)depth + watch_root;
+    JSICValidityCell *cell;
+    JSObject *object = watch_root ? root : root->shape->proto;
+    if (count > (SIZE_MAX - sizeof(*cell)) / sizeof(JSICDependency) || count > UINT32_MAX)
+        return NULL;
+    cell = js_mallocz_rt(rt, sizeof(*cell) + count * sizeof(JSICDependency));
+    if (!cell)
+        return NULL;
+    cell->ref_count = 1;
+    cell->valid = 1;
+    cell->holder = holder;
+    cell->dependency_count = count;
+    for (size_t i = 0; i < count; i++) {
+        JSShape *shape = object->shape;
+        JSICDependency *dependency = &cell->dependencies[i];
+        dependency->shape = shape;
+        dependency->cell = cell;
+        dependency->previous = &shape->ic_dependencies;
+        dependency->next = shape->ic_dependencies;
+        if (dependency->next)
+            dependency->next->previous = &dependency->next;
+        shape->ic_dependencies = dependency;
+        object = shape->proto;
+    }
+    return cell;
+}
+
+static void js_ic_handler_clear(JSRuntime *rt, JSICHandler *handler)
+{
+    JS_FreeAtomRT(rt, handler->key);
+    js_ic_cell_release(rt, handler->validity);
+}
+
 static void js_ic_feedback_clear_slot(JSRuntime *rt, JSICFeedbackSlot *slot)
 {
     uint32_t i;
     if (slot->state == JS_IC_MONOMORPHIC) {
-        JS_FreeAtomRT(rt, slot->monomorphic.key);
+        js_ic_handler_clear(rt, &slot->monomorphic);
     } else if (slot->state == JS_IC_POLYMORPHIC) {
         for (i = 0; i < slot->count; i++)
-            JS_FreeAtomRT(rt, slot->polymorphic[i].key);
+            js_ic_handler_clear(rt, &slot->polymorphic[i]);
         js_free_rt(rt, slot->polymorphic);
     }
     memset(&slot->monomorphic, 0, sizeof(slot->monomorphic));
@@ -138,6 +193,17 @@ static void js_ic_handler_copy(JSRuntime *rt, JSICHandler *target,
     *target = *source;
     target->fast_guard = source->class_id | ((uint32_t)source->kind << 16);
     target->key = JS_DupAtomRT(rt, source->key);
+    if (target->validity)
+        target->validity->ref_count++;
+}
+
+static void js_ic_handler_replace(JSRuntime *rt, JSICHandler *target,
+                                   const JSICHandler *source)
+{
+    JSICHandler copy;
+    js_ic_handler_copy(rt, &copy, source);
+    js_ic_handler_clear(rt, target);
+    *target = copy;
 }
 
 static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
@@ -154,8 +220,7 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
         return;
     case JS_IC_MONOMORPHIC:
         if (js_ic_handler_same_guard(&slot->monomorphic, handler)) {
-            slot->monomorphic = *handler;
-            slot->monomorphic.fast_guard = handler->class_id | ((uint32_t)handler->kind << 16);
+            js_ic_handler_replace(rt, &slot->monomorphic, handler);
             return;
         }
         slot->polymorphic = js_malloc_rt(rt, JS_IC_MAX_POLYMORPHIC *
@@ -176,8 +241,7 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
     case JS_IC_POLYMORPHIC:
         for (i = 0; i < slot->count; i++) {
             if (js_ic_handler_same_guard(&slot->polymorphic[i], handler)) {
-                slot->polymorphic[i] = *handler;
-                slot->polymorphic[i].fast_guard = handler->class_id | ((uint32_t)handler->kind << 16);
+                js_ic_handler_replace(rt, &slot->polymorphic[i], handler);
                 if (!i)
                     slot->monomorphic = slot->polymorphic[i];
                 return;
@@ -212,6 +276,28 @@ static void js_ic_feedback_free(JSRuntime *rt, JSFeedbackVector *feedback)
 static uint64_t js_ic_test_named_misses[2];
 #endif
 
+static BOOL js_ic_can_walk(JSObject *object, JSAtom atom)
+{
+    if (!object->is_exotic)
+        return TRUE;
+    if (object->class_id == JS_CLASS_ARRAY && object->fast_array && !__JS_AtomIsTaggedInt(atom))
+        return TRUE;
+    return atom == JS_ATOM_length && object->class_id >= JS_CLASS_UINT8C_ARRAY &&
+        object->class_id <= JS_CLASS_FLOAT64_ARRAY;
+}
+
+static BOOL js_ic_is_typed_length(JSObject *root, JSProperty *property, int flags)
+{
+    JSObject *getter;
+    if (root->class_id < JS_CLASS_UINT8C_ARRAY || root->class_id > JS_CLASS_FLOAT64_ARRAY ||
+        (flags & JS_PROP_TMASK) != JS_PROP_GETSET)
+        return FALSE;
+    getter = property->u.getset.getter;
+    return getter && getter->class_id == JS_CLASS_C_FUNCTION &&
+        getter->u.cfunc.cproto == JS_CFUNC_getter &&
+        getter->u.cfunc.c_function.getter == js_typed_array_get_length;
+}
+
 /* Classification does not invoke getters, proxies, user code or GC. The
  * original IR path remains responsible for the actual operation on a miss. */
 static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode *b,
@@ -223,6 +309,8 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
     JSShapeProperty *property;
     JSObject *object;
     JSICHandler handler = {0};
+    JSObject *holder;
+    uint32_t depth = 0;
 #ifdef CONFIG_IC_TEST
     js_ic_test_named_misses[store]++;
 #endif
@@ -243,12 +331,37 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
     handler.class_id = object->class_id;
     handler.key = atom;
     handler.kind = JS_IC_FALLBACK;
-    property = find_own_property(&value, object, atom);
+    holder = object;
+    for (;;) {
+        property = find_own_property(&value, holder, atom);
+        if (property || store || !js_ic_can_walk(holder, atom))
+            break;
+        if (!holder->shape->proto) {
+            handler.kind = JS_IC_LOAD_MISSING;
+            break;
+        }
+        if (depth == UINT32_MAX)
+            break;
+        holder = holder->shape->proto;
+        depth++;
+    }
     if (property && !(property->flags & JS_PROP_TMASK) &&
         (!store || ((property->flags & (JS_PROP_WRITABLE | JS_PROP_LENGTH)) == JS_PROP_WRITABLE))) {
-        handler.kind = store ? JS_IC_STORE_FIELD : JS_IC_LOAD_FIELD;
-        handler.property_index = property - get_shape_prop(object->shape);
+        handler.kind = store ? JS_IC_STORE_FIELD : depth ? JS_IC_LOAD_PROTO_FIELD : JS_IC_LOAD_FIELD;
+        handler.property_index = property - get_shape_prop(holder->shape);
         handler.flags = property->flags;
+    } else if (property && !store && (property->flags & JS_PROP_TMASK) == JS_PROP_GETSET) {
+        handler.kind = atom == JS_ATOM_length && js_ic_is_typed_length(object, value, property->flags) ?
+            JS_IC_TYPED_ARRAY_LENGTH : JS_IC_LOAD_GETTER;
+        handler.property_index = property - get_shape_prop(holder->shape);
+    }
+    if (!store && handler.kind != JS_IC_FALLBACK &&
+        (depth || handler.kind == JS_IC_TYPED_ARRAY_LENGTH)) {
+        handler.validity = js_ic_cell_new(rt, object, holder, depth,
+                                         handler.kind == JS_IC_TYPED_ARRAY_LENGTH);
+        if (!handler.validity)
+            handler.kind = JS_IC_FALLBACK;
     }
     js_ic_feedback_record(rt, slot, &handler);
+    js_ic_cell_release(rt, handler.validity);
 }

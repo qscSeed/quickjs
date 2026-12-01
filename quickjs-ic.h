@@ -26,7 +26,27 @@ typedef enum JSICHandlerKind {
     JS_IC_LOAD_FIELD,
     JS_IC_STORE_FIELD,
     JS_IC_FALLBACK,
+    JS_IC_LOAD_PROTO_FIELD,
+    JS_IC_LOAD_GETTER,
+    JS_IC_LOAD_MISSING,
+    JS_IC_TYPED_ARRAY_LENGTH,
 } JSICHandlerKind;
+
+typedef struct JSICValidityCell JSICValidityCell;
+typedef struct JSICDependency {
+    JSShape *shape; /* weak; cleared before the shape can be freed */
+    JSICValidityCell *cell;
+    struct JSICDependency *next;
+    struct JSICDependency **previous;
+} JSICDependency;
+
+struct JSICValidityCell {
+    uint32_t ref_count;
+    uint32_t valid;
+    JSObject *holder; /* weak; use only after root-layout and validity guards */
+    uint32_t dependency_count;
+    JSICDependency dependencies[];
+};
 
 /* shape_id is a non-reused layout identity, not a retained shape pointer.
  * Handler publication must first establish this identity and its guards.
@@ -39,6 +59,7 @@ typedef struct JSICHandler {
     uint8_t kind;
     uint8_t flags;
     uint32_t fast_guard; /* class_id | kind << 16; canonicalized on publish */
+    JSICValidityCell *validity;
 } JSICHandler;
 
 typedef struct JSICFeedbackSlot {

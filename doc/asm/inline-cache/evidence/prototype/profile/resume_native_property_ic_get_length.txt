@@ -1,0 +1,30 @@
+define hidden void @qjs_bc_resume_native_property_ic_get_length(i64 %native0, i64 %native1, i64 %native2, i64 %native3, i64 %native4, i64 %native5, i64 %native6, i64 %native7) local_unnamed_addr #4 !dbg !5178 !prof !5179 {
+; !{!"function_entry_count", i64 13703855}
+b0_entry:
+  br i1 %v6, label %b3_guard_ok, label %b1_original_lookup, !dbg !5184, !prof !1307
+; !{!"branch_weights", i32 8315101, i32 0}
+b1_original_lookup:                               ; preds = %b0_entry
+b2_invalidated_record:                            ; preds = %b5_own_descriptor, %b4_weak_cell
+b3_guard_ok:                                      ; preds = %b0_entry
+  br i1 %v9.not, label %b5_own_descriptor, label %b4_weak_cell, !dbg !5187, !prof !5188
+; !{!"branch_weights", i32 0, i32 8315101}
+b4_weak_cell:                                     ; preds = %b3_guard_ok
+  br i1 %v12, label %b7_guard_ok, label %b2_invalidated_record, !dbg !5189, !prof !5190
+; !{!"branch_weights", i32 8315098, i32 3}
+b5_own_descriptor:                                ; preds = %b3_guard_ok
+  br i1 %switch, label %b8_guard_ok, label %b2_invalidated_record, !dbg !5191
+b6_special_kind:                                  ; preds = %b8_guard_ok, %b7_guard_ok
+  switch i8 %v3, label %b12_live_descriptor [
+    i8 5, label %b9_missing
+    i8 6, label %b11_typed_length
+b7_guard_ok:                                      ; preds = %b4_weak_cell
+b8_guard_ok:                                      ; preds = %b5_own_descriptor
+b9_missing:                                       ; preds = %b6_special_kind
+b11_typed_length:                                 ; preds = %b6_special_kind
+b12_live_descriptor:                              ; preds = %b6_special_kind
+  br i1 %v37, label %b13_getter, label %b14_prototype_field, !dbg !5204
+b13_getter:                                       ; preds = %b12_live_descriptor
+b14_prototype_field:                              ; preds = %b12_live_descriptor
+  br i1 %lowered17, label %native_ref_42, label %native_rc_done_42, !dbg !5205
+native_ref_42:                                    ; preds = %b14_prototype_field
+native_rc_done_42:                                ; preds = %native_ref_42, %b14_prototype_field

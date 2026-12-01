@@ -1,0 +1,362 @@
+[
+  {
+    "round": 1,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1334911671001464,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24030.0,
+      "Score (version 9)": 24030.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.13 real         1.11 user         0.01 sys\n            55066624  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3531  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 280  involuntary context switches\n         23224909984  instructions retired\n          4833840618  cycles elapsed\n            53658056  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "plain-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.159484582953155,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21162.0,
+      "Score (version 9)": 21162.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.15 real         1.14 user         0.01 sys\n            55771136  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3573  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 177  involuntary context switches\n         25026481180  instructions retired\n          4952041315  cycles elapsed\n            54395336  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1454735409934074,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21411.0,
+      "Score (version 9)": 21411.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.14 real         1.13 user         0.01 sys\n            55902208  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3582  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 218  involuntary context switches\n         24634179669  instructions retired\n          4894709243  cycles elapsed\n            54510024  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.0609823749400675,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 28295.0,
+      "Score (version 9)": 28295.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.05 real         1.05 user         0.00 sys\n            55279616  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3543  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 208  involuntary context switches\n         24650942628  instructions retired\n          4529571545  cycles elapsed\n            53821896  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.0469450000673532,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 23518.0,
+      "Score (version 9)": 23518.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.04 real         1.03 user         0.00 sys\n            55967744  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3584  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 185  involuntary context switches\n         24783156080  instructions retired\n          4475147562  cycles elapsed\n            54542792  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.139265542034991,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 23920.0,
+      "Score (version 9)": 23920.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.13 real         1.12 user         0.01 sys\n            55934976  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3583  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 204  involuntary context switches\n         27056056793  instructions retired\n          4871605889  cycles elapsed\n            54510024  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1331176669336855,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24052.0,
+      "Score (version 9)": 24052.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.13 real         1.11 user         0.00 sys\n            56164352  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3597  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 223  involuntary context switches\n         27051014468  instructions retired\n          4836104286  cycles elapsed\n            54739400  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1351854579988867,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24008.0,
+      "Score (version 9)": 24008.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.13 real         1.11 user         0.01 sys\n            55820288  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3575  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 217  involuntary context switches\n         27504302952  instructions retired\n          4842035084  cycles elapsed\n            54395336  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.0698612079722807,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 28102.0,
+      "Score (version 9)": 28102.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.06 real         1.05 user         0.00 sys\n            55263232  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3542  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 209  involuntary context switches\n         24650918090  instructions retired\n          4566244914  cycles elapsed\n            53805512  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1331584579311311,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21666.0,
+      "Score (version 9)": 21666.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.13 real         1.12 user         0.00 sys\n            56131584  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3597  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 176  involuntary context switches\n         24629565665  instructions retired\n          4835223886  cycles elapsed\n            54739400  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1514327080221847,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21334.0,
+      "Score (version 9)": 21334.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.14 real         1.13 user         0.00 sys\n            55787520  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3574  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 330  involuntary context switches\n         25022305480  instructions retired\n          4904473282  cycles elapsed\n            54411720  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1230823330115527,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24251.0,
+      "Score (version 9)": 24251.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.12 real         1.11 user         0.00 sys\n            55230464  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3541  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 192  involuntary context switches\n         23220690179  instructions retired\n          4792595407  cycles elapsed\n            53821896  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.0501454580808058,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 23472.0,
+      "Score (version 9)": 23472.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.04 real         1.03 user         0.01 sys\n            55967744  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3584  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 217  involuntary context switches\n         24787283630  instructions retired\n          4474853265  cycles elapsed\n            54542792  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.130992874968797,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24118.0,
+      "Score (version 9)": 24118.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.12 real         1.11 user         0.01 sys\n            56164352  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3596  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 187  involuntary context switches\n         27056683873  instructions retired\n          4828899562  cycles elapsed\n            54739400  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.0694810000713915,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 28021.0,
+      "Score (version 9)": 28021.0
+    },
+    "rusage": "backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.06 real         1.05 user         0.01 sys\n            55263232  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3542  page reclaims\n                   3  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 186  involuntary context switches\n         24658397920  instructions retired\n          4568582519  cycles elapsed\n            53805512  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-named",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-named",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1587291669566184,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21162.0,
+      "Score (version 9)": 21162.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.15 real         1.14 user         0.01 sys\n            55754752  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3573  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 188  involuntary context switches\n         25025888692  instructions retired\n          4947062199  cycles elapsed\n            54378952  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1467923749005422,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 21392.0,
+      "Score (version 9)": 21392.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.14 real         1.12 user         0.01 sys\n            56131584  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3595  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 160  involuntary context switches\n         24638125685  instructions retired\n          4899935120  cycles elapsed\n            54739400  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "seconds": 1.1306723749730736,
+    "returncode": 0,
+    "scores": {
+      "Gameboy": 24074.0,
+      "Score (version 9)": 24074.0
+    },
+    "rusage": "backend=aarch64-asm bytecode_files_loaded=21 source_files_loaded=0\nselected_suite=Gameboy\n        1.12 real         1.11 user         0.01 sys\n            55230464  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                3540  page reclaims\n                   2  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 183  involuntary context switches\n         23226076635  instructions retired\n          4828523172  cycles elapsed\n            53821896  peak memory footprint\n"
+  }
+]

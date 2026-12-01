@@ -1,8 +1,8 @@
-# Next integration work after cc50979
+# Next integration after guarded prototype handlers
 
-The named checkpoint is correct but fails performance acceptance; the active goal and full requirements remain those in PLAN.md. The next work must remove currently measured prototype/fallback overhead, supply real shared megamorphic behavior and integrate keyed paths. Do not promote the checkpoint or treat its anomalous micro aggregates as gains.
+The guarded prototype checkpoint in `PROTOTYPE.md` is correct but still fails the original performance target; the active goal and full requirements remain those in PLAN.md. The next work must remove currently measured prototype/fallback overhead, supply real shared megamorphic behavior and integrate keyed paths. Do not promote the checkpoint or treat its anomalous micro aggregates as gains.
 
-## Prototype validity design constraints
+## Prototype validity constraints implemented by this checkpoint
 
 Use weak dependency/validity cells rather than pinning receiver/prototype objects through cached values. A cell can own bookkeeping and dependency nodes, with a validity bit and weak holder pointer. Attach dependency nodes to ancestor shapes. A current receiver layout/class guard plus a valid cell proves that its original live prototype chain still reaches the holder before dereferencing that weak pointer. Load current property storage and current values/getters. Retain a selected getter/result before any poll or C callback, then discard cached descriptor pointers; existing selected-getter continuations handle the call and cleanup.
 
@@ -16,7 +16,17 @@ Invalidation must happen before structural mutations, frees and **object shape t
 
 A handler-owned prototype-data pointer should have explicit bookkeeping reference counting when copied/replaced/promoted/evicted. The primary polymorphic mirror is borrowed: its array entry owns the atom/data reference. Update/replacement must retain incoming metadata before releasing old metadata if they alias. Shared megamorphic entries need the same lifecycle rules. Metadata may retain keys/bookkeeping, not a receiver or property value; weak holder use needs the validity and root guards.
 
-Generated code should keep the own-data primary case short. Non-data handler dispatch can use a separate typed IR continuation, following the existing generic lookup and selected-getter structure. Extend the verifier for actual prototype/validity guards and reject deleted/forged guards. Tests must prove successful hits bypass hash lookup, then mutate every guarded link, shadow/delete/redefine descriptors, run GC, destroy dependencies and exercise pending-exception/OOM paths.
+Generated code keeps the own-data primary case short. Non-data handler dispatch can use a separate typed IR continuation, following the existing generic lookup and selected-getter structure. The verifier now checks prototype/validity guards and rejects deleted/forged guards. Tests must prove successful hits bypass hash lookup, then mutate every guarded link, shadow/delete/redefine descriptors, run GC, destroy dependencies and exercise pending-exception/OOM paths.
+
+## Measured priority: megamorphic and secondary hits
+
+The separate cached Gameboy profile in `evidence/prototype/profile/` directly maps raw IR counters to actual exits. Of 107,187,417 get_field operations, 51,887,018 (48.41%) exit through the megamorphic state into old lookup and 37,101,971 (34.61%) hit a secondary own-data entry. TypedArray length records 8,315,098 real intrinsic hits, yet the isolated score remains 14.60% below pre-IC. Prototype execution alone therefore cannot remove most of the hot fallback work.
+
+Implement the bounded shared runtime megamorphic cache required by PLAN.md. Mega misses must record/update useful handlers instead of permanently bypassing recording. Reuse non-reused root IDs, class/key/kind guards, validity cells and retained bookkeeping; never retain receivers/holders. Eviction and runtime destruction must release keys/cells and memory reporting must include globally owned metadata without charging the borrowed primary mirror twice. Test actual shared hits across different bytecodes, collisions/eviction, invalidation, OOM and GC. Avoid a C call on hits.
+
+Investigate secondary-entry cost and primary selection using the recorded data. A cold-recording recency policy or bounded specialized poly probes is a possible experiment; compare exact hit distributions and elapsed work before changing it. Do not manually tune code addresses.
+
+The profiler's inferred function_entry_count for some asm-terminal handlers is inconsistent with direct executed exit counters. Use the latter, with verified counter-index mappings, rather than adding independently scaled optimized branch weights. Preserve this issue for a separate profile-quality investigation; it does not explain away non-PGO regressions.
 
 ## Metadata addressing cost
 

@@ -1,0 +1,32 @@
+define hidden void @qjs_bc_resume_native_property_ic_get_field(i64 %native0, i64 %native1, i64 %native2, i64 %native3, i64 %native4, i64 %native5, i64 %native6, i64 %native7) local_unnamed_addr #4 !dbg !5019 !prof !5020 {
+; !{!"function_entry_count", i64 3878697}
+b0_entry:
+  br i1 %v6, label %b3_guard_ok, label %b1_original_lookup, !dbg !5025, !prof !5026
+; !{!"branch_weights", i32 1581862, i32 2}
+b1_original_lookup:                               ; preds = %b0_entry
+b2_invalidated_record:                            ; preds = %b5_own_descriptor, %b4_weak_cell
+b3_guard_ok:                                      ; preds = %b0_entry
+  br i1 %v9.not, label %b5_own_descriptor, label %b4_weak_cell, !dbg !5029, !prof !5030
+; !{!"branch_weights", i32 0, i32 1581862}
+b4_weak_cell:                                     ; preds = %b3_guard_ok
+  br i1 %v12, label %b7_guard_ok, label %b2_invalidated_record, !dbg !5031, !prof !5032
+; !{!"branch_weights", i32 1581862, i32 0}
+b5_own_descriptor:                                ; preds = %b3_guard_ok
+  br i1 %switch, label %b8_guard_ok, label %b2_invalidated_record, !dbg !5033
+b6_special_kind:                                  ; preds = %b8_guard_ok, %b7_guard_ok
+  switch i8 %v3, label %b12_live_descriptor [
+    i8 5, label %b9_missing
+    i8 6, label %b11_typed_length
+b7_guard_ok:                                      ; preds = %b4_weak_cell
+b8_guard_ok:                                      ; preds = %b5_own_descriptor
+b9_missing:                                       ; preds = %b6_special_kind
+b11_typed_length:                                 ; preds = %b6_special_kind
+b12_live_descriptor:                              ; preds = %b6_special_kind
+  br i1 %v37, label %b13_getter, label %b14_prototype_field, !dbg !5046, !prof !5047
+; !{!"branch_weights", i32 0, i32 1549968}
+b13_getter:                                       ; preds = %b12_live_descriptor
+b14_prototype_field:                              ; preds = %b12_live_descriptor
+  br i1 %lowered17, label %native_ref_42, label %native_rc_done_42, !dbg !5048, !prof !5049
+; !{!"branch_weights", i32 1549968, i32 0}
+native_ref_42:                                    ; preds = %b14_prototype_field
+native_rc_done_42:                                ; preds = %native_ref_42, %b14_prototype_field

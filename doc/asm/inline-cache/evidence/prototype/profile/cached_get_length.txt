@@ -1,0 +1,66 @@
+define hidden void @qjs_bc_cached_get_length(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) local_unnamed_addr #6 !dbg !1273 !prof !445 {
+; !{!"function_entry_count", i64 1}
+b0_entry:
+  switch i64 %entry_tag, label %b3_ic_original_lookup [
+b1_ic_object:                                     ; preds = %b0_entry
+  br i1 %v5.not, label %b3_ic_original_lookup, label %b5_guard_ok, !dbg !1278, !prof !1279
+; !{!"branch_weights", i32 0, i32 9625957}
+b3_ic_original_lookup:                            ; preds = %b9_ic_secondary, %b9_ic_secondary, %b7_guard_ok, %b6_guard_ok, %b1_ic_object, %b0_entry
+b4_ic_record_miss:                                ; preds = %b18_ic_poly_next, %b14_ic_polymorphic, %b9_ic_secondary, %b5_guard_ok
+b5_guard_ok:                                      ; preds = %b1_ic_object
+  br i1 %v7.not, label %b4_ic_record_miss, label %b6_guard_ok, !dbg !1283, !prof !1284
+; !{!"branch_weights", i32 6, i32 9625951}
+b6_guard_ok:                                      ; preds = %b5_guard_ok
+  br i1 %v9.not, label %b3_ic_original_lookup, label %b7_guard_ok, !dbg !1286, !prof !1287
+; !{!"branch_weights", i32 0, i32 9625951}
+b7_guard_ok:                                      ; preds = %b6_guard_ok
+  br i1 %v15.not, label %b3_ic_original_lookup, label %b8_guard_ok, !dbg !1291, !prof !1287
+; !{!"branch_weights", i32 0, i32 9625951}
+b8_guard_ok:                                      ; preds = %b7_guard_ok
+  br i1 %v20, label %b10_guard_ok, label %b9_ic_secondary, !dbg !1294, !prof !1295
+; !{!"branch_weights", i32 9625937, i32 14}
+b9_ic_secondary:                                  ; preds = %b12_ic_other_handler, %b8_guard_ok
+  switch i8 %v32, label %b4_ic_record_miss [
+    i8 2, label %b14_ic_polymorphic
+    i8 4, label %b3_ic_original_lookup
+    i8 3, label %b3_ic_original_lookup
+b10_guard_ok:                                     ; preds = %b8_guard_ok
+  br i1 %v25, label %b11_ic_direct_slot, label %b12_ic_other_handler, !dbg !1301, !prof !1302
+; !{!"branch_weights", i32 1310836, i32 8315101}
+b11_ic_direct_slot:                               ; preds = %b10_guard_ok
+  br i1 %lowered32, label %retain_ref_31, label %release_2, !dbg !1304, !prof !1305
+; !{!"branch_weights", i32 0, i32 1310836}
+retain_ref_31:                                    ; preds = %b11_ic_direct_slot
+release_2:                                        ; preds = %b11_ic_direct_slot, %retain_ref_31
+  br i1 %lowered44, label %destroy_2, label %commit_2, !dbg !1304, !prof !1305
+; !{!"branch_weights", i32 0, i32 1310836}
+destroy_2:                                        ; preds = %release_2
+commit_2:                                         ; preds = %release_2
+b12_ic_other_handler:                             ; preds = %b10_guard_ok
+  br i1 %v27, label %b13_guard_ok, label %b9_ic_secondary, !dbg !1306, !prof !1307
+; !{!"branch_weights", i32 8315101, i32 0}
+b13_guard_ok:                                     ; preds = %b12_ic_other_handler
+b14_ic_polymorphic:                               ; preds = %b9_ic_secondary
+  br i1 %v413, label %b17_ic_poly_candidate.lr.ph, label %b4_ic_record_miss, !dbg !1311
+b17_ic_poly_candidate.lr.ph:                      ; preds = %b14_ic_polymorphic
+b17_ic_poly_candidate:                            ; preds = %b17_ic_poly_candidate.lr.ph, %b18_ic_poly_next
+  br i1 %v44, label %b19_guard_ok, label %b18_ic_poly_next, !dbg !1294
+b18_ic_poly_next:                                 ; preds = %b21_ic_other_handler, %b17_ic_poly_candidate
+  br i1 %exitcond.not, label %b4_ic_record_miss, label %b17_ic_poly_candidate, !dbg !1311
+b19_guard_ok:                                     ; preds = %b17_ic_poly_candidate
+  br i1 %v49, label %b20_ic_direct_slot, label %b21_ic_other_handler, !dbg !1301
+b20_ic_direct_slot:                               ; preds = %b19_guard_ok
+  br i1 %lowered63, label %retain_ref_55, label %release_5, !dbg !1304
+retain_ref_55:                                    ; preds = %b20_ic_direct_slot
+release_5:                                        ; preds = %b20_ic_direct_slot, %retain_ref_55
+  br i1 %lowered75, label %destroy_5, label %commit_5, !dbg !1304
+destroy_5:                                        ; preds = %release_5
+commit_5:                                         ; preds = %release_5
+b21_ic_other_handler:                             ; preds = %b19_guard_ok
+  br i1 %v51, label %b22_guard_ok, label %b18_ic_poly_next, !dbg !1306
+b22_guard_ok:                                     ; preds = %b21_ic_other_handler
+release_8:                                        ; preds = %b0_entry, %b0_entry
+  br i1 %lowered90, label %destroy_8, label %commit_8, !dbg !1315, !prof !1316
+; !{!"branch_weights", i32 0, i32 9}
+destroy_8:                                        ; preds = %release_8
+commit_8:                                         ; preds = %release_8

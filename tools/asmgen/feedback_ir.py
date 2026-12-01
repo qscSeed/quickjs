@@ -15,7 +15,8 @@ def field_entry(spec,C):
     g.branch(g.tag_in(receiver,{-1}),object_,primitive)
     g.at(object_);obj=g.pointer(receiver,OBJECT)
     probe(g,C,receiver,obj,fallback,miss,
-          lambda slot:g.finish(g.retain(g.load_value(slot,receiver))))
+          lambda slot:g.finish(g.retain(g.load_value(slot,receiver))),
+          special=lambda handler:g.end('ic_special',handler,atom,obj))
     g.at(primitive)
     if spec.length:
         string=g.block('ic_string_length')
@@ -29,7 +30,7 @@ def field_entry(spec,C):
     return g.build()
 
 
-def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False):
+def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None):
     shape_id=g.load_field('shape.identity',g.load_field('object.shape',obj))
     g.guard(g.compare('ne',shape_id,c(0)),fallback)
     g.borrow_roots.add(FrameRoot('feedback').owner)
@@ -55,7 +56,8 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False):
         g.branch(g.compare('eq',g.load_field('handler.guard',handler),tag),fast,other)
         g.at(other)
         g.guard(g.compare('eq',cls,g.load_field('handler.class',handler)),next_)
-        g.jump(fallback)
+        if special:special(handler)
+        else:g.jump(fallback)
         g.at(fast)
         checked=g.emit('ic_property_slot',SLOT,obj,handler,receiver,store=store)
         on_hit(checked)
@@ -104,6 +106,22 @@ def verify_instruction(program,b,i,fail,definitions,dom):
     store=program.spec.name=='put_field'
     if i.attrs.get('store')!=store or receiver!=program.inputs[1 if store else 0]:
         fail(b,'cached property slot must preserve its original receiver')
+    verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,
+                          C_kind='JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD')
+
+
+def verify_special(program,b,t,fail,definitions):
+    # Reuse the decoded-atom proof without granting special descriptor access.
+    if len(t.args)!=3 or t.args[0].type!=IC_HANDLER or t.args[2].type!=OBJECT:
+        fail(b,'special IC continuation requires its guarded handler and receiver')
+    atom=t.args[1]
+    if (program.entry_abi!='stack' or program.spec.family!='field' or atom.type!=I32 or
+            atom.constant or definitions[atom.id][2].op!='atom'):
+        fail(b,'special IC continuation requires its original decoded atom')
+    verify_handler_guards(program,b,t.args[2],t.args[0],program.inputs[0],fail,definitions)
+
+
+def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None):
     def definition(v):return None if v.constant else definitions[v.id][2]
     def metadata(v):
         d=definition(v)
@@ -130,7 +148,7 @@ def verify_instruction(program,b,i,fail,definitions,dom):
         return True
     shape=False;class_=False;kind=False;nonzero=False
     from generate import C
-    expected=C['JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD']
+    expected=C[C_kind] if C_kind else None
     for block in program.blocks:
         t=block.terminator
         if t.op!='branch' or not true_dominates(block):continue
@@ -143,8 +161,8 @@ def verify_instruction(program,b,i,fail,definitions,dom):
                 shape_field=definition(z);base=definition(shape_field.args[0])
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):shape=True
             if predicate=='eq' and field(a,'handler.class',handler) and field(z,'object.class',obj):class_=True
-            if predicate=='eq' and field(a,'handler.kind',handler) and z==c(expected,I8):kind=True
-            if predicate=='eq' and field(a,'handler.guard',handler):
+            if predicate=='eq' and expected is not None and field(a,'handler.kind',handler) and z==c(expected,I8):kind=True
+            if predicate=='eq' and expected is not None and field(a,'handler.guard',handler):
                 tag=definition(z)
                 if tag and tag.op=='or' and tag.args[1]==c(expected<<16,I32):
                     extended=definition(tag.args[0])
@@ -153,11 +171,18 @@ def verify_instruction(program,b,i,fail,definitions,dom):
             if predicate=='ne' and field(a,'shape.identity') and z==c(0):
                 base=definition(definition(a).args[0])
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):nonzero=True
-    if not (shape and class_ and kind and nonzero):
+    if not (shape and class_ and (kind or expected is None) and nonzero):
         fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
 
 
 def terminal(f,t):
+    if t.op=='ic_special':
+        handler=f.assign(f.temp(),f'ptrtoint {f.typed(t.args[0])} to i64')
+        atom=f.assign(f.temp(),f'zext {f.typed(t.args[1])} to i64')
+        if f.cached:f.store_value('%vmsp',-16,'%entry_payload','%entry_tag')
+        f.terminal('IC_continuation',['b '+f.m.symbol('qjs_bc_resume_native_property_ic_'+f.spec.name)],
+                   [('x0',handler),('x1',atom)])
+        return
     atom=f.assign(f.temp(),f'zext {f.typed(t.args[0])} to i64')
     if f.cached:f.store_value('%vmsp',-16,'%entry_payload','%entry_tag')
     f.terminal('ic_miss',['b '+f.m.symbol('qjs_bc_ic_miss_'+('cached_' if f.cached else 'plain_')+f.spec.name)],
@@ -176,3 +201,97 @@ def bridges(ops,export,sym,cached):
             if inbound:out.append('    ldp x0, x1, [x21, #-16]\n')
             out.append('    b '+sym(symbol(op,inbound))+'\n')
     return ''.join(out)
+
+
+def programs(op,C):
+    """Cold non-own handlers, with no C between validation and live-slot read."""
+    from native_ir import N,P,define
+    role='property_ic_'+op.name
+    define(role,op.name,(P,I32),
+           'borrow guarded feedback/receiver until retaining current result or getter; weak holder requires a live validity cell')
+    p=N(role,C);handler,atom=p.param(0),p.param(1)
+    kind=p.load(handler,C['JS_ASM_IC_KIND'],I8)
+    fallback,miss=p.block('original_lookup'),p.block('invalidated_record')
+    supported=p.binary('and',p.compare('uge',kind,c(C['JS_ASM_IC_LOAD_PROTO_FIELD'],I8)),
+                       p.compare('ule',kind,c(C['JS_ASM_IC_TYPED_ARRAY_LENGTH'],I8)))
+    p.guard(supported,fallback)
+    cell=p.load(handler,C['JS_ASM_IC_VALIDITY'],P)
+    weak,own,dispatch=[p.block(n) for n in ('weak_cell','own_descriptor','special_kind')]
+    p.branch(p.compare('ne',cell,c(0,P)),weak,own)
+    p.at(weak)
+    p.guard(p.compare('eq',p.load(cell,C['JS_ASM_IC_CELL_VALID'],I32),c(1,I32)),miss)
+    weak_holder=p.emit('native_ic_holder',P,cell)
+    weak_predecessor=p.current;p.jump(dispatch)
+    p.at(own)
+    permitted=p.binary('or',p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_GETTER'],I8)),
+                       p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_MISSING'],I8)))
+    p.guard(permitted,miss)
+    root=p.cast('inttoptr',p.load(p.reg('sp'),-16),P)
+    own_predecessor=p.current;p.jump(dispatch)
+    p.at(dispatch);holder=p.merge(P,[(weak_holder,weak_predecessor),(root,own_predecessor)])
+    missing,not_missing=p.block('missing'),p.block('present')
+    p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_MISSING'],I8)),missing,not_missing)
+    p.at(missing);p.jump_native('property_result_'+op.name,c(0),c(3))
+    p.at(not_missing)
+    intrinsic,descriptor=p.block('typed_length'),p.block('live_descriptor')
+    p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_TYPED_ARRAY_LENGTH'],I8)),intrinsic,descriptor)
+    p.at(intrinsic)
+    # Exactly JS_NewInt32(view->u.array.count), including detached/RAB zeroes.
+    receiver=p.cast('inttoptr',p.load(p.reg('sp'),-16),P)
+    length=p.cast('sext',p.load(receiver,C['JS_ASM_ARRAY_COUNT'],I32),I64)
+    p.jump_native('property_result_'+op.name,length,c(0))
+    p.at(descriptor)
+    values=p.load(holder,C['JS_ASM_OBJECT_PROP'],P)
+    index=p.cast('zext',p.load(handler,C['JS_ASM_IC_INDEX'],I32),I64)
+    slot=p.address(values,index=index,scale=16)
+    getter,data=p.block('getter'),p.block('prototype_field')
+    p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_GETTER'],I8)),getter,data)
+    p.at(getter)
+    p.jump_native('property_accessor_'+op.name,
+                  c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),slot)
+    p.at(data)
+    value=p.value(slot);p.retain(value);p.jump_native('property_result_'+op.name,*value)
+    p.at(fallback);p.end('native_ic_fallback',atom)
+    p.at(miss);p.end('native_ic_miss',atom)
+    return [p.build()]
+
+
+def verify_weak_holder(p,b,i,fail,definitions,dom):
+    """Require the exact cell's nonnull and live guards before a weak load."""
+    from native_ir import P
+    from generate import C
+    if not p.spec.service.startswith('property_ic_') or len(i.args)!=1 or i.args[0].type!=P or i.result.type!=P:
+        fail(b,'weak IC holder requires its declared property continuation')
+    cell=i.args[0]
+    def definition(v):return None if v.constant else definitions[v.id][2]
+    def load_at(v,base,offset):
+        d=definition(v)
+        if not d or d.op!='load':return False
+        a=definition(d.args[0])
+        return bool(a and a.op=='address' and a.args==(base,c(0)) and a.attrs==dict(scale=1,offset=offset))
+    d=definition(cell)
+    address=definition(d.args[0]) if d and d.op=='load' else None
+    parameter=definition(address.args[0]) if address and address.op=='address' else None
+    if not (parameter and parameter.op=='native_parameter' and parameter.attrs['index']==0 and
+            load_at(cell,parameter.result,C['JS_ASM_IC_VALIDITY'])):
+        fail(b,'weak IC cell must come from its guarded feedback handler')
+    def true_dominates(block):
+        pending=[p.entry];seen=set()
+        while pending:
+            current=pending.pop()
+            if current in seen:continue
+            if current is b:return False
+            seen.add(current);t=current.terminator
+            successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
+            pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
+        return True
+    nonnull=live=False
+    for block in p.blocks:
+        t=block.terminator
+        if t.op!='branch' or not true_dominates(block):continue
+        check=definition(t.args[0])
+        if not check or check.op!='compare':continue
+        for a,z in [check.args,tuple(reversed(check.args))]:
+            if check.attrs['predicate']=='ne' and a==cell and z==c(0,P):nonnull=True
+            if check.attrs['predicate']=='eq' and z==c(1,I32) and load_at(a,cell,C['JS_ASM_IC_CELL_VALID']):live=True
+    if not(nonnull and live):fail(b,'weak IC holder requires nonnull and live validity guards')

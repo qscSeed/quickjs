@@ -1,0 +1,110 @@
+{
+  "parent": "c655c62",
+  "stage": "guarded prototype/getter/missing and intrinsic length, pending integrated performance acceptance",
+  "source_sha256": {
+    "quickjs.c": "aa95f4850fe0d2c3173d9a69cb1c09cac7fdc22c6d4c1d6c1ba98dab7fe29e62",
+    "quickjs-ic.h": "d570f9d1e29d78d52948d542576511503fd14c2696875a50357ee1715e23efda",
+    "quickjs-ic-runtime.inc": "828757b88ac2898204d1dfe5bfc4b59744d34d7b998f5c247520573b5bc57b08",
+    "quickjs-asm-layout.inc": "0c70c99a4be10e108ce8e18aac4e96f928c2e8ae69a48d85cdc723a39d501172",
+    "quickjs-asm-layout.h": "0a85c9a9cf939d7f872868f9ca2d18c6ac9d41963ea984b14402c120ac02e80b",
+    "tools/asmgen/feedback_ir.py": "0824bdfcf80511828995b4746b5eae4953e4924e406316aaff338d25729e6a7f",
+    "tools/asmgen/native_ir.py": "30f42a8aabdb046df7ff7c6c14c516fb982525ff56ae7cc042f76715a3d61e19",
+    "tools/asmgen/native_backend.py": "037ad9d4ecabd640e8a46b9ed75462c6d6192737bd30fa413fb19ef64c4a96a6",
+    "tools/asmgen/ir.py": "b1176b3b57bb00ae27201155bff03d733c3dd6d8b0f6b5b482c26a3ba194e4da",
+    "tools/asmgen/backend.py": "0092101a8d35910818e351eb2e5385440120ab24b055e0fbad786df01670aa97",
+    "tools/asmgen/contract.json": "6e8b0fd7d9736b6ac058f2e3b9e972bf7befbd9447f86f4399b8b7fa736a5e2d",
+    "tests/test_ic_prototypes.c": "e4f7ac82ddf3e9ddbb0bea396dfede07e5af9530cb06452982d6d2c2298436c0",
+    "tools/asmgen/test_codegen.py": "cd4211765b58e540f841a199dd09088bd37e421486eb788d5e0855cc1e8a9018"
+  },
+  "artifacts": {
+    "plain": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 695,
+        "dispatch_sites": 569,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "daf6e15fa17401cd549e6cb77362ad19cb2eec705275fa72998eaa2982019415",
+        "qjs": "34250b19beeb0f4477e5829ea94820c0cb7054439c045360725e9db8542a69a6",
+        "gen/handlers.o": "e7ca06af137240f2203c6dbfd42fc5f388479cc44aa4f4c1a386efaff7ad11f6",
+        "run-test262": "debc9c5d15143a1128134919a163d8b1f212fe2661f1b48b4644fb400445dfc9",
+        "test_ic_prototypes": "a1ebb09bffbd416301f1fee8c7dfd627f5a2d389653f21e88fc1cf563c5c990f",
+        "test_ic_prototypes_asan": "3417d87ed01035f329ff4441d8959a72046ebbb6b1536591d7974b95c1cfb10f"
+      }
+    },
+    "tos": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 956,
+        "dispatch_sites": 860,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "7853362d9b8cd0423f74bbc97527a29d49f0e087dcf32ac965e9e11d4b53fc2c",
+        "qjs": "559065918ae21c8277d125fc694f8fdd134bfc51a243dc3cfc77f1db19ccd557",
+        "gen/handlers.o": "fabc4acf034ed39afbe8279a09b2a2339b668ac8ddc825279bd74415e073ee80",
+        "run-test262": "4f834bc70b5dd73e9fae13ceeb5fde817fea7f9a358f2fbaa885025e7574b6d2",
+        "test_ic_prototypes": "b7ee298c5d463bb1f06d89df86f5d70ff4b69508115715edad7e67447ad8eb89",
+        "test_ic_prototypes_asan": "831c4137e0ef6f5f43fe0e33def9bd9c111627665b37cd313eea264af655302a"
+      }
+    }
+  },
+  "generator_checks": 182,
+  "prototype_checks_per_mode": 581,
+  "asan_scope": "C engine instrumented; support libraries and generated handlers not instrumented",
+  "test262_results": [
+    {
+      "mode": "plain",
+      "returncode": 0,
+      "seconds": 26.861405165982433,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 87.972s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "debc9c5d15143a1128134919a163d8b1f212fe2661f1b48b4644fb400445dfc9",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/plain/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    },
+    {
+      "mode": "tos",
+      "returncode": 0,
+      "seconds": 24.704166624927893,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 81.933s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "4f834bc70b5dd73e9fae13ceeb5fde817fea7f9a358f2fbaa885025e7574b6d2",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-proto-v2/tos/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    }
+  ]
+}

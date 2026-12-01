@@ -11,6 +11,8 @@ def instruction(f,i,lhs):
     if op=='native_parameter':
         value='%native'+str(i.attrs['index']);t=i.result.type
         f.assign(lhs,f'inttoptr i64 {value} to ptr' if t==P else f'trunc i64 {value} to {t.value}' if t!=I64 else f'add i64 {value}, 0')
+    elif op=='native_ic_holder':
+        f.assign(lhs,f'load ptr, ptr {f.gep(f.v(a[0]),f.m.c["JS_ASM_IC_CELL_HOLDER"])}, align 8')
     elif op=='native_code_address':
         name='qjs_bc_invoke_slow_'+f.spec.name
         if not hasattr(f.m,'code_addresses'):f.m.code_addresses=set()
@@ -117,6 +119,16 @@ def terminal(f,t):
     elif op=='native_builtin_result':
         link, bits, tag = map(f.v, a)
         f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])
+    elif op in ('native_ic_fallback','native_ic_miss'):
+        from field_backend import symbol as extended_symbol
+        atom=f.assign(f.temp(),f'zext {f.typed(a[0])} to i64')
+        if op=='native_ic_fallback':
+            f.terminal('IR_continuation',['b '+f.m.symbol(extended_symbol(f.spec,False))],[('x2',atom)])
+        else:
+            from operations import operations
+            spec=next(op for op in operations() if op.name==f.spec.name)
+            f.terminal('ic_miss',['b '+f.m.symbol('qjs_bc_ic_miss_plain_'+f.spec.name)],
+                       [('x1',atom),('x2',str(spec.pc_advance+1))])
     elif op=='native_getter_invoke':
         route='JS' if t.attrs['fast'] else 'C'
         regs=[(f'x{n+1}',v) for n,(_,v) in enumerate(bindings(f,a))]

@@ -24,8 +24,8 @@
 #define JS_ASM_CLASS_FLOAT64_ARRAY       32
 #define JS_ASM_SHAPE_HASH_MASK           24
 #define JS_ASM_SHAPE_PROTO               48
-#define JS_ASM_SHAPE_SIZE                64
-#define JS_ASM_SHAPE_HASH_TABLE          64
+#define JS_ASM_SHAPE_SIZE                72
+#define JS_ASM_SHAPE_HASH_TABLE          72
 #define JS_ASM_SHAPE_ID                  56
 #define JS_ASM_PROP_TMASK                48
 #define JS_ASM_PROP_WRITE_MASK           58
@@ -118,12 +118,12 @@
 #define JS_ASM_IC_PRIMARY                16
 #define JS_ASM_IC_STATE                  10
 #define JS_ASM_IC_COUNT                  11
-#define JS_ASM_IC_POLY                   40
+#define JS_ASM_IC_POLY                   48
 #define JS_ASM_IC_SHAPE                  0
 #define JS_ASM_IC_INDEX                  12
 #define JS_ASM_IC_CLASS                  16
 #define JS_ASM_IC_KIND                   18
-#define JS_ASM_IC_HANDLER_SIZE           24
+#define JS_ASM_IC_HANDLER_SIZE           32
 #define JS_ASM_IC_LOAD_FIELD             0
 #define JS_ASM_IC_STORE_FIELD            1
 #define JS_ASM_IC_POLYMORPHIC            2
@@ -131,6 +131,14 @@
 #define JS_ASM_IC_GENERIC                4
 #define JS_ASM_FEEDBACK_BIAS             32
 #define JS_ASM_IC_GUARD                  20
+#define JS_ASM_IC_VALIDITY               24
+#define JS_ASM_IC_CELL_VALID             4
+#define JS_ASM_IC_CELL_HOLDER            8
+#define JS_ASM_IC_LOAD_PROTO_FIELD       3
+#define JS_ASM_IC_LOAD_GETTER            4
+#define JS_ASM_IC_LOAD_MISSING           5
+#define JS_ASM_IC_TYPED_ARRAY_LENGTH     6
+#define JS_ASM_IC_FALLBACK               2
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21

@@ -1,0 +1,89 @@
+{
+  "scope": "one diagnostic cached Gameboy execution, instrumented handlers only; not timing data",
+  "get_field_exit_counts": {
+    "own_primary": 16636334,
+    "own_secondary": 37101971,
+    "special_primary": 387512,
+    "special_secondary": 1162458,
+    "mega_fallback": 51887018,
+    "cold_feedback_null": 436,
+    "cold_other_state": 6917,
+    "cold_polymorphic_miss": 4771
+  },
+  "get_field_total": 107187417,
+  "get_field_percentages": {
+    "own_primary": 15.520790094232796,
+    "own_secondary": 34.61411053500804,
+    "special_primary": 0.36152751026736657,
+    "special_secondary": 1.0845097610664505,
+    "mega_fallback": 48.407751070258556,
+    "cold_feedback_null": 0.00040676416337190026,
+    "cold_other_state": 0.006453182839549161,
+    "cold_polymorphic_miss": 0.004451082163870037
+  },
+  "native_get_length_counters": {
+    "cfg_hash": "0x08501805a961ff09",
+    "raw_counters": [
+      0,
+      3,
+      0,
+      0,
+      8315098,
+      0,
+      0,
+      0,
+      0
+    ],
+    "counter_sites": [
+      {
+        "block": "b1_original_lookup",
+        "counter": 0,
+        "count": 0
+      },
+      {
+        "block": "b2_invalidated_record",
+        "counter": 1,
+        "count": 3
+      },
+      {
+        "block": "b5_own_descriptor",
+        "counter": 2,
+        "count": 0
+      },
+      {
+        "block": "b8_guard_ok",
+        "counter": 3,
+        "count": 0
+      },
+      {
+        "block": "b9_missing",
+        "counter": 5,
+        "count": 0
+      },
+      {
+        "block": "b11_typed_length",
+        "counter": 4,
+        "count": 8315098
+      },
+      {
+        "block": "b13_getter",
+        "counter": 6,
+        "count": 0
+      },
+      {
+        "block": "native_ref_42",
+        "counter": 8,
+        "count": 0
+      },
+      {
+        "block": "native_rc_done_42",
+        "counter": 7,
+        "count": 0
+      }
+    ]
+  },
+  "raw_profile_sha256": {
+    "handlers-20927.profraw": "0d4deb21d7f3f873477db7efb5c4b4bee4044928bc3aecb7ccfa99a7329a1769"
+  },
+  "profdata_sha256": "d9adc0bae00587642197d096c68e9f7a8b0238b07ec5a16545e1de8cd2b0c4e5"
+}

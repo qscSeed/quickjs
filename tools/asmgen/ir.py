@@ -521,8 +521,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','ic_special','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_ic_fallback','native_ic_miss','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
+        if t.op=='ic_special':
+            from feedback_ir import verify_special
+            verify_special(program,b,t,fail,definitions)
         if t.op=='field_accessor':
             from field_getters import verify_terminal
             verify_terminal(program,b,t,fail)
@@ -666,7 +669,7 @@ def check_types(program,b,i,fail,definitions,dom):
         return
     if i.op.startswith('native_'):
         from native_ir import verify_instruction
-        verify_instruction(program,b,i,fail)
+        verify_instruction(program,b,i,fail,definitions,dom)
         return
     if i.op=='reference_result':
         from reference_ir import verify_instruction
@@ -905,7 +908,7 @@ def verify_effects(program, definitions, fail):
         if t.op=='field_accessor':
             if live!=set(inputs):fail(b,'accessor entry must preserve the descriptor roots')
             live.clear()
-        if t.op in ('field_extended','ic_miss'):
+        if t.op in ('field_extended','ic_miss','ic_special'):
             if live!=set(inputs):fail(b,'extended continuation must preserve its receiver')
             live.clear()
         if t.op in ('fusion_branch','fusion_miss'):

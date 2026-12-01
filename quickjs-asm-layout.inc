@@ -49,6 +49,14 @@ ASM_OFFSET(JSICHandler, property_index, JS_ASM_IC_INDEX);
 ASM_OFFSET(JSICHandler, class_id, JS_ASM_IC_CLASS);
 ASM_OFFSET(JSICHandler, kind, JS_ASM_IC_KIND);
 ASM_OFFSET(JSICHandler, fast_guard, JS_ASM_IC_GUARD);
+ASM_OFFSET(JSICHandler, validity, JS_ASM_IC_VALIDITY);
+ASM_OFFSET(JSICValidityCell, valid, JS_ASM_IC_CELL_VALID);
+ASM_OFFSET(JSICValidityCell, holder, JS_ASM_IC_CELL_HOLDER);
+_Static_assert(JS_IC_LOAD_PROTO_FIELD == JS_ASM_IC_LOAD_PROTO_FIELD &&
+               JS_IC_LOAD_GETTER == JS_ASM_IC_LOAD_GETTER &&
+               JS_IC_LOAD_MISSING == JS_ASM_IC_LOAD_MISSING &&
+               JS_IC_TYPED_ARRAY_LENGTH == JS_ASM_IC_TYPED_ARRAY_LENGTH &&
+               JS_IC_FALLBACK == JS_ASM_IC_FALLBACK, "prototype handler tags");
 _Static_assert(sizeof(JSICHandler) == JS_ASM_IC_HANDLER_SIZE, "IC handler size");
 _Static_assert(JS_IC_LOAD_FIELD == JS_ASM_IC_LOAD_FIELD && JS_IC_STORE_FIELD == JS_ASM_IC_STORE_FIELD &&
                JS_IC_POLYMORPHIC == JS_ASM_IC_POLYMORPHIC && JS_IC_MEGAMORPHIC == JS_ASM_IC_MEGAMORPHIC &&

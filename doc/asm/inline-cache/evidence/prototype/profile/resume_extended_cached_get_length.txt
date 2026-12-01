@@ -1,0 +1,67 @@
+define hidden void @qjs_bc_resume_extended_cached_get_length(i64 %entry_payload, i64 %entry_tag, i64 %entry_aux) local_unnamed_addr #5 !dbg !1317 !prof !445 {
+; !{!"function_entry_count", i64 1}
+b0_entry:
+  br i1 %lowered2, label %b1_object_entry, label %b2_primitive, !dbg !1319, !prof !1320
+; !{!"branch_weights", i32 20, i32 0}
+b1_object_entry:                                  ; preds = %b0_entry
+b2_primitive:                                     ; preds = %b0_entry
+  br i1 %v62, label %b13_string_length, label %b3_slow, !dbg !1325
+b3_slow:                                          ; preds = %b23_typed_array_length_lookup, %b8_found, %b2_primitive
+b4_prototype_loop:                                ; preds = %b11_prototype, %b1_object_entry
+  br i1 %v153, label %b10_missing, label %b6_candidate, !dbg !1335, !prof !1229
+; !{!"branch_weights", i32 1, i32 191}
+b6_candidate:                                     ; preds = %b4_prototype_loop, %b7_collision
+  br i1 %v21, label %b8_found, label %b7_collision, !dbg !1340, !prof !1341
+; !{!"branch_weights", i32 20, i32 18}
+b7_collision:                                     ; preds = %b6_candidate
+  br i1 %v15, label %b10_missing, label %b6_candidate, !dbg !1335, !prof !1343
+; !{!"branch_weights", i32 191, i32 417}
+b8_found:                                         ; preds = %b6_candidate
+  switch i32 %v23, label %b3_slow [
+b9_value:                                         ; preds = %b8_found
+  br i1 %lowered19, label %retain_ref_50, label %release_1, !dbg !1350, !prof !1351
+; !{!"branch_weights", i32 0, i32 14}
+retain_ref_50:                                    ; preds = %b9_value
+release_1:                                        ; preds = %b9_value, %retain_ref_50
+  br i1 %lowered31, label %destroy_1, label %commit_1, !dbg !1350, !prof !1351
+; !{!"branch_weights", i32 0, i32 14}
+destroy_1:                                        ; preds = %release_1
+commit_1:                                         ; preds = %release_1
+b10_missing:                                      ; preds = %b7_collision, %b4_prototype_loop
+  br i1 %v53.not, label %b11_prototype, label %b23_typed_array_length_lookup, !dbg !1354, !prof !1355
+; !{!"branch_weights", i32 6, i32 6}
+b11_prototype:                                    ; preds = %b23_typed_array_length_lookup, %b10_missing
+  br i1 %v59, label %release_3, label %b4_prototype_loop, !dbg !1357, !prof !1358
+; !{!"branch_weights", i32 0, i32 12}
+release_3:                                        ; preds = %b11_prototype
+  br i1 %lowered41, label %destroy_3, label %commit_3, !dbg !1359
+destroy_3:                                        ; preds = %release_3
+commit_3:                                         ; preds = %release_3
+b13_string_length:                                ; preds = %b2_primitive
+  br i1 %lowered51, label %destroy_5, label %commit_5, !dbg !1362
+destroy_5:                                        ; preds = %b13_string_length
+commit_5:                                         ; preds = %b13_string_length
+b15_guard_ok:                                     ; preds = %b8_found
+  br i1 %v34, label %b18_guard_ok, label %b16_generic_length_getter, !dbg !1366, !prof !1367
+; !{!"branch_weights", i32 6, i32 0}
+b16_generic_length_getter:                        ; preds = %b21_guard_ok, %b20_guard_ok, %b19_guard_ok, %b18_guard_ok, %b15_guard_ok
+b18_guard_ok:                                     ; preds = %b15_guard_ok
+  br i1 %v37.not, label %b16_generic_length_getter, label %b19_guard_ok, !dbg !1370, !prof !1252
+; !{!"branch_weights", i32 0, i32 6}
+b19_guard_ok:                                     ; preds = %b18_guard_ok
+  br i1 %v39, label %b20_guard_ok, label %b16_generic_length_getter, !dbg !1371, !prof !1367
+; !{!"branch_weights", i32 6, i32 0}
+b20_guard_ok:                                     ; preds = %b19_guard_ok
+  br i1 %v41, label %b21_guard_ok, label %b16_generic_length_getter, !dbg !1372, !prof !1367
+; !{!"branch_weights", i32 6, i32 0}
+b21_guard_ok:                                     ; preds = %b20_guard_ok
+  br i1 %v44, label %b22_guard_ok, label %b16_generic_length_getter, !dbg !1374, !prof !1367
+; !{!"branch_weights", i32 6, i32 0}
+b22_guard_ok:                                     ; preds = %b21_guard_ok
+  br i1 %lowered76, label %destroy_8, label %commit_8, !dbg !1375, !prof !1252
+; !{!"branch_weights", i32 0, i32 6}
+destroy_8:                                        ; preds = %b22_guard_ok
+commit_8:                                         ; preds = %b22_guard_ok
+b23_typed_array_length_lookup:                    ; preds = %b10_missing
+  br i1 %v57, label %b11_prototype, label %b3_slow, !dbg !1377, !prof !1367
+; !{!"branch_weights", i32 6, i32 0}

@@ -1,0 +1,10 @@
+clang -g -Wall -MMD -MF .obj/test_ic_prototypes.o.d -Wextra -Wno-sign-compare -Wno-missing-field-initializers -Wundef -Wuninitialized -Wunused -Wno-unused-parameter -Wwrite-strings -Wchar-subscripts -funsigned-char -MMD -MF .obj/test_ic_prototypes.o.d -fwrapv  -D_GNU_SOURCE -DCONFIG_VERSION=\"2026-06-04\" -DCONFIG_TEMPORAL_INTL -O2 -c -o .obj/tests/test_ic_prototypes.o tests/test_ic_prototypes.c
+clang -g -o .obj/test_ic_prototypes .obj/tests/test_ic_prototypes.o .obj/dtoa.o .obj/libregexp.o .obj/libunicode.o .obj/cutils.o .obj/quickjs-libc.o .obj/intl/intl.o .obj/intl/locale.o .obj/intl/locale-data.o .obj/intl/numberformat.o .obj/intl/collator.o .obj/intl/datetimeformat.o .obj/intl/pluralrules.o .obj/intl/listformat.o .obj/intl/relativetimeformat.o .obj/intl/displaynames.o .obj/intl/segmenter.o .obj/intl/durationformat.o .obj/temporal/temporal.o .obj/temporal/instant.o .obj/temporal/duration.o .obj/temporal/plaintime.o .obj/temporal/now.o .obj/temporal/plaindate.o .obj/temporal/plaindatetime.o .obj/temporal/plainyearmonth.o .obj/temporal/plainmonthday.o .obj/temporal/zoneddatetime.o .obj/temporal/calendar.o .obj/temporal/timezone.o .obj/temporal/tzdata_generated.o -lm -lpthread -ldl
+.obj/test_ic_feedback
+IC feedback: 129 checks passed
+.obj/test_ic_shapes
+IC layouts: 906 checks passed, 254 reused shape addresses
+.obj/test_ic_named
+named IC: native hit-path checks require AArch64
+.obj/test_ic_prototypes
+prototype IC: native hit-path checks require AArch64

@@ -54,10 +54,13 @@ class N(Builder):
 
 def valid(p):return p.spec.family=='native' and p.entry_abi=='native' and p.spec.service in ROLES and p.phase=='native_'+p.spec.service and not p.inputs and p.spec.pop==p.spec.push==0
 
-def verify_instruction(p,b,i,fail):
+def verify_instruction(p,b,i,fail,definitions=None,dom=None):
     if not valid(p):fail(b,'undeclared native continuation ABI')
     op,a,t=i.op,i.args,i.result.type
-    if op=='native_parameter':
+    if op=='native_ic_holder':
+        from feedback_ir import verify_weak_holder
+        verify_weak_holder(p,b,i,fail,definitions,dom)
+    elif op=='native_parameter':
         n=i.attrs.get('index');params=ROLES[p.spec.service][1]
         if a or not isinstance(n,int) or not 0<=n<len(params) or t!=params[n]:fail(b,'native parameter differs from its ABI lane')
     elif op=='native_register':
@@ -77,7 +80,7 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
         if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
             fail(b,'positive reference count requires a live compact callee')
-        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_','property_accessor_')):fail(b,'undeclared native owner acquisition')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_','property_accessor_','property_ic_')):fail(b,'undeclared native owner acquisition')
     else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
@@ -89,6 +92,7 @@ def verify_terminal(p,b,t,fail):
         if ROLES[resume][1]!=returns:fail(b,'native C result differs from continuation ABI')
     elif t.op=='native_jump':
         target=t.attrs.get('target')
+        if target and target.startswith('property_ic_'):fail(b,'IC entry requires a guarded stack-handler handoff')
         if target not in ROLES or tuple(v.type for v in t.args)!=ROLES[target][1]:fail(b,'native jump ABI mismatch')
     elif t.op=='native_dispatch':
         if len(t.args)!=(3 if t.attrs['cached'] else 1) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'native dispatch requires its final stack and optional owner')
@@ -120,6 +124,12 @@ def verify_terminal(p,b,t,fail):
                 origin = params.get(value)
                 if not origin or origin.op != 'native_parameter' or origin.attrs['index'] != index:
                     fail(b, 'builtin slow exit must preserve its original call operands')
+    elif t.op in ('native_ic_fallback','native_ic_miss'):
+        definitions={i.result:i for block in p.blocks for i in block.instructions}
+        atom=definitions.get(t.args[0]) if len(t.args)==1 else None
+        if (p.spec.service!='property_ic_'+p.spec.name or tuple(v.type for v in t.args)!=(I32,) or
+            not atom or atom.op!='native_parameter' or atom.attrs['index']!=1):
+            fail(b,'IC cold exit must preserve its original atom')
     elif t.op=='native_getter_invoke':
         if p.spec.service!='property_getter_'+p.spec.name or tuple(v.type for v in t.args)!=(I64,I64,I64,I64,I32,P) or t.args[4]!=c(0,I32) or not isinstance(t.attrs.get('fast'),bool):
             fail(b,'getter invocation requires its retained zero-argument accessor')
@@ -246,6 +256,8 @@ def programs(ops,C,length_atom,cached=False):
         if op.family=='field':
             from field_getters import programs as getter_programs
             result+=getter_programs(op,C)
+            from feedback_ir import programs as ic_programs
+            result+=ic_programs(op,C)
         if op.family=='invocation' and op.name!='call_constructor':
             result+=invoke_programs(op,C)
     from builtin_ir import programs as builtin_programs, supports
