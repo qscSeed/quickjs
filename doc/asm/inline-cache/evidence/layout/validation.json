@@ -1,0 +1,91 @@
+{
+  "source_parent": "7190e07",
+  "reference_v8": "cb2460b3b87a93d51cdc81e55e1cc3945873f07e",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "shape_checks_per_mode": 906,
+  "feedback_checks_per_mode": 115,
+  "actual_shape_address_reuses_per_native_or_C_run": 254,
+  "generator_tests": 175,
+  "asan": {
+    "flags": [
+      "-O1",
+      "-g",
+      "-Wall",
+      "-Werror",
+      "-fsanitize=address",
+      "-fno-omit-frame-pointer",
+      "-D__SANITIZE_ADDRESS__=1",
+      "-I.",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL"
+    ],
+    "engine_instrumented": true,
+    "support_archive_instrumented": false,
+    "results": {
+      "test_ic_feedback": {
+        "returncode": 0,
+        "checks": 115
+      },
+      "test_ic_shapes": {
+        "returncode": 0,
+        "checks": 906,
+        "reused_addresses": 0
+      }
+    },
+    "binary_sha256": {
+      "test_ic_shapes": "d68cfe498abfd60558581f41d661d38ae11bbd00ea130caec3ea7574f139ed15",
+      "test_ic_feedback": "e3c819eb2d24b39ade9b3c0885b5f609b0da281c3e5bae9d3855b51782bdaf80"
+    }
+  },
+  "source_sha256": {
+    "quickjs.c": "55cda6526d12378e1e236e6b3a66bbcadfb845883042f015bf5d628c107e840d",
+    "quickjs-ic.h": "9573f73f5b8f013aa6b70e3a8d1faee894a0fe398383d768f2f840ee6ceb98d5",
+    "quickjs-ic-runtime.inc": "4967146f56fcee5939e636501eafbf65d7a427f9c93d4fb30222c73b7096cef3",
+    "quickjs-asm-layout.h": "142ff888346e11e8f586822bac08d729e3ce4522599f19a57accbdf0ff1fd7c7",
+    "quickjs-asm-layout.inc": "0ce1c284faf4e4ca8c0fff40ec97608920361676301dbcdc5ead058352510362",
+    "tools/asmgen/contract.json": "de44503dfe297247450552d0881371d0a3f32979549f339f735f16626703f71e",
+    "tools/asmgen/ir.py": "097a300ff496beb370fba3203ebca0f1d3332eb6651e4d454816957b1ee4dea6",
+    "tests/test_ic_shapes.c": "b9a57bd346da48b11b31f06337098e06ca69b558741ddf58b28fe0bf0683c190"
+  },
+  "native_artifacts": {
+    "plain": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 691,
+        "dispatch_sites": 564,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "qjs": "648dc39130f1c95d03ecb643cd97c48507a1c9d9b648e839cc176bc705cf74ef",
+        "libquickjs.a": "6b698076b74f3ffb2cf1875377ee082ac10818da43ca1efdcc195f61c84605eb",
+        "gen/handlers.o": "a2d821419af7f051f1a8de7c473d4011203b044bd208c2bef803aa32abed7ecf"
+      }
+    },
+    "tos": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 951,
+        "dispatch_sites": 850,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "qjs": "cd4bff8e1e85508988a4f0fbd79c13127338ff391533bd91a538a31e874ec16a",
+        "libquickjs.a": "a640ffaaf1dd736e945b6cc0117f7a40466bd635250e263fb2a40ffbe63de6e1",
+        "gen/handlers.o": "d9aa4ef2c6369bd8f708614e94c5782ec27d88ba3e494cd95a009a3d9da2c3cb"
+      }
+    }
+  }
+}

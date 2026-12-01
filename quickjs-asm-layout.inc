@@ -30,6 +30,7 @@ ASM_OFFSET(JSObject, u.array.u.values, JS_ASM_ARRAY_VALUES);
 ASM_OFFSET(JSObject, u.array.count, JS_ASM_ARRAY_COUNT);
 ASM_OFFSET(JSShape, prop_hash_mask, JS_ASM_SHAPE_HASH_MASK);
 ASM_OFFSET(JSShape, proto, JS_ASM_SHAPE_PROTO);
+ASM_OFFSET(JSShape, ic_shape_id, JS_ASM_SHAPE_ID);
 ASM_OFFSET(JSShape, hash_table, JS_ASM_SHAPE_HASH_TABLE);
 ASM_OFFSET(JSShapeProperty, atom, JS_ASM_SHAPE_PROP_ATOM);
 ASM_OFFSET(JSAsmState, var_refs, JS_ASM_STATE_VAR_REFS);

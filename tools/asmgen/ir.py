@@ -180,6 +180,7 @@ FIELDS = {
     'array.data': Field(OBJECT, BYTES, 'JS_ASM_ARRAY_VALUES'),
     'shape.mask': Field(SHAPE, I32, 'JS_ASM_SHAPE_HASH_MASK'),
     'shape.prototype': Field(SHAPE, OBJECT, 'JS_ASM_SHAPE_PROTO'),
+    'shape.identity': Field(SHAPE, I64, 'JS_ASM_SHAPE_ID'),
     'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
     'property.flags': Field(PROPERTY, I32, 0),
     'string.length': Field(BYTES, I32, 0),

@@ -398,6 +398,7 @@ struct JSRuntime {
     int shape_hash_size;
     int shape_hash_count; /* number of hashed shapes */
     JSShape **shape_hash;
+    uint64_t ic_shape_counter; /* non-reused layout identities; zero is uncached */
     void *user_opaque;
 };
 
@@ -1002,6 +1003,7 @@ struct JSShape {
     int deleted_prop_count;
     JSShape *shape_hash_next; /* in JSRuntime.shape_hash[h] list */
     JSObject *proto;
+    uint64_t ic_shape_id; /* invalidated before a structural mutation */
     uint32_t hash_table[]; /* prop_hash_mask + 1 elements */
     /* followed by JSShapeProperty prop[prop_size]; */
 };
@@ -5273,6 +5275,16 @@ static inline JSShapeProperty *get_shape_prop(JSShape *sh)
     return (JSShapeProperty *)((uint32_t *)(sh + 1) + sh->prop_hash_mask + 1);
 }
 
+static inline uint64_t js_ic_new_shape_id(JSRuntime *rt)
+{
+    /* Do not recycle identities, including after counter exhaustion. Existing
+     * identities stay valid; subsequently created/modified layouts use the
+     * zero sentinel and must take the uncached path. */
+    if (unlikely(rt->ic_shape_counter == UINT64_MAX))
+        return 0;
+    return ++rt->ic_shape_counter;
+}
+
 static int init_shape_hash(JSRuntime *rt)
 {
     rt->shape_hash_bits = 4;   /* 16 shapes */
@@ -5375,6 +5387,7 @@ static inline JSShape *js_new_shape_nohash(JSContext *ctx, JSObject *proto,
     sh->prop_count = 0;
     sh->deleted_prop_count = 0;
     sh->is_hashed = FALSE;
+    sh->ic_shape_id = js_ic_new_shape_id(rt);
     return sh;
 }
 
@@ -5426,6 +5439,7 @@ static JSShape *js_clone_shape(JSContext *ctx, JSShape *sh1)
     js_rc(sh)->ref_count = 1;
     add_gc_object(ctx->rt, &sh->header, JS_GC_OBJ_TYPE_SHAPE);
     sh->is_hashed = FALSE;
+    sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
     if (sh->proto) {
         JS_DupValue(ctx, JS_MKPTR(JS_TAG_OBJECT, sh->proto));
     }
@@ -5511,6 +5525,7 @@ static no_inline int resize_properties(JSContext *ctx, JSShape **psh,
 
     memcpy(&sh->header + 1, &old_sh->header + 1,
            sizeof(JSShape) - sizeof(JSGCObjectHeader));
+    sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
     
     if (new_hash_size != (sh->prop_hash_mask + 1)) {
         /* resize the hash table and the properties */
@@ -5574,6 +5589,7 @@ static int compact_properties(JSContext *ctx, JSObject *p)
 
     memcpy(&sh->header + 1, &old_sh->header + 1,
            sizeof(JSShape) - sizeof(JSGCObjectHeader));
+    sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
 
     memset(sh->hash_table, 0, sizeof(sh->hash_table[0]) * new_hash_size);
     sh->prop_hash_mask = new_hash_mask;
@@ -5641,6 +5657,7 @@ static int add_shape_property(JSContext *ctx, JSShape **psh,
     }
     /* Initialize the new shape property.
        The object property at p->prop[sh->prop_count] is uninitialized */
+    sh->ic_shape_id = js_ic_new_shape_id(rt);
     prop = get_shape_prop(sh);
     pr = &prop[sh->prop_count++];
     pr->atom = JS_DupAtom(ctx, atom);
@@ -7054,7 +7071,8 @@ static void compute_jsstring_size(JSString *str, JSMemoryUsage_helper *hp)
 
 static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *hp)
 {
-    int memory_used_count, js_func_size, i;
+    int memory_used_count, i;
+    int64_t js_func_size;
 
     memory_used_count = 0;
     js_func_size = offsetof(JSFunctionBytecode, debug);
@@ -10519,6 +10537,7 @@ static int js_shape_prepare_update(JSContext *ctx, JSObject *p,
             sh->is_hashed = FALSE;
         }
     }
+    sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
     return 0;
 }
 
@@ -17579,6 +17598,9 @@ static JSVarRef *js_closure_define_global_var(JSContext *ctx, JSClosureVar *cv,
             }
             if (cv->var_kind == JS_VAR_GLOBAL_FUNCTION_DECL &&
                 (prs->flags & JS_PROP_CONFIGURABLE)) {
+                /* This global-binding update changes flags directly rather
+                 * than going through js_shape_prepare_update(). */
+                p->shape->ic_shape_id = js_ic_new_shape_id(ctx->rt);
                 /* update the property flags if possible when
                    declaring a global function */
                 if ((prs->flags & JS_PROP_TMASK) == JS_PROP_GETSET) {

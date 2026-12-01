@@ -24,8 +24,9 @@
 #define JS_ASM_CLASS_FLOAT64_ARRAY       32
 #define JS_ASM_SHAPE_HASH_MASK           24
 #define JS_ASM_SHAPE_PROTO               48
-#define JS_ASM_SHAPE_SIZE                56
-#define JS_ASM_SHAPE_HASH_TABLE          56
+#define JS_ASM_SHAPE_SIZE                64
+#define JS_ASM_SHAPE_HASH_TABLE          64
+#define JS_ASM_SHAPE_ID                  56
 #define JS_ASM_PROP_TMASK                48
 #define JS_ASM_PROP_WRITE_MASK           58
 #define JS_ASM_PROP_WRITABLE             2
