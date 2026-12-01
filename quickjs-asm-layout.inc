@@ -167,6 +167,11 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     object.fast_array = 0;
     object.is_HTMLDDA = 1;
     if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 1) abort();
+    object.ic_initial_key = 1;
+    if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 3) abort();
+    object.is_HTMLDDA = 0;
+    if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 2) abort();
+    object.ic_initial_key = 0;
     property.hash_next = (1u << 26) - 1;
     memcpy(&bits, &property, sizeof(bits));
     if (bits != 0x03ffffff) abort();

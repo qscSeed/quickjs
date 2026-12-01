@@ -8,15 +8,33 @@ The major new CodeLoad regression is repaired by the [final bytecode writer](BYT
 
 Next prioritize the measured runtime IC misses, then keyed integration and applicable transitions. Keep all frozen images distinct (`.obj-ic-vector`, `.obj-ic-vector-alloc`, `.obj-ic-writer`).
 
-RayTrace repeatedly constructs empty receiver shapes with unique IDs. A correct specialized empty-receiver/direct-prototype guard or stable constructor initial-layout ownership is needed; explicit vector addressing alone cannot fix these misses. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
+RayTrace repeatedly recreated identical empty receiver layouts with unique IDs. The weak registry below repairs that measured source of misses. Remaining repeated-ID misses and hot probe costs still require investigation. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
 
-## Initial-layout work to implement next
+## Stable initial-layout identities
 
 Recheck V8 `JSFunction::EnsureHasInitialMap` and `ConstructorBuiltinsAssembler::FastNewObject`: repeated constructions reuse an initial map. QuickJS only reuses a hashed empty shape while that actual shape stays alive; after its sole instance gains properties, a later construction gets a fresh identity. The diagnostic in MEGAMORPHIC.md already proves this churn dominates RayTrace misses.
 
 A candidate without extra hit-path guards is a bounded weak registry of **live prototype object identity → empty-layout identity**. Canonicalize only standard published empty shapes (`js_new_shape` / `js_new_shape2`); do not canonicalize all of `js_new_shape_nohash`. In particular `JS_NewObjectProtoClassAlloc` privately prefills descriptors without publishing an empty layout and must keep a fresh unique identity. A canonical ID may name repeated representations of the same empty layout with the same live prototype, never another layout or a different prototype object. Two prototype objects sharing their own shape still need distinct root-layout identities. Existing class guards remain necessary.
 
-This is not implemented yet. Prove that structural mutations always change IDs, weak prototype keys are removed before object-address reuse (hook common object destruction before callbacks/free), and the registry retains no objects/realms. Use the already assigned fresh monotonic ID as a new token; never rewind the counter. Optional allocation failure must preserve pending exceptions, counter exhaustion must fail closed, collision/eviction must remain correct, and runtime memory/shutdown bookkeeping must include the registry. Check GC/finalizers, same-shaped distinct prototypes, private object initialization, prototype mutations, getters/missing results and 64-bit IDs in directed tests. If these invariants cannot be established, use a separately verified empty-receiver/prototype handler namespace instead. Do not weaken root guards or rely on bare shape addresses.
+This is now implemented and verified: [INITIAL-LAYOUT.md](INITIAL-LAYOUT.md).
+Only `js_new_shape` canonicalizes its published empty result; the lower-level
+`js_new_shape2` remains private-safe. Destruction removes weak keys before any
+callback/address reuse. An object-header membership bit avoids scanning the
+registry for unrelated frees. Existing guards and all native handler objects
+are unchanged. Cold diagnostic `initialize` misses fall from millions to
+thousands with stable IDs. Three-round isolated RayTrace improves
++12.88%/+13.77% versus the writer parent; Gameboy changes +0.49%/−0.61%.
+The full integrated comparison against `68a1166` remains negative:
+all-sample total-score geometric means change −4.55%/−3.21%, medians
+−1.64%/−3.36%, and throughput −3.27%/−3.52%. The plain sample includes a large
+Splay/NavierStokes decline; it is retained and its cause is unresolved. The
+accepted baseline is not promoted. See the checkpoint for all samples and scope.
+
+Do not weaken the proven invariants when integrating transitions: structural
+mutations change IDs, weak prototype keys disappear before address reuse, no
+objects/realms are retained, optional allocation failure preserves exceptions,
+counter exhaustion fails closed, and collisions only cause misses. Private
+prefilled shapes remain outside canonicalization.
 
 ## Prototype validity constraints implemented by this checkpoint
 

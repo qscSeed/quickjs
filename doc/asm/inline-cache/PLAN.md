@@ -50,3 +50,9 @@ Weak prototype/getter/missing-result handlers and default TypedArray length vali
 Shared runtime megamorphic caching is implemented: [checkpoint and negative performance evidence](MEGAMORPHIC.md). Explicit bytecode feedback operands and compact vectors are also implemented: [feedback-vector checkpoint](FEEDBACK-VECTOR.md). Repair the measured empty-receiver layout churn and retain keyed integration, applicable store transitions and final whole-suite acceptance. The accepted baseline remains unchanged.
 
 The added compiler-side CodeLoad regression is largely recovered by the [final bytecode writer](BYTECODE-WRITER.md). This does not replace the outstanding empty-layout, keyed/transition and whole-suite gates.
+
+Stable identities for recreated ordinary empty layouts are implemented in a
+bounded weak registry: [initial-layout checkpoint](INITIAL-LAYOUT.md). All
+three execution modes retain exact upstream test262 parity. The parent-relative
+isolated RayTrace gain is measured separately from whole-suite acceptance;
+keyed execution and applicable store transitions remain required.

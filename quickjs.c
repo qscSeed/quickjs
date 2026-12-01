@@ -401,6 +401,7 @@ struct JSRuntime {
     uint64_t ic_shape_counter; /* non-reused layout identities; zero is uncached */
     void *user_opaque;
     struct JSICMegamorphicCache *ic_mega;
+    struct JSICInitialCache *ic_initial;
 };
 
 struct JSClass {
@@ -701,6 +702,7 @@ typedef enum JSFunctionKindEnum {
 } JSFunctionKindEnum;
 
 #include "quickjs-ic.h"
+static JSICInitialCache js_ic_disabled_initial; /* optional registry disabled */
 static JSFeedbackVector js_ic_disabled_feedback; /* optional allocation failed */
 
 typedef struct JSFunctionBytecode {
@@ -1029,6 +1031,7 @@ struct JSObject {
     uint8_t has_immutable_prototype : 1; /* cannot modify the prototype */
     uint8_t tmp_mark : 1; /* used in JS_WriteObjectRec() */
     uint8_t is_HTMLDDA : 1; /* specific annex B IsHtmlDDA behavior */
+    uint8_t ic_initial_key : 1; /* weak initial-layout registry membership */
     uint16_t class_id; /* see JS_CLASS_x */
     /* count the number of weak references to this object. The object
        structure is freed only if header.ref_count = 0 and
@@ -1420,6 +1423,7 @@ static int js_shape_prepare_update(JSContext *ctx, JSObject *p,
                                    JSShapeProperty **pprs);
 static int init_shape_hash(JSRuntime *rt);
 static void js_ic_mega_free(JSRuntime *rt);
+static void js_ic_initial_free(JSRuntime *rt);
 static __exception int js_get_length32(JSContext *ctx, uint32_t *pres,
                                        JSValueConst obj);
 static __exception int js_get_length64(JSContext *ctx, int64_t *pres,
@@ -2503,6 +2507,7 @@ void JS_FreeRuntime(JSRuntime *rt)
 
     /* Cache bookkeeping is weak, but its keys must go before atom teardown. */
     js_ic_mega_free(rt);
+    js_ic_initial_free(rt);
     JS_FreeValueRT(rt, rt->current_exception);
 
     list_for_each_safe(el, el1, &rt->job_list) {
@@ -5341,6 +5346,8 @@ static uint32_t shape_initial_hash(JSObject *proto)
     return h;
 }
 
+#include "quickjs-ic-initial.inc"
+
 static int resize_shape_hash(JSRuntime *rt, int new_shape_hash_bits)
 {
     int new_shape_hash_size, i;
@@ -5440,8 +5447,13 @@ static no_inline JSShape *js_new_shape2(JSContext *ctx, JSObject *proto,
 
 static JSShape *js_new_shape(JSContext *ctx, JSObject *proto)
 {
-    return js_new_shape2(ctx, proto, JS_PROP_INITIAL_HASH_SIZE,
-                         JS_PROP_INITIAL_SIZE);
+    JSShape *sh = js_new_shape2(ctx, proto, JS_PROP_INITIAL_HASH_SIZE,
+                               JS_PROP_INITIAL_SIZE);
+    /* Only this ordinary published-empty path participates. Private shapes
+     * prefilled by constructors/contexts must retain unique identities. */
+    if (sh)
+        sh->ic_shape_id = js_ic_initial_identity(ctx->rt, proto, sh->ic_shape_id);
+    return sh;
 }
 
 /* The shape is cloned. The new shape is not inserted in the shape
@@ -5822,6 +5834,7 @@ static JSValue JS_NewObjectFromShape(JSContext *ctx, JSShape *sh, JSClassID clas
     p->has_immutable_prototype = 0;
     p->tmp_mark = 0;
     p->is_HTMLDDA = 0;
+    p->ic_initial_key = 0;
     p->weakref_count = 0;
     p->u.opaque = NULL;
     p->shape = sh;
@@ -6560,6 +6573,9 @@ static void free_object(JSRuntime *rt, JSObject *p)
     JSShape *sh;
     JSShapeProperty *pr;
 
+    /* Do this before releasing fields or invoking a C finalizer. */
+    if (p->ic_initial_key)
+        js_ic_initial_forget(rt, p);
     p->free_mark = 1; /* used to tell the object is invalid when
                          freeing cycles */
     /* free all the fields */
@@ -7190,6 +7206,11 @@ void JS_ComputeMemoryUsage(JSRuntime *rt, JSMemoryUsage *s)
 
     s->memory_used_count = 2; /* rt + rt->class_array */
     s->memory_used_size = sizeof(JSRuntime) + sizeof(JSValue) * rt->class_count;
+
+    if (rt->ic_initial && rt->ic_initial != &js_ic_disabled_initial) {
+        s->memory_used_size += sizeof(*rt->ic_initial);
+        s->memory_used_count++;
+    }
 
     if (rt->ic_mega) {
         double bytes = sizeof(*rt->ic_mega), count = 1;

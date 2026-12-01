@@ -10,6 +10,19 @@
 #define JS_IC_MEGA_CLASS_SHIFT 5
 #define JS_IC_MEGA_KEY_SHIFT 3
 
+#define JS_IC_INITIAL_SET_BITS 5
+#define JS_IC_INITIAL_WAYS 4
+
+typedef struct JSICInitialEntry {
+    JSObject *proto; /* weak; forgotten before destruction/address reuse */
+    uint64_t identity; /* zero is vacant; a NULL prototype is a valid key */
+} JSICInitialEntry;
+
+typedef struct JSICInitialCache {
+    JSICInitialEntry entries[1 << JS_IC_INITIAL_SET_BITS][JS_IC_INITIAL_WAYS];
+    uint8_t victim[1 << JS_IC_INITIAL_SET_BITS];
+} JSICInitialCache;
+
 typedef enum JSICKind {
     JS_IC_NONE,
     JS_IC_LOAD_NAMED,
@@ -52,7 +65,9 @@ struct JSICValidityCell {
     JSICDependency dependencies[];
 };
 
-/* shape_id is a non-reused layout identity, not a retained shape pointer.
+/* shape_id never names two different layouts. Recreated ordinary empty
+ * layouts can share an identity only with the same live prototype object.
+ * It is not a retained shape pointer.
  * Handler publication must first establish this identity and its guards.
  * Keys are retained atoms; property values and receivers are never cached. */
 typedef struct JSICHandler {
