@@ -364,7 +364,16 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     g.at(found)
     special=constants['JS_ASM_PROP_TMASK'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
     ordinary=g.compare('eq',g.binary('and',flags,c(special,I32)),c(0,I32))
-    g.branch(ordinary,value,slow)
+    accessor=g.block('length_accessor') if spec.length else slow
+    g.branch(ordinary,value,accessor)
+    if spec.length:
+        g.at(accessor)
+        getset=constants['JS_ASM_PROP_GETSET'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+        g.guard(g.compare('eq',g.binary('and',flags,c(special,I32)),c(getset,I32)),slow)
+        slots=g.load_field('object.values',obj)
+        slot=g.address(slots,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
+        from field_getters import typed_array_length
+        typed_array_length(g,constants,receiver,slot,slow)
     g.at(value)
     values=g.load_field('object.values',obj)
     slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
@@ -391,7 +400,15 @@ def field_read(spec, constants, length_atom,extended_entry=False):
         g.branch(g.compare('ne',exotic,c(0,I8)),extended,prototype)
         g.at(extended).end('field_extended',atom)
     else:
-        g.branch(g.compare('ne',exotic,c(0,I8)),slow,prototype)
+        # Named length cannot be an integer-index exotic property. Typed
+        # arrays therefore continue the ordinary descriptor/prototype lookup.
+        exotic_length=g.block('typed_array_length_lookup')
+        g.branch(g.compare('ne',exotic,c(0,I8)),exotic_length,prototype)
+        g.at(exotic_length)
+        cls=g.load_field('object.class',obj)
+        g.guard(g.binary('and',g.compare('uge',cls,c(constants['JS_ASM_CLASS_UINT8C_ARRAY'],I16)),
+                        g.compare('ule',cls,c(constants['JS_ASM_CLASS_FLOAT64_ARRAY'],I16))),slow)
+        g.jump(prototype)
     g.at(prototype)
     proto=g.load_field('shape.prototype',shape)
     g.branch(g.compare('eq',proto,c(0,OBJECT)),absent,loop)

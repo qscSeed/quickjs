@@ -58348,6 +58348,13 @@ static JSValue js_typed_array_get_length(JSContext *ctx,
     return JS_NewInt32(ctx, p->u.array.count);
 }
 
+#ifdef JS_ASM_ENABLED
+/* Identity only: handlers compare the selected accessor without calling C. */
+const JSCFunctionType js_asm_typed_array_length_code = {
+    .getter = js_typed_array_get_length,
+};
+#endif
+
 static JSValue js_typed_array_get_buffer(JSContext *ctx,
                                          JSValueConst this_val)
 {

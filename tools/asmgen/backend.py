@@ -142,6 +142,7 @@ class LLVMModule:
 
     def text(self):
         declarations=['declare void @llvm.sideeffect()', 'declare i64 @llvm.read_register.i64(metadata)', 'declare double @llvm.sqrt.f64(double)', 'declare i32 @llvm.fptosi.sat.i32.f64(double)']
+        declarations += ['@'+name+' = external hidden constant ptr' for name in sorted(getattr(self,'data_addresses',set()))]
         declarations += [f'declare hidden void @{name}()' for name in sorted(getattr(self,'code_addresses',set()))]
         for op in ('add','sub','mul'):
             declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
@@ -437,6 +438,11 @@ class Function:
             self.load_state(lhs,i.result.type.value,offset)
         elif op=='named_atom':
             self.assign(lhs,f'add i32 {self.m.atoms[i.attrs["name"]]}, 0')
+        elif op=='typed_array_length_code':
+            if not hasattr(self.m,'data_addresses'):self.m.data_addresses=set()
+            name='js_asm_typed_array_length_code';self.m.data_addresses.add(name)
+            code=self.assign(self.temp(),f'load ptr, ptr @{name}, align 8')
+            self.assign(lhs,f'ptrtoint ptr {code} to i64')
         elif op=='field_atom':
             self.assign(lhs,'trunc i64 %entry_aux to i32')
         elif op=='state_field':
@@ -974,6 +980,7 @@ class Function:
                 'family':self.spec.family,'input_effects':[e.value for e in self.spec.input_effects],
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
+                'intrinsic_length_identity':any(i.op=='typed_array_length_code' for b in self.p.blocks for i in b.instructions),
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family=='fusion' or self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
                 'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume and self.spec.family!='fusion' else [],
                 'decoder':None if self.spec.family=='fusion' else self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,

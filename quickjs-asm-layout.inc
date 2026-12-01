@@ -11,6 +11,11 @@ _Static_assert(JS_TAG_OBJECT == JS_ASM_TAG_OBJECT &&
 _Static_assert(JS_CLASS_IR_BUILTIN == JS_ASM_CLASS_IR_BUILTIN, "IR builtin class");
 ASM_OFFSET(JSObject, u.cfunc.ir_entry, JS_ASM_CFUNC_IR_ENTRY);
 ASM_OFFSET(JSObject, u.cfunc.ir_function, JS_ASM_CFUNC_FUNCTION);
+ASM_OFFSET(JSObject, u.cfunc.cproto, JS_ASM_CFUNC_CPROTO);
+ASM_OFFSET(JSProperty, u.getset.getter, 0);
+_Static_assert(JS_CLASS_C_FUNCTION == JS_ASM_CLASS_C_FUNCTION &&
+               JS_CFUNC_getter == JS_ASM_CFUNC_GETTER &&
+               JS_PROP_GETSET == JS_ASM_PROP_GETSET, "accessor ABI");
 #ifndef DUMP_LEAKS
 ASM_OFFSET(JSString, u.str8, JS_ASM_STRING_DATA);
 ASM_OFFSET(JSString, u.str16, JS_ASM_STRING_DATA);

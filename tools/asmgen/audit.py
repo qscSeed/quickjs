@@ -428,6 +428,10 @@ def audit_object(path,manifest,objdump,profile=False):
                 raise ValueError('invalid inline invocation descriptor')
             prefix='_' if apple else ''
             addresses={prefix+'qjs_bc_invoke_slow_'+opcode}
+        if function.get('intrinsic_length_identity'):
+            if function.get('family')!='field' or function.get('opcode')!='get_length':
+                raise ValueError('intrinsic getter identity requires get_length')
+            addresses.add(('_' if apple else '')+'js_asm_typed_array_length_code')
         for pc,targets in relocs.items():
             if start<=pc<end:
                 for target in targets:

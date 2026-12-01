@@ -22,6 +22,11 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_intrinsic_length_identity_is_not_a_general_symbol_escape(self):
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
+        b.emit('typed_array_length_code',I64);b.slow()
+        with self.assertRaisesRegex(CompileError,'identity requires a length handler'):b.build()
+
     def test_extended_field_atom_requires_its_continuation_ABI(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('field_atom',I32);b.slow()
         with self.assertRaisesRegex(CompileError,'declared extended continuation'):b.build()

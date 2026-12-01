@@ -171,6 +171,8 @@ FIELDS = {
     'object.values': Field(OBJECT, SLOT, 'JS_ASM_OBJECT_PROP'),
     'object.flags': Field(OBJECT, I8, 'JS_ASM_OBJECT_FLAGS'),
     'object.class': Field(OBJECT, I16, 'JS_ASM_OBJECT_CLASS'),
+    'cfunc.code': Field(OBJECT, I64, 'JS_ASM_CFUNC_FUNCTION'),
+    'cfunc.prototype': Field(OBJECT, I8, 'JS_ASM_CFUNC_CPROTO'),
     'object.htmldda': Field(OBJECT, I8, 'JS_ASM_OBJECT_HTMLDDA'),
     'array.count': Field(OBJECT, I32, 'JS_ASM_ARRAY_COUNT'),
     'array.capacity': Field(OBJECT, I32, 'JS_ASM_ARRAY_CAPACITY'),
@@ -650,6 +652,10 @@ def check_types(program,b,i,fail,definitions,dom):
     if i.op=='runtime_result':
         if args or program.entry_abi not in ('int_result','service_bool','service_stack','service_status','service_void','binding_int','environment_int','atom_property_bool','atom_property_status') or t!=I32:
             fail(b,'runtime integer result requires its declared continuation ABI')
+        return
+    if i.op=='typed_array_length_code':
+        if args or t!=I64 or program.spec.family!='field' or not program.spec.length:
+            fail(b,'intrinsic accessor identity requires a length handler')
         return
     if i.op=='field_atom':
         from field_backend import valid

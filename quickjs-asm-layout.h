@@ -107,6 +107,10 @@
 #define JS_ASM_CHILD_CALLER_CPOOL        248
 #define JS_ASM_CTX_CLASS_PROTO           88
 #define JS_ASM_CLASS_STRING              5
+#define JS_ASM_CLASS_C_FUNCTION          12
+#define JS_ASM_CFUNC_CPROTO              57
+#define JS_ASM_CFUNC_GETTER              9
+#define JS_ASM_PROP_GETSET               16
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21
