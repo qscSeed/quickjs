@@ -1,0 +1,594 @@
+{
+  "metadata": {
+    "started": "2026-12-02T03:21:06+0800",
+    "scope": "isolated Gameboy and Typescript; not full Octane",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "binaries": {
+      "plain-initial": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "sha256": "9620fe11830cde7475246b2197004f5e5b963257a07921510f918107cfa1eb88"
+      },
+      "plain-unroll": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "sha256": "c1cd801c45943f0a461c1219c605505edd4827a05453a1accd421340b97c1767"
+      },
+      "tos-initial": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "sha256": "e52b747264c54ef4eb29fe315a1a3060bc3ddf2e9b639366f317e0d01ae5e94b"
+      },
+      "tos-unroll": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "sha256": "33ce75f933a866e51f1d7b5b654ae1f39ddf8a3969dc07c8b4bb8b75d1c3d003"
+      }
+    },
+    "power_start": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_start": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+    "finished": "2026-12-02T03:22:17+0800",
+    "power_end": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_end": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "suite": "Gameboy",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.064451958052814,
+      "scores": {
+        "Gameboy": 23105.0,
+        "Score (version 9)": 23105.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Gameboy",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.060477958060801,
+      "scores": {
+        "Gameboy": 23196.0,
+        "Score (version 9)": 23196.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Gameboy",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0754959161859006,
+      "scores": {
+        "Gameboy": 25399.0,
+        "Score (version 9)": 25399.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Gameboy",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0712367501109838,
+      "scores": {
+        "Gameboy": 25498.0,
+        "Score (version 9)": 25498.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Gameboy",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0647118329070508,
+      "scores": {
+        "Gameboy": 25622.0,
+        "Score (version 9)": 25622.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Gameboy",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0794769159983844,
+      "scores": {
+        "Gameboy": 25302.0,
+        "Score (version 9)": 25302.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Gameboy",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0686924171168357,
+      "scores": {
+        "Gameboy": 23015.0,
+        "Score (version 9)": 23015.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Gameboy",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0667256249580532,
+      "scores": {
+        "Gameboy": 23060.0,
+        "Score (version 9)": 23060.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Gameboy",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0804684581235051,
+      "scores": {
+        "Gameboy": 25253.0,
+        "Score (version 9)": 25253.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Gameboy",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.074644333915785,
+      "scores": {
+        "Gameboy": 25424.0,
+        "Score (version 9)": 25424.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Gameboy",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.063125625019893,
+      "scores": {
+        "Gameboy": 23105.0,
+        "Score (version 9)": 23105.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Gameboy",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "seconds": 1.0594844578299671,
+      "scores": {
+        "Gameboy": 23196.0,
+        "Score (version 9)": 23196.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Typescript",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.276568291941658,
+      "scores": {
+        "Typescript": 30424.0,
+        "Score (version 9)": 30424.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Typescript",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.25924687506631,
+      "scores": {
+        "Typescript": 30555.0,
+        "Score (version 9)": 30555.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Typescript",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.017367040971294,
+      "scores": {
+        "Typescript": 32428.0,
+        "Score (version 9)": 32428.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "Typescript",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.043305667117238,
+      "scores": {
+        "Typescript": 32207.0,
+        "Score (version 9)": 32207.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Typescript",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.020412499783561,
+      "scores": {
+        "Typescript": 32395.0,
+        "Score (version 9)": 32395.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Typescript",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.031410791212693,
+      "scores": {
+        "Typescript": 32296.0,
+        "Score (version 9)": 32296.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Typescript",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.2576947920024395,
+      "scores": {
+        "Typescript": 30562.0,
+        "Score (version 9)": 30562.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "Typescript",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.235849458025768,
+      "scores": {
+        "Typescript": 30702.0,
+        "Score (version 9)": 30702.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Typescript",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.030842791078612,
+      "scores": {
+        "Typescript": 32296.0,
+        "Score (version 9)": 32296.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Typescript",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.020331291947514,
+      "scores": {
+        "Typescript": 32387.0,
+        "Score (version 9)": 32387.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Typescript",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.25353387510404,
+      "scores": {
+        "Typescript": 30577.0,
+        "Score (version 9)": 30577.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "Typescript",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "seconds": 4.247852499829605,
+      "scores": {
+        "Typescript": 30621.0,
+        "Score (version 9)": 30621.0
+      },
+      "returncode": 0
+    }
+  ],
+  "summary": {
+    "Gameboy": {
+      "plain-initial": {
+        "scores": [
+          23105.0,
+          23060.0,
+          23105.0
+        ],
+        "geometric_mean": 23089.990251297564
+      },
+      "plain-unroll": {
+        "scores": [
+          23196.0,
+          23015.0,
+          23196.0
+        ],
+        "geometric_mean": 23135.509054419097
+      },
+      "tos-initial": {
+        "scores": [
+          25399.0,
+          25302.0,
+          25253.0
+        ],
+        "geometric_mean": 25317.927354865395
+      },
+      "tos-unroll": {
+        "scores": [
+          25498.0,
+          25622.0,
+          25424.0
+        ],
+        "geometric_mean": 25514.535983298516
+      }
+    },
+    "Typescript": {
+      "plain-initial": {
+        "scores": [
+          30424.0,
+          30702.0,
+          30577.0
+        ],
+        "geometric_mean": 30567.455197465126
+      },
+      "plain-unroll": {
+        "scores": [
+          30555.0,
+          30562.0,
+          30621.0
+        ],
+        "geometric_mean": 30579.319012558517
+      },
+      "tos-initial": {
+        "scores": [
+          32428.0,
+          32296.0,
+          32296.0
+        ],
+        "geometric_mean": 32339.94019024218
+      },
+      "tos-unroll": {
+        "scores": [
+          32207.0,
+          32395.0,
+          32387.0
+        ],
+        "geometric_mean": 32329.54999790459
+      }
+    }
+  },
+  "contrasts": {
+    "Gameboy": {
+      "plain": 0.19713651944472943,
+      "tos": 0.7765589405379858
+    },
+    "Typescript": {
+      "plain": 0.038811916192416085,
+      "tos": -0.03212805056679313
+    }
+  }
+}

@@ -1,0 +1,30 @@
+RUN python3 tools/asmgen/generate.py --check --output-dir /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/gen
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -I/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/gen -c quickjs-asm-aarch64.S -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/quickjs-asm-aarch64.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/quickjs-asm-aarch64.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/gen/handlers.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_initial.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_initial
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_initial
+initial layouts: 2783 checks passed, 4 weak prototypes finalized
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_named.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_named
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_prototypes.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_prototypes
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_prototypes
+prototype IC: 582 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_megamorphic.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_megamorphic
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_ic_megamorphic
+mega: shared hits
+mega: key collisions
+mega: class collisions
+mega: eviction
+mega: weak lifetimes
+mega: optional OOM
+mega: memory/shutdown
+megamorphic IC: 577 checks passed; shared primary/victim hits, namespaces and weak lifecycle
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_getters.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_asm_getters
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_asm_getters
+getter frames: 235 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_refcount.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_asm_refcount
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm)
+SMOKE PASS unroll plain

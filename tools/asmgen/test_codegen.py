@@ -39,6 +39,17 @@ class TypedSemantics(unittest.TestCase):
                 with self.assertRaisesRegex(CompileError,'cached slot requires'):
                     verify(program)
 
+    def test_feedback_bound_cannot_be_reversed(self):
+        from ir import verify
+        p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+        defs={i.result:i for b in p.blocks for i in b.instructions}
+        for b in p.blocks:
+            t=b.terminator;condition=defs.get(t.args[0]) if t.op=='branch' else None
+            if condition and condition.op=='compare' and condition.attrs['predicate']=='ult' and (value:=defs.get(condition.args[0])) and value.op=='feedback_index':
+                condition.args=tuple(reversed(condition.args));break
+        else:self.fail('feedback guard not found')
+        with self.assertRaisesRegex(CompileError,'site cache requires'):verify(p)
+
     def test_feedback_index_must_follow_operand_decode(self):
         from ir import verify
         program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)

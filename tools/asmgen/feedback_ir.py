@@ -198,11 +198,12 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
         compare=definition(t.args[0])
         if not compare or compare.op!='compare':continue
         left,right=compare.args
+        if (origin[0]=='site' and compare.attrs['predicate']=='ult' and
+            left==origin[2] and field(right,'feedback.count',origin[1])):bounded=True
         for a,z in [(left,right),(right,left)]:
             predicate=compare.attrs['predicate']
             if origin[0]=='site':
                 if predicate=='ne' and a==origin[1] and z==c(0,FEEDBACK):vector_live=True
-                if predicate=='ult' and a==origin[2] and field(z,'feedback.count',origin[1]):bounded=True
             if origin[0]=='shared':
                 if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
                 atom=definition(z)

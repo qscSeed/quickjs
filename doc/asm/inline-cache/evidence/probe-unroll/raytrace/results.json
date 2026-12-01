@@ -1,0 +1,316 @@
+{
+  "metadata": {
+    "started": "2026-12-02T03:26:20+0800",
+    "scope": "isolated RayTrace; not full Octane",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "binaries": {
+      "plain-initial": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "sha256": "9620fe11830cde7475246b2197004f5e5b963257a07921510f918107cfa1eb88"
+      },
+      "plain-unroll": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "sha256": "c1cd801c45943f0a461c1219c605505edd4827a05453a1accd421340b97c1767"
+      },
+      "tos-initial": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "sha256": "e52b747264c54ef4eb29fe315a1a3060bc3ddf2e9b639366f317e0d01ae5e94b"
+      },
+      "tos-unroll": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "sha256": "33ce75f933a866e51f1d7b5b654ae1f39ddf8a3969dc07c8b4bb8b75d1c3d003"
+      }
+    },
+    "power_start": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_start": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+    "finished": "2026-12-02T03:26:53+0800",
+    "power_end": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_end": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "suite": "RayTrace",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.0503940421622247,
+      "scores": {
+        "RayTrace": 3853.0,
+        "Score (version 9)": 3853.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "RayTrace",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.063174583017826,
+      "scores": {
+        "RayTrace": 3860.0,
+        "Score (version 9)": 3860.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "RayTrace",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.0499756659846753,
+      "scores": {
+        "RayTrace": 4079.0,
+        "Score (version 9)": 4079.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "suite": "RayTrace",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.056792125105858,
+      "scores": {
+        "RayTrace": 4022.0,
+        "Score (version 9)": 4022.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "RayTrace",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.043524625012651,
+      "scores": {
+        "RayTrace": 4038.0,
+        "Score (version 9)": 4038.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "RayTrace",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.059998332988471,
+      "scores": {
+        "RayTrace": 4010.0,
+        "Score (version 9)": 4010.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "RayTrace",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.047992166131735,
+      "scores": {
+        "RayTrace": 3879.0,
+        "Score (version 9)": 3879.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "suite": "RayTrace",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.046880249865353,
+      "scores": {
+        "RayTrace": 3891.0,
+        "Score (version 9)": 3891.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "RayTrace",
+      "variant": "tos-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.0519136250950396,
+      "scores": {
+        "RayTrace": 4079.0,
+        "Score (version 9)": 4079.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "RayTrace",
+      "variant": "tos-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.061116916127503,
+      "scores": {
+        "RayTrace": 4075.0,
+        "Score (version 9)": 4075.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "RayTrace",
+      "variant": "plain-initial",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-initial/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.048555624904111,
+      "scores": {
+        "RayTrace": 3848.0,
+        "Score (version 9)": 3848.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "suite": "RayTrace",
+      "variant": "plain-unroll",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-probe/unroll/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "RayTrace"
+      ],
+      "seconds": 2.0533162909559906,
+      "scores": {
+        "RayTrace": 3872.0,
+        "Score (version 9)": 3872.0
+      },
+      "returncode": 0
+    }
+  ],
+  "summary": {
+    "RayTrace": {
+      "plain-initial": {
+        "scores": [
+          3853.0,
+          3891.0,
+          3848.0
+        ],
+        "geometric_mean": 3863.9524001912087
+      },
+      "plain-unroll": {
+        "scores": [
+          3860.0,
+          3879.0,
+          3872.0
+        ],
+        "geometric_mean": 3870.3253777663513
+      },
+      "tos-initial": {
+        "scores": [
+          4079.0,
+          4010.0,
+          4079.0
+        ],
+        "geometric_mean": 4055.869078654869
+      },
+      "tos-unroll": {
+        "scores": [
+          4022.0,
+          4038.0,
+          4075.0
+        ],
+        "geometric_mean": 4044.939199256413
+      }
+    }
+  },
+  "contrasts": {
+    "RayTrace": {
+      "plain": 0.1649341636513757,
+      "tos": -0.26948304263512135
+    }
+  }
+}

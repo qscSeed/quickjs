@@ -62,6 +62,17 @@ Investigate secondary-entry cost and primary selection using the recorded data. 
 
 The profiler's inferred function_entry_count for some asm-terminal handlers is inconsistent with direct executed exit counters. Use the latter, with verified counter-index mappings, rather than adding independently scaled optimized branch weights. Preserve this issue for a separate profile-quality investigation; it does not explain away non-PGO regressions.
 
+## Probe experiments after initial-layout repair
+
+Both shared own-hit completion and static unrolling were tried, tested and
+reverted: [PROBE-EXPERIMENTS.md](PROBE-EXPERIMENTS.md). Smaller code did not
+improve the measured suites, and unrolling's small Gameboy gain came with
+microtest regressions. Keep the `09cf854` runtime paths. Retain only the
+verified compiler correction rejecting reversed vector bounds; regenerated
+native text and `qjs` symbols are byte-for-byte/address identical. Prioritize
+required keyed execution and feedback addressing rather than further manual
+layout-sensitive named-probe experiments.
+
 ## Remaining metadata addressing cost
 
 The current hot path still reads state.b then b.feedback. A per-frame feedback pointer, analogous to V8's feedback frame slot, can remove that bytecode-pointer hop without reserving another register or defining a JS FP register. It is a candidate, not a proven free optimization. Measure JS-to-JS call-entry cost as well as property-heavy loops. A possible data-layout improvement is placing bytecode.feedback adjacent to bytecode.cpool so the entry code can pair their loads; verify actual emitted instructions and maintain all ABI assertions. Preserve and restore per-frame state across JS calls/re-entry, and refresh the active frame after lazy feedback preparation. An initially null parent cache must remain correct if recursive/child execution prepares the shared bytecode vector first.
