@@ -113,7 +113,7 @@
 #define JS_ASM_CFUNC_CPROTO              57
 #define JS_ASM_CFUNC_GETTER              9
 #define JS_ASM_PROP_GETSET               16
-#define JS_ASM_B_FEEDBACK                96
+#define JS_ASM_CPOOL_FEEDBACK            -8
 #define JS_ASM_FEEDBACK_CODE             16
 #define JS_ASM_IC_PRIMARY                16
 #define JS_ASM_IC_STATE                  10

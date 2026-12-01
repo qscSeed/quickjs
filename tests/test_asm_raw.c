@@ -23,9 +23,26 @@ static int run_raw_refs(JSContext *ctx, uint8_t *code, size_t len,
     JSFunctionBytecode b = {0};
     JSStackFrame sf = {0};
     JSAsmState s = {0};
+    struct { JSFunctionCpoolHeader header; JSValue values[300]; } pool = {0};
     int action;
     b.realm = ctx;
-    b.cpool = constants;
+    /* Synthetic bytecode obeys the same prefix ABI. Copy only constants the
+     * stream actually names; original caller values remain borrowed. */
+    _Static_assert(offsetof(__typeof__(pool), values) == sizeof(JSFunctionCpoolHeader), "raw cpool prefix");
+    b.cpool = pool.values;
+    for (size_t pc = 0; pc < len;) {
+        unsigned op = code[pc], index = UINT_MAX;
+        if (op >= OP_COUNT || !short_opcode_info(op).size || short_opcode_info(op).size > len - pc)
+            break;
+        if (op == OP_push_const8 || op == OP_fclosure8) index = code[pc + 1];
+        else if (op == OP_push_const || op == OP_fclosure) index = get_u32(code + pc + 1);
+        if (index != UINT_MAX) {
+            CHECK(constants && index < countof(pool.values));
+            pool.values[index] = constants[index];
+            b.cpool_count = max_int(b.cpool_count, index + 1);
+        }
+        pc += short_opcode_info(op).size;
+    }
     b.byte_code_buf = code;
     b.byte_code_len = len;
     b.func_kind = JS_FUNC_NORMAL;
@@ -40,6 +57,7 @@ static int run_raw_refs(JSContext *ctx, uint8_t *code, size_t len,
     s.stack_buf = stack;
     s.var_refs = refs;
     action = js_asm_run(&s, JS_ASM_NEXT);
+    js_ic_feedback_free(ctx->rt, js_ic_feedback(&b));
     /* C-private b/sf point at this scope and must not be used by the caller. */
     s.b = NULL;
     s.sf = NULL;
@@ -356,8 +374,8 @@ static void indexed_path_tests(JSContext *ctx)
                 for (unsigned op = 0; op < countof(ops); op++) for (int cached = 0; cached < 2; cached++) {
                     JSValue stack[8], args[] = {object, keys[k]};
                     JSAsmState state;
-                    uint8_t plain[] = {ops[op], OP_return};
-                    uint8_t regs[] = {OP_get_arg0, OP_get_arg1, ops[op], OP_return};
+                    uint8_t plain[] = {ops[op], 0, 0, 0, 0, OP_return};
+                    uint8_t regs[] = {OP_get_arg0, OP_get_arg1, ops[op], 0, 0, 0, 0, OP_return};
                     if (!cached) {
                         stack[0] = JS_DupValue(ctx, object);
                         stack[1] = JS_DupValue(ctx, keys[k]);
@@ -415,6 +433,7 @@ static void truthy_path_tests(JSContext *ctx)
             uint32_t atom = JS_ATOM_length;
             for (int byte = 0; byte < 4; byte++) code[pc++] = atom >> (byte * 8);
         }
+        put_u32(code + pc, 0); pc += 4;
         code[pc++] = OP_return;
         JSValue stack[8], args[] = {objects[countof(objects) - 1]};
         JSAsmState state;
@@ -486,8 +505,8 @@ static void cached_store_tests(JSContext *ctx)
             CHECK(JS_SetPropertyUint32(ctx, array, 0, JS_DupValue(ctx, values[old])) >= 0);
             JSValue args[] = {array, JS_NewInt32(ctx, 0), values[next]}, stack[8];
             JSAsmState state;
-            uint8_t plain[] = {OP_put_array_el, OP_return_undef};
-            uint8_t regs[] = {OP_get_arg0, OP_get_arg1, OP_get_arg2, OP_put_array_el, OP_return_undef};
+            uint8_t plain[] = {OP_put_array_el, 0, 0, 0, 0, OP_return_undef};
+            uint8_t regs[] = {OP_get_arg0, OP_get_arg1, OP_get_arg2, OP_put_array_el, 0, 0, 0, 0, OP_return_undef};
             if (!cached) {
                 stack[0] = JS_DupValue(ctx, array);
                 stack[1] = args[1]; stack[2] = JS_DupValue(ctx, args[2]);
@@ -932,9 +951,10 @@ static void indexed_lifetime_tests(JSContext *ctx)
         CHECK(JS_SetPropertyUint32(ctx, array, 0, value) >= 0);
         stack[0] = array; /* Transfer the last receiver owner into the VM. */
         stack[1] = cached ? JS_UNINITIALIZED : JS_NewInt32(ctx, 0);
-        uint8_t code[4]; int pc = 0;
+        uint8_t code[8]; int pc = 0;
         if (cached) code[pc++] = OP_push_0;
         code[pc++] = keep ? OP_get_array_el2 : OP_get_array_el;
+        put_u32(code + pc, 0); pc += 4;
         code[pc++] = OP_return;
         JSAsmState state;
         indexed_lifetime_probe = &probe;
@@ -980,10 +1000,11 @@ static void indexed_generic_tests(JSContext *ctx)
         for (int keep = 0; keep < 2; keep++) for (int cached = 0; cached < 2; cached++) {
             int key_refs = JS_VALUE_HAS_REF_COUNT(key) ? __js_rc(JS_VALUE_GET_PTR(key))->ref_count : 0;
             JSValue stack[8] = {JS_DupValue(ctx, receiver), JS_UNINITIALIZED};
-            uint8_t code[5]; int pc = 0;
+            uint8_t code[9]; int pc = 0;
             if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
             else stack[1] = JS_DupValue(ctx, key);
             code[pc++] = keep ? OP_get_array_el2 : OP_get_array_el;
+            put_u32(code + pc, 0); pc += 4;
             code[pc++] = OP_return;
             JSAsmState state;
             CHECK(run_raw(ctx, code, pc, stack, cached ? 1 : 2, &key, NULL, NULL, &state) == JS_ASM_DONE);
@@ -1108,10 +1129,11 @@ static void heap_store_lifetime_tests(JSContext *ctx)
         stack[count - 1] = cached ? JS_NewInt32(ctx, 0x12345678) : JS_DupValue(ctx, value);
         probe.slot = slot; probe.expected = value;
         probe.vm_top = &stack[count - 1]; probe.expected_top = value; probe.expected_refs = 2;
-        uint8_t code[9]; int pc = 0;
+        uint8_t code[13]; int pc = 0;
         if (cached) { code[pc++] = OP_push_const8; code[pc++] = 0; }
         code[pc++] = array ? OP_put_array_el : OP_put_field;
         if (!array) for (int byte = 0; byte < 4; byte++) code[pc++] = atom >> (byte * 8);
+        put_u32(code + pc, 0); pc += 4;
         code[pc++] = OP_return_undef;
         JSAsmState state;
         CHECK(run_raw(ctx, code, pc, stack, count - cached, &value, NULL, NULL, &state) == JS_ASM_DONE);

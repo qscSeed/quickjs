@@ -11,7 +11,7 @@ int main(void) { puts("megamorphic IC: native hit-path checks require AArch64");
 #include "ic-test-common.h"
 static JSICFeedbackSlot *site(JSValue fn)
 {
-    JSFunctionBytecode *b=bytecode(fn);CHECK(b->feedback&&b->feedback->slot_count==1);return b->feedback->slots;
+    JSFunctionBytecode *b=bytecode(fn);CHECK(js_ic_feedback(b)&&js_ic_feedback(b)->slot_count==1);return js_ic_feedback(b)->slots;
 }
 static JSICHandler guard(JSValue root,JSAtom atom)
 {

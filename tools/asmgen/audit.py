@@ -70,6 +70,20 @@ def feedback_operand_bank(function):
     return expected
 
 
+def feedback_vector_bank(function):
+    if not function.get('frame_feedback'):return None
+    if (function.get('opcode') not in ('get_field','get_field2','get_length','get_array_el',
+                                      'get_array_el2','get_array_el3','put_field','put_array_el') or
+        function.get('family') not in ('field','indexed','service_plan') or
+        function.get('entry_abi') not in ('stack','keyed')):
+        raise ValueError('feedback prefix permission requires a property probe')
+    expected={'register':ABI['registers']['constants'],'bank':'feedback.vector','fixed_index':None,
+              'root_offset':ABI['constants']['JS_ASM_CPOOL_FEEDBACK'],'width':8,'writable':False}
+    if [b for b in function.get('bank_reads',[]) if b['register']==expected['register']]!=[expected]:
+        raise ValueError('invalid readonly feedback prefix bank')
+    return expected
+
+
 def fusion_bank(function):
     size=function.get('fusion_window')
     if size is None:return None
@@ -105,7 +119,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     snapshots=set(function.get('register_snapshots',[]))
     native=bool(function.get('native_role'))
     protocol=function.get('entry_abi')=='protocol'
-    fusion=fusion_bank(function);feedback=feedback_operand_bank(function)
+    fusion=fusion_bank(function);feedback=feedback_operand_bank(function);vector=feedback_vector_bank(function)
     mega=megamorphic_bank(function);atoms=atom_bank(function);runtime=mega or atoms
     if native and 'sp' in function.get('native_registers',[]):snapshots.add('sp')
     if protocol:snapshots.add('sp')
@@ -190,6 +204,10 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
                 if not width or any(bank=='x20' for bank,_ in roots) and op not in (('ldrb','ldurb','ldrh','ldurh','ldrsb','ldursb') if fusion else ('ldr','ldur','ldrb','ldurb') if feedback else ('ldrb','ldurb')):
                     raise ValueError('invalid register snapshot load '+ins)
+                if vector and any(bank==vector['register'] for bank,_ in roots):
+                    if (op not in ('ldr','ldur') or width!=8 or pre or post or
+                        any(start is None or start+offset!=vector['root_offset'] for bank,start in roots)):
+                        raise ValueError('invalid feedback prefix load '+ins)
                 if any(not (bank=='frame_values' and (initializing or op.startswith('ld')) and (start is None or start+offset>=0) or
                             owned_area and bank=='sp' and start is not None and start+offset>=272 and (initializing or op.startswith('ld'))) and
                        (start is None or not set(range(start+offset,start+offset+width))<=allowed[bank]) for bank,start in roots):
@@ -197,7 +215,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 targets=args[:memory.start()]
                 if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',targets):
                     raise ValueError('protected register in frame access '+ins)
-                if base=='sp' or (fusion or feedback) and all(bank=='x20' for bank,_ in roots) or runtime and all(bank==runtime['register'] for bank,_ in roots):
+                if base=='sp' or (fusion or feedback) and all(bank=='x20' for bank,_ in roots) or runtime and all(bank==runtime['register'] for bank,_ in roots) or vector and all(bank==vector['register'] for bank,_ in roots):
                     approved.add(pc)
             if pre or post:
                 if pre and immediate:delta=int(immediate[1] or 0)
@@ -215,12 +233,12 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 source=parts[1]
                 value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
                 out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
-                if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register']:approved.add(pc)
+                if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register'] or vector and source==vector['register']:approved.add(pc)
         elif op in ('add','sub') and re.fullmatch(r'x(?:[0-9]|1[0-7]), (?:x\d+|sp), #-?\d+',args):
             destination,source,value=args.split(', ')
             roots=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
             out[destination]=shifted(roots,int(value[1:])*(1 if op=='add' else -1))
-            if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register']:approved.add(pc)
+            if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register'] or vector and source==vector['register']:approved.add(pc)
         elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
             parts=args.split(', ');destination=reg(parts[0])
             if destination:
@@ -255,6 +273,7 @@ def audit_object(path,manifest,objdump,profile=False):
         if realm_bank(function):allowed.add(ABI['registers']['context'])
         if any((megamorphic_bank(function),atom_bank(function))):allowed.add(ABI['registers']['runtime'])
         if any((fusion_bank(function),feedback_operand_bank(function))):allowed.add('x20')
+        if feedback_vector_bank(function):allowed.add(ABI['registers']['constants'])
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
         if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):

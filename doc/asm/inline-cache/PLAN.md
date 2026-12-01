@@ -72,3 +72,10 @@ Allocating named/keyed additions now have logical transition recipes and generat
 publication/error/owner continuations: [transition checkpoint](TRANSITIONS.md).
 This preserves intermediate-layout hits after prior objects die. The original
 performance baseline remains unchanged pending integrated measurement/repairs.
+
+Feedback addressing now reuses the constant-pool register through one canonical
+heap prefix: [checkpoint](CPOOL-FEEDBACK.md). Function allocation/frame sizes are
+unchanged, both ABIs pass the extended raw/layout/ROM/PGO checks, and all three
+full test262 runs retain exact upstream parity. Mixed micro changes and the
+full three-round parent/original comparisons are recorded; cached throughput
+and material component deficits still require work before final acceptance.

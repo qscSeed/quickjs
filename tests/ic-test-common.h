@@ -27,9 +27,9 @@ static void get_missing(JSContext *ctx,JSValue fn,JSValue root)
 { JSValue v=call(ctx,fn,root);CHECK(JS_IsUndefined(v));JS_FreeValue(ctx,v); }
 static JSICHandler *handler(JSValue fn)
 {
-    JSFunctionBytecode *b=bytecode(fn);CHECK(b->feedback&&b->feedback->slot_count==1);
-    CHECK(b->feedback->slots[0].state==JS_IC_MONOMORPHIC);
-    CHECK(b->feedback->slots[0].count==1);return &b->feedback->slots[0].monomorphic;
+    JSFunctionBytecode *b=bytecode(fn);CHECK(js_ic_feedback(b)&&js_ic_feedback(b)->slot_count==1);
+    CHECK(js_ic_feedback(b)->slots[0].state==JS_IC_MONOMORPHIC);
+    CHECK(js_ic_feedback(b)->slots[0].count==1);return &js_ic_feedback(b)->slots[0].monomorphic;
 }
 static void prove_hit(JSContext *ctx,JSValue fn,JSValue root,JSObject *holder,JSAtom atom,int n)
 {

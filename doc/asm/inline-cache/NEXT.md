@@ -138,22 +138,36 @@ but original-relative totals are +0.47/-1.21% and cached throughput is -1.49%.
 Material original and parent component deficits remain; 68a1166 stays accepted.
 See the checkpoint for all samples and unresolved RegExp/zlib declines.
 
-A concrete next addressing candidate is the existing x27 constant-pool base.
-Current `frame_feedback` reads state.b then b.feedback, two dependent loads;
-V8 interpreter-assembler.cc:822 reads a frame feedback register directly. Our
-compiler/reader place cpool immediately after either the debug or stripped
-bytecode header. Moving the canonical feedback word out of the fixed header
-into an explicit 8-byte constant-pool prefix could make x27 minus 8 a single
-ordinary IR load. Removing the old word while adding that prefix preserves total
-function allocation and existing nonempty cpool addresses. It needs no extra
-GPR, new FP, enlarged frame or duplicate pointer synchronization. This is a
-candidate, not implemented or credited with a gain yet.
+The x27 addressing candidate is now implemented and fully checked:
+[constant-pool feedback checkpoint](CPOOL-FEEDBACK.md). One canonical prefix word
+replaces the fixed header word without growing function allocations or frames.
+Both stack ABIs use one ordinary IR load at x27 minus eight. All three full
+pinned test262 runs still match upstream exactly. Three-round parent-relative
+scores change +0.86/+1.02%; throughput changes -0.002/+1.68%. Original-relative
+cached total/throughput remain -0.73/-0.25%, with larger Gameboy/Typescript/
+CodeLoad deficits. Keep 68a1166 accepted and all .obj-ic-prefix images frozen.
 
-Always initialize cpool for zero constants; centralize C feedback access through
-the prefix, account it correctly, and prove debug/stripped, compile/read/ROM,
-empty pools, lazy/disabled feedback, serialization reset and recursion/mixed-C
-lifetimes. Give property feedback an exact readonly negative-offset capability,
-not general authority before constant pools. Do not repurpose live
-jump_offset/cursor_delta or volatile owner scratch. Measure call/constant/IC
-controls before the next integrated batch. Avoid optional cold observations
-when feedback is disabled. Keep current .obj-ic-transitions images frozen.
+Do not discard the ordinary third-round Richards 1411 sample. Other current
+samples are 2503/2489. A separate 32-iteration unscored diagnostic observes no
+large C-miss explosion in 16 fresh processes; it does not prove the scored
+outlier's cause. Keep its counters separate from release timings. Mixed micro
+regressions, including empty/constant controls, are retained in the checkpoint.
+
+Next investigate the own-field class check from semantics, rather than manually
+tuning addresses. JS_GetPropertyInternal and JS_SetPropertyInternal first handle
+physical ordinary own slots. The earlier IR hash path likewise had no receiver
+class guard for those slots. Exact nonzero layout identity plus a field-kind
+handler may suffice for LOAD_FIELD/STORE_FIELD; retain class validation for
+non-own/getter/intrinsic/transition handlers and shared-cache hashing. This is a
+candidate requiring a new proof, not permission to weaken every guard.
+
+Prove any change with distinct classes sharing the exact physical JSShape,
+including an exotic get trap, and actual bucket-disabled hits. Nonextensible
+own-store controls must prevent generic fallback from hiding a miss. Keep
+kind/key/zero-ID/layout mutation/prototype/owner checks and exact upstream parity.
+Inspect the emitted primary branch for hoisted class loads before accepting a
+smaller source graph. Ordinary CodeLoad also regresses against the prefix parent
+in all three samples; investigate its cold C/compile/free work separately.
+Avoid optional cold observations when feedback is disabled. Do not repurpose
+live jump_offset/cursor_delta or volatile owner scratch, add a JS FP/GPR, hand
+pad/order functions, or promote a final baseline on partial gains.

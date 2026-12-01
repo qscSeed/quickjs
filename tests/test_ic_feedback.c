@@ -36,7 +36,7 @@ static void check_directory(JSContext *ctx)
     JSFeedbackVector *feedback;
     unsigned kinds[JS_IC_STORE_KEYED + 1] = {0};
     uint32_t i;
-    CHECK(b->feedback == NULL);
+    CHECK(js_ic_feedback(b) == NULL);
     JSMemoryUsage before, after;
     JS_ComputeMemoryUsage(ctx->rt, &before);
     feedback = js_ic_feedback_prepare(ctx->rt, b);
@@ -113,7 +113,7 @@ static void check_closure_sharing(JSContext *ctx)
     CHECK(js_ic_feedback_prepare(ctx->rt, a) == js_ic_feedback_prepare(ctx->rt, b));
     JS_FreeValue(ctx, first);
     JS_RunGC(ctx->rt);
-    CHECK(b->feedback && b->feedback->slot_count == 1);
+    CHECK(js_ic_feedback(b) && js_ic_feedback(b)->slot_count == 1);
     JS_FreeValue(ctx, second);
     JS_FreeValue(ctx, factory);
 }
@@ -178,9 +178,9 @@ static void check_serialization(JSContext *ctx)
     uint8_t *cold = JS_WriteObject(ctx, &cold_len, code, JS_WRITE_OBJ_BYTECODE);
     CHECK(cold != NULL);
     CHECK(js_ic_feedback_prepare(ctx->rt, b) != NULL);
-    JSICHandler handler = { .shape_id = 99, .key = b->feedback->slots[0].atom,
+    JSICHandler handler = { .shape_id = 99, .key = js_ic_feedback(b)->slots[0].atom,
                             .class_id = JS_CLASS_OBJECT, .kind = JS_IC_LOAD_FIELD };
-    js_ic_feedback_record(ctx->rt, &b->feedback->slots[0], &handler);
+    js_ic_feedback_record(ctx->rt, &js_ic_feedback(b)->slots[0], &handler);
     uint8_t *warm = JS_WriteObject(ctx, &warm_len, code, JS_WRITE_OBJ_BYTECODE);
     CHECK(warm && cold_len == warm_len && !memcmp(cold, warm, cold_len));
     for (unsigned rom = 0; rom < 2; rom++) {
@@ -188,9 +188,9 @@ static void check_serialization(JSContext *ctx)
             JS_READ_OBJ_BYTECODE | (rom ? JS_READ_OBJ_ROM_DATA : 0));
         CHECK(!JS_IsException(loaded));
         JSFunctionBytecode *copy = JS_VALUE_GET_PTR(loaded);
-        CHECK(copy->feedback == NULL);
-        CHECK(js_ic_feedback_prepare(ctx->rt, copy)->slot_count == b->feedback->slot_count);
-        CHECK(copy->feedback != b->feedback);
+        CHECK(js_ic_feedback(copy) == NULL);
+        CHECK(js_ic_feedback_prepare(ctx->rt, copy)->slot_count == js_ic_feedback(b)->slot_count);
+        CHECK(js_ic_feedback(copy) != js_ic_feedback(b));
         JSValue result = JS_EvalFunction(ctx, loaded);
         CHECK(!JS_IsException(result));
         JS_FreeValue(ctx, result);
@@ -218,7 +218,7 @@ static void check_oom(JSContext *ctx)
     size_t previous_limit = rt->malloc_ctx.malloc_state.malloc_limit;
     JS_ThrowTypeError(ctx, "pending IC exception");
     JS_SetMemoryLimit(rt, 0);
-    CHECK(js_ic_feedback_prepare(rt, b) == NULL && b->feedback == NULL);
+    CHECK(js_ic_feedback_prepare(rt, b) == NULL && js_ic_feedback(b) == NULL);
     JS_SetMemoryLimit(rt, previous_limit);
     JSValue exception = JS_GetException(ctx);
     const char *text = JS_ToCString(ctx, exception);

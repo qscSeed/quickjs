@@ -1050,6 +1050,31 @@ class NativeObjects(unittest.TestCase):
         else:self.fail('expected a real readonly runtime cache load')
         path=self.root/name;path.write_bytes(obj.data);return path
 
+    def test_feedback_prefix_machine_access_is_exact_and_readonly(self):
+        for name,change,message in [
+            ('offset',lambda w:w+(1<<12),'invalid feedback prefix load'),
+            ('narrow',lambda w:w&~(1<<30),'invalid feedback prefix load'),
+            ('store',lambda w:w&~(1<<22),'readonly register snapshot'),
+            ('writeback',lambda w:w|0xc00,'invalid feedback prefix load')]:
+            with self.subTest(mutation=name):
+                obj=ObjectFile((self.root/'release/handlers.o').read_bytes());section=obj.section('__text','.text')
+                for offset in range(section.offset,section.offset+section.size,4):
+                    word=struct.unpack_from('<I',obj.data,offset)[0]
+                    if (word&0xffe00c00==0xf8400000 and (word>>5)&31==27 and
+                        (word>>12)&0x1ff==0x1f8):
+                        struct.pack_into('<I',obj.data,offset,change(word));break
+                else:self.fail('expected a real 64-bit x27 minus eight feedback read')
+                path=self.root/('feedback-'+name+'.o');path.write_bytes(obj.data)
+                with self.assertRaisesRegex(ValueError,message):audit_object(path,self.release['functions'],self.objdump)
+
+    def test_feedback_prefix_manifest_cannot_grant_adjacent_or_writable_memory(self):
+        for key,value in [('root_offset',-16),('width',16),('writable',True)]:
+            functions=json.loads(json.dumps(self.release['functions']))
+            field=next(f for f in functions if f.get('frame_feedback'))
+            next(b for b in field['bank_reads'] if b['bank']=='feedback.vector')[key]=value
+            with self.assertRaisesRegex(ValueError,'readonly feedback prefix bank'):
+                audit_object(self.root/'release/handlers.o',functions,self.objdump)
+
     def test_runtime_cache_cannot_read_adjacent_memory_or_write(self):
         for name,change,message in [('offset',lambda w:w+(1<<10),'undeclared register snapshot load'),
                                     ('store',lambda w:w&~(1<<22),'readonly register snapshot')]:

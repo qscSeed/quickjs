@@ -123,7 +123,7 @@ static void writer_chunks(JSContext *ctx)
             js_bc_put(&w,raw.buf+pos,count);pos+=count;
         }
         CHECK(!dbuf_error(&out)&&!w.remaining);
-        CHECK(w.feedback_count==b->feedback->slot_count);
+        CHECK(w.feedback_count==js_ic_feedback(b)->slot_count);
         CHECK(out.size==(size_t)b->byte_code_len&&!memcmp(out.buf,b->byte_code_buf,out.size));
         dbuf_free(&out);
     }
@@ -150,7 +150,7 @@ static void debug_and_roundtrip(JSContext *ctx)
 {
     JSValue fn=eval(ctx,"(function(o){\n o.x;\n o.y;\n return o.z;\n})");
     JSFunctionBytecode *b=code(fn);inspect(ctx,b);
-    JSFeedbackVector *v=b->feedback;CHECK(v&&v->slot_count==3);
+    JSFeedbackVector *v=js_ic_feedback(b);CHECK(v&&v->slot_count==3);
     for(unsigned i=0;i<3;i++) {
         int col;CHECK(find_line_num(ctx,b,v->slots[i].pc_offset,&col)==(int)i+2);
         CHECK(col==(i==2?10:3)); /* position of the '.' in each source property access */
@@ -164,7 +164,7 @@ static void debug_and_roundtrip(JSContext *ctx)
     for(int rom=0;rom<2;rom++) {
         JSValue copy=JS_ReadObject(ctx,wire,length,JS_READ_OBJ_BYTECODE|(rom?JS_READ_OBJ_ROM_DATA:0));
         CHECK(!JS_IsException(copy));JSFunctionBytecode *loaded=JS_VALUE_GET_PTR(copy);
-        CHECK(loaded->feedback==NULL);inspect(ctx,loaded);
+        CHECK(js_ic_feedback(loaded)==NULL);inspect(ctx,loaded);
         CHECK(!memcmp(b->byte_code_buf,loaded->byte_code_buf,b->byte_code_len));
         JS_FreeValue(ctx,copy);
     }

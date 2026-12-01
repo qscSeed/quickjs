@@ -30,8 +30,8 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
     size_t size, count = 0;
     int pc, op, length;
 
-    if (b->feedback)
-        return b->feedback;
+    if (js_ic_feedback(b))
+        return js_ic_feedback(b);
     /* Never scan operands as instructions, including short/temporary opcode
      * number overlap. The directory describes final executable bytecode. */
     for (pc = 0; pc < b->byte_code_len; pc += length) {
@@ -79,7 +79,7 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
     }
     /* No JS callbacks, GC entry or executing bytecode between construction
      * and publication. The bytecode owns all borrowed slot atoms. */
-    b->feedback = feedback;
+    js_ic_feedback_set(b, feedback);
     return feedback;
 }
 
@@ -415,7 +415,7 @@ static __maybe_unused void js_ic_record(JSRuntime *rt, JSFunctionBytecode *b,
         return;
     feedback = js_ic_feedback_prepare(rt, b);
     if (!feedback) {
-        b->feedback = &js_ic_disabled_feedback;
+        js_ic_feedback_set(b, &js_ic_disabled_feedback);
         return;
     }
     slot = js_ic_feedback_find(feedback, pc_offset);

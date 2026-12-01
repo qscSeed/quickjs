@@ -58,14 +58,14 @@ static void check_loads(JSContext *ctx)
     JSFunctionBytecode *code=bytecode(fn);
     js_ic_test_named_misses[0]=0;
     CHECK(call_get(ctx,fn,a)==41);CHECK(js_ic_test_named_misses[0]==1);
-    CHECK(code->feedback&&code->feedback->slot_count==1);
-    CHECK(code->feedback->slots[0].state==JS_IC_MONOMORPHIC);
+    CHECK(js_ic_feedback(code)&&js_ic_feedback(code)->slot_count==1);
+    CHECK(js_ic_feedback(code)->slots[0].state==JS_IC_MONOMORPHIC);
     JSAtom value=JS_NewAtom(ctx,"value");
     prove_get_hit(ctx,fn,a,value,41);
     prove_get_hit(ctx,fn,b,value,42);
     set(ctx,a,"extra",1);
     CHECK(call_get(ctx,fn,a)==41);CHECK(js_ic_test_named_misses[0]==2);
-    CHECK(code->feedback->slots[0].state==JS_IC_POLYMORPHIC);
+    CHECK(js_ic_feedback(code)->slots[0].state==JS_IC_POLYMORPHIC);
     prove_get_hit(ctx,fn,a,value,41);prove_get_hit(ctx,fn,b,value,42);
     CHECK(JS_DeleteProperty(ctx,a,value,JS_PROP_THROW)==1);
     JSValue result=JS_Call(ctx,fn,JS_UNDEFINED,1,&a);
@@ -83,7 +83,7 @@ static void check_stores(JSContext *ctx)
     JSValue fn=eval(ctx,"(function(o,v){o.value=v;return v;})");
     js_ic_test_named_misses[1]=0;
     CHECK(call_set(ctx,fn,object,7)==7);CHECK(js_ic_test_named_misses[1]==1);
-    JSICFeedbackSlot *slot=bytecode(fn)->feedback->slots;
+    JSICFeedbackSlot *slot=js_ic_feedback(bytecode(fn))->slots;
     CHECK(slot->state==JS_IC_MONOMORPHIC&&slot->monomorphic.kind==JS_IC_STORE_FIELD);
     JSObject *obj=JS_VALUE_GET_OBJ(object);JSShape *shape=obj->shape;
     JSAtom atom=JS_NewAtom(ctx,"value");
@@ -117,7 +117,7 @@ static void check_class_guard(JSContext *ctx)
     js_ic_test_named_misses[0]=0;
     CHECK(call_get(ctx,fn,a)==17);CHECK(call_get(ctx,fn,b)==18);
     CHECK(js_ic_test_named_misses[0]==2);
-    CHECK(bytecode(fn)->feedback->slots[0].count==2);
+    CHECK(js_ic_feedback(bytecode(fn))->slots[0].count==2);
     JSAtom atom=JS_NewAtom(ctx,"value");
     prove_get_hit(ctx,fn,a,atom,17);prove_get_hit(ctx,fn,b,atom,18);
     JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,fn);JS_FreeValue(ctx,a);JS_FreeValue(ctx,b);
@@ -129,10 +129,10 @@ static void check_compaction_and_value_owners(JSContext *ctx)
     for(unsigned i=0;i<32;i++){char name[32];snprintf(name,sizeof(name),"field%u",i);set(ctx,object,name,i);}
     JSValue fn=eval(ctx,"(function(o){return o.field31;})");
     js_ic_test_named_misses[0]=0;CHECK(call_get(ctx,fn,object)==31);
-    uint32_t index=bytecode(fn)->feedback->slots[0].monomorphic.property_index;
+    uint32_t index=js_ic_feedback(bytecode(fn))->slots[0].monomorphic.property_index;
     for(unsigned i=0;i<20;i++){char name[32];snprintf(name,sizeof(name),"field%u",i);JSAtom atom=JS_NewAtom(ctx,name);CHECK(JS_DeleteProperty(ctx,object,atom,0)==1);JS_FreeAtom(ctx,atom);}
     CHECK(call_get(ctx,fn,object)==31);CHECK(js_ic_test_named_misses[0]==2);
-    JSICFeedbackSlot *slot=bytecode(fn)->feedback->slots;
+    JSICFeedbackSlot *slot=js_ic_feedback(bytecode(fn))->slots;
     CHECK(slot->state==JS_IC_POLYMORPHIC&&slot->polymorphic[1].property_index<index);
     JSAtom atom=JS_NewAtom(ctx,"field31");prove_get_hit(ctx,fn,object,atom,31);
     JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,object);JS_FreeValue(ctx,fn);
@@ -177,7 +177,7 @@ static void check_disabled_oom(JSContext *ctx)
     JSValue object=JS_NewObject(ctx);set(ctx,object,"value",99);
     JSValue fn=eval(ctx,"(function(o){return o.value;})");
     JSFunctionBytecode *b=bytecode(fn);JSRuntime *rt=ctx->rt;
-    CHECK(b->feedback==NULL);
+    CHECK(js_ic_feedback(b)==NULL);
     size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot)+(b->byte_code_len+1)*sizeof(uint32_t);
     size_t limit=rt->malloc_ctx.malloc_state.malloc_limit;
     void *held[1024];size_t count=0;JSAtom atom=JS_NewAtom(ctx,"value");
@@ -187,7 +187,7 @@ static void check_disabled_oom(JSContext *ctx)
     js_ic_test_named_misses[0]=0;
     js_ic_named_record(rt,b,0,object,atom,FALSE);
     JS_SetMemoryLimit(rt,limit);while(count)js_free_rt(rt,held[--count]);
-    CHECK(b->feedback==&js_ic_disabled_feedback);
+    CHECK(js_ic_feedback(b)==&js_ic_disabled_feedback);
     JSValue exception=JS_GetException(ctx);const char *text=JS_ToCString(ctx,exception);
     CHECK(text&&strstr(text,"IC OOM pending exception"));
     JS_FreeCString(ctx,text);JS_FreeValue(ctx,exception);

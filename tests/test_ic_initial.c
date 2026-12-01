@@ -48,7 +48,7 @@ static void get_is(JSContext *ctx,JSValue fn,JSValue root,int n)
 static JSICFeedbackSlot *site(JSValue fn)
 {
     JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;
-    CHECK(b->feedback&&b->feedback->slot_count==1);return b->feedback->slots;
+    CHECK(js_ic_feedback(b)&&js_ic_feedback(b)->slot_count==1);return js_ic_feedback(b)->slots;
 }
 static void prove(JSContext *ctx,JSValue fn,JSValue root,JSObject *holder,JSAtom atom,int n)
 {
@@ -105,9 +105,9 @@ static void real_constructors(JSContext *ctx)
     JSValue n=JS_NewInt32(ctx,8),v=JS_Call(ctx,run,JS_UNDEFINED,1,&n);
     CHECK(!JS_IsException(v)&&JS_VALUE_GET_INT(v)==36);JS_FreeValue(ctx,v);
 #ifdef CONFIG_ASM_AARCH64
-    JSFunctionBytecode *code=JS_VALUE_GET_OBJ(a)->u.func.function_bytecode;CHECK(code->feedback);
+    JSFunctionBytecode *code=JS_VALUE_GET_OBJ(a)->u.func.function_bytecode;CHECK(js_ic_feedback(code));
     JSICFeedbackSlot *load=NULL;
-    for(unsigned i=0;i<code->feedback->slot_count;i++)if(code->feedback->slots[i].kind==JS_IC_LOAD_NAMED)load=&code->feedback->slots[i];
+    for(unsigned i=0;i<js_ic_feedback(code)->slot_count;i++)if(js_ic_feedback(code)->slots[i].kind==JS_IC_LOAD_NAMED)load=&js_ic_feedback(code)->slots[i];
     CHECK(load&&load->state==JS_IC_MEGAMORPHIC);
     uint32_t *buckets[8],saved[8];unsigned count=0;JSAtom atom=JS_NewAtom(ctx,"initialize");
     for(unsigned i=0;i<8;i++) {

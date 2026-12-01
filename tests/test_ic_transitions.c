@@ -46,7 +46,7 @@ static void owners_and_weak_proto(JSContext *ctx)
     }
 #ifdef CONFIG_ASM_AARCH64
     CHECK(js_ic_test_transition_hits==hits+24);
-    JSICValidityCell *cell=bytecode(fn)->feedback->slots[0].monomorphic.validity;CHECK(cell&&cell->valid);
+    JSICValidityCell *cell=js_ic_feedback(bytecode(fn))->slots[0].monomorphic.validity;CHECK(cell&&cell->valid);
 #else
     CHECK(js_ic_test_transition_hits==hits);
 #endif
@@ -69,8 +69,8 @@ static void transient(JSContext *ctx, BOOL keyed)
     uint64_t hits=js_ic_test_transition_hits;
     uint64_t misses=keyed?js_ic_test_keyed_misses[1]:js_ic_test_named_misses[1];
 #ifdef CONFIG_ASM_AARCH64
-    CHECK(bytecode(fn)->feedback&&bytecode(fn)->feedback->slot_count==3);
-    for(unsigned i=0;i<3;i++)CHECK(bytecode(fn)->feedback->slots[i].monomorphic.kind==JS_IC_STORE_TRANSITION);
+    CHECK(js_ic_feedback(bytecode(fn))&&js_ic_feedback(bytecode(fn))->slot_count==3);
+    for(unsigned i=0;i<3;i++)CHECK(js_ic_feedback(bytecode(fn))->slots[i].monomorphic.kind==JS_IC_STORE_TRANSITION);
 #endif
     uint64_t identity=0;
     for(int i=0;i<96;i++) {

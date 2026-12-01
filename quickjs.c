@@ -733,10 +733,10 @@ typedef struct JSFunctionBytecode {
     uint16_t stack_size; /* maximum stack size */
     uint16_t var_ref_count; /* number of local variable references */
     JSContext *realm; /* function realm */
-    JSValue *cpool; /* constant pool (self pointer) */
+    JSValue *cpool; /* self pointer, with JSFunctionCpoolHeader immediately before it;
+                       non-NULL even with zero constants */
     int cpool_count;
     int closure_var_count;
-    JSFeedbackVector *feedback; /* lazy property feedback, never serialized */
     struct {
         /* debug info, move to separate structure to save memory? */
         JSAtom filename;
@@ -746,6 +746,23 @@ typedef struct JSFunctionBytecode {
         char *source;
     } debug;
 } JSFunctionBytecode;
+
+/* Runtime-only prefix: x27 already names cpool in every executing frame.
+ * There is one canonical lazy feedback pointer, not a mirrored frame cache.
+ * Its bytes replace the old fixed-header word in both debug header forms. */
+typedef struct JSFunctionCpoolHeader {
+    JSFeedbackVector *feedback;
+} JSFunctionCpoolHeader;
+
+static inline JSFeedbackVector *js_ic_feedback(const JSFunctionBytecode *b)
+{
+    return ((JSFunctionCpoolHeader *)b->cpool)[-1].feedback;
+}
+
+static inline void js_ic_feedback_set(JSFunctionBytecode *b, JSFeedbackVector *feedback)
+{
+    ((JSFunctionCpoolHeader *)b->cpool)[-1].feedback = feedback;
+}
 
 typedef struct JSBoundFunction {
     JSValue func_obj;
@@ -7133,13 +7150,13 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
     int64_t js_func_size;
 
     memory_used_count = 0;
-    js_func_size = offsetof(JSFunctionBytecode, debug);
-    if (b->feedback && b->feedback != &js_ic_disabled_feedback) {
+    js_func_size = offsetof(JSFunctionBytecode, debug) + sizeof(JSFunctionCpoolHeader);
+    if (js_ic_feedback(b) && js_ic_feedback(b) != &js_ic_disabled_feedback) {
         uint32_t slot;
-        js_func_size += b->feedback->allocation_size;
+        js_func_size += js_ic_feedback(b)->allocation_size;
         memory_used_count++;
-        for (slot = 0; slot < b->feedback->slot_count; slot++) {
-            JSICFeedbackSlot *entry = &b->feedback->slots[slot];
+        for (slot = 0; slot < js_ic_feedback(b)->slot_count; slot++) {
+            JSICFeedbackSlot *entry = &js_ic_feedback(b)->slots[slot];
             JSICHandler *handlers = &entry->monomorphic;
             uint32_t count = entry->state == JS_IC_MONOMORPHIC;
             if (entry->state == JS_IC_POLYMORPHIC) {
@@ -34373,6 +34390,7 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
     } else {
         function_size = sizeof(*b);
     }
+    function_size += sizeof(JSFunctionCpoolHeader);
     cpool_offset = function_size;
     function_size += fd->cpool_count * sizeof(*fd->cpool);
     vardefs_offset = function_size;
@@ -34386,6 +34404,7 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
     if (!b)
         goto fail;
     js_rc(b)->ref_count = 1;
+    b->cpool = (void *)((uint8_t*)b + cpool_offset);
 
     b->byte_code_buf = (void *)((uint8_t*)b + byte_code_offset);
     b->byte_code_len = fd->byte_code.size;
@@ -34442,7 +34461,6 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
     }
     b->cpool_count = fd->cpool_count;
     if (b->cpool_count) {
-        b->cpool = (void *)((uint8_t*)b + cpool_offset);
         memcpy(b->cpool, fd->cpool, b->cpool_count * sizeof(*b->cpool));
     }
     js_free(ctx, fd->cpool);
@@ -34534,7 +34552,7 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
 {
     int i;
 
-    js_ic_feedback_free(rt, b->feedback);
+    js_ic_feedback_free(rt, js_ic_feedback(b));
 
 #if 0
     {
@@ -37068,6 +37086,7 @@ static JSValue JS_ReadFunctionTag(BCReaderState *s)
     } else {
         function_size = offsetof(JSFunctionBytecode, debug);
     }
+    function_size += sizeof(JSFunctionCpoolHeader);
     cpool_offset = function_size;
     function_size += (uint64_t)bc.cpool_count * sizeof(*bc.cpool);
     vardefs_offset = function_size;
@@ -37087,14 +37106,12 @@ static JSValue JS_ReadFunctionTag(BCReaderState *s)
         return JS_EXCEPTION;
 
     memcpy(b, &bc, offsetof(JSFunctionBytecode, debug));
+    b->cpool = (void *)((uint8_t*)b + cpool_offset);
     if (local_count != 0) {
         b->vardefs = (void *)((uint8_t*)b + vardefs_offset);
     }
     if (b->closure_var_count != 0) {
         b->closure_var = (void *)((uint8_t*)b + closure_var_offset);
-    }
-    if (b->cpool_count != 0) {
-        b->cpool = (void *)((uint8_t*)b + cpool_offset);
     }
 
     js_rc(b)->ref_count = 1;

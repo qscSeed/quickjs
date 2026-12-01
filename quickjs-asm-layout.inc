@@ -40,7 +40,8 @@ ASM_OFFSET(JSShapeProperty, atom, JS_ASM_SHAPE_PROP_ATOM);
 ASM_OFFSET(JSAsmState, var_refs, JS_ASM_STATE_VAR_REFS);
 ASM_OFFSET(JSVarRef, pvalue, JS_ASM_VAR_REF_PVALUE);
 ASM_OFFSET(JSAsmState, b, JS_ASM_STATE_B);
-ASM_OFFSET(JSFunctionBytecode, feedback, JS_ASM_B_FEEDBACK);
+_Static_assert(offsetof(JSFunctionCpoolHeader, feedback) - (int)sizeof(JSFunctionCpoolHeader) ==
+               JS_ASM_CPOOL_FEEDBACK, "constant-pool feedback prefix");
 ASM_OFFSET(JSFeedbackVector, bytecode_start, JS_ASM_FEEDBACK_CODE);
 ASM_OFFSET(JSICFeedbackSlot, monomorphic, JS_ASM_IC_PRIMARY);
 ASM_OFFSET(JSICFeedbackSlot, state, JS_ASM_IC_STATE);

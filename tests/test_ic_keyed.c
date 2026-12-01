@@ -23,8 +23,8 @@ static void set(JSContext *ctx,JSValue obj,JSAtom key,int n)
 #ifdef CONFIG_ASM_AARCH64
 static JSICFeedbackSlot *site(JSValue fn,BOOL store)
 {
-    JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;CHECK(b->feedback);
-    for(unsigned i=0;i<b->feedback->slot_count;i++)if(b->feedback->slots[i].kind==(store?JS_IC_STORE_KEYED:JS_IC_LOAD_KEYED))return &b->feedback->slots[i];
+    JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;CHECK(js_ic_feedback(b));
+    for(unsigned i=0;i<js_ic_feedback(b)->slot_count;i++)if(js_ic_feedback(b)->slots[i].kind==(store?JS_IC_STORE_KEYED:JS_IC_LOAD_KEYED))return &js_ic_feedback(b)->slots[i];
     CHECK(0);return NULL;
 }
 static void prove(JSContext *ctx,JSValue fn,JSValue receiver,JSValue key,JSObject *holder,JSAtom atom,int expected)

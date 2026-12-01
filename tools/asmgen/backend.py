@@ -240,11 +240,12 @@ class Function:
         registers=set();state=False
         for block in self.p.blocks:
             for i in block.instructions:
-                if (i.op in ('state_field','state_scalar','state_slot','frame_feedback') or
+                if (i.op in ('state_field','state_scalar','state_slot') or
                     i.op=='frame_slot' and i.attrs['bank']=='var_refs' or
                     i.op=='native_register' and i.attrs['bank']=='state'):state=True
                 if i.op in ('current_opcode','fusion_pc'):registers.add('x20')
                 if i.op=='realm_string_prototype':registers.add(self.m.contract['registers']['context'])
+                if i.op=='frame_feedback':registers.add(self.m.contract['registers']['constants'])
         if state:
             from frames import state_pointer
             if self.spec.family=='native' and self.spec.service.startswith('frame_inline_call'):
@@ -409,8 +410,7 @@ class Function:
             pointer=self.gep(root,self.m.c['JS_ASM_RT_IC_MEGA'])
             self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
         if op=='frame_feedback':
-            bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
-            pointer=self.gep(bytecode,self.m.c['JS_ASM_B_FEEDBACK'])
+            pointer=self.gep(self.register_bases[self.m.contract['registers']['constants']],self.m.c['JS_ASM_CPOOL_FEEDBACK'])
             self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
         if op in ('normalized_atom','lookup_hash','lookup_candidate'):
             self.assign(lhs,'trunc i64 %entry_aux to i32');return
@@ -1049,8 +1049,8 @@ class Function:
                             'root_offset':self.m.c['JS_ASM_RT_IC_MEGA'],'width':8,'writable':False}
                     if record not in banks:banks.append(record)
                 if i.op=='frame_feedback':
-                    record={'register':'sp','bank':'feedback.bytecode','fixed_index':None,
-                            'root_offset':self.native_stack_bytes+self.m.c['JS_ASM_STATE_B'],'width':8,'writable':False}
+                    record={'register':self.m.contract['registers']['constants'],'bank':'feedback.vector','fixed_index':None,
+                            'root_offset':self.m.c['JS_ASM_CPOOL_FEEDBACK'],'width':8,'writable':False}
                     if record not in banks:banks.append(record)
                 if i.op in ('state_field','state_scalar'):
                     field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
@@ -1097,6 +1097,7 @@ class Function:
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
                 'transition_atom':any(i.op=='transition_atom' for b in self.p.blocks for i in b.instructions),
                 'feedback_snapshot':any(i.op=='feedback_snapshot' for b in self.p.blocks for i in b.instructions),
+                'frame_feedback':any(i.op=='frame_feedback' for b in self.p.blocks for i in b.instructions),
                 'key_lookup':any(i.op=='key_lookup' for b in self.p.blocks for i in b.instructions),
                 'key_compare':any(i.op=='key_compare' for b in self.p.blocks for i in b.instructions),
                 'runtime_megacache':any(i.op=='runtime_megacache' for b in self.p.blocks for i in b.instructions),
