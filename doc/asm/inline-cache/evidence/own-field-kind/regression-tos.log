@@ -1,0 +1,29 @@
+BEGIN tos test_ic_own_class
+own class IC: 187 checks
+BEGIN tos test_ic_keyed
+keyed IC: 2966 checks passed
+BEGIN tos test_ic_cpool
+cpool feedback: 1531 checks passed
+BEGIN tos test_ic_feedback
+IC feedback: 132 checks passed
+BEGIN tos test_ic_bytecode
+feedback bytecode: 53488 checks passed
+BEGIN tos test_ic_transitions
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+BEGIN tos test_ic_initial
+initial layouts: 2788 checks passed, 4 weak prototypes finalized
+BEGIN tos test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+BEGIN tos test_ic_megamorphic
+mega: shared hits
+mega: key collisions
+mega: class collisions
+megamorphic IC check 101: js_ic_test_named_misses[0]==misses+1
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/doc/asm/inline-cache/evidence/own-field-kind/regression.py", line 12, in <module>
+    subprocess.run([O/mode/test],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/tos/test_ic_megamorphic')]' died with <Signals.SIGABRT: 6>.

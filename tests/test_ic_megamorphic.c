@@ -89,17 +89,37 @@ static void key_collisions(JSContext *ctx)
     for(unsigned i=0;i<5;i++)JS_FreeValue(ctx,roots[i]);JS_FreeValue(ctx,left);JS_FreeValue(ctx,right);
     js_ic_mega_free(ctx->rt);JS_FreeAtom(ctx,a);for(unsigned i=0;i<count;i++)JS_FreeAtom(ctx,keys[i]);
 }
+static unsigned class_traps;
+static JSValue class_get(JSContext *ctx,JSValueConst object,JSAtom atom,JSValueConst receiver)
+{ class_traps++;return JS_NewInt32(ctx,999); }
+static JSClassExoticMethods class_exotic={.get_property=class_get};
 static void class_collision(JSContext *ctx)
 {
     JSValue roots[5],fn=eval(ctx,"(function(o){return o.value;})");
     for(unsigned i=0;i<5;i++) {roots[i]=object(ctx,i,10+i);get_is(ctx,fn,roots[i],10+i);}
     JSClassID id=0;do {id=0;JS_NewClassID(&id);}while((id&31)!=JS_CLASS_OBJECT);
-    JSClassDef definition={"MegaClass",NULL,NULL,NULL,NULL};CHECK(JS_NewClass(ctx->rt,id,&definition)==0);
+    JSClassDef definition={.class_name="MegaClass",.exotic=&class_exotic};CHECK(JS_NewClass(ctx->rt,id,&definition)==0);
     JSValue other=JS_NewObjectProtoClass(ctx,JS_NULL,id);set(ctx,other,"value",44);set(ctx,other,"other",144);set(ctx,other,"variant0",1);
     CHECK(JS_VALUE_GET_OBJ(other)->shape==JS_VALUE_GET_OBJ(roots[0])->shape);
     JSAtom atom=JS_NewAtom(ctx,"value");uint64_t misses=js_ic_test_named_misses[0];get_is(ctx,fn,other,44);
-    CHECK(js_ic_test_named_misses[0]==misses+1);
+    /* A different class must not return the colliding receiver value. */
+    CHECK(js_ic_test_named_misses[0]==misses+1);CHECK(class_traps==0);
     prove_hit(ctx,fn,roots[0],JS_VALUE_GET_OBJ(roots[0]),atom,10);prove_hit(ctx,fn,other,JS_VALUE_GET_OBJ(other),atom,44);
+    /* Missing/prototype handlers still need class validation at this same
+     * shared-table collision. Promote the actual plain entry to the primary
+     * bucket, then verify that it cannot suppress the exotic get hook. */
+    JSValue missing=eval(ctx,"(function(o){return o.absent;})");
+    JSAtom absent=JS_NewAtom(ctx,"absent");
+    for(unsigned i=0;i<5;i++)get_missing(ctx,missing,roots[i]);
+    CHECK(site(missing)->state==JS_IC_MEGAMORPHIC);
+    JSICHandler plain=guard(roots[0],absent),custom=guard(other,absent);
+    uint32_t mask=(1U<<JS_IC_MEGA_PRIMARY_BITS)-1;
+    CHECK((js_ic_mega_hash(&plain)&mask)==(js_ic_mega_hash(&custom)&mask));
+    JSICHandler *h=find(ctx->rt,plain,FALSE);CHECK(h&&h->kind==JS_IC_LOAD_MISSING);
+    js_ic_mega_record(ctx->rt,h,FALSE);
+    CHECK(ctx->rt->ic_mega->primary[0][js_ic_mega_hash(&plain)&mask].class_id==JS_CLASS_OBJECT);
+    get_is(ctx,missing,other,999);CHECK(class_traps==1);
+    JS_FreeValue(ctx,missing);JS_FreeAtom(ctx,absent);
     JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,other);JS_FreeValue(ctx,fn);for(unsigned i=0;i<5;i++)JS_FreeValue(ctx,roots[i]);js_ic_mega_free(ctx->rt);
 }
 static void weak_eviction(JSContext *ctx)

@@ -1,0 +1,930 @@
+[
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  14.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        "65619 42909  49.9 /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.ASQi0w/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd",
+        "65620 42909  10.7 /usr/libexec/proactiveeventtrackerd"
+      ]
+    },
+    "round": 1,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.49196679214947,
+    "scores": {
+      "Richards": 2009.0,
+      "DeltaBlue": 1997.0,
+      "Crypto": 3245.0,
+      "RayTrace": 4607.0,
+      "EarleyBoyer": 5936.0,
+      "RegExp": 1685.0,
+      "Splay": 10317.0,
+      "SplayLatency": 28295.0,
+      "NavierStokes": 7734.0,
+      "PdfJS": 13461.0,
+      "Mandreel": 3278.0,
+      "MandreelLatency": 29325.0,
+      "Gameboy": 24140.0,
+      "CodeLoad": 43419.0,
+      "Box2D": 10408.0,
+      "zlib": 6504.0,
+      "Typescript": 34705.0,
+      "Score (version 9)": 8312.0
+    },
+    "rusage": {
+      "maximum resident set size": 693059584,
+      "page reclaims": 43251,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11459,
+      "instructions retired": 1129731237536,
+      "cycles elapsed": 245738159024
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  19.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        "  946     1  22.7 /usr/sbin/cfprefsd",
+        " 1288     1  17.6 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        "26664     1  92.0 /usr/libexec/spotlightknowledged.updater"
+      ]
+    },
+    "round": 1,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.645667208125815,
+    "scores": {
+      "Richards": 2497.0,
+      "DeltaBlue": 2519.0,
+      "Crypto": 3149.0,
+      "RayTrace": 4675.0,
+      "EarleyBoyer": 5840.0,
+      "RegExp": 1676.0,
+      "Splay": 10056.0,
+      "SplayLatency": 28546.0,
+      "NavierStokes": 7709.0,
+      "PdfJS": 13347.0,
+      "Mandreel": 3272.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 23877.0,
+      "CodeLoad": 41923.0,
+      "Box2D": 11196.0,
+      "zlib": 6487.0,
+      "Typescript": 33821.0,
+      "Score (version 9)": 8491.0
+    },
+    "rusage": {
+      "maximum resident set size": 701399040,
+      "page reclaims": 43777,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 10044,
+      "instructions retired": 1168926481142,
+      "cycles elapsed": 246511363468
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  17.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.8 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 1,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.58872266695835,
+    "scores": {
+      "Richards": 2503.0,
+      "DeltaBlue": 2490.0,
+      "Crypto": 3177.0,
+      "RayTrace": 4736.0,
+      "EarleyBoyer": 5849.0,
+      "RegExp": 1660.0,
+      "Splay": 10195.0,
+      "SplayLatency": 28528.0,
+      "NavierStokes": 7603.0,
+      "PdfJS": 13410.0,
+      "Mandreel": 3279.0,
+      "MandreelLatency": 28651.0,
+      "Gameboy": 24030.0,
+      "CodeLoad": 41679.0,
+      "Box2D": 11218.0,
+      "zlib": 6490.0,
+      "Typescript": 34002.0,
+      "Score (version 9)": 8498.0
+    },
+    "rusage": {
+      "maximum resident set size": 698712064,
+      "page reclaims": 43613,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 10021,
+      "instructions retired": 1163876428832,
+      "cycles elapsed": 246233983248
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  17.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  19.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1  10.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    },
+    "round": 1,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 55.91178800002672,
+    "scores": {
+      "Richards": 2429.0,
+      "DeltaBlue": 2371.0,
+      "Crypto": 3580.0,
+      "RayTrace": 5113.0,
+      "EarleyBoyer": 6302.0,
+      "RegExp": 1710.0,
+      "Splay": 10969.0,
+      "SplayLatency": 31050.0,
+      "NavierStokes": 7235.0,
+      "PdfJS": 13883.0,
+      "Mandreel": 3509.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 27993.0,
+      "CodeLoad": 43788.0,
+      "Box2D": 11905.0,
+      "zlib": 7041.0,
+      "Typescript": 38153.0,
+      "Score (version 9)": 9016.0
+    },
+    "rusage": {
+      "maximum resident set size": 692928512,
+      "page reclaims": 43241,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9709,
+      "instructions retired": 1176933648172,
+      "cycles elapsed": 239122701005
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  17.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  17.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 1,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.57219854090363,
+    "scores": {
+      "Richards": 2817.0,
+      "DeltaBlue": 2754.0,
+      "Crypto": 3394.0,
+      "RayTrace": 4831.0,
+      "EarleyBoyer": 6101.0,
+      "RegExp": 1687.0,
+      "Splay": 10398.0,
+      "SplayLatency": 29505.0,
+      "NavierStokes": 7207.0,
+      "PdfJS": 13709.0,
+      "Mandreel": 3527.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 26775.0,
+      "CodeLoad": 41736.0,
+      "Box2D": 11869.0,
+      "zlib": 6943.0,
+      "Typescript": 35958.0,
+      "Score (version 9)": 8941.0
+    },
+    "rusage": {
+      "maximum resident set size": 697991168,
+      "page reclaims": 43568,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9745,
+      "instructions retired": 1209627090567,
+      "cycles elapsed": 241960668612
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  16.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 1,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.65424116700888,
+    "scores": {
+      "Richards": 2803.0,
+      "DeltaBlue": 2745.0,
+      "Crypto": 3401.0,
+      "RayTrace": 4977.0,
+      "EarleyBoyer": 6146.0,
+      "RegExp": 1682.0,
+      "Splay": 10374.0,
+      "SplayLatency": 27957.0,
+      "NavierStokes": 7171.0,
+      "PdfJS": 13722.0,
+      "Mandreel": 3481.0,
+      "MandreelLatency": 31956.0,
+      "Gameboy": 26408.0,
+      "CodeLoad": 41522.0,
+      "Box2D": 12061.0,
+      "zlib": 6930.0,
+      "Typescript": 36019.0,
+      "Score (version 9)": 8912.0
+    },
+    "rusage": {
+      "maximum resident set size": 703447040,
+      "page reclaims": 43901,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9777,
+      "instructions retired": 1206142503123,
+      "cycles elapsed": 242266870257
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  16.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  19.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 2,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.13451433298178,
+    "scores": {
+      "Richards": 2800.0,
+      "DeltaBlue": 2761.0,
+      "Crypto": 3410.0,
+      "RayTrace": 4816.0,
+      "EarleyBoyer": 6114.0,
+      "RegExp": 1627.0,
+      "Splay": 10415.0,
+      "SplayLatency": 22810.0,
+      "NavierStokes": 7178.0,
+      "PdfJS": 13696.0,
+      "Mandreel": 3556.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 26530.0,
+      "CodeLoad": 42019.0,
+      "Box2D": 11833.0,
+      "zlib": 7088.0,
+      "Typescript": 35897.0,
+      "Score (version 9)": 8797.0
+    },
+    "rusage": {
+      "maximum resident set size": 707461120,
+      "page reclaims": 44156,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11160,
+      "instructions retired": 1204233588094,
+      "cycles elapsed": 239895067550
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  16.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.7 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 2,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.46665537520312,
+    "scores": {
+      "Richards": 2810.0,
+      "DeltaBlue": 2737.0,
+      "Crypto": 3442.0,
+      "RayTrace": 4972.0,
+      "EarleyBoyer": 6110.0,
+      "RegExp": 1674.0,
+      "Splay": 10390.0,
+      "SplayLatency": 25548.0,
+      "NavierStokes": 7171.0,
+      "PdfJS": 13735.0,
+      "Mandreel": 3523.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 26505.0,
+      "CodeLoad": 42617.0,
+      "Box2D": 11262.0,
+      "zlib": 6974.0,
+      "Typescript": 35836.0,
+      "Score (version 9)": 8856.0
+    },
+    "rusage": {
+      "maximum resident set size": 692436992,
+      "page reclaims": 44580,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9617,
+      "instructions retired": 1209478876324,
+      "cycles elapsed": 241520416116
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  16.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  17.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 2,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 55.51530587486923,
+    "scores": {
+      "Richards": 2411.0,
+      "DeltaBlue": 2398.0,
+      "Crypto": 3520.0,
+      "RayTrace": 5055.0,
+      "EarleyBoyer": 6327.0,
+      "RegExp": 1682.0,
+      "Splay": 10969.0,
+      "SplayLatency": 27218.0,
+      "NavierStokes": 7214.0,
+      "PdfJS": 14035.0,
+      "Mandreel": 3459.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 27805.0,
+      "CodeLoad": 44250.0,
+      "Box2D": 11251.0,
+      "zlib": 7056.0,
+      "Typescript": 38221.0,
+      "Score (version 9)": 8898.0
+    },
+    "rusage": {
+      "maximum resident set size": 701497344,
+      "page reclaims": 43763,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11039,
+      "instructions retired": 1165567175273,
+      "cycles elapsed": 237291019158
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  16.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  17.7 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 2,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.67485229088925,
+    "scores": {
+      "Richards": 2506.0,
+      "DeltaBlue": 2503.0,
+      "Crypto": 3170.0,
+      "RayTrace": 4675.0,
+      "EarleyBoyer": 5844.0,
+      "RegExp": 1663.0,
+      "Splay": 10089.0,
+      "SplayLatency": 26758.0,
+      "NavierStokes": 7656.0,
+      "PdfJS": 13398.0,
+      "Mandreel": 3256.0,
+      "MandreelLatency": 28651.0,
+      "Gameboy": 24074.0,
+      "CodeLoad": 41361.0,
+      "Box2D": 11152.0,
+      "zlib": 6484.0,
+      "Typescript": 34120.0,
+      "Score (version 9)": 8452.0
+    },
+    "rusage": {
+      "maximum resident set size": 701431808,
+      "page reclaims": 43779,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9839,
+      "instructions retired": 1164699254275,
+      "cycles elapsed": 246710882244
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.7 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 2,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.56620883313008,
+    "scores": {
+      "Richards": 2476.0,
+      "DeltaBlue": 2512.0,
+      "Crypto": 3157.0,
+      "RayTrace": 4698.0,
+      "EarleyBoyer": 5864.0,
+      "RegExp": 1656.0,
+      "Splay": 9991.0,
+      "SplayLatency": 26233.0,
+      "NavierStokes": 7648.0,
+      "PdfJS": 13347.0,
+      "Mandreel": 3284.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 23834.0,
+      "CodeLoad": 41184.0,
+      "Box2D": 11174.0,
+      "zlib": 6520.0,
+      "Typescript": 33794.0,
+      "Score (version 9)": 8430.0
+    },
+    "rusage": {
+      "maximum resident set size": 702939136,
+      "page reclaims": 43882,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9846,
+      "instructions retired": 1167873826563,
+      "cycles elapsed": 246213304937
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  21.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  19.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1   6.7 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    },
+    "round": 2,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.65646304190159,
+    "scores": {
+      "Richards": 2005.0,
+      "DeltaBlue": 1988.0,
+      "Crypto": 3261.0,
+      "RayTrace": 4565.0,
+      "EarleyBoyer": 5973.0,
+      "RegExp": 1694.0,
+      "Splay": 10423.0,
+      "SplayLatency": 25453.0,
+      "NavierStokes": 7726.0,
+      "PdfJS": 13322.0,
+      "Mandreel": 3253.0,
+      "MandreelLatency": 29153.0,
+      "Gameboy": 24207.0,
+      "CodeLoad": 44220.0,
+      "Box2D": 9779.0,
+      "zlib": 6467.0,
+      "Typescript": 34102.0,
+      "Score (version 9)": 8222.0
+    },
+    "rusage": {
+      "maximum resident set size": 701988864,
+      "page reclaims": 43795,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11313,
+      "instructions retired": 1128604985452,
+      "cycles elapsed": 246397251289
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  16.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1   8.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    },
+    "round": 3,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 55.76300524990074,
+    "scores": {
+      "Richards": 2423.0,
+      "DeltaBlue": 2334.0,
+      "Crypto": 3590.0,
+      "RayTrace": 4152.0,
+      "EarleyBoyer": 6313.0,
+      "RegExp": 1700.0,
+      "Splay": 10879.0,
+      "SplayLatency": 29836.0,
+      "NavierStokes": 7250.0,
+      "PdfJS": 14035.0,
+      "Mandreel": 3515.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 27540.0,
+      "CodeLoad": 43136.0,
+      "Box2D": 11969.0,
+      "zlib": 7087.0,
+      "Typescript": 38050.0,
+      "Score (version 9)": 8867.0
+    },
+    "rusage": {
+      "maximum resident set size": 691109888,
+      "page reclaims": 43130,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9617,
+      "instructions retired": 1175948158703,
+      "cycles elapsed": 238520415700
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.9 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1  11.7 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    },
+    "round": 3,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.022827125154436,
+    "scores": {
+      "Richards": 2811.0,
+      "DeltaBlue": 2761.0,
+      "Crypto": 3420.0,
+      "RayTrace": 4938.0,
+      "EarleyBoyer": 6080.0,
+      "RegExp": 1695.0,
+      "Splay": 10390.0,
+      "SplayLatency": 28460.0,
+      "NavierStokes": 7129.0,
+      "PdfJS": 13696.0,
+      "Mandreel": 3520.0,
+      "MandreelLatency": 31956.0,
+      "Gameboy": 26262.0,
+      "CodeLoad": 41351.0,
+      "Box2D": 11881.0,
+      "zlib": 7070.0,
+      "Typescript": 35897.0,
+      "Score (version 9)": 8921.0
+    },
+    "rusage": {
+      "maximum resident set size": 700809216,
+      "page reclaims": 43739,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9674,
+      "instructions retired": 1205640084362,
+      "cycles elapsed": 239575894018
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        "  994     1   5.2 /System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/ContextStoreAgent",
+        " 1288     1  18.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 3,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.10183720802888,
+    "scores": {
+      "Richards": 2814.0,
+      "DeltaBlue": 2753.0,
+      "Crypto": 3420.0,
+      "RayTrace": 4826.0,
+      "EarleyBoyer": 6072.0,
+      "RegExp": 1684.0,
+      "Splay": 10415.0,
+      "SplayLatency": 29243.0,
+      "NavierStokes": 7185.0,
+      "PdfJS": 13709.0,
+      "Mandreel": 3541.0,
+      "MandreelLatency": 31956.0,
+      "Gameboy": 26505.0,
+      "CodeLoad": 41972.0,
+      "Box2D": 12050.0,
+      "zlib": 7090.0,
+      "Typescript": 36059.0,
+      "Score (version 9)": 8951.0
+    },
+    "rusage": {
+      "maximum resident set size": 701726720,
+      "page reclaims": 43796,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9562,
+      "instructions retired": 1206296684793,
+      "cycles elapsed": 239952695782
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  18.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1   9.6 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    },
+    "round": 3,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.47483658418059,
+    "scores": {
+      "Richards": 2009.0,
+      "DeltaBlue": 1984.0,
+      "Crypto": 3275.0,
+      "RayTrace": 4538.0,
+      "EarleyBoyer": 5973.0,
+      "RegExp": 1692.0,
+      "Splay": 10439.0,
+      "SplayLatency": 25191.0,
+      "NavierStokes": 7726.0,
+      "PdfJS": 13385.0,
+      "Mandreel": 3234.0,
+      "MandreelLatency": 29153.0,
+      "Gameboy": 24229.0,
+      "CodeLoad": 44272.0,
+      "Box2D": 9831.0,
+      "zlib": 6519.0,
+      "Typescript": 34498.0,
+      "Score (version 9)": 8229.0
+    },
+    "rusage": {
+      "maximum resident set size": 702119936,
+      "page reclaims": 43802,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 9868,
+      "instructions retired": 1129361370057,
+      "cycles elapsed": 245793969345
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.5 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  17.6 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 3,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.687822999898344,
+    "scores": {
+      "Richards": 2468.0,
+      "DeltaBlue": 2488.0,
+      "Crypto": 3160.0,
+      "RayTrace": 4712.0,
+      "EarleyBoyer": 5815.0,
+      "RegExp": 1679.0,
+      "Splay": 9771.0,
+      "SplayLatency": 23271.0,
+      "NavierStokes": 7588.0,
+      "PdfJS": 13373.0,
+      "Mandreel": 3265.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 23425.0,
+      "CodeLoad": 42391.0,
+      "Box2D": 11141.0,
+      "zlib": 6463.0,
+      "Typescript": 33475.0,
+      "Score (version 9)": 8347.0
+    },
+    "rusage": {
+      "maximum resident set size": 710656000,
+      "page reclaims": 44352,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 10854,
+      "instructions retired": 1161980576101,
+      "cycles elapsed": 246594689129
+    }
+  },
+  {
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  17.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1  17.7 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+      ]
+    },
+    "round": 3,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-own-kind/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.34543166588992,
+    "scores": {
+      "Richards": 2510.0,
+      "DeltaBlue": 2507.0,
+      "Crypto": 3143.0,
+      "RayTrace": 4684.0,
+      "EarleyBoyer": 5855.0,
+      "RegExp": 1661.0,
+      "Splay": 10056.0,
+      "SplayLatency": 24425.0,
+      "NavierStokes": 7648.0,
+      "PdfJS": 13385.0,
+      "Mandreel": 3265.0,
+      "MandreelLatency": 28651.0,
+      "Gameboy": 23920.0,
+      "CodeLoad": 42065.0,
+      "Box2D": 10378.0,
+      "zlib": 6576.0,
+      "Typescript": 34065.0,
+      "Score (version 9)": 8380.0
+    },
+    "rusage": {
+      "maximum resident set size": 709902336,
+      "page reclaims": 44307,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11385,
+      "instructions retired": 1162286315696,
+      "cycles elapsed": 245084896851
+    }
+  }
+]

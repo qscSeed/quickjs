@@ -79,3 +79,18 @@ unchanged, both ABIs pass the extended raw/layout/ROM/PGO checks, and all three
 full test262 runs retain exact upstream parity. Mixed micro changes and the
 full three-round parent/original comparisons are recorded; cached throughput
 and material component deficits still require work before final acceptance.
+
+
+The ordinary-own class-check candidate was tested and reverted:
+[exact own-data kind experiment](OWN-FIELD-KIND.md). Physical own slots do precede
+exotic hooks across classes, but simpler IR did not establish a useful overall
+performance gain. Three-round totals vs a6d435a are +0.25/-0.22%, throughput
++0.17/+0.08%; cached RegExp declines in all three pairs and the mono micro is
+slower. Preserve every sample and the source patch. Keep a6d435a's runtime;
+regenerated IR/object/assembly bytes are identical. Retained directed tests now
+prove own-slot semantics and class-sensitive shared missing-handler collisions.
+The accepted original remains 68a1166 and material cached component deficits
+are open. Next use exact executed probe-block counters on fixed workloads,
+validated against known event counts, before another source-graph rewrite;
+do not infer those counts from profiles around asm unreachable exits or manually
+tune addresses. Keep diagnostic instrumentation separate from release scoring.

@@ -1,0 +1,198 @@
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -50,0 +51,7 @@
++        fast,other=g.block('ic_direct_slot'),g.block('ic_other_handler')
++        # Ordinary own data slots precede class-specific hooks in both C
++        # property operations. Layout identity includes descriptor flags, so
++        # the exact field kind suffices here, even across classes sharing a
++        # shape. Special handlers still require the receiver class below.
++        g.branch(g.compare('eq',g.load_field('handler.kind',handler),c(wanted,I8)),fast,other)
++        g.at(other)
+@@ -52,4 +58,0 @@
+-        tag=g.binary('or',g.cast('zext',cls,I32),c(wanted<<16,I32))
+-        fast,other=g.block('ic_direct_slot'),g.block('ic_other_handler')
+-        g.branch(g.compare('eq',g.load_field('handler.guard',handler),tag),fast,other)
+-        g.at(other)
+@@ -239,2 +242,3 @@
+-    if not (shape and class_ and (kind or expected is None) and nonzero):
+-        fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
++    own_field=C_kind in ('JS_ASM_IC_LOAD_FIELD','JS_ASM_IC_STORE_FIELD')
++    if not (shape and (class_ or own_field and kind) and (kind or expected is None) and nonzero):
++        fail(b,'cached slot requires nonzero layout, shape, handler-kind and non-own class guards')
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -14 +14 @@
+-from ir import Builder,CompileError,JSValue,I1,I16,I32,I64,F32,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
++from ir import Builder,CompileError,JSValue,I1,I8,I16,I32,I64,F32,F64,OBJECT,SHAPE,SLOT,FrameRoot,c
+@@ -119,3 +119,3 @@
+-    def test_cache_slot_rejects_removed_layout_class_or_kind_guards(self):
+-        from ir import verify
+-        for field in ('handler.shape','handler.guard'):
++    def test_cache_slot_rejects_removed_layout_or_kind_guards(self):
++        from ir import verify
++        for field in ('handler.shape','handler.kind'):
+@@ -180,3 +180,4 @@
+-    def test_cached_tag_cannot_substitute_class_or_handler_kind(self):
+-        from ir import verify
+-        for substitute in ('class','kind'):
++    def test_cached_slot_cannot_substitute_another_handler_kind(self):
++        from ir import verify
++        for substitute in (CONTRACT['constants']['JS_ASM_IC_LOAD_PROTO_FIELD'],
++                           CONTRACT['constants']['JS_ASM_IC_STORE_FIELD']):
+@@ -187,4 +188,2 @@
+-                           any((d:=definitions.get(v)) and d.op=='field' and d.attrs['field']=='handler.guard' for v in i.args))
+-                tag=definitions[check.args[1]]
+-                if substitute=='kind':tag.args=(tag.args[0],c(1<<16,I32))
+-                else:definitions[tag.args[0]].args=(c(0,I16),)
++                           any((d:=definitions.get(v)) and d.op=='field' and d.attrs['field']=='handler.kind' for v in i.args))
++                check.args=(check.args[0],c(substitute,I8))
+--- a/tests/test_ic_named.c
++++ b/tests/test_ic_named.c
+@@ -108 +108 @@
+-static void check_class_guard(JSContext *ctx)
++static void check_shared_own_class(JSContext *ctx)
+@@ -119,2 +119,2 @@
+-    CHECK(js_ic_test_named_misses[0]==2);
+-    CHECK(js_ic_feedback(bytecode(fn))->slots[0].count==2);
++    CHECK(js_ic_test_named_misses[0]==1);
++    CHECK(js_ic_feedback(bytecode(fn))->slots[0].count==1);
+@@ -204 +204 @@
+-    check_loads(ctx);check_stores(ctx);check_class_guard(ctx);check_compaction_and_value_owners(ctx);
++    check_loads(ctx);check_stores(ctx);check_shared_own_class(ctx);check_compaction_and_value_owners(ctx);
+--- a/tests/test_ic_megamorphic.c
++++ b/tests/test_ic_megamorphic.c
+@@ -91,0 +92,4 @@
++static unsigned class_traps;
++static JSValue class_get(JSContext *ctx,JSValueConst object,JSAtom atom,JSValueConst receiver)
++{ class_traps++;return JS_NewInt32(ctx,999); }
++static JSClassExoticMethods class_exotic={.get_property=class_get};
+@@ -97 +101 @@
+-    JSClassDef definition={"MegaClass",NULL,NULL,NULL,NULL};CHECK(JS_NewClass(ctx->rt,id,&definition)==0);
++    JSClassDef definition={.class_name="MegaClass",.exotic=&class_exotic};CHECK(JS_NewClass(ctx->rt,id,&definition)==0);
+@@ -101 +105,2 @@
+-    CHECK(js_ic_test_named_misses[0]==misses+1);
++    /* A class collision is harmless for the same physical own data layout. */
++    CHECK(js_ic_test_named_misses[0]==misses);CHECK(class_traps==0);
+@@ -102,0 +108,15 @@
++    /* Missing/prototype handlers still need class validation at this same
++     * shared-table collision. Promote the actual plain entry to the primary
++     * bucket, then verify that it cannot suppress the exotic get hook. */
++    JSValue missing=eval(ctx,"(function(o){return o.absent;})");
++    JSAtom absent=JS_NewAtom(ctx,"absent");
++    for(unsigned i=0;i<5;i++)get_missing(ctx,missing,roots[i]);
++    CHECK(site(missing)->state==JS_IC_MEGAMORPHIC);
++    JSICHandler plain=guard(roots[0],absent),custom=guard(other,absent);
++    uint32_t mask=(1U<<JS_IC_MEGA_PRIMARY_BITS)-1;
++    CHECK((js_ic_mega_hash(&plain)&mask)==(js_ic_mega_hash(&custom)&mask));
++    JSICHandler *h=find(ctx->rt,plain,FALSE);CHECK(h&&h->kind==JS_IC_LOAD_MISSING);
++    js_ic_mega_record(ctx->rt,h,FALSE);
++    CHECK(ctx->rt->ic_mega->primary[0][js_ic_mega_hash(&plain)&mask].class_id==JS_CLASS_OBJECT);
++    get_is(ctx,missing,other,999);CHECK(class_traps==1);
++    JS_FreeValue(ctx,missing);JS_FreeAtom(ctx,absent);
+--- /dev/null
++++ b/tests/test_ic_own_class.c
+@@ -0,0 +1,104 @@
++/* Own data slots precede class-specific hooks in the C interpreter. Prove
++ * cross-class hits using the SAME physical shape and a disabled lookup bucket.
++ * Restore that bucket before assertions, further JS work or destruction. */
++#define CONFIG_IC_TEST 1
++#include "../quickjs.c"
++static unsigned checks, reads, writes;
++#define CHECK(c) do { checks++; if (!(c)) { \
++    fprintf(stderr,"own class IC check %d: %s\n",__LINE__,#c);abort(); \
++} } while (0)
++static JSValue trap_get(JSContext *ctx, JSValueConst object, JSAtom atom,
++                        JSValueConst receiver)
++{ reads++; return JS_NewInt32(ctx,999); }
++static int trap_set(JSContext *ctx, JSValueConst object, JSAtom atom,
++                    JSValueConst value, JSValueConst receiver, int flags)
++{ writes++; return TRUE; }
++static JSClassExoticMethods exotic={.get_property=trap_get,.set_property=trap_set};
++static JSValue eval(JSContext *ctx,const char *source)
++{
++    JSValue v=JS_Eval(ctx,source,strlen(source),"<ic-own-class>",JS_EVAL_TYPE_GLOBAL);
++    CHECK(!JS_IsException(v));return v;
++}
++static int integer(JSContext *ctx,JSValue value)
++{
++    int n;CHECK(!JS_IsException(value));CHECK(JS_ToInt32(ctx,&n,value)==0);
++    JS_FreeValue(ctx,value);CHECK(ctx->rt->current_stack_frame==NULL);return n;
++}
++static JSValue invoke(JSContext *ctx,JSValue fn,JSValue object,JSValue key,int n)
++{ JSValue args[]={object,key,JS_NewInt32(ctx,n)};return JS_Call(ctx,fn,JS_UNDEFINED,3,args); }
++
++static void own(JSContext *ctx,JSClassID custom,BOOL keyed,BOOL store)
++{
++    JSAtom atom=JS_NewAtom(ctx,"value");JSValue key=JS_AtomToValue(ctx,atom);
++    JSValue a=JS_NewObjectProto(ctx,JS_NULL),b=JS_NewObjectProtoClass(ctx,JS_NULL,custom);
++    CHECK(JS_DefinePropertyValue(ctx,a,atom,JS_NewInt32(ctx,31),JS_PROP_C_W_E)==1);
++    CHECK(JS_DefinePropertyValue(ctx,b,atom,JS_NewInt32(ctx,32),JS_PROP_C_W_E)==1);
++    JSObject *pa=JS_VALUE_GET_OBJ(a),*pb=JS_VALUE_GET_OBJ(b);
++    CHECK(pa->class_id!=pb->class_id);CHECK(pb->is_exotic);
++    CHECK(pa->shape==pb->shape);CHECK(pa->shape->ic_shape_id!=0);
++    CHECK(integer(ctx,JS_GetProperty(ctx,b,atom))==32);CHECK(reads==0);
++    CHECK(JS_SetProperty(ctx,b,atom,JS_NewInt32(ctx,33))==1);CHECK(writes==0);
++    CHECK(JS_PreventExtensions(ctx,b)==1);
++    CHECK(pa->shape==pb->shape);CHECK(!pb->extensible);
++    const char *source=store ? (keyed ?
++        "(function(o,k,v){'use strict';o[k]=v;return v;})" :
++        "(function(o,k,v){'use strict';o.value=v;return v;})") : (keyed ?
++        "(function(o,k){return o[k];})" : "(function(o){return o.value;})");
++    JSValue fn=eval(ctx,source);
++    CHECK(integer(ctx,invoke(ctx,fn,a,key,41))==(store?41:31));
++#ifdef CONFIG_ASM_AARCH64
++    JSFunctionBytecode *code=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;
++    JSFeedbackVector *vector=js_ic_feedback(code);CHECK(vector&&vector->slot_count==1);
++    CHECK(vector->slots[0].monomorphic.kind==(store?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD));
++    uint64_t *misses=keyed?js_ic_test_keyed_misses:js_ic_test_named_misses;
++    uint64_t before=misses[store];
++    uint32_t *bucket=&pb->shape->hash_table[atom&pb->shape->prop_hash_mask],saved=*bucket;
++    CHECK(saved);*bucket=0;
++#endif
++    JSValue result=invoke(ctx,fn,b,key,42);
++#ifdef CONFIG_ASM_AARCH64
++    *bucket=saved;
++#endif
++    CHECK(integer(ctx,result)==(store?42:33));CHECK(reads==0&&writes==0);
++#ifdef CONFIG_ASM_AARCH64
++    CHECK(misses[store]==before);CHECK(vector->slots[0].state==JS_IC_MONOMORPHIC);
++#endif
++    CHECK(integer(ctx,JS_GetProperty(ctx,b,atom))==(store?42:33));
++    /* Same-name descriptor mutation must invalidate a warmed own-field entry. */
++    if(store) {
++        CHECK(JS_DefinePropertyValue(ctx,b,atom,JS_NewInt32(ctx,45),JS_PROP_CONFIGURABLE|JS_PROP_ENUMERABLE)==1);
++        result=invoke(ctx,fn,b,key,46);CHECK(JS_IsException(result));
++        JS_FreeValue(ctx,JS_GetException(ctx));CHECK(integer(ctx,JS_GetProperty(ctx,b,atom))==45);
++    } else {
++        JSValue getter=eval(ctx,"(function(){return 47;})");
++        CHECK(JS_DefinePropertyGetSet(ctx,b,atom,getter,JS_UNDEFINED,JS_PROP_CONFIGURABLE)==1);
++        CHECK(integer(ctx,invoke(ctx,fn,b,key,0))==47);
++    }
++    CHECK(reads==0&&writes==0);
++    JS_FreeValue(ctx,fn);JS_FreeValue(ctx,a);JS_FreeValue(ctx,b);
++    JS_FreeValue(ctx,key);JS_FreeAtom(ctx,atom);
++}
++
++static void special(JSContext *ctx,JSClassID custom,BOOL keyed)
++{
++    /* An equal empty shape does not make an exotic lookup a cached missing
++     * property. This still requires the receiver class guard. */
++    JSValue a=JS_NewObjectProto(ctx,JS_NULL),b=JS_NewObjectProtoClass(ctx,JS_NULL,custom);
++    CHECK(JS_VALUE_GET_OBJ(a)->shape==JS_VALUE_GET_OBJ(b)->shape);
++    JSValue key=JS_NewString(ctx,"absent"),fn=eval(ctx,keyed?
++        "(function(o,k){return o[k];})":"(function(o){return o.absent;})");
++    JSValue result=invoke(ctx,fn,a,key,0);CHECK(JS_IsUndefined(result));JS_FreeValue(ctx,result);
++    unsigned before=reads;CHECK(integer(ctx,invoke(ctx,fn,b,key,0))==999);CHECK(reads==before+1);
++    JS_FreeValue(ctx,fn);JS_FreeValue(ctx,key);JS_FreeValue(ctx,a);JS_FreeValue(ctx,b);
++}
++
++int main(void)
++{
++    JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
++    JSClassID custom=0;JSClassDef definition={.class_name="ICOwnExotic",.exotic=&exotic};
++    JS_NewClassID(&custom);CHECK(JS_NewClass(rt,custom,&definition)==0);
++    for(unsigned keyed=0;keyed<2;keyed++)for(unsigned store=0;store<2;store++)own(ctx,custom,keyed,store);
++    for(unsigned keyed=0;keyed<2;keyed++)special(ctx,custom,keyed);
++    JS_RunGC(rt);JS_FreeContext(ctx);JS_FreeRuntime(rt);
++    printf("own class IC: %u checks\n",checks);return 0;
++}
