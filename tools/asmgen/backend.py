@@ -64,6 +64,13 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
+        from keyed_ir import keyed
+        if not inbound_cached and keyed(program.spec):
+            from keyed_ir import describe,symbol
+            for phase in ('hash','lookup','compare','probe'):
+                continuation=Function(self,describe(program.spec,self.c,phase),False,entry_name=symbol(program.spec,phase))
+                self.functions.append(continuation.lower());self.manifest.append(continuation.manifest())
+                self.source_map[continuation.name]=continuation.mapping()
         if program.spec.family=='field':
             from field_backend import add
             add(self,program.spec,inbound_cached)
@@ -164,7 +171,7 @@ class Function:
         self.cached=cached
         self.materialize_selection=cached and FrameRoot('operand_selection').owner in program.borrow_roots
         self.resume=resume
-        self.service_resume=program.entry_abi not in ('stack','truthy_complex','fusion')
+        self.service_resume=program.entry_abi not in ('stack','keyed','truthy_complex','fusion')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
         if self.spec.family in ('return','ret','clear_frame','runtime_stack','suspend','service_plan','invocation','binding','constructor_guard','throw','error'):self.output_cached=False
         if self.spec.family in ('local_numeric','reference','fusion'):self.output_cached=False
@@ -210,6 +217,7 @@ class Function:
         self.end_labels={b:self.block(b) for b in program.blocks}
         for b in program.blocks:
             for i in b.instructions:
+                if i.op in ('key_hash','key_lookup','key_compare'):self.end_labels[b]=f'{i.op}_{i.result.id}_done'
                 if i.op=='retain' and hasattr(i,'result'):
                     self.end_labels[b]=f'retain_done_{i.result.id}'
                 if i.op in ('native_decref','native_retain'):self.end_labels[b]=f'native_rc_done_{i.result.id}'
@@ -385,6 +393,9 @@ class Function:
     def instruction(self,i):
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
+        if op in ('key_hash','key_lookup','key_compare'):
+            from keyed_backend import instruction
+            instruction(self,i,lhs);return
         if op=='runtime_megacache':
             reg=self.m.contract['registers']['runtime'];md=self.m.md('!{!"'+reg+'"}')
             bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
@@ -395,6 +406,15 @@ class Function:
             bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
             pointer=self.gep(bytecode,self.m.c['JS_ASM_B_FEEDBACK'])
             self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
+        if op in ('normalized_atom','lookup_hash','lookup_candidate'):
+            self.assign(lhs,'trunc i64 %entry_aux to i32');return
+        if op=='feedback_snapshot':
+            # The entry consumed this u32 once. Reload it after normalization
+            # so it need not occupy a GPR throughout the string lookup loops.
+            md=self.m.md('!{!"x20"}')
+            bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+            base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr');self.register_bases['x20']=base
+            pointer=self.gep(base,-4);self.assign(lhs,f'load i32, ptr {pointer}, align 1');return
         if op=='feedback_index':
             self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()');return
         if op=='ic_property_slot':
@@ -806,6 +826,14 @@ class Function:
             self.terminal('poll' if cold else 'dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op in ('keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail'):
+            from keyed_ir import terminal
+            terminal(self,t);return
+        if t.op=='keyed_heap_complete':
+            from native_ir import symbol
+            value=t.args[0]
+            self.terminal('keyed_store',['b '+self.m.symbol(symbol('property_key_store_old'))],
+                          [('x0',self.v(value.payload)),('x1',self.v(value.tag))]);return
         if t.op in ('ic_miss','ic_special'):
             from feedback_ir import terminal
             terminal(self,t);return
@@ -982,7 +1010,7 @@ class Function:
             from runtime_ir import SERVICES
             if SERVICES[self.spec.service].marker:writes += [size,size+tag]
         if self.cached and self.spec.family in ('runtime_stack','runtime_guard'):writes += [-size,tag-size]
-        if self.cached and any(b.terminator.op in ('field_accessor','ic_miss','ic_special') for b in self.p.blocks):writes += [-size,tag-size]
+        if self.cached and any(b.terminator.op in ('field_accessor','ic_miss','ic_special','keyed_start','keyed_result') for b in self.p.blocks):writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank
@@ -992,6 +1020,15 @@ class Function:
                     'indexed':self.spec.family=='local_numeric','writable':self.spec.family in ('store','checked_store','clear_frame','binding','local_numeric') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
+                if i.op=='feedback_snapshot':
+                    record={'register':'x20','bank':'feedback.operand','fixed_index':None,'root_offset':-4,'width':4,'writable':False}
+                    if record not in banks:banks.append(record)
+                if i.op in ('key_lookup','key_compare'):
+                    from keyed_backend import atom_banks
+                    for bank,offset,width in atom_banks(i.op):
+                        record={'register':self.m.contract['registers']['runtime'],'bank':bank,'fixed_index':None,
+                                'root_offset':self.m.c[offset],'width':width,'writable':False}
+                        if record not in banks:banks.append(record)
                 if i.op=='runtime_megacache':
                     record={'register':self.m.contract['registers']['runtime'],'bank':'feedback.megamorphic','fixed_index':None,
                             'root_offset':self.m.c['JS_ASM_RT_IC_MEGA'],'width':8,'writable':False}
@@ -1020,7 +1057,7 @@ class Function:
         if self.spec.family=='service_plan':
             reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
         if self.p.consumed_slots:reads=sorted(set(range(self.spec.pop))-set(self.p.consumed_slots)-({0} if self.cached else set()))
-        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi=='truthy_complex',
+        return {'name':self.name,'opcode':self.spec.name,'inbound_cached':self.cached,'continuation':self.resume or self.service_resume or self.p.entry_abi in ('truthy_complex','keyed'),
                 'entry_abi':self.p.entry_abi,'phase':self.p.phase,'entry_resources':['owned_atom'] if self.p.entry_abi=='atom_result' or self.p.entry_abi.startswith('atom_property_') else [],
                 'entry_owners':[v.owner for v,e in zip(self.p.inputs,self.spec.input_effects)
                                 if (not self.resume or e!=InputEffect.RELEASE) and v.slot not in self.p.consumed_slots],
@@ -1032,7 +1069,7 @@ class Function:
                 'cache_input_effect':('preserve_register_top' if self.cached and self.spec.pop==0 and self.spec.family in ('shuffle','flow') else
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
                 'intrinsic_length_identity':any(i.op=='typed_array_length_code' for b in self.p.blocks for i in b.instructions),
-                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family=='fusion' or self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
+                'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family=='fusion' or self.p.entry_abi=='keyed' or self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
                 'decoder_parts':self.decoder_parts(),
                 'decoder':None if self.spec.family=='fusion' else self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
@@ -1043,6 +1080,9 @@ class Function:
                 'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
+                'feedback_snapshot':any(i.op=='feedback_snapshot' for b in self.p.blocks for i in b.instructions),
+                'key_lookup':any(i.op=='key_lookup' for b in self.p.blocks for i in b.instructions),
+                'key_compare':any(i.op=='key_compare' for b in self.p.blocks for i in b.instructions),
                 'runtime_megacache':any(i.op=='runtime_megacache' for b in self.p.blocks for i in b.instructions),
                 'realm_string_prototype':any(i.op=='realm_string_prototype' for b in self.p.blocks for i in b.instructions),
                 'double_pair_fast_path':any(b.name=='double_pair' for b in self.p.blocks),

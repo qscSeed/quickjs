@@ -17,7 +17,7 @@ SERVICES={
  'prepare_ctor':('js_asm_prepare_base_constructor',(I64,I64,I64,I64),False),
  'ctor_generic':('js_asm_control_call_constructor',(I64,I64,I64,I64,I32,P),False),
 }
-PROPERTY=('get_field','get_field2','get_length','get_array_el','get_array_el2')
+PROPERTY=('get_field','get_field2','get_length','get_array_el','get_array_el2','get_array_el3')
 CALLS=('call','tail_call','call_method','tail_call_method','call0','call1','call2','call3','call_constructor')
 ROLES={}
 
@@ -80,7 +80,7 @@ def verify_instruction(p,b,i,fail,definitions=None,dom=None):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
         if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
             fail(b,'positive reference count requires a live compact callee')
-        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_','property_accessor_','property_ic_')):fail(b,'undeclared native owner acquisition')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_','property_accessor_','property_ic_','property_start_')):fail(b,'undeclared native owner acquisition')
     else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
@@ -177,12 +177,15 @@ def property_programs(op,C,length_atom):
     if op.family=='field':
         recv=p.value(sp,-16);atom=c(length_atom,I32) if op.length else p.load(p.reg('pc'),-8,I32)
         p.service('get',(*recv,atom,*recv),role('result'))
-    else:p.service('get_key',(*p.value(sp,-32),*p.value(sp,-16)),role('result'))
+    else:
+        key=p.value(sp,-16)
+        if op.name=='get_array_el3':p.retain(key)
+        p.service('get_key',(*p.value(sp,-32),*key),role('result'))
     result.append(p.build())
     p=N(role('result'),C);pair=(p.param(0),p.param(1));sp=p.reg('sp');state=p.reg('state')
     good,bad=p.block('property_value'),p.block('property_exception');p.branch(p.compare('ne',pair[1],c(6)),good,bad)
     p.at(bad)
-    if op.family=='indexed':
+    if op.family=='indexed' and op.name!='get_array_el3':
         if op.keep:p.put(sp,-16,(c(0),c(3)))
         else:p.end('native_raise_sp',p.address(sp,-16))
     if not p.current.terminator:p.raise_()
@@ -201,7 +204,7 @@ def property_programs(op,C,length_atom):
 
 
 def property_commit(p,C,op,pair):
-    delta=16*(((2 if op.keep else 1)-(1 if op.family=='field' else 2)))
+    delta=16*(op.physical_push-op.pop)
     p.end('native_property_commit',p.address(p.reg('sp'),delta),*pair)
 
 
@@ -253,7 +256,10 @@ def programs(ops,C,length_atom,cached=False):
             from native_control import flow_programs
             result+=flow_programs(op,C,cached)
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
-        if op.family=='field':
+        if op.family=='indexed' or op.name=='put_array_el':
+            from keyed_ir import programs as keyed_programs
+            result+=keyed_programs(op,C)
+        if op.family in ('field','indexed'):
             from field_getters import programs as getter_programs
             result+=getter_programs(op,C)
             from feedback_ir import programs as ic_programs

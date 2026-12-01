@@ -23,12 +23,42 @@ def realm_bank(function):
 def megamorphic_bank(function):
     if not function.get('runtime_megacache'):return None
     if not (function.get('family')=='field' and function.get('opcode') in ('get_field','get_field2','get_length') or
-            function.get('family')=='service_plan' and function.get('opcode')=='put_field'):
+            function.get('family')=='service_plan' and function.get('opcode') in ('put_field','put_array_el') or
+            function.get('family')=='indexed' and function.get('opcode') in ('get_array_el','get_array_el2','get_array_el3')):
         raise ValueError('shared cache permission requires a property handler')
     expected={'register':ABI['registers']['runtime'],'bank':'feedback.megamorphic',
               'fixed_index':None,'root_offset':ABI['constants']['JS_ASM_RT_IC_MEGA'],'width':8,'writable':False}
-    if [b for b in function.get('bank_reads',[]) if b['register']==expected['register']]!=[expected]:
+    if [b for b in function.get('bank_reads',[]) if b['bank']=='feedback.megamorphic']!=[expected]:
         raise ValueError('invalid readonly runtime cache bank')
+    return expected
+
+
+def atom_bank(function):
+    if not (function.get('key_lookup') or function.get('key_compare')):return None
+    if not (function.get('family')=='indexed' and function.get('opcode') in ('get_array_el','get_array_el2','get_array_el3') or
+            function.get('family')=='service_plan' and function.get('opcode')=='put_array_el'):
+        raise ValueError('atom table permission requires a keyed property handler')
+    phase='lookup' if function.get('key_lookup') else 'compare'
+    if (function.get('entry_abi')!='keyed' or function.get('phase')!=phase or
+        bool(function.get('key_lookup'))==bool(function.get('key_compare'))):
+        raise ValueError('atom table permission requires its keyed phase')
+    from keyed_backend import atom_banks
+    register=ABI['registers']['runtime']
+    expected=[{'register':register,'bank':bank,'fixed_index':None,'root_offset':ABI['constants'][offset],
+               'width':width,'writable':False} for bank,offset,width in atom_banks('key_lookup' if function.get('key_lookup') else 'key_compare')]
+    if [b for b in function.get('bank_reads',[]) if b['bank'].startswith('atoms.')]!=expected:
+        raise ValueError('invalid readonly atom table bank')
+    return {'register':register}
+
+
+def feedback_operand_bank(function):
+    if not function.get('feedback_snapshot'):return None
+    if (function.get('entry_abi')!='keyed' or function.get('phase')!='probe' or
+        function.get('opcode') not in ('get_array_el','get_array_el2','get_array_el3','put_array_el')):
+        raise ValueError('feedback operand permission requires a keyed handler')
+    expected={'register':'x20','bank':'feedback.operand','fixed_index':None,'root_offset':-4,'width':4,'writable':False}
+    if [b for b in function.get('bank_reads',[]) if b['register']=='x20']!=[expected]:
+        raise ValueError('invalid readonly feedback operand bank')
     return expected
 
 
@@ -67,10 +97,13 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     snapshots=set(function.get('register_snapshots',[]))
     native=bool(function.get('native_role'))
     protocol=function.get('entry_abi')=='protocol'
-    fusion=fusion_bank(function)
-    mega=megamorphic_bank(function)
+    fusion=fusion_bank(function);feedback=feedback_operand_bank(function)
+    mega=megamorphic_bank(function);atoms=atom_bank(function);runtime=mega or atoms
     if native and 'sp' in function.get('native_registers',[]):snapshots.add('sp')
     if protocol:snapshots.add('sp')
+    runtime_banks=[bank for bank in function.get('bank_reads',[]) if bank['register']==ABI['registers']['runtime']]
+    if any(bank['bank'] not in ({'feedback.megamorphic'} if mega else set()) | ({'atoms.hash_size','atoms.hash','atoms.array'} if atoms else set()) for bank in runtime_banks):
+        raise ValueError('undeclared readonly runtime bank')
     if not snapshots:return set()
     approved=set()
     allowed={r:set() for r in snapshots}
@@ -147,7 +180,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 widths={'x':8,'w':4,'d':8,'s':4,'q':16,'h':2,'b':1}
                 width=sum(widths[r] for r in re.findall(r'\b([xwdsqhb])(?:\d+|zr)\b',args[:memory.start()]))
                 if op.endswith(('b','h','sw')):width=1 if op.endswith('b') else 2 if op.endswith('h') else 4
-                if not width or any(bank=='x20' for bank,_ in roots) and op not in (('ldrb','ldurb','ldrh','ldurh','ldrsb','ldursb') if fusion else ('ldrb','ldurb')):
+                if not width or any(bank=='x20' for bank,_ in roots) and op not in (('ldrb','ldurb','ldrh','ldurh','ldrsb','ldursb') if fusion else ('ldr','ldur','ldrb','ldurb') if feedback else ('ldrb','ldurb')):
                     raise ValueError('invalid register snapshot load '+ins)
                 if any(not (bank=='frame_values' and (initializing or op.startswith('ld')) and (start is None or start+offset>=0) or
                             owned_area and bank=='sp' and start is not None and start+offset>=272 and (initializing or op.startswith('ld'))) and
@@ -156,7 +189,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 targets=args[:memory.start()]
                 if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',targets):
                     raise ValueError('protected register in frame access '+ins)
-                if base=='sp' or fusion and all(bank=='x20' for bank,_ in roots) or mega and all(bank==mega['register'] for bank,_ in roots):
+                if base=='sp' or (fusion or feedback) and all(bank=='x20' for bank,_ in roots) or runtime and all(bank==runtime['register'] for bank,_ in roots):
                     approved.add(pc)
             if pre or post:
                 if pre and immediate:delta=int(immediate[1] or 0)
@@ -174,12 +207,12 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 source=parts[1]
                 value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
                 out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
-                if source=='sp' and 'sp' in snapshots or fusion and source=='x20' or mega and source==mega['register']:approved.add(pc)
+                if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register']:approved.add(pc)
         elif op in ('add','sub') and re.fullmatch(r'x(?:[0-9]|1[0-7]), (?:x\d+|sp), #-?\d+',args):
             destination,source,value=args.split(', ')
             roots=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
             out[destination]=shifted(roots,int(value[1:])*(1 if op=='add' else -1))
-            if source=='sp' and 'sp' in snapshots or fusion and source=='x20' or mega and source==mega['register']:approved.add(pc)
+            if source=='sp' and 'sp' in snapshots or (fusion or feedback) and source=='x20' or runtime and source==runtime['register']:approved.add(pc)
         elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
             parts=args.split(', ');destination=reg(parts[0])
             if destination:
@@ -212,8 +245,8 @@ def audit_object(path,manifest,objdump,profile=False):
         allowed={'sp'} if any(b['register']=='sp' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) or function.get('state_slot_offsets') or function.get('native_role') and 'sp' in function.get('native_registers',[]) else set()
         if function.get('current_opcode'):allowed.add('x20')
         if realm_bank(function):allowed.add(ABI['registers']['context'])
-        if megamorphic_bank(function):allowed.add(ABI['registers']['runtime'])
-        if fusion_bank(function):allowed.add('x20')
+        if any((megamorphic_bank(function),atom_bank(function))):allowed.add(ABI['registers']['runtime'])
+        if any((fusion_bank(function),feedback_operand_bank(function))):allowed.add('x20')
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']
         if name not in symbols or not (symbols[name][1]=='__text' or symbols[name][1].startswith('.text')):
@@ -306,7 +339,11 @@ def audit_object(path,manifest,objdump,profile=False):
                             if pc in relocs or not actual_target or int(actual_target[1],16)!=pc+int(local[1]):
                                 raise ValueError(f'{symbol}: invalid local dispatch branch')
                         elif target not in relocs.get(pc,[]):
-                            raise ValueError(f'{symbol}: jump relocation does not target {target}')
+                            # The assembler resolves a tail jump to this exact
+                            # function entry locally; no relocation remains.
+                            if (target!=('_' if apple else '')+function['name'] or pc in relocs or
+                                not actual_target or int(actual_target[1],16)!=start):
+                                raise ValueError(f'{symbol}: jump relocation does not target {target}')
                         if not actual or actual.split()[0]!=source.split()[0]:
                             raise ValueError(f'{symbol}: exit is not a direct jump')
                     elif normalize(source)!=actual:

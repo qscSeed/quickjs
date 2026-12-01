@@ -120,6 +120,10 @@ def terminal(f,t):
         link, bits, tag = map(f.v, a)
         f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])
     elif op in ('native_ic_fallback','native_ic_miss'):
+        from keyed_ir import LOADS
+        if f.spec.name in LOADS:
+            f.terminal('keyed_slow',['b '+f.m.symbol('qjs_bc_slow_plain_'+f.spec.name)])
+            return
         from field_backend import symbol as extended_symbol
         atom=f.assign(f.temp(),f'zext {f.typed(a[0])} to i64')
         if op=='native_ic_fallback':

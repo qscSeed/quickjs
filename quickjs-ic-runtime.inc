@@ -342,6 +342,7 @@ static void js_ic_feedback_free(JSRuntime *rt, JSFeedbackVector *feedback)
 
 #ifdef CONFIG_IC_TEST
 static uint64_t js_ic_test_named_misses[2];
+static uint64_t js_ic_test_keyed_misses[2];
 #endif
 
 static BOOL js_ic_can_walk(JSObject *object, JSAtom atom)
@@ -368,8 +369,8 @@ static BOOL js_ic_is_typed_length(JSObject *root, JSProperty *property, int flag
 
 /* Classification does not invoke getters, proxies, user code or GC. The
  * original IR path remains responsible for the actual operation on a miss. */
-static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode *b,
-    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store)
+static __maybe_unused void js_ic_record(JSRuntime *rt, JSFunctionBytecode *b,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store, BOOL keyed)
 {
     JSFeedbackVector *feedback;
     JSICFeedbackSlot *slot;
@@ -380,7 +381,8 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
     JSObject *holder;
     uint32_t depth = 0;
 #ifdef CONFIG_IC_TEST
-    js_ic_test_named_misses[store]++;
+    if (keyed) js_ic_test_keyed_misses[store]++;
+    else js_ic_test_named_misses[store]++;
 #endif
     if (JS_VALUE_GET_TAG(receiver) != JS_TAG_OBJECT)
         return;
@@ -393,7 +395,8 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
         return;
     }
     slot = js_ic_feedback_find(feedback, pc_offset);
-    if (!slot || slot->atom != atom)
+    if (!slot || (keyed ? slot->kind != (store ? JS_IC_STORE_KEYED : JS_IC_LOAD_KEYED) :
+                           slot->atom != atom))
         return;
     handler.shape_id = object->shape->ic_shape_id;
     handler.class_id = object->class_id;
@@ -433,3 +436,11 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
     js_ic_feedback_record(rt, slot, &handler);
     js_ic_cell_release(rt, handler.validity);
 }
+
+static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode *b,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store)
+{ js_ic_record(rt, b, pc_offset, receiver, atom, store, FALSE); }
+
+static __maybe_unused void js_ic_keyed_record(JSRuntime *rt, JSFunctionBytecode *b,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store)
+{ js_ic_record(rt, b, pc_offset, receiver, atom, store, TRUE); }

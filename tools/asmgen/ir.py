@@ -153,7 +153,7 @@ class Program:
             from reference_ir import release_order
             return frozenset({0,1}-set(release_order(self.phase)))
         if self.spec.family=='binding' and self.phase=='set':return frozenset([0])
-        if self.spec.family!='service_plan' or self.entry_abi=='stack' or self.phase=='atom':return frozenset()
+        if self.spec.family!='service_plan' or self.entry_abi in ('stack','keyed') or self.phase=='atom':return frozenset()
         from service_plans import PLANS
         plan=PLANS[self.spec.name]
         return frozenset(plan.consumed+plan.release[:self.release_stage])
@@ -409,6 +409,8 @@ def verify(program):
         from service_plans import PLANS
         plan=PLANS[program.spec.name]
         atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
+    from keyed_ir import valid as keyed_valid
+    keyed_abi=keyed_valid(program)
     from field_backend import valid as field_valid
     field_abi=field_valid(program)
     from native_ir import valid as native_valid
@@ -420,7 +422,7 @@ def verify(program):
     from captured_branch import valid as fusion_valid
     fusion_abi=fusion_valid(program)
     if program.spec.family=='fusion' and not fusion_abi:raise CompileError(f'{name}: undeclared fusion ABI')
-    if not field_abi and not fusion_abi and not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    if not keyed_abi and not field_abi and not fusion_abi and not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -460,7 +462,7 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if any(i.op=='binding_slot' for b in program.blocks for i in b.instructions):roots |= frozenset([FrameRoot('var_refs').owner])
     allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
-    if any(i.op=='runtime_megacache' for b in program.blocks for i in b.instructions):
+    if any(i.op in ('runtime_megacache','key_lookup','key_compare') for b in program.blocks for i in b.instructions):
         roots |= frozenset([FrameRoot('ic_runtime').owner]);allowed_roots.add(FrameRoot('ic_runtime').owner)
     if any(i.op=='frame_feedback' for b in program.blocks for i in b.instructions):
         roots |= frozenset([FrameRoot('feedback').owner]);allowed_roots.add(FrameRoot('feedback').owner)
@@ -481,7 +483,7 @@ def verify(program):
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
     from operations import has_feedback
     ordinary_bytes=program.spec.pc_advance-(4 if has_feedback(program.spec.name) and program.spec.family!='native' else 0)
-    if len(decoders)!=int((ordinary_bytes>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi):
+    if len(decoders)!=int((ordinary_bytes>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi and not keyed_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     feedback_decoders=[(b,i) for b in program.blocks for i in b.instructions if i.op=='feedback_index']
     if len(feedback_decoders)!=int(has_feedback(program.spec.name) and program.entry_abi=='stack'):
@@ -531,8 +533,11 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','ic_special','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_ic_fallback','native_ic_miss','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','ic_special','keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail','keyed_heap_complete','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_ic_fallback','native_ic_miss','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
+        if t.op in ('keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail'):
+            from keyed_ir import verify_terminal
+            verify_terminal(program,b,t,fail)
         if t.op=='ic_special':
             from feedback_ir import verify_special
             verify_special(program,b,t,fail,definitions)
@@ -554,6 +559,8 @@ def verify(program):
         if t.op in ('local_number_store','local_coerce'):
             from local_numeric import verify_terminal
             verify_terminal(program,b,t,fail,definitions,dom)
+        if t.op=='keyed_heap_complete':
+            if program.spec.name!='put_array_el' or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared keyed replaced-owner completion')
         if t.op=='heap_complete':
             if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared replaced-owner completion')
         if t.op=='typed_complete':
@@ -629,7 +636,10 @@ def verify(program):
 
 def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
-    if i.op in ('frame_feedback','feedback_index','runtime_megacache','ic_property_slot'):
+    if i.op in ('key_hash','key_lookup','key_compare','normalized_atom','lookup_hash','lookup_candidate'):
+        from keyed_ir import verify_instruction
+        verify_instruction(program,b,i,fail);return
+    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache','ic_property_slot'):
         from feedback_ir import verify_instruction
         verify_instruction(program,b,i,fail,definitions,dom)
         return
@@ -879,7 +889,7 @@ def verify_effects(program, definitions, fail):
         facts, owners=states[b]
         live=set(owners)
         for i in b.instructions:
-            if i.op in ('tag_in','operand_pointer') and i.args[0].owner not in live:
+            if i.op in ('tag_in','operand_pointer','key_hash','key_lookup','key_compare') and i.args[0].owner not in live:
                 fail(b,'read after ownership transfer')
             if i.op=='operand':
                 operand=i.args[0]
@@ -901,7 +911,7 @@ def verify_effects(program, definitions, fail):
                 live.remove(value.token)
                 from service_plans import PLANS
                 for slot in PLANS[program.spec.name].consumed:
-                    if slot==0:continue
+                    if slot==0 or i.op=='heap_replace' and i.attrs.get('keyed'):continue
                     if facts[slot]!={0} or program.inputs[slot].owner not in live:fail(b,'array store may only discard a proven integer key')
                     live.remove(program.inputs[slot].owner)
                 if i.op=='heap_replace':live.add('heap.'+str(i.result.id))
@@ -927,6 +937,21 @@ def verify_effects(program, definitions, fail):
         if t.op in ('reference_finish','reference_service'):
             from reference_ir import verify_owners
             verify_owners(program,b,t,live,inputs,fail)
+        if t.op in ('keyed_start','keyed_route','keyed_candidates','keyed_compared','keyed_fail'):
+            if live!=set(inputs):fail(b,'keyed entry must preserve its original owners')
+            live.clear()
+        if t.op=='keyed_result':
+            value=t.args[0];check_owner(b,value)
+            if value.ownership!='owned' or live!=set(inputs)|{value.token}:
+                fail(b,'keyed completion must preserve its retained result, key and receiver')
+            live.clear()
+        if t.op=='keyed_heap_complete':
+            value=t.args[0];check_owner(b,value)
+            effect=replacements.get(value.token)
+            if (program.spec.name!='put_array_el' or not effect or not effect.attrs.get('keyed') or
+                live!=(set(inputs)-{'input.0'})|{value.token}):
+                fail(b,'keyed store completion must preserve its replaced owner, key and receiver')
+            live.clear()
         if t.op=='heap_complete':
             check_owner(b,t.args[0])
             from service_plans import PLANS

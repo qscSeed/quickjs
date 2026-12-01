@@ -150,6 +150,11 @@
 #define JS_ASM_FEEDBACK_SLOTS            24
 #define JS_ASM_FEEDBACK_COUNT            0
 #define JS_ASM_IC_SLOT_SIZE              64
+#define JS_ASM_STRING_HASH               4
+#define JS_ASM_STRING_HASH_NEXT          8
+#define JS_ASM_RT_ATOM_HASH_SIZE         1072
+#define JS_ASM_RT_ATOM_HASH              1088
+#define JS_ASM_RT_ATOM_ARRAY             1096
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21

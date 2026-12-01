@@ -2,11 +2,11 @@
 from ir import Builder,JSValue,I1,I8,I16,I32,I64,OBJECT,PROPERTY,SLOT,TupleType,c
 
 
-def replace(g,slot,value,receiver,initialize=False):
-    pair=g.emit('heap_replace',TupleType((I64,I64)),slot,value,receiver,initialize=initialize)
+def replace(g,slot,value,receiver,initialize=False,keyed=False):
+    pair=g.emit('heap_replace',TupleType((I64,I64)),slot,value,receiver,initialize=initialize,keyed=keyed)
     previous=JSValue(g.emit('extract',I64,pair,index=0),g.emit('extract',I64,pair,index=1),
                      'replaced','heap.'+str(pair.id))
-    g.end('heap_complete',previous)
+    g.end('keyed_heap_complete' if keyed else 'heap_complete',previous)
 
 
 def describe_heap(spec,constants):
@@ -49,7 +49,8 @@ def describe_heap(spec,constants):
         slot=g.address(g.load_field('object.values',obj),offset,constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
         replace(g,slot,g.move_operand(g.inputs[0]),receiver)
     else:
-        key=g.inputs[1];g.guard(g.tag_in(key,{0}),slow)
+        keyed_entry=g.block('keyed_ic_store')
+        key=g.inputs[1];g.guard(g.tag_in(key,{0}),keyed_entry)
         dense,typed=g.block('dense_array'),g.block('typed_array')
         class_id=g.load_field('object.class',obj)
         g.branch(g.compare('eq',class_id,c(constants['JS_ASM_CLASS_ARRAY'],I16)),dense,typed)
@@ -88,13 +89,14 @@ def describe_heap(spec,constants):
         slot=g.address(g.load_field('array.values',obj),g.cast('zext',index,I64),16,kind=SLOT)
         replace(g,slot,g.move_operand(g.inputs[0]),receiver,True)
         from typed_store import describe
-        g.at(typed);describe(g,constants,obj,class_id,slow)
+        g.at(typed);describe(g,constants,obj,class_id,slow,non_typed=keyed_entry)
+        g.at(keyed_entry).end('keyed_start')
     g.at(slow).end('service',*arguments(g,plan,decoded))
     return g.build()
 
 
 def verify_instruction(program,b,i,fail,definitions,dom):
-    if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or program.entry_abi!='stack':fail(b,'heap update requires its declared store operation')
+    if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or program.entry_abi not in ('stack','keyed'):fail(b,'heap update requires its declared store operation')
     def rooted(pointer,receiver,fields):
         if pointer.constant:return False
         origin=definitions[pointer.id][2]
@@ -121,6 +123,10 @@ def verify_instruction(program,b,i,fail,definitions,dom):
     if i.op=='heap_replace':
         if len(i.args)!=3 or i.args[0].type!=SLOT or not isinstance(i.args[1],JSValue) or i.args[1].ownership!='input' or i.args[1].token!='input.0' or i.args[2]!=program.inputs[-1] or i.result.type!=TupleType((I64,I64)):fail(b,'heap replacement must move its input into a receiver-owned slot')
         if not rooted(i.args[0],i.args[2],{'object.values'} if program.spec.name=='put_field' else {'array.values'}):fail(b,'heap store destination must be rooted in its receiver')
+        if i.attrs.get('keyed'):
+            destination=definitions[i.args[0].id][2]
+            if program.spec.name!='put_array_el' or i.attrs.get('initialize') or destination.op!='ic_property_slot':
+                fail(b,'keyed replacement requires its guarded own-property slot')
         if i.attrs.get('initialize') and program.spec.name!='put_array_el':fail(b,'only new array elements may skip the replaced-owner read')
         if i.attrs.get('initialize'):
             # A fresh element has no old owner. Prove the append boundary rather

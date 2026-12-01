@@ -516,7 +516,8 @@ def indexed_read(spec, constants):
     g.emit('feedback_index',I32)
     key,receiver=g.inputs
     slow,dense,typed=g.block('slow'),g.block('dense_array'),g.block('typed_array')
-    g.guard(g.binary('and',g.tag_in(receiver,{-1}),g.tag_in(key,{0})),slow)
+    keyed_entry=g.block('keyed_ic')
+    g.guard(g.binary('and',g.tag_in(receiver,{-1}),g.tag_in(key,{0})),keyed_entry)
     obj=g.pointer(receiver,OBJECT)
     index=g.read(key,'int')
     class_id=g.load_field('object.class',obj)
@@ -533,7 +534,7 @@ def indexed_read(spec, constants):
     # dereferenced until a supported class and the bounds check both succeed.
     typed_class=g.binary('and',g.compare('uge',class_id,c(constants['JS_ASM_CLASS_UINT8C_ARRAY'],I16)),
                          g.compare('ule',class_id,c(constants['JS_ASM_CLASS_FLOAT64_ARRAY'],I16)))
-    g.guard(typed_class,slow)
+    g.guard(typed_class,keyed_entry)
     # An unsigned comparison rejects negative keys and count zero on detached
     # views before dereferencing the data pointer.
     g.guard(g.compare('ult',index,g.load_field('array.count',obj)),slow)
@@ -567,5 +568,6 @@ def indexed_read(spec, constants):
     payload=g.merge(I64,[(v.payload,block) for v,block in results])
     tag=g.merge(I64,[(v.tag,block) for v,block in results])
     g.finish(g.immediate(payload,tag))
+    g.at(keyed_entry).end('keyed_start')
     g.at(slow).slow()
     return g.build()

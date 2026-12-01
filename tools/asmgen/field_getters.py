@@ -53,6 +53,7 @@ def terminal(f, t):
 
 def programs(op, C):
     from native_ir import N, P, define
+    result_role=('property_key_result_' if op.family=='indexed' else 'property_result_')+op.name
     role = lambda phase: 'property_getter'+('_'+phase if phase else '')+'_'+op.name
     for phase, args in [('', (I64, I64)), ('result', (I64, I64)), ('released', ())]:
         define(role(phase), op.name, args,
@@ -71,7 +72,7 @@ def programs(op, C):
     payload = p.load(slot)
     present, missing = p.block('getter_present'), p.block('missing_getter')
     p.branch(p.compare('ne', payload, c(0)), present, missing)
-    p.at(missing); p.jump_native('property_result_'+op.name, c(0), c(3))
+    p.at(missing); p.jump_native(result_role, c(0), c(3))
     p.at(present)
     getter = (payload, c(-1))
     # The receiver/realm roots this descriptor up to this no-C handoff.
@@ -86,7 +87,7 @@ def programs(op, C):
     p.branch(p.compare('eq', cls, c(C['JS_ASM_CLASS_BYTECODE'], I16)), fast, slow)
     for block, native in [(fast, True), (slow, False)]:
         p.at(block)
-        p.end('native_getter_invoke', *getter, *p.value(sp, -16), c(0, I32), sp, fast=native)
+        p.end('native_getter_invoke', *getter, *p.value(sp, -32 if op.family=='indexed' else -16), c(0, I32), sp, fast=native)
     out.append(p.build())
     p = N(role('result'), C)
     value = (p.param(0), p.param(1)); state = p.reg('state')
@@ -96,10 +97,10 @@ def programs(op, C):
     destroy, finish = p.block('destroy_getter'), p.block('getter_released')
     p.branch(dead, destroy, finish)
     p.at(destroy); p.service('destroy', getter, role('released'))
-    p.at(finish); p.jump_native('property_result_'+op.name, *value)
+    p.at(finish); p.jump_native(result_role, *value)
     out.append(p.build())
     p = N(role('released'), C)
-    p.jump_native('property_result_'+op.name, *p.value(p.reg('state'), C['JS_ASM_SCRATCH']+16))
+    p.jump_native(result_role, *p.value(p.reg('state'), C['JS_ASM_SCRATCH']+16))
     out.append(p.build())
     return out
 
@@ -109,7 +110,7 @@ def bridges(ops, export, sym):
     from native_ir import symbol
     out = []
     for op in ops:
-        if op.family != 'field':
+        if op.family not in ('field','indexed'):
             continue
         result = sym(symbol('property_getter_result_'+op.name))
         slow = 'qjs_bc_property_getter_C_'+op.name

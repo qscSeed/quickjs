@@ -13,12 +13,12 @@ TYPES=(('UINT8C',I8,1),('INT8',I8,1),('UINT8',I8,1),
 CONSTANTS=json.loads(Path(__file__).with_name('contract.json').read_text())['constants']
 
 
-def describe(g,constants,obj,class_id,slow):
+def describe(g,constants,obj,class_id,slow,non_typed=None):
     from operations import as_number
     value,key,receiver=g.inputs
     typed=g.binary('and',g.compare('uge',class_id,c(constants['JS_ASM_CLASS_UINT8C_ARRAY'],I16)),
                    g.compare('ule',class_id,c(constants['JS_ASM_CLASS_FLOAT64_ARRAY'],I16)))
-    g.guard(typed,slow)
+    g.guard(typed,non_typed or slow)
     index=g.read(key,'int')
     # Negative int keys and count zero on detached views both fail unsigned LT.
     g.guard(g.compare('ult',index,g.load_field('array.count',obj)),slow)

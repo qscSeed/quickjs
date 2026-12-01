@@ -31,7 +31,7 @@ def field_entry(spec,C):
     return g.build()
 
 
-def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None,feedback_index=None):
+def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None,feedback_index=None,keyed=False):
     shape_id=g.load_field('shape.identity',g.load_field('object.shape',obj))
     g.guard(g.compare('ne',shape_id,c(0)),fallback)
     g.borrow_roots.add(FrameRoot('feedback').owner)
@@ -47,7 +47,7 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
 
     def attempt(handler,next_,shared=False):
         g.guard(g.compare('eq',shape_id,g.load_field('handler.shape',handler)),next_)
-        if shared:g.guard(g.compare('eq',g.load_field('handler.key',handler),atom),next_)
+        if shared or keyed:g.guard(g.compare('eq',g.load_field('handler.key',handler),atom),next_)
         cls=g.load_field('object.class',obj)
         tag=g.binary('or',g.cast('zext',cls,I32),c(wanted<<16,I32))
         fast,other=g.block('ic_direct_slot'),g.block('ic_other_handler')
@@ -104,12 +104,15 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
 
 
 def verify_instruction(program,b,i,fail,definitions,dom):
-    if program.entry_abi!='stack' or not (program.spec.family in ('field','indexed') or
+    if program.entry_abi not in ('stack','keyed') or not (program.spec.family in ('field','indexed') or
             program.spec.family=='service_plan' and program.spec.name in ('put_field','put_array_el')):
         fail(b,'feedback is restricted to property-handler entries')
-    if i.op in ('frame_feedback','feedback_index','runtime_megacache'):
-        if i.args or i.result.type!=({'frame_feedback':FEEDBACK,'feedback_index':I32,'runtime_megacache':MEGA_CACHE}[i.op]):
+    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache'):
+        if i.args or i.result.type!=({'frame_feedback':FEEDBACK,'feedback_index':I32,'feedback_snapshot':I32,'runtime_megacache':MEGA_CACHE}[i.op]):
             fail(b,'invalid feedback frame/PC snapshot')
+        if i.op=='feedback_snapshot':
+            from keyed_ir import keyed
+            if not keyed(program.spec) or program.entry_abi!='keyed' or program.phase!='probe':fail(b,'feedback snapshot requires its consumed keyed operand')
         if i.op=='feedback_index':
             if sum(x.op=='feedback_index' for block in program.blocks for x in block.instructions)!=1:
                 fail(b,'feedback index must be decoded exactly once')
@@ -123,8 +126,9 @@ def verify_instruction(program,b,i,fail,definitions,dom):
     if len(i.args)!=3 or i.result.type!=SLOT or i.args[0].type!=OBJECT or i.args[1].type!=IC_HANDLER:
         fail(b,'cached property slot requires its receiver and handler')
     obj,handler,receiver=i.args
-    store=program.spec.name=='put_field'
-    if i.attrs.get('store')!=store or receiver!=program.inputs[1 if store else 0]:
+    store=program.spec.name in ('put_field','put_array_el')
+    receiver_slot=2 if program.spec.name=='put_array_el' else 1 if store or program.spec.family=='indexed' else 0
+    if i.attrs.get('store')!=store or receiver!=program.inputs[receiver_slot]:
         fail(b,'cached property slot must preserve its original receiver')
     verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,
                           C_kind='JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD')
@@ -135,10 +139,11 @@ def verify_special(program,b,t,fail,definitions):
     if len(t.args)!=3 or t.args[0].type!=IC_HANDLER or t.args[2].type!=OBJECT:
         fail(b,'special IC continuation requires its guarded handler and receiver')
     atom=t.args[1]
-    if (program.entry_abi!='stack' or program.spec.family!='field' or atom.type!=I32 or
-            atom.constant or definitions[atom.id][2].op!='atom'):
+    indexed=program.spec.family=='indexed'
+    if (program.entry_abi not in ('stack','keyed') or program.spec.family not in ('field','indexed') or atom.type!=I32 or
+            atom.constant or definitions[atom.id][2].op!=('normalized_atom' if indexed else 'atom')):
         fail(b,'special IC continuation requires its original decoded atom')
-    verify_handler_guards(program,b,t.args[2],t.args[0],program.inputs[0],fail,definitions)
+    verify_handler_guards(program,b,t.args[2],t.args[0],program.inputs[1 if indexed else 0],fail,definitions)
 
 
 def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None):
@@ -151,7 +156,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
         if d.op=='address':
             base=definition(d.args[0])
             if base and base.op=='runtime_megacache':
-                mode='STORE' if program.spec.name=='put_field' else 'LOAD'
+                mode='STORE' if program.spec.name in ('put_field','put_array_el') else 'LOAD'
                 offset=d.attrs['offset']
                 table=next((t for t in ('PRIMARY','SECONDARY') if offset==C['JS_ASM_MEGA_'+mode+'_'+t]),None)
                 index=definition(d.args[1])
@@ -165,7 +170,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
                 index=definition(d.args[1])
                 decoded=definition(index.args[0]) if index and index.op=='zext' else None
                 if (d.attrs['scale']!=C['JS_ASM_IC_SLOT_SIZE'] or d.attrs['offset']!=C['JS_ASM_FEEDBACK_SLOTS'] or
-                    not decoded or decoded.op!='feedback_index'):
+                    not decoded or decoded.op not in ('feedback_index','feedback_snapshot')):
                     fail(b,'site handler requires its decoded slot index and vector stride')
                 return ('site',origin[1],decoded.result)
             return origin if origin and origin[0]=='site' else None
@@ -190,6 +195,12 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
             pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
         return True
     shape=False;class_=False;kind=False;nonzero=False;key=False;cache_live=False;vector_live=False;bounded=False
+    from keyed_ir import keyed
+    dynamic=keyed(program.spec);normalized=False;dynamic_key=False
+    key_operand=program.inputs[1 if program.spec.name=='put_array_el' else 0] if dynamic else None
+    def key_atom(v):
+        d=definition(v)
+        return bool(d and d.op=='normalized_atom' and d.args==(key_operand,))
     from generate import C
     expected=C[C_kind] if C_kind else None
     for block in program.blocks:
@@ -202,12 +213,15 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
             left==origin[2] and field(right,'feedback.count',origin[1])):bounded=True
         for a,z in [(left,right),(right,left)]:
             predicate=compare.attrs['predicate']
+            if dynamic:
+                if predicate=='ne' and key_atom(a) and z==c(0,I32):normalized=True
+                if predicate=='eq' and field(a,'handler.key',handler) and key_atom(z):dynamic_key=True
             if origin[0]=='site':
                 if predicate=='ne' and a==origin[1] and z==c(0,FEEDBACK):vector_live=True
             if origin[0]=='shared':
                 if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
                 atom=definition(z)
-                if predicate=='eq' and field(a,'handler.key',handler) and atom and atom.op in ('atom','decode'):key=True
+                if predicate=='eq' and field(a,'handler.key',handler) and atom and atom.op in ('atom','decode','normalized_atom'):key=True
             if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
                 shape_field=definition(z);base=definition(shape_field.args[0])
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):shape=True
@@ -226,6 +240,8 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
         fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
     if origin[0]=='site' and not(vector_live and bounded):
         fail(b,'site cache requires live vector and bounded slot index')
+    if dynamic and not(normalized and dynamic_key):
+        fail(b,'keyed cache requires its normalized nonzero operand and exact handler key')
     if origin[0]=='shared' and not(key and cache_live):
         fail(b,'shared cache requires key and cache-liveness guards')
 
@@ -261,6 +277,8 @@ def bridges(ops,export,sym,cached):
 def programs(op,C):
     """Cold non-own handlers, with no C between validation and live-slot read."""
     from native_ir import N,P,define
+    indexed=op.family=='indexed';receiver_offset=-32 if indexed else -16
+    result_role=('property_key_result_' if indexed else 'property_result_')+op.name
     role='property_ic_'+op.name
     define(role,op.name,(P,I32),
            'borrow guarded feedback/receiver until retaining current result or getter; weak holder requires a live validity cell')
@@ -281,20 +299,20 @@ def programs(op,C):
     permitted=p.binary('or',p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_GETTER'],I8)),
                        p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_MISSING'],I8)))
     p.guard(permitted,miss)
-    root=p.cast('inttoptr',p.load(p.reg('sp'),-16),P)
+    root=p.cast('inttoptr',p.load(p.reg('sp'),receiver_offset),P)
     own_predecessor=p.current;p.jump(dispatch)
     p.at(dispatch);holder=p.merge(P,[(weak_holder,weak_predecessor),(root,own_predecessor)])
     missing,not_missing=p.block('missing'),p.block('present')
     p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_MISSING'],I8)),missing,not_missing)
-    p.at(missing);p.jump_native('property_result_'+op.name,c(0),c(3))
+    p.at(missing);p.jump_native(result_role,c(0),c(3))
     p.at(not_missing)
     intrinsic,descriptor=p.block('typed_length'),p.block('live_descriptor')
     p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_TYPED_ARRAY_LENGTH'],I8)),intrinsic,descriptor)
     p.at(intrinsic)
     # Exactly JS_NewInt32(view->u.array.count), including detached/RAB zeroes.
-    receiver=p.cast('inttoptr',p.load(p.reg('sp'),-16),P)
+    receiver=p.cast('inttoptr',p.load(p.reg('sp'),receiver_offset),P)
     length=p.cast('sext',p.load(receiver,C['JS_ASM_ARRAY_COUNT'],I32),I64)
-    p.jump_native('property_result_'+op.name,length,c(0))
+    p.jump_native(result_role,length,c(0))
     p.at(descriptor)
     values=p.load(holder,C['JS_ASM_OBJECT_PROP'],P)
     index=p.cast('zext',p.load(handler,C['JS_ASM_IC_INDEX'],I32),I64)
@@ -305,7 +323,7 @@ def programs(op,C):
     p.jump_native('property_accessor_'+op.name,
                   c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),slot)
     p.at(data)
-    value=p.value(slot);p.retain(value);p.jump_native('property_result_'+op.name,*value)
+    value=p.value(slot);p.retain(value);p.jump_native(result_role,*value)
     p.at(fallback);p.end('native_ic_fallback',atom)
     p.at(miss);p.end('native_ic_miss',atom)
     return [p.build()]

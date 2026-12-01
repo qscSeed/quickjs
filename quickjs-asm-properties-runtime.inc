@@ -1,5 +1,5 @@
-/* Narrow runtime APIs for native property handlers. Opcode stack access,
- * ownership transitions, branches and descriptor choices live in assembly. */
+/* Narrow runtime APIs for generated property handlers. Opcode stack access,
+ * ownership transitions, branches and descriptor choices live in handler IR. */
 _Static_assert(JS_TAG_OBJECT == -1 && JS_TAG_STRING == JS_ASM_TAG_STRING &&
                JS_TAG_SYMBOL == JS_ASM_TAG_SYMBOL && JS_TAG_EXCEPTION == 6,
                "native property value tags");
@@ -88,8 +88,24 @@ int js_asm_rt_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue val, JSValu
 
 JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
 {
+    JSContext *ctx = s->b->realm;
     s->sf->cur_pc = s->pc;
-    return JS_GetPropertyValue(s->b->realm, obj, key);
+    /* Integer array/TypedArray services keep their existing specialized APIs.
+     * All other object cases already normalize the key in their slow path.
+     * Do it once, then classify without invoking user code a second time. */
+    if (JS_IsObject(obj) && (JS_VALUE_GET_TAG(key) != JS_TAG_INT ||
+                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT)) {
+        JSAtom atom = JS_ValueToAtom(ctx, key);
+        JS_FreeValue(ctx, key);
+        if (atom == JS_ATOM_NULL)
+            return JS_EXCEPTION;
+        js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+                           obj, atom, FALSE);
+        JSValue result = JS_GetProperty(ctx, obj, atom);
+        JS_FreeAtom(ctx, atom);
+        return result;
+    }
+    return JS_GetPropertyValue(ctx, obj, key);
 }
 
 #ifdef CONFIG_ASM_TYPED_STORE_TEST
@@ -100,8 +116,23 @@ int js_asm_rt_set_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
 #ifdef CONFIG_ASM_TYPED_STORE_TEST
     js_asm_test_set_key_calls++;
 #endif
+    JSContext *ctx = s->b->realm;
     s->sf->cur_pc = s->pc;
-    return JS_SetPropertyValue(s->b->realm, obj, key, val, JS_PROP_THROW_STRICT);
+    if (JS_IsObject(obj) && (JS_VALUE_GET_TAG(key) != JS_TAG_INT ||
+                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT)) {
+        JSAtom atom = JS_ValueToAtom(ctx, key);
+        JS_FreeValue(ctx, key);
+        if (atom == JS_ATOM_NULL) {
+            JS_FreeValue(ctx, val);
+            return -1;
+        }
+        js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+                           obj, atom, TRUE);
+        int result = JS_SetPropertyInternal(ctx, obj, atom, val, obj, JS_PROP_THROW_STRICT);
+        JS_FreeAtom(ctx, atom);
+        return result;
+    }
+    return JS_SetPropertyValue(ctx, obj, key, val, JS_PROP_THROW_STRICT);
 }
 
 JSValue js_asm_rt_object(JSAsmState *s, JSValue val)

@@ -22,6 +22,50 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_keyed_hits_require_exact_key_and_nonzero_normalization(self):
+        from keyed_ir import describe as keyed_program
+        from ir import verify
+        for name in ('get_array_el','get_array_el2','get_array_el3','put_array_el'):
+            for guard in ('key','nonzero'):
+                with self.subTest(opcode=name,guard=guard):
+                    p=keyed_program(next(s for s in operations() if s.name==name),CONTRACT['constants'],'probe')
+                    defs={i.result:i for b in p.blocks for i in b.instructions}
+                    for b in p.blocks:
+                        t=b.terminator;test=defs.get(t.args[0]) if t.op=='branch' else None
+                        if not test or test.op!='compare':continue
+                        if guard=='key':
+                            match=any((i:=defs.get(v)) and i.op=='field' and i.attrs['field']=='handler.key' for v in test.args)
+                        else:
+                            match=test.attrs['predicate']=='ne' and any((i:=defs.get(v)) and i.op=='normalized_atom' for v in test.args)
+                        if match:t.args=(c(True,I1),*t.args[1:]);break
+                    else:self.fail('keyed guard missing')
+                    with self.assertRaisesRegex(CompileError,'keyed cache requires'):verify(p)
+
+    def test_keyed_phases_reject_unrelated_key_or_incoming_state(self):
+        from keyed_ir import describe as keyed_program
+        from ir import verify
+        for phase,opcode in (('hash','key_hash'),('lookup','key_lookup'),('compare','key_compare'),('probe','normalized_atom')):
+            with self.subTest(phase=phase):
+                p=keyed_program(next(s for s in operations() if s.name=='get_array_el'),CONTRACT['constants'],phase)
+                node=next(i for b in p.blocks for i in b.instructions if i.op==opcode)
+                node.args=(p.inputs[1],*node.args[1:])
+                with self.assertRaisesRegex(CompileError,'original'):verify(p)
+        p=keyed_program(next(s for s in operations() if s.name=='get_array_el'),CONTRACT['constants'],'lookup')
+        node=next(i for b in p.blocks for i in b.instructions if i.op=='key_lookup')
+        node.args=(node.args[0],c(1,I32))
+        with self.assertRaisesRegex(CompileError,'incoming hash'):verify(p)
+
+    def test_keyed_read_must_retain_its_result(self):
+        from keyed_ir import describe as keyed_program
+        from ir import verify
+        p=keyed_program(next(s for s in operations() if s.name=='get_array_el'),CONTRACT['constants'],'probe')
+        for b in p.blocks:
+            if b.terminator.op!='keyed_result':continue
+            retain=next(i for i in b.instructions if i.op=='retain')
+            b.terminator.args=(retain.args[0],);break
+        else:self.fail('keyed result missing')
+        with self.assertRaisesRegex(CompileError,'retained result'):verify(p)
+
     def test_cache_slot_rejects_removed_layout_class_or_kind_guards(self):
         from ir import verify
         for field in ('handler.shape','handler.guard'):
@@ -885,6 +929,45 @@ class NativeObjects(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.temp.cleanup()
 
+    def test_keyed_phases_keep_fixed_frames_with_standard_profiles(self):
+        specs=[s for s in operations() if s.name in ('get_array_el','get_array_el2','get_array_el3','put_array_el')]
+        for target in (self.target,'aarch64-unknown-linux-gnu'):
+            for cached in (False,True):
+                for training in (False,True):
+                    with self.subTest(target=target,cached=cached,training=training):
+                        out=self.root/('keyed-'+target+str(cached)+str(training))
+                        result=compile_handlers(self.clang,out,specs,CONTRACT,target,cached=cached,
+                                                profile_generate=training,objdump=self.objdump)
+                        phases=[f for f in result['functions'] if f['entry_abi']=='keyed']
+                        self.assertEqual(len(phases),16)
+                        self.assertTrue(all(f['continuation'] and f['pc_advance']==0 and not f['decoder_parts'] for f in phases))
+                        self.assertEqual(result['unwind_audit']['root_frame_fdes'],len(result['functions']))
+                        atom=next(f for f in phases if f['phase']=='lookup')
+                        import copy
+                        functions=copy.deepcopy(result['functions'])
+                        bad=next(f for f in functions if f['name']==atom['name'])
+                        bad['bank_reads'][0]['writable']=True
+                        with self.assertRaisesRegex(ValueError,'atom table bank'):
+                            audit_object(out/'handlers.o',functions,self.objdump,training)
+                        obj=ObjectFile((out/'handlers.o').read_bytes())
+                        prefix='_' if obj.format=='macho' else ''
+                        function=next(f for f in phases if f['phase']=='compare')
+                        start,section_name=obj.symbols[prefix+function['name']]
+                        section=obj.sections[section_name];found=False
+                        for exit in function['exits']:
+                            if exit['instructions']!=['b '+prefix+function['name']]:continue
+                            symbols=[a for n,(a,sec) in obj.symbols.items() if n.startswith(exit['symbol']) and sec==section_name]
+                            for address in symbols:
+                                offset=section.offset+address-section.address
+                                word=struct.unpack_from('<I',obj.data,offset)[0]
+                                # Redirect the actual self tail jump four bytes into its entry.
+                                changed=(word&0xfc000000)|((word+1)&0x3ffffff) if obj.format=='macho' else 0x94000000|(word&0x3ffffff)
+                                struct.pack_into('<I',obj.data,offset,changed);found=True
+                        self.assertTrue(found,'self tail jump not emitted')
+                        path=out/'bad-self-target.o';path.write_bytes(obj.data)
+                        with self.assertRaisesRegex(ValueError,'jump relocation|direct jump'):
+                            audit_object(path,result['functions'],self.objdump,training)
+
     def test_ordinary_property_does_not_classify_getters(self):
         text=(self.root/'release/handlers.ll').read_text()
         body=re.search(r'^define hidden void @qjs_bc_cached_get_field\(.*?^}',text,re.M|re.S)[0]
@@ -1334,6 +1417,7 @@ class NativeObjects(unittest.TestCase):
                 continuations=[f for f in result['functions'] if f.get('continuation')]
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
+                                  *{__import__('keyed_ir').symbol(s,phase) for s in specs if __import__('keyed_ir').keyed(s) for phase in ('hash','lookup','compare','probe')},
                                   *{__import__('native_ir').symbol(p.spec.service) for p in __import__('native_ir').programs(specs,CONTRACT['constants'],re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M).index('length')+1,cached)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.name in __import__('reference_ir').NAMES for phase in __import__('reference_ir').phases(s)},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},

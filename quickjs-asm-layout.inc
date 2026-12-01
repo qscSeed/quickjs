@@ -21,6 +21,10 @@ ASM_OFFSET(JSString, u.str8, JS_ASM_STRING_DATA);
 ASM_OFFSET(JSString, u.str16, JS_ASM_STRING_DATA);
 #endif
 #endif
+ASM_OFFSET(JSString, hash_next, JS_ASM_STRING_HASH_NEXT);
+ASM_OFFSET(JSRuntime, atom_hash_size, JS_ASM_RT_ATOM_HASH_SIZE);
+ASM_OFFSET(JSRuntime, atom_hash, JS_ASM_RT_ATOM_HASH);
+ASM_OFFSET(JSRuntime, atom_array, JS_ASM_RT_ATOM_ARRAY);
 ASM_OFFSET(JSObject, class_id, JS_ASM_OBJECT_CLASS);
 ASM_OFFSET(JSObject, weakref_count, JS_ASM_OBJECT_FLAGS + 4);
 ASM_OFFSET(JSObject, shape, JS_ASM_OBJECT_SHAPE);
@@ -172,6 +176,12 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     object.is_HTMLDDA = 0;
     if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 2) abort();
     object.ic_initial_key = 0;
+    JSString atom_string = {0};
+    atom_string.hash = 123;
+    atom_string.atom_type = JS_ATOM_TYPE_SYMBOL;
+    uint32_t atom_bits;
+    memcpy(&atom_bits, (uint8_t *)&atom_string + JS_ASM_STRING_HASH, sizeof(atom_bits));
+    if (atom_bits != (123u | (3u << 30))) abort();
     property.hash_next = (1u << 26) - 1;
     memcpy(&bits, &property, sizeof(bits));
     if (bits != 0x03ffffff) abort();

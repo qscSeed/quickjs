@@ -1,12 +1,12 @@
 # Next integration after explicit feedback vectors
 
-See [MEGAMORPHIC.md](MEGAMORPHIC.md) for current correctness, full-suite regression and RayTrace white-box evidence. The accepted baseline is still `68a1166`. Shared caching is implemented; the original required keyed paths, applicable store transitions and performance acceptance remain open.
+See [MEGAMORPHIC.md](MEGAMORPHIC.md) for current correctness, full-suite regression and RayTrace white-box evidence. The accepted baseline is still `68a1166`. Shared caching is implemented; keyed execution is now implemented in the [keyed checkpoint](KEYED.md). Applicable store transitions and performance acceptance remain open.
 
 Explicit feedback slot operands and compact vectors are implemented: [FEEDBACK-VECTOR.md](FEEDBACK-VECTOR.md). Version 6 rejects old serialized bytecode explicitly; benchmark inputs are regenerated from the identical pinned sources. Runtime vectors remain lazy and fresh on roundtrip. Keep the immutable baseline and retain the full objective.
 
 The major new CodeLoad regression is repaired by the [final bytecode writer](BYTECODE-WRITER.md). Against the allocation-repair stage, isolated CodeLoad improves +10.22%/+10.04%; versus shared-cache control it remains −0.71%/−0.74%, which is not declared to be noise. The extra encode/copy/remap pass is gone. Source/jump positions come directly from instruction output; all 21 outputs remain byte-identical and all three execution modes keep exact upstream test262 parity. Earlier branch shortening can be revisited with actual final widths if integrated performance requires it. No performance baseline has been promoted.
 
-Next prioritize the measured runtime IC misses, then keyed integration and applicable transitions. Keep all frozen images distinct (`.obj-ic-vector`, `.obj-ic-vector-alloc`, `.obj-ic-writer`).
+Keyed execution has now been integrated and correctness-verified; measure this batch, repair its real regressions, then implement applicable transitions. Keep all frozen images distinct (`.obj-ic-vector`, `.obj-ic-vector-alloc`, `.obj-ic-writer`).
 
 RayTrace repeatedly recreated identical empty receiver layouts with unique IDs. The weak registry below repairs that measured source of misses. Remaining repeated-ID misses and hot probe costs still require investigation. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
 
@@ -82,3 +82,29 @@ The old PC directory and explicit PC snapshot are removed by the feedback-vector
 ## Acceptance still pending
 
 Keep `68a1166` as the accepted original baseline and the ignored frozen images intact. Use smoke checks to keep implementation moving, then one full non-PGO/non-LTO original Octane batch after meaningful integrated work. Full test262 comparisons must keep the same pinned corpus/configuration and all 19 baseline error records. Record primary/poly/mega/prototype/getter/missing/keyed/store/transition counters and actual lifetimes. Ordinary store controls and primitive/array controls cannot be assumed free. Investigate material real regressions. All timing samples, including scheduling outliers, remain retained; no hand padding/order files or selective pooling.
+
+## Keyed checkpoint and next repairs
+
+[KEYED.md](KEYED.md) now implements actual keyed mono/poly/mega/prototype/getter
+loads and writable own stores. It preserves the numeric dense/typed paths and
+passes full upstream error parity. Standard profile training/use also works; no
+LLVM flag workaround or audit exemption is retained.
+
+Whole non-PGO Octane vs the original remains −1.28%/−3.38% in total geometric
+means; throughput changes −1.17%/−3.55%. Keep `68a1166` accepted. Keyed microtests
+improve canonical reads/stores but fresh concatenated string keys regress
++15.44%/+15.61% consistently. First isolate equal-width string comparison: the
+C atom path uses memcmp while the new closed IR primitive compares characters.
+An 8-byte loop with an exact remaining-length guard and scalar tail is a candidate
+for same-width equality; mixed-width paths must keep code-unit semantics and no
+overread. Also compare width-specific hashing against the current per-character
+variable shift/mask; changing just that primitive permits a causal A/B. Preserve
+standard PGO fixed-frame audits and test length boundaries, collisions and GC.
+No unconditional C helper may be added to hide the comparison.
+
+Then measure the two-load state.b → b.feedback addressing cost and applicable
+store transitions. V8's `InterpreterAssembler::LoadFeedbackVector` reads its
+feedback-vector frame register directly. A frame slot may save a dependent load
+but has real call-entry/frame-size/lazy-recursion costs; measure them. The short
+JS-call controls in this batch change +2.07%/−2.33%, which is not proof of a cause.
+This is an implementation checkpoint, not an accepted performance baseline.

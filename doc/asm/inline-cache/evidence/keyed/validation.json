@@ -1,0 +1,5567 @@
+{
+  "parent": "a3c31da",
+  "accepted_baseline": "68a1166",
+  "source_sha256": {
+    "tools/asmgen/atom_backend.py": "79d7a9038504f893614a0d50e9ed5a633b251db0c748ddc00a8c62cc52235583",
+    "tools/asmgen/atom_ir.py": "af4a9c7505983d04078c9bd1ed64e294ae65a76c397b3818cb38c42a0884b9cb",
+    "tools/asmgen/audit.py": "12524fdae371932b5b578d1cbbdf42030a060072cfcb2c1453b7e86c99479552",
+    "tools/asmgen/backend.py": "fe374339035f8c9b6c2705c52bff4a369021ada4162a0c2044c98f1cd996c461",
+    "tools/asmgen/bindings_backend.py": "227c0ab365b56960561d13079e5a688fa5e47c18c5f73e8a017695f2eb01217f",
+    "tools/asmgen/bindings_ir.py": "06bad38756c7675af8ea9f8daee1ba7c0cdd83b9eb2c4c80f3709e1b7c01961c",
+    "tools/asmgen/bridges.py": "3c6fe1a63bbcb26ea229b76115466dfeec8d1066cab5947859ebd489e4be4f7c",
+    "tools/asmgen/builtin_ir.py": "7663a1b959c523ad90035147857308aff829a0bb81d4901a7cb0fb73db3b0d95",
+    "tools/asmgen/captured_backend.py": "a85eefbe1338e593d521a7c3fbacec5910ad640567de2eba35d4ee27c65bbaf2",
+    "tools/asmgen/captured_branch.py": "791d8cd53ecd7c5b6a05d5b94e664c24364db8480d755416c22b7cf023908f84",
+    "tools/asmgen/compiler.py": "fe708ea64706033c8759caef23079ba3ea8226f9e23d44d0ae23673bac8e8dd6",
+    "tools/asmgen/constructor_frame.py": "c878c2e4bbdfe1ad4b538366ce529f05e9aa8e6a3396e5bebc5be03eb3126160",
+    "tools/asmgen/control_flow.py": "f53f31895c59af3fd41c2f08bb87f3910c946fbe89449ad26c6056643bf712b2",
+    "tools/asmgen/environment_backend.py": "bcfb89a764f238b3b4c5a7e850e13431e383872db353ba6228e0ea22935c70b3",
+    "tools/asmgen/environment_ir.py": "1508750eff5b8156cd49625f639c7a62a7c4dfd3fd4d71403eb1156cf423f037",
+    "tools/asmgen/error_ir.py": "c46b35d6bb4b60e75902b0b80afa2251a8850c943a49b93aeeb408f87ca45654",
+    "tools/asmgen/feedback_ir.py": "6f9d7556219d0956d86d5ff336ef178a2ecfc9321383b271027b1fdae079e7ca",
+    "tools/asmgen/field_backend.py": "647be63f5b6719dd1792a0ae969a0f4be9f1e3222a6d7b12f54e5b1582d5e3c1",
+    "tools/asmgen/field_getters.py": "36eea256ba90eb3443416b6c9bc8c131c48883003d73403f077862195f218201",
+    "tools/asmgen/frame_control.py": "ff9d73471f7e5828b3b2a71c41b666347f6713be099092e1dd663fe9702959fc",
+    "tools/asmgen/frames.py": "06ed6f3ff32ba4110a0a05c57d6a51142f278238e9a3fba2d7c48020fbdc1093",
+    "tools/asmgen/generate.py": "29130c853a033c3b62cffc8eab1958a0a02cb7c61613a934184a02bbb403b3f7",
+    "tools/asmgen/heap_backend.py": "ad1a07d8b65cc058e33db3bce411e011287567831c95c246ec191f773a09bd6d",
+    "tools/asmgen/heap_ir.py": "148ca69e487742c22998f706eb54ca025945a24ce53c54dd9958ca7a09452d10",
+    "tools/asmgen/invocation.py": "6e6e0cb178945b77ab414a2e64a6ff926359401f38b8197fe6e463d8001c1924",
+    "tools/asmgen/invocation_backend.py": "7fc81fdd6e729f8d9b47902e4c00ea5e84c03927989beb2ff3058c67b3d7de7b",
+    "tools/asmgen/ir.py": "1c6d24d74f94161d5afe7c7282a17fbc728246a94a85a06ac4a3150fd865961c",
+    "tools/asmgen/keyed_backend.py": "b67e1586e6c2e5b5dca057e2090a088c41dd57a732c7643fea62a27f721d1890",
+    "tools/asmgen/keyed_ir.py": "7c59437dabf4918fe0df04f69718f5121fd37b195247c748a724b456d62c8e5b",
+    "tools/asmgen/local_numeric.py": "70d006740c2eee2536994331302e294f7a1876132d7e6364faafaf317c18ec52",
+    "tools/asmgen/native_backend.py": "21ee60e935e2f150489b249dd24f0c022b47a7c22a4dc3f270c8ca0f03d0f9c9",
+    "tools/asmgen/native_control.py": "8a8070540513826f336794a854c649c398282e16258ac2bd954dcc52709aa1a9",
+    "tools/asmgen/native_entry.py": "1fe33e49c5fa7a0981794edcc43eb27110d71ec27c510b88264a2bb1ca3bc08a",
+    "tools/asmgen/native_frame.py": "39338fb6eb0404bf5a8ad10358c449e6abf9d6445a3168914d29e111410cf417",
+    "tools/asmgen/native_invocation.py": "f3084c2725ec437e0aaf442b204a424c38576220b1ac5336c1a340a078a42e15",
+    "tools/asmgen/native_ir.py": "b1795c358871c37feb6ef7536ef252ef1e4f51e41522bb9fdcb413e78a3c4273",
+    "tools/asmgen/objectfile.py": "258633bb9c5127c4ec63a3b39bf31c0569760acbab54becda0bcb60e665bce9c",
+    "tools/asmgen/operations.py": "8e70d44fcd58a09d651ee47fc1d15a201c8bb4b185fe6c732cf5fd6119fc5a18",
+    "tools/asmgen/protocol_backend.py": "3e85f500c050270a9eadc63943c89f2e2f51d468cfa8d8ce29e243d5c7c79bd2",
+    "tools/asmgen/protocol_ir.py": "173e1b35530c27a30d8d21cc093253c00a8370ad8c88c5eb0d01ee64d94df0a6",
+    "tools/asmgen/protocol_ops.py": "1ffee803f45427e3769363f1993cdc66801d90c4ac0aa19c3fed6d5565fc38ff",
+    "tools/asmgen/reference_backend.py": "b051198cc4bb9c58d895b1b2d75f5ff07aba5a52301f83db40d2e2366122cb26",
+    "tools/asmgen/reference_ir.py": "a06a6546258ee85f6de305ee3e40ac5cd73cebfc5ecb4692a6cfccc0d6fa6bfd",
+    "tools/asmgen/runtime_backend.py": "0fdead2729963121409d91713cb672df4b2e8a3d20078e60a7b5671d2bd776c1",
+    "tools/asmgen/runtime_ir.py": "87b7a68079ce1cd4e09b581edb9d3a57713b30dd653f3ea5e6cfc088b5475881",
+    "tools/asmgen/service_completion.py": "e3619d9cbb57e3004298cb4e927c5e7bebf7511991c50eee8d9c1afcb656ca44",
+    "tools/asmgen/service_plans.py": "51c2c6646afc44fe25a37541e506da6e699bdc1a1d3ca5b43752d4e2197772c1",
+    "tools/asmgen/simple_control.py": "2f4059a9d2d88576715644a1bc254e40feba5c74ede8dbf1cfaa9227931e66be",
+    "tools/asmgen/test_build.py": "4f4244a324c3b0d67cde5bc1d5db1a6548820fd5dcf38864c16991ca0d6bb0e0",
+    "tools/asmgen/test_codegen.py": "1b81942916b320c8c22cc43d217fa019e26ac73b71b2e449c0e3e504b77a228b",
+    "tools/asmgen/test_frames.py": "2f785a99a61099322fcb45e9e3abad7ea9099080e1bb4f6d60caace5d8844761",
+    "tools/asmgen/typed_store.py": "3e0c5d1650ea0198a832a60fd615c41e6d7311ac3f7ed4b2b15b0beb3024f075",
+    "tools/asmgen/contract.json": "69839149d8fe9fcb118523b574807e3091e2295d43cbf588757aa6844812a705",
+    "quickjs-asm-arithmetic.h": "0194f2f43f3f9c747adf07a2dfaab910127f09e7f11a746e71f486560c4759a6",
+    "quickjs-asm-bindings.h": "e8b83fd753c97636f0a4fcd184ae8f743deaddfd9be33cc583a8fe5516d3d20c",
+    "quickjs-asm-control.h": "435dd3b135dd22cf7bd9dafd50254cfbe81468c3561cc86553dbebfc6b0b213a",
+    "quickjs-asm-dispatch.h": "8df46a1df65771dd2daa92b665ff6866531785c669e89f72997b4048b1ff44f2",
+    "quickjs-asm-iterators.h": "5b1001cba1aec8027259faa5bb4b7d00a46345312895138ad091b1db21cee12c",
+    "quickjs-asm-layout.h": "985fd70785b803456bb6780934d57d9d5e326a00b68f36d03259ecb05b59686a",
+    "quickjs-asm-native.h": "1d0f1a11e8af0267d3d257d9677e65f248ddfa9cf3532b154dfde9da0e01420b",
+    "quickjs-asm-properties.h": "97ec23621754c5eb609337df7bc10ed0a1621a1301c2c206990f138873a3dbfb",
+    "quickjs-asm-values.h": "114cdfb5c1f488af554e2b5cfa36edb283df7705a184934f08ea915e717ce604",
+    "quickjs-asm.h": "cb7cd073dd01778d68f1d9a858b7c820f14e032bfbba0f9366d732ae25b689db",
+    "quickjs-atom.h": "6439f1fda6702a44d14f1debb75b3eec679a01a4c29483f61e5ba760a35e3c88",
+    "quickjs-ic.h": "67ba24815f51fd1fcdc8046c58d97c5959bb092ae6fe3e93bf37a4423a78488f",
+    "quickjs-libc.h": "cfb4a6ab9533461a8abf8083f7d9f9a84d6bb26c92a7dd718984a7a1ddd754eb",
+    "quickjs-opcode.h": "2b234ecf121c41525e9351341c23dd925a26366bd056308d0f36ae73edd35fce",
+    "quickjs.h": "cc103299888c4df8b27a5d9af7922c63b5383f0eaa765b95ccc3ec8e2537587f",
+    "quickjs-asm-arithmetic-runtime.inc": "d22b47fef2c3e897a38acff87990b9bfd3cf5843b1a4da50d75d3bf433fb2700",
+    "quickjs-asm-arithmetic.S.inc": "be2c97310507a9f929df0b52598eefd34db6ac6017c7d628c3bfdd3b9932afb2",
+    "quickjs-asm-base.S.inc": "b2d92a2eb376463c923d05aacb194bf38efb5364d80a184c595d84343c2b5010",
+    "quickjs-asm-bindings-runtime.inc": "88568026cc6545776922022b8a85050325b20b5aff4317b2391023913049c9ac",
+    "quickjs-asm-bindings.S.inc": "40c70f4456a279e33f244b020b2484a45f74b6d75677b60c30d6cc2ea93f99f6",
+    "quickjs-asm-bridge.inc": "f6be0ec17722660e453ea879771782f4a3179f016d17c527c7e85f310ba1cecb",
+    "quickjs-asm-cache-extra.S.inc": "b16893bc0cd8a28ef1d02901b39d20003bd11f6992dd37d275a59dd6568375a8",
+    "quickjs-asm-calls.S.inc": "19a92cb54af06ac82433de6350f885e67326be7ecb1890cf1a4f7e7c1d32188a",
+    "quickjs-asm-control-runtime.inc": "07e6eaedc5aff91f13ce40cff6afe048f25fa002f74b77ad492c8bbc8a45f62d",
+    "quickjs-asm-control.S.inc": "92b95a93041f4fb1df7af1e70349f06697a7c6c99e8daaa922f409a51b7e082a",
+    "quickjs-asm-iterators-runtime.inc": "117c31ecd235d1855fb651f2acbc1c438df9f01dd997f5d019787da31cd7c70d",
+    "quickjs-asm-iterators.S.inc": "72cc9559afe29e7fdcf85abffadb39191e6301bed96d35a5d5642e816c32bf17",
+    "quickjs-asm-layout.inc": "a15b48f1a01654e1a1f0d9d00324e0e391321e5142b3077c57e403c74258d0b8",
+    "quickjs-asm-properties-runtime.inc": "53df26b793c65c3c8df45c268f92b562ca9532a7cd64af054da924dca2c66faa",
+    "quickjs-asm-properties.S.inc": "07601e764a4a9186a2871256f6133978047b79d7afc616f1864ed1df591a7ed4",
+    "quickjs-asm-tos.S.inc": "3ec2a0d4521da9f8a4fbf429ad8de8c4ed2b3b21de69984c75d9bd4c96f64134",
+    "quickjs-asm-truthy.S.inc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quickjs-asm-values.S.inc": "d030e8237b10e76d4e82921a63928b7c4dc885cc51c604b6489e1297c61d8617",
+    "quickjs-bytecode-writer.inc": "5be6b3c7af90957f8f60f7701fcc1704be9dba425d90e9f353dc2a475e753228",
+    "quickjs-ic-initial.inc": "725f1381bef182789bd15c2dc9921af29346ac90bef1f945d4a693519bfd1995",
+    "quickjs-ic-runtime.inc": "72cdd3e2737acb8fedaab47dfd11de8e415480f797a34663a35826993d4016fd",
+    "quickjs-interpreter.inc": "6c6f7a41a751c4bdcc955daf8723f443bb4838a34b10b1801e0f42df4ca0a422",
+    "quickjs-libc.c": "8c6c42619ab4edf1548b051c73bb2bee670003415b1de30d2910d71917859bce",
+    "quickjs.c": "f94f3e552623096a146b3dcb18e88bea279ef857c253f511a76364032057bd01",
+    "tests/test_ic_keyed.c": "c1b2b18ed6992a0940983302ef403d477152463bbd57654ec9f0eb39cef2a234",
+    "Makefile": "6e3977b31182bb913548743e15c674351a5354119dfd2e6379148416944a6652"
+  },
+  "artifacts": {
+    "plain": {
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "target": "arm64-apple-darwin27.2.0",
+      "profile": "off",
+      "ir_sha256": "1c5999dd7fed642b5418796a14f241fec22884cee1bc0b03e391a278fded9b66",
+      "object_sha256": "27ecbd725438fa9a60fa2c2bfe22ecc642fe693ce937a470e64e0f5dfd45b953",
+      "contract_sha256": "ec1faf20e7adcb8d7753db5df9aba23651f9c10a095b995cdee10b556e1a0a05",
+      "command": [
+        "/usr/bin/clang",
+        "-target",
+        "arm64-apple-darwin27.2.0",
+        "-O3",
+        "-Wno-override-module",
+        "-mllvm",
+        "-enable-machine-outliner=never",
+        "-c",
+        "-x",
+        "ir",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/gen/handlers.ll",
+        "-o",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/gen/handlers.o"
+      ],
+      "object_audit": {
+        "format": "macho",
+        "handlers": 739,
+        "dispatch_sites": 580,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 739,
+        "entry_pc_advances_removed": 25
+      },
+      "keyed_functions": [
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -32,
+            -24
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -32,
+            -24
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -32,
+            -24
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -32,
+            -24
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el2"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            0,
+            8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            0,
+            8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            0,
+            8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            0,
+            8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el3"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_0__",
+              "kind": "service",
+              "instructions": [
+                "b _qjs_bc_service_plain_put_array_el"
+              ],
+              "bindings": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_1__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_2__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_3__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_4__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_result_get_array_el_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp",
+            "x21"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_result_get_array_el",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_released_get_array_el",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el2",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el2_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_result_get_array_el2_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el2_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp",
+            "x21"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_result_get_array_el2",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el2",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el2_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_released_get_array_el2",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el3",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el3_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_result_get_array_el3",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el3",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el3_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_released_get_array_el3",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_old",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_old",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_old_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_old_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_old_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_key"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_store_old",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_key",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_key",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_key_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_key_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_key_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_receiver"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_store_key",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_receiver",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_receiver",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_receiver_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_receiver_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_receiver_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_done"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_store_receiver",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_done",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_done",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_done_0__",
+              "kind": "native_dispatch",
+              "instructions": [
+                "mov x21, x10",
+                "ldrb w23, [x20], #1",
+                "ldr x9, [x22, w23, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": [
+                "x10"
+              ]
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w23",
+          "native_role": "property_key_store_done",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        }
+      ],
+      "binary_sha256": {
+        "quickjs.o": "df748ce159dda83cb498e1a39e48da2bc5fc88b6edeafa2a96d16dc27874b1d6",
+        "quickjs-asm-aarch64.o": "ece9f5704b3fa988717a70d3d020d7bedbd785948a09225c051295ad758fc8f8",
+        "libquickjs.a": "23d54ccfb4e7302e6506f92bfdad8564fc2a59868b1aae258049b00eacdf36f3",
+        "octane": "6b5791e04c0483ce97456e8de3ed68e7a440492a39b2bf8726196913e5b6b36c",
+        "qjs": "ee74642c06c5381cbe425a4dff4786640132a3bcb67c30898ab9d8ac635d800b",
+        "qjs-before": "db9ba103d0aac62a7a6b3f7a7280122d1c4f838b22c2a13b334ffc69b03605e4",
+        "run-test262": "66328860508410245448b15e5a768164b880204e18b346ab6d9e3ec218c53209",
+        "test_ic_keyed": "d12225173129d829acc0e7b689ad504c361a2b66be5f032c28e0328141460724",
+        "test_ic_keyed_asan": "d41b19aded3520de1a5ee77e18af65b8eb136bbed06ffb6c301994d83dabcf19"
+      }
+    },
+    "tos": {
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "target": "arm64-apple-darwin27.2.0",
+      "profile": "off",
+      "ir_sha256": "78d058c27b7135f75482a1275e30e736db80af13470a6829babfbdeba942e142",
+      "object_sha256": "5de5403b203735e9ff2ae8d7ace133c0df56da5a2e666c73d8d8f5997c9b49ab",
+      "contract_sha256": "ec1faf20e7adcb8d7753db5df9aba23651f9c10a095b995cdee10b556e1a0a05",
+      "command": [
+        "/usr/bin/clang",
+        "-target",
+        "arm64-apple-darwin27.2.0",
+        "-O3",
+        "-Wno-override-module",
+        "-mllvm",
+        "-enable-machine-outliner=never",
+        "-c",
+        "-x",
+        "ir",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/gen/handlers.ll",
+        "-o",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/gen/handlers.o"
+      ],
+      "object_audit": {
+        "format": "macho",
+        "handlers": 1000,
+        "dispatch_sites": 879,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 1000,
+        "entry_pc_advances_removed": 60
+      },
+      "keyed_functions": [
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 1,
+          "registry_push": 1,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el2_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el2_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el2_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el2"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 2,
+          "registry_push": 2,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "discard_proven_number",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el2"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el2_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_get_array_el3_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el3_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_get_array_el3_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_get_array_el3"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": true,
+          "pop": 2,
+          "push": 3,
+          "registry_push": 3,
+          "transient_push": 0,
+          "family": "indexed",
+          "input_effects": [
+            "preserve_stack_owner",
+            "preserve_stack_owner"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 2,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_0__",
+              "kind": "slow",
+              "instructions": [
+                "b _qjs_bc_slow_plain_get_array_el3"
+              ],
+              "bindings": []
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_1__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_2__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_3__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_4__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_5__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_6__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_7__",
+              "kind": "keyed_result",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_get_array_el3_8__",
+              "kind": "IC_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_ic_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_hash_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "hash",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_lookup_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_hash_put_array_el_2__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_lookup_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "lookup",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": true,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.hash_size",
+              "fixed_index": null,
+              "root_offset": 1072,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "atoms.hash",
+              "fixed_index": null,
+              "root_offset": 1088,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_lookup_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_compare_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "compare",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": true,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x24",
+              "bank": "atoms.array",
+              "fixed_index": null,
+              "root_offset": 1096,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_put_array_el_0__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_compare_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_compare_put_array_el_1__",
+              "kind": "keyed_phase",
+              "instructions": [
+                "b _qjs_bc_resume_keyed_probe_put_array_el"
+              ],
+              "bindings": [
+                "x2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_keyed_probe_put_array_el",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "keyed",
+          "phase": "probe",
+          "entry_resources": [],
+          "entry_owners": [
+            "input.0",
+            "input.1",
+            "input.2"
+          ],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 3,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "service_plan",
+          "input_effects": [
+            "move_owner_to_frame",
+            "move_owner_to_frame",
+            "release_owned_value"
+          ],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 3,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": true,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": true,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp",
+            "x20",
+            "x24"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [
+            {
+              "register": "x20",
+              "bank": "feedback.operand",
+              "fixed_index": null,
+              "root_offset": -4,
+              "width": 4,
+              "writable": false
+            },
+            {
+              "register": "sp",
+              "bank": "feedback.bytecode",
+              "fixed_index": null,
+              "root_offset": 56,
+              "width": 8,
+              "writable": false
+            },
+            {
+              "register": "x24",
+              "bank": "feedback.megamorphic",
+              "fixed_index": null,
+              "root_offset": 1448,
+              "width": 8,
+              "writable": false
+            }
+          ],
+          "value_size": 16,
+          "vm_read_slots": [
+            0,
+            1,
+            2
+          ],
+          "vm_writes": [],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_0__",
+              "kind": "service",
+              "instructions": [
+                "b _qjs_bc_service_plain_put_array_el"
+              ],
+              "bindings": [
+                "x1",
+                "x2",
+                "x3",
+                "x4",
+                "x5",
+                "x6"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_1__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_2__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_3__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_keyed_probe_put_array_el_4__",
+              "kind": "keyed_store",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_old"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_result_get_array_el_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp",
+            "x21"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_result_get_array_el",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el",
+          "opcode": "get_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_released_get_array_el",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el2",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el2_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_result_get_array_el2_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el2_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp",
+            "x21"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_result_get_array_el2",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el2",
+          "opcode": "get_array_el2",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el2",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el2_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el2"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_released_get_array_el2",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_result_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_result_get_array_el3",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_result_get_array_el3_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_result_get_array_el3",
+          "ownership_contract": "retained result; release the original key before receiver completion"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_released_get_array_el3",
+          "opcode": "get_array_el3",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_released_get_array_el3",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [
+            "sp"
+          ],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_released_get_array_el3_0__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_result_get_array_el3"
+              ],
+              "bindings": [
+                "x0",
+                "x1"
+              ]
+            }
+          ],
+          "native_registers": [
+            "sp"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_released_get_array_el3",
+          "ownership_contract": "result protected across destruction of the consumed key"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_old",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_old",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_old_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_old_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_old_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_key"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_store_old",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_key",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_key",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_key_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_key_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_key_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_receiver"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_store_key",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_receiver",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_receiver",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_receiver_0__",
+              "kind": "native_C_boundary",
+              "instructions": [
+                "b _qjs_bc_native_service_property_key_store_receiver_1"
+              ],
+              "bindings": [
+                "x1",
+                "x2"
+              ]
+            },
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_receiver_1__",
+              "kind": "native_continuation",
+              "instructions": [
+                "b _qjs_bc_resume_native_property_key_store_done"
+              ],
+              "bindings": []
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_store_receiver",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        },
+        {
+          "name": "qjs_bc_resume_native_property_key_store_done",
+          "opcode": "put_array_el",
+          "inbound_cached": false,
+          "continuation": true,
+          "entry_abi": "native",
+          "phase": "native_property_key_store_done",
+          "entry_resources": [],
+          "entry_owners": [],
+          "consumed_by_bridge": [],
+          "output_cached": false,
+          "pop": 0,
+          "push": 0,
+          "registry_push": 0,
+          "transient_push": 0,
+          "family": "native",
+          "input_effects": [],
+          "cache_input_effect": "consume_operand",
+          "intrinsic_length_identity": false,
+          "slow_boundary": "delegate_original_operand_stack",
+          "pc_advance": 0,
+          "decoder_parts": [],
+          "decoder": null,
+          "branch_offset_bits": null,
+          "decoder_mode": "advance",
+          "call_fixed_argc": null,
+          "stack_selection": false,
+          "state_slot_offsets": [],
+          "vm_read_depth": 0,
+          "call_argv": false,
+          "vm_top": false,
+          "current_opcode": false,
+          "feedback_snapshot": false,
+          "key_lookup": false,
+          "key_compare": false,
+          "runtime_megacache": false,
+          "realm_string_prototype": false,
+          "double_pair_fast_path": false,
+          "typed_store_kinds": [],
+          "fusion_window": null,
+          "binding_index": false,
+          "pc_snapshot": false,
+          "register_snapshots": [],
+          "native_stack_bytes": 0,
+          "state_source": "current",
+          "bank_reads": [],
+          "value_size": 16,
+          "vm_read_slots": null,
+          "vm_writes": [
+            -16,
+            -8
+          ],
+          "exits": [
+            {
+              "symbol": "_qjs_bc_exit_qjs_bc_resume_native_property_key_store_done_0__",
+              "kind": "native_dispatch",
+              "instructions": [
+                "mov x21, x10",
+                "ldrb w9, [x20], #1",
+                "ldr x9, [x22, w9, uxtw #3]",
+                "br x9"
+              ],
+              "bindings": [
+                "x10"
+              ]
+            }
+          ],
+          "native_registers": [
+            "x21"
+          ],
+          "dispatch_opcode": "w9",
+          "native_role": "property_key_store_done",
+          "ownership_contract": "value published; release replaced owner, key and receiver once, in order"
+        }
+      ],
+      "binary_sha256": {
+        "quickjs.o": "66409ec7f664f294a7aeb3cae7d1768f31579cee790748e24f55acbbc736f78f",
+        "quickjs-asm-aarch64.o": "a2fc667900bba292ee0bca91f21871c182183235e9489da1a9d3e42136e687a1",
+        "libquickjs.a": "1ce19b7d2b6875bb949ccbff1fb97e2a178c3f61174bbd1c534590e3d8b1b4bf",
+        "octane": "f5a3dc4cda27a992d7a1691c2c2081a7b29d3dc7a0ef43fd8153375e755a729d",
+        "qjs": "be1c2c405882a89954dc1dcdaaaff2277ede29869a61e5cecf0348eac1df528b",
+        "qjs-before": "1ff37c0e7bebd1f25ff5da7b12dce2948bf4cbb3ced3731f5e40c7648efa6cd3",
+        "run-test262": "52985876b0f1b90d8e0c0f670c04ff915eede7c28527ba9a5bc7fdb9fc3a1474",
+        "test_ic_keyed": "da63a3ab481ce24f525b9b990045fc84492e9db4a1f51270aabfcee6723dedb6",
+        "test_ic_keyed_asan": "249095f1a14c3ec1cdcb97841b065ae6d91f567c662e4a13fd133ad91294c143"
+      }
+    },
+    "pgo-generate": {
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "target": "arm64-apple-darwin27.2.0",
+      "profile": "generate",
+      "profile_sha256": null,
+      "ir_sha256": "78d058c27b7135f75482a1275e30e736db80af13470a6829babfbdeba942e142",
+      "object_sha256": "af0bde3ffd78d77892e1fd1a42dc191ec110afe08b90c8e51cc41d4b9e7df553",
+      "command": [
+        "/usr/bin/clang",
+        "-target",
+        "arm64-apple-darwin27.2.0",
+        "-O3",
+        "-Wno-override-module",
+        "-mllvm",
+        "-enable-machine-outliner=never",
+        "-fprofile-generate",
+        "-c",
+        "-x",
+        "ir",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/profile/tos/gen/handlers.ll",
+        "-o",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/profile/tos/gen/handlers.o"
+      ],
+      "object_audit": {
+        "format": "macho",
+        "handlers": 1000,
+        "dispatch_sites": 882,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": true
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 1000,
+        "entry_pc_advances_removed": 579
+      }
+    },
+    "pgo-use": {
+      "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "target": "arm64-apple-darwin27.2.0",
+      "profile": "use",
+      "profile_sha256": "8383988eafb24ec79004c79390626594312a16cb8c3ca972d1aeddefae3245be",
+      "ir_sha256": "78d058c27b7135f75482a1275e30e736db80af13470a6829babfbdeba942e142",
+      "object_sha256": "14723f59727317b666b5c5934cf0ff1299609574bd4189d795ae2f3a2fdb472b",
+      "command": [
+        "/usr/bin/clang",
+        "-target",
+        "arm64-apple-darwin27.2.0",
+        "-O3",
+        "-Wno-override-module",
+        "-mllvm",
+        "-enable-machine-outliner=never",
+        "-fprofile-use=/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/profile/tos/keyed.profdata",
+        "-Werror=profile-instr-unprofiled",
+        "-Werror=profile-instr-out-of-date",
+        "-c",
+        "-x",
+        "ir",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/profile/tos/use/handlers.ll",
+        "-o",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/profile/tos/use/handlers.o"
+      ],
+      "object_audit": {
+        "format": "macho",
+        "handlers": 1000,
+        "dispatch_sites": 753,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "unwind_audit": {
+        "root_frame_fdes": 1000,
+        "entry_pc_advances_removed": 61
+      }
+    }
+  },
+  "full_test262": [
+    {
+      "mode": "plain",
+      "returncode": 0,
+      "seconds": 24.062967957928777,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 78.412s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "66328860508410245448b15e5a768164b880204e18b346ab6d9e3ec218c53209",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    },
+    {
+      "mode": "tos",
+      "returncode": 0,
+      "seconds": 24.220545791089535,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 80.685s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "52985876b0f1b90d8e0c0f670c04ff915eede7c28527ba9a5bc7fdb9fc3a1474",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    },
+    {
+      "mode": "c",
+      "returncode": 0,
+      "seconds": 23.715641416842118,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 81.866s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "d56eb42c3f584264033ea38541c329cebc65d3c8c40a1ff1d39a21a1568cfd3e",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/c/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/c/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    }
+  ]
+}

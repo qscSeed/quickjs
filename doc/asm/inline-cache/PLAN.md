@@ -56,3 +56,9 @@ bounded weak registry: [initial-layout checkpoint](INITIAL-LAYOUT.md). All
 three execution modes retain exact upstream test262 parity. The parent-relative
 isolated RayTrace gain is measured separately from whole-suite acceptance;
 keyed execution and applicable store transitions remain required.
+
+Keyed load/store execution now shares the feedback state machine and generated
+prototype/getter machinery: [keyed checkpoint](KEYED.md). The original dense and
+typed integer fast paths stay first. Applicable shape-transition handlers and
+competitive final whole-suite performance remain required; this checkpoint does
+not promote the accepted baseline.

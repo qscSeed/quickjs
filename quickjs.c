@@ -1192,6 +1192,8 @@ static void JS_FreeAtomStruct(JSRuntime *rt, JSAtomStruct *p);
 static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b);
 static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode *b,
     uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store);
+static __maybe_unused void js_ic_keyed_record(JSRuntime *rt, JSFunctionBytecode *b,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store);
 #ifdef CONFIG_ASM_AARCH64
 typedef struct {
     void (*entry)(void);
