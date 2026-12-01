@@ -5,7 +5,7 @@ unwind sections. No compiler assembly is parsed and no return is rewritten.
 """
 import struct
 from pathlib import Path
-from ir import (Type,Pointer,TupleType,Value,JSValue,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,c,verify)
+from ir import (Type,Pointer,TupleType,Value,JSValue,FrameRoot,InputEffect,I1,I8,I32,I64,F64,STATE_FIELDS,STATE_SCALARS,STATE_SLOTS,DECODER_COMPONENTS,c,verify)
 from bridges import flow_tail
 from reference_ir import NAMES as REFERENCE_NAMES
 
@@ -162,6 +162,7 @@ class Function:
         self.p=program
         self.spec=program.spec
         self.cached=cached
+        self.materialize_selection=cached and FrameRoot('operand_selection').owner in program.borrow_roots
         self.resume=resume
         self.service_resume=program.entry_abi not in ('stack','truthy_complex','fusion')
         self.output_cached=module.cached and (self.spec.family not in ('store','checked_store') or self.spec.keep)
@@ -340,6 +341,11 @@ class Function:
                         self.native_banks[bank]=self.assign(self.temp(),f'call i64 asm "mov $0, {reg}", "=r"()')
                 self.assign('%sp_bits',f'call i64 @llvm.read_register.i64(metadata {self.sp_md})')
                 self.assign('%vmsp','inttoptr i64 %sp_bits to ptr')
+                if self.materialize_selection:
+                    # Dynamic stack selection can name slot zero. Publish its
+                    # cached owner before any selected payload/tag is loaded,
+                    # rather than waiting until the eventual C boundary.
+                    self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
                 from service_plans import PLANS
                 snapshot_heap=self.spec.family=='service_plan' and bool(PLANS[self.spec.name].fast_store) and self.p.entry_abi=='stack'
                 if not self.cached and self.spec.family in ('flow','logical') or snapshot_heap:

@@ -30,7 +30,7 @@ def lower_terminal(f,t):
                              f'mov w0, #{f.m.c["JS_ASM_GENERATOR"]}','b '+f.m.symbol('qjs_bc_resume_native_root_exit')],
                    [('x0',payload),('x1',tag)])
     elif t.op=='service':
-        if f.cached and spec.pop:f.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
+        if f.cached and spec.pop and not f.materialize_selection:f.store_value('%vmsp',-size,'%entry_payload','%entry_tag')
         bindings=[];register=1
         for arg in t.args:
             if isinstance(arg,JSValue):
