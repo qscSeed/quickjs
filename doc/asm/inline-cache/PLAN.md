@@ -48,3 +48,5 @@ Foundation/layout safety and named own-property execution are committed. The com
 Weak prototype/getter/missing-result handlers and default TypedArray length validity are now implemented and verified: [prototype checkpoint](PROTOTYPE.md). Both native modes pass 581 new directed checks, ASan engine checks and full test262 with exact upstream error parity. Isolated Gameboy improves about 1.3%/1.5% over named-only, but remains about 10.9%/14.6% below pre-IC. This is not a new whole-suite acceptance result.
 
 Shared runtime megamorphic caching is implemented: [checkpoint and negative performance evidence](MEGAMORPHIC.md). Explicit bytecode feedback operands and compact vectors are also implemented: [feedback-vector checkpoint](FEEDBACK-VECTOR.md). Repair the measured empty-receiver layout churn and retain keyed integration, applicable store transitions and final whole-suite acceptance. The accepted baseline remains unchanged.
+
+The added compiler-side CodeLoad regression is largely recovered by the [final bytecode writer](BYTECODE-WRITER.md). This does not replace the outstanding empty-layout, keyed/transition and whole-suite gates.

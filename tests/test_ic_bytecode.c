@@ -91,6 +91,61 @@ static void mapping_boundaries(JSContext *ctx)
         JS_FreeValue(ctx,obj);JS_FreeValue(ctx,fn);dbuf_free(&src);
     }
 }
+typedef struct WriterAllocation {
+    JSContext *ctx;
+    unsigned remaining;
+} WriterAllocation;
+static void *writer_realloc(void *opaque,void *ptr,size_t size)
+{
+    WriterAllocation *a=opaque;
+    if(!size) { js_free(a->ctx,ptr);return NULL; }
+    if(!a->remaining)return NULL;
+    a->remaining--;
+    return js_realloc(a->ctx,ptr,size);
+}
+static void writer_chunks(JSContext *ctx)
+{
+    DynBuf source,raw;js_dbuf_init(ctx,&source);js_dbuf_init(ctx,&raw);
+    /* An opcode-looking byte and 0xff are operand data, even in tiny chunks. */
+    dbuf_printf(&source,"(function(o,k){var marker=%d;if(marker){o.x;o[k];}o[k]=marker;return o.length;})",
+                (int32_t)(UINT32_C(0xff340000)|OP_get_field));dbuf_putc(&source,0);
+    JSValue fn=eval(ctx,(char *)source.buf);JSFunctionBytecode *b=code(fn);inspect(ctx,b);
+    for(int pc=0;pc<b->byte_code_len;) {
+        int op=b->byte_code_buf[pc];
+        dbuf_put(&raw,b->byte_code_buf+pc,legacy_short_opcode_info(op).size);
+        pc+=short_opcode_info(op).size;
+    }
+    CHECK(!dbuf_error(&raw));
+    for(unsigned chunk=1;chunk<=17;chunk++) {
+        DynBuf out;js_dbuf_init(ctx,&out);JSBytecodeWriter w={.out=&out};
+        for(size_t pos=0;pos<raw.size;) {
+            size_t count=raw.size-pos<chunk?raw.size-pos:chunk;
+            js_bc_put(&w,raw.buf+pos,count);pos+=count;
+        }
+        CHECK(!dbuf_error(&out)&&!w.remaining);
+        CHECK(w.feedback_count==b->feedback->slot_count);
+        CHECK(out.size==(size_t)b->byte_code_len&&!memcmp(out.buf,b->byte_code_buf,out.size));
+        dbuf_free(&out);
+    }
+    unsigned failures=0,successes=0;
+    for(unsigned budget=0;budget<32;budget++) {
+        WriterAllocation a={ctx,budget};DynBuf out;dbuf_init2(&out,&a,writer_realloc);
+        JSBytecodeWriter w={.out=&out};
+        for(size_t i=0;i<raw.size;i++)js_bc_putc(&w,raw.buf[i]);
+        if(dbuf_error(&out)) {
+            failures++;size_t before=out.size;uint32_t slots=w.feedback_count;
+            js_bc_putc(&w,0xff);js_bc_put_u16(&w,0xffff);js_bc_put_u32(&w,0xffffffff);
+            js_bc_put(&w,raw.buf,raw.size);
+            CHECK(out.size==before&&w.feedback_count==slots);
+        } else {
+            successes++;CHECK(!w.remaining);
+            CHECK(out.size==(size_t)b->byte_code_len&&!memcmp(out.buf,b->byte_code_buf,out.size));
+        }
+        dbuf_free(&out);
+    }
+    CHECK(failures&&successes);
+    dbuf_free(&source);dbuf_free(&raw);JS_FreeValue(ctx,fn);
+}
 static void debug_and_roundtrip(JSContext *ctx)
 {
     JSValue fn=eval(ctx,"(function(o){\n o.x;\n o.y;\n return o.z;\n})");
@@ -138,6 +193,6 @@ static void true_rom(JSContext *ctx)
 int main(void)
 {
     JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
-    branches(ctx);mapping_boundaries(ctx);debug_and_roundtrip(ctx);true_rom(ctx);JS_FreeContext(ctx);JS_FreeRuntime(rt);
+    branches(ctx);mapping_boundaries(ctx);writer_chunks(ctx);debug_and_roundtrip(ctx);true_rom(ctx);JS_FreeContext(ctx);JS_FreeRuntime(rt);
     printf("feedback bytecode: %u checks passed\n",checks);return 0;
 }

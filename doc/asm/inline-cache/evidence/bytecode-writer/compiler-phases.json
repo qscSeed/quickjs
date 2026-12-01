@@ -1,0 +1,25 @@
+[
+  {
+    "variant": "writer",
+    "production_source_sha256": "dc9b0eb466b2cdd0740eaacf38e01376d4690f2098dc8b69f2d2f67562e99914",
+    "diagnostic_source_sha256": "6a09be41d502a18ee7507c8667925158a9e671e663cb35025ae80e0ee119c850",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "process_seconds": 2.9947387501597404,
+    "counters": {
+      "calls": 373168,
+      "total_ns": 389660000,
+      "emission_ns": 190595000,
+      "encoding_ns": 0,
+      "shortening_ns": 56714000,
+      "debug_ns": 125436000,
+      "code_bytes": 39913004
+    },
+    "scope": "diagnostic compiler phase clocks only; adaptive iteration counts differ; not acceptance timing"
+  }
+]

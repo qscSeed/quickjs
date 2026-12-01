@@ -1,0 +1,45 @@
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -c quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/quickjs.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/run-test262
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL tests/test_ic_bytecode.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/test_ic_bytecode
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/test_ic_bytecode
+feedback bytecode: 53488 checks passed
+BEGIN validate
+RUN python3 -u /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/validate.py
+BEGIN plain
+{'mode': 'plain', 'returncode': 0, 'seconds': 24.125812457874417, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 78.096s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': '1230791da38af491b0293287107106a049ece2717903a0452f72aa67f10dcbfd', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/plain/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/plain/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN tos
+{'mode': 'tos', 'returncode': 0, 'seconds': 24.16336241713725, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 80.635s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': 'ce2c3625e47ec70b52d45df09127a10553b8d8a645384bb6d43a81b287b62fa0', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/tos/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/tos/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN c
+{'mode': 'c', 'returncode': 0, 'seconds': 24.193193499930203, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 81.875s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': 'f3ea04380b734e1f65079ae14ebbe9687eb5588c41534dc22598a97375f88f67', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/c/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN asan
+RUN python3 -u /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/asan.py
+{'mode': 'plain', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/plain/test_ic_bytecode_asan'], 'returncode': 0, 'stdout': 'feedback bytecode: 53488 checks passed\n', 'stderr': '', 'sha256': '6dfa2ca91b23b151e1193c09e0b3351d836624476c695134c5305bab105afa19'}
+{'mode': 'tos', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/tos/test_ic_bytecode_asan'], 'returncode': 0, 'stdout': 'feedback bytecode: 53488 checks passed\n', 'stderr': '', 'sha256': 'a6de2aecc1366e637929069122179b7f35484a7114a7e784b9fbea3deab71299'}
+BEGIN compiler-phases
+RUN python3 -u /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/compiler-phases.py
+RUN clang -O2 -g -Wall -Werror -I/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/source -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE -c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/source/quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/octane
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/octane --run /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode --suite CodeLoad
+{'variant': 'writer', 'production_source_sha256': 'dc9b0eb466b2cdd0740eaacf38e01376d4690f2098dc8b69f2d2f67562e99914', 'diagnostic_source_sha256': '6a09be41d502a18ee7507c8667925158a9e671e663cb35025ae80e0ee119c850', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/diagnostic/writer/octane', '--run', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode', '--suite', 'CodeLoad'], 'process_seconds': 2.9947387501597404, 'counters': {'calls': 373168, 'total_ns': 389660000, 'emission_ns': 190595000, 'encoding_ns': 0, 'shortening_ns': 56714000, 'debug_ns': 125436000, 'code_bytes': 39913004}, 'scope': 'diagnostic compiler phase clocks only; adaptive iteration counts differ; not acceptance timing'}
+BEGIN codeload
+RUN python3 -u /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-writer/codeload.py
+1 plain-mega 42838.0
+1 plain-alloc 38654.0
+1 plain-writer 42687.0
+1 tos-mega 43130.0
+1 tos-alloc 38669.0
+1 tos-writer 43254.0
+2 tos-writer 42334.0
+2 tos-alloc 38771.0
+2 tos-mega 42769.0
+2 plain-writer 42168.0
+2 plain-alloc 38623.0
+2 plain-mega 42676.0
+3 tos-mega 43127.0
+3 tos-alloc 38952.0
+3 tos-writer 42494.0
+3 plain-mega 42931.0
+3 plain-alloc 38433.0
+3 plain-writer 42685.0
+COMPLETE {'plain-mega': {'scores': [42838.0, 42676.0, 42931.0], 'geometric_mean': 42814.870281348376}, 'plain-alloc': {'scores': [38654.0, 38623.0, 38433.0], 'geometric_mean': 38569.87613119472}, 'plain-writer': {'scores': [42687.0, 42168.0, 42685.0], 'geometric_mean': 42512.630134460436}, 'tos-mega': {'scores': [43130.0, 42769.0, 43127.0], 'geometric_mean': 43008.332139687125}, 'tos-alloc': {'scores': [38669.0, 38771.0, 38952.0], 'geometric_mean': 38797.15695562341}, 'tos-writer': {'scores': [43254.0, 42334.0, 42494.0], 'geometric_mean': 42692.120999072606}} {'plain': {'mega-to-alloc': -9.914765879841813, 'alloc-to-writer': 10.222366257683891, 'mega-to-writer': -0.7059233039872215}, 'tos': {'mega-to-alloc': -9.79153334843631, 'alloc-to-writer': 10.039302745570499, 'mega-to-writer': -0.735232279148823}}

@@ -22,3 +22,5 @@ The repair is useful but incomplete. The full Octane +0.78%/+0.69% vector result
 Next remove the avoidable post-emission encode/copy/remap pass with a structured final-bytecode writer: emit feedback operands when completing each instruction, use actual output PCs for labels/source records, and retain a safe branch-width policy. Maintain a single registry, atom ownership, OOM cleanup and both interpreter encodings; never append slots independently in scattered peephole cases. Validate control-flow boundaries and identical semantic behavior. Then continue the pre-existing RayTrace empty-layout churn, keyed handlers, applicable store transitions and final whole-suite acceptance.
 
 Evidence: [evidence/encoding-cost](evidence/encoding-cost). No baseline is promoted.
+
+The later [final bytecode writer](BYTECODE-WRITER.md) removes the extra pass and supersedes this partial allocation repair. Its isolated measurements are recorded separately.

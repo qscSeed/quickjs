@@ -19997,7 +19997,7 @@ static const JSOpCode opcode_info[OP_COUNT + (OP_TEMP_END - OP_TEMP_START)] = {
 #define legacy_short_opcode_info(op) opcode_info[op]
 #endif
 
-/* IC operands are appended only after peephole rewriting. Temporary parser
+/* The final writer appends IC operands during peephole output. Temporary parser
  * opcodes keep their original sizes; all executable consumers use this table. */
 static const JSOpCode final_opcode_info[OP_COUNT] = {
 #define def(id, size, n_pop, n_push, f)
@@ -32919,174 +32919,86 @@ static int find_jump_target(JSFunctionDef *s, int label0, int *pop, int *pline)
     return label;
 }
 
-static void push_short_int(DynBuf *bc_out, int val)
+#include "quickjs-bytecode-writer.inc"
+
+static void push_short_int(JSBytecodeWriter *writer, int val)
 {
 #if SHORT_OPCODES
     if (val >= -1 && val <= 7) {
-        dbuf_putc(bc_out, OP_push_0 + val);
+        js_bc_putc(writer, OP_push_0 + val);
         return;
     }
     if (val == (int8_t)val) {
-        dbuf_putc(bc_out, OP_push_i8);
-        dbuf_putc(bc_out, val);
+        js_bc_putc(writer, OP_push_i8);
+        js_bc_putc(writer, val);
         return;
     }
     if (val == (int16_t)val) {
-        dbuf_putc(bc_out, OP_push_i16);
-        dbuf_put_u16(bc_out, val);
+        js_bc_putc(writer, OP_push_i16);
+        js_bc_put_u16(writer, val);
         return;
     }
 #endif
-    dbuf_putc(bc_out, OP_push_i32);
-    dbuf_put_u32(bc_out, val);
+    js_bc_putc(writer, OP_push_i32);
+    js_bc_put_u32(writer, val);
 }
 
-static void put_short_code(DynBuf *bc_out, int op, int idx)
+static void put_short_code(JSBytecodeWriter *writer, int op, int idx)
 {
 #if SHORT_OPCODES
     if (idx < 4) {
         switch (op) {
         case OP_get_loc:
-            dbuf_putc(bc_out, OP_get_loc0 + idx);
+            js_bc_putc(writer, OP_get_loc0 + idx);
             return;
         case OP_put_loc:
-            dbuf_putc(bc_out, OP_put_loc0 + idx);
+            js_bc_putc(writer, OP_put_loc0 + idx);
             return;
         case OP_set_loc:
-            dbuf_putc(bc_out, OP_set_loc0 + idx);
+            js_bc_putc(writer, OP_set_loc0 + idx);
             return;
         case OP_get_arg:
-            dbuf_putc(bc_out, OP_get_arg0 + idx);
+            js_bc_putc(writer, OP_get_arg0 + idx);
             return;
         case OP_put_arg:
-            dbuf_putc(bc_out, OP_put_arg0 + idx);
+            js_bc_putc(writer, OP_put_arg0 + idx);
             return;
         case OP_set_arg:
-            dbuf_putc(bc_out, OP_set_arg0 + idx);
+            js_bc_putc(writer, OP_set_arg0 + idx);
             return;
         case OP_get_var_ref:
-            dbuf_putc(bc_out, OP_get_var_ref0 + idx);
+            js_bc_putc(writer, OP_get_var_ref0 + idx);
             return;
         case OP_put_var_ref:
-            dbuf_putc(bc_out, OP_put_var_ref0 + idx);
+            js_bc_putc(writer, OP_put_var_ref0 + idx);
             return;
         case OP_set_var_ref:
-            dbuf_putc(bc_out, OP_set_var_ref0 + idx);
+            js_bc_putc(writer, OP_set_var_ref0 + idx);
             return;
         case OP_call:
-            dbuf_putc(bc_out, OP_call0 + idx);
+            js_bc_putc(writer, OP_call0 + idx);
             return;
         }
     }
     if (idx < 256) {
         switch (op) {
         case OP_get_loc:
-            dbuf_putc(bc_out, OP_get_loc8);
-            dbuf_putc(bc_out, idx);
+            js_bc_putc(writer, OP_get_loc8);
+            js_bc_putc(writer, idx);
             return;
         case OP_put_loc:
-            dbuf_putc(bc_out, OP_put_loc8);
-            dbuf_putc(bc_out, idx);
+            js_bc_putc(writer, OP_put_loc8);
+            js_bc_putc(writer, idx);
             return;
         case OP_set_loc:
-            dbuf_putc(bc_out, OP_set_loc8);
-            dbuf_putc(bc_out, idx);
+            js_bc_putc(writer, OP_set_loc8);
+            js_bc_putc(writer, idx);
             return;
         }
     }
 #endif
-    dbuf_putc(bc_out, op);
-    dbuf_put_u16(bc_out, idx);
-}
-
-/* Encode compile-time feedback slot indices after all instruction rewrites.
- * Transfer atom ownership unchanged. Relocate branch operands, labels, jump
- * records and uncompressed source PCs before the existing branch-shortener. */
-static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc)
-{
-    DynBuf out;
-    /* CodeLoad compiles many tiny functions. Keep their temporary PC map
-     * off the allocator; large functions retain the bounded heap path. */
-    uint32_t local_map[256], *map = local_map;
-    uint32_t count = 0;
-    int pc, length, op, i, operand, target;
-    int64_t size = bc->size;
-
-    if (dbuf_error(bc))
-        return JS_ThrowOutOfMemory(ctx), -1;
-    for (pc = 0; pc < bc->size; pc += length) {
-        op = bc->buf[pc];
-        length = legacy_short_opcode_info(op).size;
-        if (js_ic_opcode_kind(op) != JS_IC_NONE)
-            size += 4;
-    }
-    if (size == bc->size)
-        return 0;
-    if (size > INT32_MAX || bc->size > (SIZE_MAX / sizeof(*map)) - 1)
-        return JS_ThrowOutOfMemory(ctx), -1;
-    if (bc->size >= countof(local_map)) {
-        map = js_malloc(ctx, ((size_t)bc->size + 1) * sizeof(*map));
-        if (!map)
-            return -1;
-    }
-    js_dbuf_init(ctx, &out);
-    /* The exact output length is known. Avoid repeated growth and recopying
-     * while appending individual instructions and feedback operands. */
-    if (dbuf_claim(&out, size)) {
-        if (map != local_map)
-            js_free(ctx, map);
-        return JS_ThrowOutOfMemory(ctx), -1;
-    }
-    for (pc = 0; pc < bc->size; pc += length) {
-        op = bc->buf[pc];
-        length = legacy_short_opcode_info(op).size;
-        for (i = 0; i < length; i++)
-            map[pc + i] = out.size + i;
-        dbuf_put(&out, bc->buf + pc, length);
-        if (js_ic_opcode_kind(op) != JS_IC_NONE)
-            dbuf_put_u32(&out, count++);
-    }
-    map[bc->size] = out.size;
-    if (dbuf_error(&out)) {
-        dbuf_free(&out);
-        if (map != local_map)
-            js_free(ctx, map);
-        return JS_ThrowOutOfMemory(ctx), -1;
-    }
-    for (pc = 0; pc < bc->size; pc += length) {
-        op = bc->buf[pc];
-        length = legacy_short_opcode_info(op).size;
-        switch (legacy_short_opcode_info(op).fmt) {
-        case OP_FMT_label:
-        case OP_FMT_label_u16:
-            operand = pc + 1;
-            break;
-        case OP_FMT_atom_label_u8:
-        case OP_FMT_atom_label_u16:
-            operand = pc + 5;
-            break;
-        default:
-            continue;
-        }
-        target = operand + (int32_t)get_u32(bc->buf + operand);
-        assert(target >= 0 && target <= bc->size);
-        put_u32(out.buf + map[operand], map[target] - map[operand]);
-    }
-    for (i = 0; i < s->label_count; i++) {
-        if (s->label_slots[i].addr >= 0)
-            s->label_slots[i].addr = map[s->label_slots[i].addr];
-    }
-#if SHORT_OPCODES
-    for (i = 0; i < s->jump_count; i++)
-        s->jump_slots[i].pos = map[s->jump_slots[i].pos];
-#endif
-    for (i = 0; i < s->line_number_count; i++)
-        s->line_number_slots[i].pc = map[s->line_number_slots[i].pc];
-    dbuf_free(bc);
-    *bc = out;
-    if (map != local_map)
-        js_free(ctx, map);
-    return 0;
+    js_bc_putc(writer, op);
+    js_bc_put_u16(writer, idx);
 }
 
 /* peephole optimizations and resolve goto/labels */
@@ -33095,6 +33007,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     int pos, pos_next, bc_len, op, op1, len, i, line_num;
     const uint8_t *bc_buf;
     DynBuf bc_out;
+    JSBytecodeWriter writer = { .out = &bc_out };
     LabelSlot *label_slots, *ls;
     RelocEntry *re, *re_next;
     CodeContext cc;
@@ -33127,43 +33040,50 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
         s->line_number_last_pc = 0;
     }
 
+    /* Reserve only after the early allocation checks, so their failure
+     * paths do not leave an allocated output buffer behind. */
+    if (dbuf_claim(&bc_out, bc_len)) {
+        JS_ThrowOutOfMemory(ctx);
+        goto fail;
+    }
+
     /* initialize the 'home_object' variable if needed */
     if (s->home_object_var_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_HOME_OBJECT);
-        put_short_code(&bc_out, OP_put_loc, s->home_object_var_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_HOME_OBJECT);
+        put_short_code(&writer, OP_put_loc, s->home_object_var_idx);
     }
     /* initialize the 'this.active_func' variable if needed */
     if (s->this_active_func_var_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_THIS_FUNC);
-        put_short_code(&bc_out, OP_put_loc, s->this_active_func_var_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_THIS_FUNC);
+        put_short_code(&writer, OP_put_loc, s->this_active_func_var_idx);
     }
     /* initialize the 'new.target' variable if needed */
     if (s->new_target_var_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_NEW_TARGET);
-        put_short_code(&bc_out, OP_put_loc, s->new_target_var_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_NEW_TARGET);
+        put_short_code(&writer, OP_put_loc, s->new_target_var_idx);
     }
     /* initialize the 'this' variable if needed. In a derived class
        constructor, this is initially uninitialized. */
     if (s->this_var_idx >= 0) {
         if (s->is_derived_class_constructor) {
-            dbuf_putc(&bc_out, OP_set_loc_uninitialized);
-            dbuf_put_u16(&bc_out, s->this_var_idx);
+            js_bc_putc(&writer, OP_set_loc_uninitialized);
+            js_bc_put_u16(&writer, s->this_var_idx);
         } else {
-            dbuf_putc(&bc_out, OP_push_this);
-            put_short_code(&bc_out, OP_put_loc, s->this_var_idx);
+            js_bc_putc(&writer, OP_push_this);
+            put_short_code(&writer, OP_put_loc, s->this_var_idx);
         }
     }
     /* initialize the 'arguments' variable if needed */
     if (s->arguments_var_idx >= 0) {
         if ((s->js_mode & JS_MODE_STRICT) || !s->has_simple_parameter_list) {
-            dbuf_putc(&bc_out, OP_special_object);
-            dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_ARGUMENTS);
+            js_bc_putc(&writer, OP_special_object);
+            js_bc_putc(&writer, OP_SPECIAL_OBJECT_ARGUMENTS);
         } else {
-            dbuf_putc(&bc_out, OP_special_object);
-            dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_MAPPED_ARGUMENTS);
+            js_bc_putc(&writer, OP_special_object);
+            js_bc_putc(&writer, OP_SPECIAL_OBJECT_MAPPED_ARGUMENTS);
             /* the arguments are implicitly captured because
                references to them are created with the 'argument'
                object */
@@ -33171,25 +33091,25 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 capture_var(s, &s->args[i]);
         }
         if (s->arguments_arg_idx >= 0)
-            put_short_code(&bc_out, OP_set_loc, s->arguments_arg_idx);
-        put_short_code(&bc_out, OP_put_loc, s->arguments_var_idx);
+            put_short_code(&writer, OP_set_loc, s->arguments_arg_idx);
+        put_short_code(&writer, OP_put_loc, s->arguments_var_idx);
     }
     /* initialize a reference to the current function if needed */
     if (s->func_var_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_THIS_FUNC);
-        put_short_code(&bc_out, OP_put_loc, s->func_var_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_THIS_FUNC);
+        put_short_code(&writer, OP_put_loc, s->func_var_idx);
     }
     /* initialize the variable environment object if needed */
     if (s->var_object_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_VAR_OBJECT);
-        put_short_code(&bc_out, OP_put_loc, s->var_object_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_VAR_OBJECT);
+        put_short_code(&writer, OP_put_loc, s->var_object_idx);
     }
     if (s->arg_var_object_idx >= 0) {
-        dbuf_putc(&bc_out, OP_special_object);
-        dbuf_putc(&bc_out, OP_SPECIAL_OBJECT_VAR_OBJECT);
-        put_short_code(&bc_out, OP_put_loc, s->arg_var_object_idx);
+        js_bc_putc(&writer, OP_special_object);
+        js_bc_putc(&writer, OP_SPECIAL_OBJECT_VAR_OBJECT);
+        put_short_code(&writer, OP_put_loc, s->arg_var_object_idx);
     }
 
     for (pos = 0; pos < bc_len; pos = pos_next) {
@@ -33244,12 +33164,12 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_return, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    put_short_code(&bc_out, op + 1, argc);
+                    put_short_code(&writer, op + 1, argc);
                     pos_next = skip_dead_code(s, bc_buf, bc_len, cc.pos, &line_num);
                     break;
                 }
                 add_pc2line_info(s, bc_out.size, line_num);
-                put_short_code(&bc_out, op, argc);
+                put_short_code(&writer, op, argc);
                 break;
             }
             goto no_change;
@@ -33280,7 +33200,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                     //if (line1 != -1) line_num = line1;
                     update_label(s, label, -1);
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, op1);
+                    js_bc_putc(&writer, op1);
                     pos_next = skip_dead_code(s, bc_buf, bc_len, pos_next, &line_num);
                     break;
                 }
@@ -33317,7 +33237,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 /* transform if_false/if_true(l1) label(l1) -> drop label(l1) */
                 if (code_has_label(&cc, pos_next, label)) {
                     update_label(s, label, -1);
-                    dbuf_putc(&bc_out, OP_drop);
+                    js_bc_putc(&writer, OP_drop);
                     break;
                 }
                 /* transform if_false(l1) goto(l2) label(l1) -> if_false(l2) label(l1) */
@@ -33347,11 +33267,10 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
             jp->pos = bc_out.size + 1;
             jp->label = label;
 
-            /* Keep wide relocations until feedback operands have been
-             * inserted; final branch shortening below uses actual distances. */
+            /* Final branch shortening below uses actual encoded distances. */
 #endif
-            dbuf_putc(&bc_out, op);
-            dbuf_put_u32(&bc_out, ls->addr - bc_out.size);
+            js_bc_putc(&writer, op);
+            js_bc_put_u32(&writer, ls->addr - bc_out.size);
             if (ls->addr == -1) {
                 /* unresolved yet: create a new relocation entry */
                 if (!add_reloc(ctx, ls, bc_out.size - 4, 4))
@@ -33383,15 +33302,15 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 jp->pos = bc_out.size + 5;
                 jp->label = label;
 #endif
-                dbuf_putc(&bc_out, op);
-                dbuf_put_u32(&bc_out, atom);
-                dbuf_put_u32(&bc_out, ls->addr - bc_out.size);
+                js_bc_putc(&writer, op);
+                js_bc_put_u32(&writer, atom);
+                js_bc_put_u32(&writer, ls->addr - bc_out.size);
                 if (ls->addr == -1) {
                     /* unresolved yet: create a new relocation entry */
                     if (!add_reloc(ctx, ls, bc_out.size - 4, 4))
                         goto fail;
                 }
-                dbuf_putc(&bc_out, is_with);
+                js_bc_putc(&writer, is_with);
             }
             break;
 
@@ -33412,7 +33331,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_strict_eq, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_is_null);
+                    js_bc_putc(&writer, OP_is_null);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33420,7 +33339,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_strict_neq, M2(OP_if_false, OP_if_true), -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_is_null);
+                    js_bc_putc(&writer, OP_is_null);
                     pos_next = cc.pos;
                     label = cc.label;
                     op = cc.op ^ OP_if_false ^ OP_if_true;
@@ -33467,7 +33386,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                         if (cc.line_num >= 0) line_num = cc.line_num;
                     } else {
                         add_pc2line_info(s, bc_out.size, line_num);
-                        push_short_int(&bc_out, -val);
+                        push_short_int(&writer, -val);
                     }
                     pos_next = cc.pos;
                     break;
@@ -33484,7 +33403,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                     goto has_constant_test;
                 }
                 add_pc2line_info(s, bc_out.size, line_num);
-                push_short_int(&bc_out, val);
+                push_short_int(&writer, val);
                 break;
             }
             goto no_change;
@@ -33500,8 +33419,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                         if (cc.line_num >= 0) line_num = cc.line_num;
                     } else {
                         add_pc2line_info(s, bc_out.size, line_num);
-                        dbuf_putc(&bc_out, OP_push_bigint_i32);
-                        dbuf_put_u32(&bc_out, -val);
+                        js_bc_putc(&writer, OP_push_bigint_i32);
+                        js_bc_put_u32(&writer, -val);
                     }
                     pos_next = cc.pos;
                     break;
@@ -33516,8 +33435,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 int idx = get_u32(bc_buf + pos + 1);
                 if (idx < 256) {
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_push_const8 + op - OP_push_const);
-                    dbuf_putc(&bc_out, idx);
+                    js_bc_putc(&writer, OP_push_const8 + op - OP_push_const);
+                    js_bc_putc(&writer, idx);
                     break;
                 }
             }
@@ -33529,7 +33448,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (atom == JS_ATOM_length) {
                     JS_FreeAtom(ctx, atom);
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_get_length);
+                    js_bc_putc(&writer, OP_get_length);
                     break;
                 }
             }
@@ -33549,7 +33468,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (atom == JS_ATOM_empty_string) {
                     JS_FreeAtom(ctx, atom);
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_push_empty_string);
+                    js_bc_putc(&writer, OP_push_empty_string);
                     break;
                 }
 #endif
@@ -33579,7 +33498,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_return, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_return_undef);
+                    js_bc_putc(&writer, OP_return_undef);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33593,7 +33512,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_strict_eq, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_is_undefined);
+                    js_bc_putc(&writer, OP_is_undefined);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33601,7 +33520,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_strict_neq, M2(OP_if_false, OP_if_true), -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_is_undefined);
+                    js_bc_putc(&writer, OP_is_undefined);
                     pos_next = cc.pos;
                     label = cc.label;
                     op = cc.op ^ OP_if_false ^ OP_if_true;
@@ -33619,8 +33538,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_put_field, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_put_field);
-                    dbuf_put_u32(&bc_out, cc.atom);
+                    js_bc_putc(&writer, OP_put_field);
+                    js_bc_put_u32(&writer, cc.atom);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33647,7 +33566,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                         }
                     }
                     add_pc2line_info(s, bc_out.size, line_num);
-                    put_short_code(&bc_out, op1, cc.idx);
+                    put_short_code(&writer, op1, cc.idx);
                     if (line2 >= 0) line_num = line2;
                     break;
                 }
@@ -33670,8 +33589,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                     code_match(&cc, pos_next, M2(OP_dec, OP_inc), OP_dup, OP_put_loc, idx, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, (cc.op == OP_inc || cc.op == OP_post_inc) ? OP_inc_loc : OP_dec_loc);
-                    dbuf_putc(&bc_out, idx);
+                    js_bc_putc(&writer, (cc.op == OP_inc || cc.op == OP_post_inc) ? OP_inc_loc : OP_dec_loc);
+                    js_bc_putc(&writer, idx);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33684,15 +33603,15 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
 #if SHORT_OPCODES
                     if (cc.atom == JS_ATOM_empty_string) {
                         JS_FreeAtom(ctx, cc.atom);
-                        dbuf_putc(&bc_out, OP_push_empty_string);
+                        js_bc_putc(&writer, OP_push_empty_string);
                     } else
 #endif
                     {
-                        dbuf_putc(&bc_out, OP_push_atom_value);
-                        dbuf_put_u32(&bc_out, cc.atom);
+                        js_bc_putc(&writer, OP_push_atom_value);
+                        js_bc_put_u32(&writer, cc.atom);
                     }
-                    dbuf_putc(&bc_out, OP_add_loc);
-                    dbuf_putc(&bc_out, idx);
+                    js_bc_putc(&writer, OP_add_loc);
+                    js_bc_putc(&writer, idx);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33702,9 +33621,9 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, OP_push_i32, OP_add, OP_dup, OP_put_loc, idx, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    push_short_int(&bc_out, cc.label);
-                    dbuf_putc(&bc_out, OP_add_loc);
-                    dbuf_putc(&bc_out, idx);
+                    push_short_int(&writer, cc.label);
+                    js_bc_putc(&writer, OP_add_loc);
+                    js_bc_putc(&writer, idx);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33716,14 +33635,14 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, M3(OP_get_loc, OP_get_arg, OP_get_var_ref), -1, OP_add, OP_dup, OP_put_loc, idx, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    put_short_code(&bc_out, cc.op, cc.idx);
-                    dbuf_putc(&bc_out, OP_add_loc);
-                    dbuf_putc(&bc_out, idx);
+                    put_short_code(&writer, cc.op, cc.idx);
+                    js_bc_putc(&writer, OP_add_loc);
+                    js_bc_putc(&writer, idx);
                     pos_next = cc.pos;
                     break;
                 }
                 add_pc2line_info(s, bc_out.size, line_num);
-                put_short_code(&bc_out, op, idx);
+                put_short_code(&writer, op, idx);
                 break;
             }
             goto no_change;
@@ -33734,7 +33653,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 int idx;
                 idx = get_u16(bc_buf + pos + 1);
                 add_pc2line_info(s, bc_out.size, line_num);
-                put_short_code(&bc_out, op, idx);
+                put_short_code(&writer, op, idx);
                 break;
             }
             goto no_change;
@@ -33750,12 +33669,12 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                 if (code_match(&cc, pos_next, op - 1, idx, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    put_short_code(&bc_out, op + 1, idx);
+                    put_short_code(&writer, op + 1, idx);
                     pos_next = cc.pos;
                     break;
                 }
                 add_pc2line_info(s, bc_out.size, line_num);
-                put_short_code(&bc_out, op, idx);
+                put_short_code(&writer, op, idx);
                 break;
             }
             goto no_change;
@@ -33780,24 +33699,24 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                         pos_next = cc.pos;
                     }
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_dec + (op - OP_post_dec));
-                    put_short_code(&bc_out, op1, idx);
+                    js_bc_putc(&writer, OP_dec + (op - OP_post_dec));
+                    put_short_code(&writer, op1, idx);
                     break;
                 }
                 if (code_match(&cc, pos_next, OP_perm3, OP_put_field, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_dec + (op - OP_post_dec));
-                    dbuf_putc(&bc_out, OP_put_field);
-                    dbuf_put_u32(&bc_out, cc.atom);
+                    js_bc_putc(&writer, OP_dec + (op - OP_post_dec));
+                    js_bc_putc(&writer, OP_put_field);
+                    js_bc_put_u32(&writer, cc.atom);
                     pos_next = cc.pos;
                     break;
                 }
                 if (code_match(&cc, pos_next, OP_perm4, OP_put_array_el, OP_drop, -1)) {
                     if (cc.line_num >= 0) line_num = cc.line_num;
                     add_pc2line_info(s, bc_out.size, line_num);
-                    dbuf_putc(&bc_out, OP_dec + (op - OP_post_dec));
-                    dbuf_putc(&bc_out, OP_put_array_el);
+                    js_bc_putc(&writer, OP_dec + (op - OP_post_dec));
+                    js_bc_putc(&writer, OP_put_array_el);
                     pos_next = cc.pos;
                     break;
                 }
@@ -33824,7 +33743,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                         /* transform typeof(s) == "<type>" into is_<type> */
                         if (op1 == OP_strict_eq) {
                             add_pc2line_info(s, bc_out.size, line_num);
-                            dbuf_putc(&bc_out, op2);
+                            js_bc_putc(&writer, op2);
                             JS_FreeAtom(ctx, cc.atom);
                             pos_next = cc.pos;
                             break;
@@ -33833,7 +33752,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
                             /* transform typeof(s) != "<type>" if_false into is_<type> if_true */
                             if (cc.line_num >= 0) line_num = cc.line_num;
                             add_pc2line_info(s, bc_out.size, line_num);
-                            dbuf_putc(&bc_out, op2);
+                            js_bc_putc(&writer, op2);
                             JS_FreeAtom(ctx, cc.atom);
                             pos_next = cc.pos;
                             label = cc.label;
@@ -33849,7 +33768,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
         default:
         no_change:
             add_pc2line_info(s, bc_out.size, line_num);
-            dbuf_put(&bc_out, bc_buf + pos, len);
+            js_bc_put(&writer, bc_buf + pos, len);
             break;
         }
     }
@@ -33858,8 +33777,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     for(i = 0; i < s->label_count; i++) {
         assert(label_slots[i].first_reloc == NULL);
     }
-    if (js_encode_feedback_slots(ctx, s, &bc_out))
-        goto fail;
+    /* Every output instruction must be complete before resolving layout. */
+    assert(dbuf_error(&bc_out) || !writer.remaining);
 #if SHORT_OPCODES
     if (OPTIMIZE) {
         /* more jump optimizations */
