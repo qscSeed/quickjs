@@ -698,6 +698,8 @@ typedef enum JSFunctionKindEnum {
     JS_FUNC_ASYNC_GENERATOR = (JS_FUNC_GENERATOR | JS_FUNC_ASYNC),
 } JSFunctionKindEnum;
 
+#include "quickjs-ic.h"
+
 typedef struct JSFunctionBytecode {
     JSGCObjectHeader header; /* must come first */
     uint8_t js_mode;
@@ -729,6 +731,7 @@ typedef struct JSFunctionBytecode {
     JSValue *cpool; /* constant pool (self pointer) */
     int cpool_count;
     int closure_var_count;
+    JSFeedbackVector *feedback; /* lazy property feedback, never serialized */
     struct {
         /* debug info, move to separate structure to save memory? */
         JSAtom filename;
@@ -7055,6 +7058,17 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
 
     memory_used_count = 0;
     js_func_size = offsetof(JSFunctionBytecode, debug);
+    if (b->feedback) {
+        uint32_t slot;
+        js_func_size += b->feedback->allocation_size;
+        memory_used_count++;
+        for (slot = 0; slot < b->feedback->slot_count; slot++) {
+            if (b->feedback->slots[slot].state == JS_IC_POLYMORPHIC) {
+                js_func_size += JS_IC_MAX_POLYMORPHIC * sizeof(JSICHandler);
+                memory_used_count++;
+            }
+        }
+    }
     if (b->vardefs) {
         js_func_size += (b->arg_count + b->var_count) * sizeof(*b->vardefs);
     }
@@ -19889,6 +19903,8 @@ static const JSOpCode opcode_info[OP_COUNT + (OP_TEMP_END - OP_TEMP_START)] = {
 #else
 #define short_opcode_info(op) opcode_info[op]
 #endif
+
+#include "quickjs-ic-runtime.inc"
 
 static __exception int next_token(JSParseState *s);
 
@@ -34400,6 +34416,8 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
 static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
 {
     int i;
+
+    js_ic_feedback_free(rt, b->feedback);
 
 #if 0
     {

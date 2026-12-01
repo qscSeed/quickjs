@@ -665,6 +665,13 @@ benchmarks: run_sunspider_like run_octane
 -include $(wildcard $(OBJDIR)/*.d)
 
 # Directed interpreter tests. Use the same configuration for every linked object.
+$(OBJDIR)/test_ic_feedback: $(OBJDIR)/tests/test_ic_feedback.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
+.PHONY: test-ic
+test-ic: $(OBJDIR)/test_ic_feedback
+	$(WINE) $(OBJDIR)/test_ic_feedback
+
 $(OBJDIR)/test_asm_raw: $(OBJDIR)/tests/test_asm_raw.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 

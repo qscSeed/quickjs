@@ -1,0 +1,43 @@
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -c quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/qjs.o /Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/plain/off/repl.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_feedback.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/test_ic_feedback
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/test_ic_feedback
+IC feedback: 115 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_getters.js
+asm getters: 226 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_object_rest.js
+object rest: 800 checks
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_codegen.js
+codegen differential: cases=16399 checksum=3225258874
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_cached_properties.js
+asm cached properties: 78 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_builtin_calls.js
+asm builtin calls: 1156 checks
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_frame_fallback.js
+asm frame fallback: 1792 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/qjs --std tests/test_asm_apply_paths.js
+asm apply paths: 44 checks passed
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/plain/run-test262
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE -c quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/qjs.o /Users/wangyimin/workspace/meituan/quickjs-llvm-baselines/.obj-octane-whole-pgo-20261116/retry/tos/off/repl.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_feedback.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/test_ic_feedback
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/test_ic_feedback
+IC feedback: 115 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_getters.js
+asm getters: 226 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_object_rest.js
+object rest: 800 checks
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_codegen.js
+codegen differential: cases=16399 checksum=3225258874
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_cached_properties.js
+asm cached properties: 78 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_builtin_calls.js
+asm builtin calls: 1156 checks
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_frame_fallback.js
+asm frame fallback: 1792 checks passed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/qjs --std tests/test_asm_apply_paths.js
+asm apply paths: 44 checks passed
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-foundation/tos/run-test262
+FOUNDATION BUILDS AND SMOKE PASSED

@@ -1,0 +1,46 @@
+# V8-style inline caches for the generated interpreter
+
+Objective: migrate V8's inline-cache architecture into this QuickJS interpreter, preserve JavaScript semantics and ownership, and validate an actual performance benefit. This is an active implementation plan, not a completion report. The accepted baseline is `68a1166` in `../quickjs-llvm-builtins`; implementation lives on `perf/v8-inline-cache` in `quickjs-llvm-ic`. Baseline binaries and the pinned test262 corpus remain frozen in that worktree.
+
+## Reference implementation
+
+The local reference is `/Users/wangyimin/workspace/chromium/src/v8`, commit `cb2460b3b87a93d51cdc81e55e1cc3945873f07e`.
+
+- `src/ic/accessor-assembler.cc:71`: TryMonomorphicCase compares the receiver's weak map against the feedback slot and loads its handler. HandlePolymorphicCase searches map/handler pairs. LoadIC_BytecodeHandler at line 3414 keeps common hits free of frame construction and sends misses to cold runtime code.
+- `src/ic/ic.cc:1002`: SetCache installs monomorphic feedback, updates/recomputes matching maps, grows polymorphic feedback and transfers to a shared megamorphic cache. Recomputing a handler must not spuriously increase the number of observed receiver shapes.
+- `src/ic/handler-configuration.h:28`: load handlers describe fields, elements, prototype results, accessors, missing properties and semantic fallbacks; their representation is separate from the feedback state.
+- `src/ic/accessor-assembler.cc:2115`: prototype handlers validate their validity cell before using cached information.
+- `src/objects/feedback-vector.h`: feedback belongs to a bytecode access site, and closures sharing bytecode share feedback. GC treatment of cached maps/objects is part of correctness.
+
+The port uses QuickJS shapes, reference counting, atoms, prototype representation and generated handler IR. V8's C++ heap classes, tagged weak pointers, TurboFan/Sparkplug code objects and DOM/API handlers cannot be linked as a self-contained library. Their applicable invariants and transitions must be implemented against the host engine.
+
+## Required final behavior
+
+1. Named loads (`get_field`, `get_field2`, `get_length`), keyed loads (`get_array_el`, `get_array_el2`, `get_array_el3`), named stores and keyed stores use access-site feedback. Receiver-preserving variants retain their existing stack behavior. Method calls benefit from caching the method lookup and continue using the established JS/native call ABI.
+2. Feedback supports uninitialized, monomorphic, polymorphic and megamorphic operation. Updating an existing layout/key handler does not consume another polymorphic entry. A bounded polymorphic set promotes to a shared runtime megamorphic cache, rather than discarding useful feedback and redoing generic lookup forever. Unsupported cases retain semantic fallbacks, without disguising an always-generic implementation as completed caching.
+3. Handlers cover ordinary own properties, prototype properties/getters, valid missing-property results, stores to writable own properties and applicable shape transitions; keyed array/typed-array/string behavior integrates existing specialized paths. Proxies, exotic objects, accessors, primitives, variable references, autoinitialization, symbols and strict-store errors remain correct. Supported getters use the existing selected-getter continuation with the original receiver.
+4. Cache guards cannot trust a bare QuickJS shape pointer: shapes can mutate in place and addresses can be reused. Introduce non-reused layout identities and cover additions, deletions, compaction, reallocations, descriptor changes and prototype changes. Prototype dependencies must invalidate cached lookups before stale slot offsets/holders can be used. Weak cache entries must not retain receivers, values, prototype objects or realms indefinitely.
+5. Both stack ABIs share the same typed operations and guard/handler definitions. Hit paths use ordinary LLVM IR loads/stores, retain-before-release rules and existing dispatch. No per-bytecode C call is added. Misses and semantic/allocation helpers may cross the existing explicit C boundary. Cache mutation cannot hide arbitrary memory reads in assembly or bypass the generator's verifier/audit.
+6. Preserve canonical bytecode semantics, serialization and read-only input support. Serialized functions do not embed warmed feedback, process pointers or layout identities. A bytecode roundtrip starts with fresh runtime feedback. C fallback execution and mixed JS/native re-entry remain valid.
+7. Feedback/prototype/weak-entry lifecycle and OOM behavior must be tested, including pending exceptions and failed optional allocations. Account allocations in memory reporting. No new test262 exclusions or expected errors.
+
+## Stages and evidence
+
+- Foundation: lazy per-bytecode feedback allocation, a checked directory of actual bytecode sites, bounded state transitions, retained atom keys, cleanup and memory accounting. Directed tests cover compiler output, closure sharing, GC, cold/warm bytecode identity, ROM bytecode, optional-allocation OOM and pending exceptions. This stage intentionally does not enable hit paths or claim speedup.
+- Layout safety: introduce and test shape identities/invalidation. Verify in-place and shared-shape mutations, deletion/slot reuse/compaction, object destruction and allocation-address reuse, prototype replacement and descriptor changes before publishing executable handlers.
+- Named load/store IR: wire direct guarded hits and cold feedback updates. Reuse the current data-property and selected-getter completion protocols. Establish exact hit/miss counts and emitted instruction evidence. Choose a fast site-addressing representation using measured bytecode/site density; the cold binary-search directory is not an acceptable permanent hit path. Preserve original bytecode offsets or provide a complete source/jump/serialization mapping if quickening is selected.
+- Prototype and megamorphic handling: implement guarded prototype/accessor/missing handlers and a bounded shared megamorphic cache, with explicit weak invalidation and reclamation. Validate receiver shadowing, ancestor mutation and dependency destruction under GC.
+- Keyed loads/stores: integrate key discrimination and dense/sparse/typed-array cases, growth, holes, prototype interceptors and detached/resizable buffers. Validate all receiver-preserving variants and store ownership/error paths.
+- Acceptance: full correctness and full-suite performance against the frozen baseline; repair regressions before promoting the baseline. Record independent commits and reproducible evidence for each accepted stage. The goal remains active until all applicable stages and gates are complete.
+
+## Correctness and performance gates
+
+Use existing generator/ABI/object-audit checks and interpreter smoke/differential tests after each batch. Add directed engine-level tests that prove cache hits, cache invalidation and owner lifetimes, rather than tests that only happen to pass through generic fallback. Exercise C and both generated stack ABIs.
+
+The pinned full test262 corpus is `7ab7fafa0003f73fc85c1b95d88094d33f7eb8bd`, with the unmodified upstream configuration and existing harness patch. Pristine upstream `7d1c13c`, ordinary baseline and cached baseline complete 52,644 tests with the same 19 failures, 47 exclusions and 903 skips. Compare test identities and error details, not exit codes alone. Rerun full suites after a meaningful integrated batch, and require no introduced failures or crashes.
+
+Keep the original 21-file Octane bytecode suite and original checks/scoring. Batch smoke checks should not block implementation on a full benchmark after every edit. After an integrated batch, run serial alternating baseline/current processes, three rounds per mode, without overlapping compilation/profiling or other test suites. Use non-PGO/non-LTO builds for primary acceptance. Record official total scores, latency components, throughput components, runtime, memory and raw per-case values. Include IC-focused mono/poly/mega/prototype/getter/store workloads with exact hit/miss/work counts. Whole-suite scores must remain competitive with baseline while targeted IC work improves; investigate material regressions instead of assuming every decline is noise. Crypto initialization and GC-sensitive latency require the established caveats and isolated white-box measurements when they affect a conclusion. No padding, order files or manual code-address tuning.
+
+## Current state
+
+Foundation code is implemented and verified: `make -j4 CC=clang CONFIG_LTO= test-ic` passes 115 checks in the C interpreter, and both generated stack modes pass the same 115 checks plus existing getter/rest/differential/builtin/frame/apply smoke checks. Both native modes complete full test262 with byte-identical upstream failure files (19/52,644 errors, 47 excluded, 903 skipped). Evidence is under `evidence/foundation/`. No runtime path currently installs a shape handler or skips a property lookup. The feedback directory and state-machine tests do not prove that property caching is complete. Layout identities, executable IR hit/miss paths, prototype validity/dependencies, shared megamorphic behavior, keyed integration and final suite acceptance remain required work.
