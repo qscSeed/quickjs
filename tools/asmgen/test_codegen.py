@@ -22,11 +22,10 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
-    def test_getter_cannot_invoke_a_fabricated_reference(self):
+    def test_accessor_cannot_use_a_fabricated_descriptor(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
-        fake=JSValue(c(1),c(-1),'borrowed',dependencies=frozenset([b.inputs[0].owner]))
-        b.end('field_getter',b.retain(fake))
-        with self.assertRaisesRegex(CompileError,'retained descriptor function'):b.build()
+        b.end('field_accessor',c(16<<26,I32),c(0,SLOT))
+        with self.assertRaisesRegex(CompileError,'selected descriptor'):b.build()
 
     def test_getter_poll_state_is_above_its_saved_ABI_lanes(self):
         from frames import policy
@@ -38,7 +37,7 @@ class TypedSemantics(unittest.TestCase):
         op=next(o for o in operations() if o.name=='get_field')
         from native_ir import property_programs
         property_programs(op,CONTRACT['constants'],ATOMS.index('length')+1)
-        p=programs(op,CONTRACT['constants'])[0]
+        p=next(p for p in programs(op,CONTRACT['constants']) if any(b.terminator.op=='native_getter_invoke' for b in p.blocks))
         t=next(b.terminator for b in p.blocks if b.terminator.op=='native_getter_invoke')
         t.args=(*t.args[:4],c(1,I32),t.args[5])
         with self.assertRaisesRegex(CompileError,'zero-argument accessor'):verify(p)
@@ -729,9 +728,19 @@ class NativeObjects(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.temp.cleanup()
 
+    def test_ordinary_property_does_not_classify_getters(self):
+        text=(self.root/'release/handlers.ll').read_text()
+        body=re.search(r'^define hidden void @qjs_bc_cached_get_field\(.*?^}',text,re.M|re.S)[0]
+        self.assertIn('property_accessor_get_field',body)
+        # This discriminator previously executed on every ordinary read after
+        # LLVM combined the nested tests. It now belongs to a separate entry.
+        self.assertNotIn(', 1073741824',body)
+        cold=re.search(r'^define hidden void @qjs_bc_resume_native_property_accessor_get_field\(.*?^}',text,re.M|re.S)[0]
+        self.assertIn(', 1073741824',cold)
+
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],18)
+        self.assertEqual(a['handlers'],19)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
@@ -908,11 +917,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],18)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],19)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,18,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,19,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -1006,13 +1015,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],18)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],19)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],14)
+        self.assertEqual(result['object_audit']['handlers'],15)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -1090,7 +1099,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],18)
+        self.assertEqual(result['handlers'],19)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 

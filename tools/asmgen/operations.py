@@ -327,7 +327,8 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     if extended_entry:g.phase='extended'
     receiver=g.inputs[0]
     object_entry=g.block('object_entry')
-    primitive,slow=g.block('primitive'),g.block('slow')
+    primitive=g.block('primitive')
+    slow=g.block('slow') if extended_entry or spec.length else None
     loop, lookup, candidate, collision, found, value = [g.block(n) for n in
         ('prototype_loop','hash_chain','candidate','collision','found','value')]
     missing, prototype, absent = [g.block(n) for n in ('missing','prototype','absent')]
@@ -367,16 +368,20 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     accessor=g.block('accessor')
     g.branch(ordinary,value,accessor)
     g.at(accessor)
-    getset=constants['JS_ASM_PROP_GETSET'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
-    g.guard(g.compare('eq',g.binary('and',flags,c(special,I32)),c(getset,I32)),slow)
+    # Only get_length has a specialized intrinsic here. Other descriptor
+    # kinds are classified in a separate IR region, so LLVM cannot merge
+    # their getter tests into the ordinary data-property fast path.
+    if spec.length:
+        getset=constants['JS_ASM_PROP_GETSET'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+        g.guard(g.compare('eq',g.binary('and',flags,c(special,I32)),c(getset,I32)),slow)
     slots=g.load_field('object.values',obj)
     slot=g.address(slots,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
-    from field_getters import typed_array_length, invoke
     if spec.length:
+        from field_getters import typed_array_length
         generic_getter=g.block('generic_length_getter')
         typed_array_length(g,constants,receiver,slot,generic_getter)
         g.at(generic_getter)
-    invoke(g,receiver,slot)
+    g.end('field_accessor',flags,slot)
     g.at(value)
     values=g.load_field('object.values',obj)
     slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
@@ -442,7 +447,7 @@ def field_read(spec, constants, length_atom,extended_entry=False):
         ptr=g.pointer(receiver,BYTES)
         raw=g.load_field('string.length',ptr)
         g.finish(g.binary('and',raw,c(0x7fffffff,I32)))
-    g.at(slow).slow()
+    if slow is not None:g.at(slow).slow()
     return g.build()
 
 

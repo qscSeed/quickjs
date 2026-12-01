@@ -1,5 +1,5 @@
 """Accessor reads after the shared shape lookup has selected a descriptor."""
-from ir import I8, I16, I32, I64, OBJECT, JSValue, FrameRoot, c
+from ir import I8, I16, I32, I64, OBJECT, c
 
 
 def typed_array_length(g, C, receiver, slot, miss):
@@ -27,38 +27,28 @@ def typed_array_length(g, C, receiver, slot, miss):
     g.finish(g.load_field('array.count', obj))
 
 
-def invoke(g, receiver, slot):
-    raw = g.load_value(slot, receiver)
-    missing, present = g.block('missing_getter'), g.block('getter_present')
-    g.branch(g.compare('eq', raw.payload, c(0)), missing, present)
-    g.at(missing).finish(g.immediate(c(0), 3))
-    g.at(present)
-    roots = raw.dependencies
-    if g.entry_abi == 'field_extended':
-        roots |= frozenset([FrameRoot('realm').owner])
-    getter = JSValue(raw.payload, c(-1), 'borrowed', dependencies=roots)
-    # Accessors can delete their own descriptors, including during polling.
-    g.end('field_getter', g.retain(getter))
-
-
 def verify_terminal(program, b, t, fail):
-    if (program.spec.family != 'field' or len(t.args) != 1 or
-            not isinstance(t.args[0], JSValue) or t.args[0].ownership != 'owned' or
-            t.args[0].tag != c(-1)):
-        fail(b, 'getter entry requires its retained descriptor function')
+    from ir import SLOT
     definitions = {i.result: i for block in program.blocks for i in block.instructions}
-    payload = definitions.get(t.args[0].payload)
-    if not payload or payload.op != 'load_payload' or program.inputs[0].owner not in t.args[0].dependencies:
-        fail(b, 'getter entry requires its retained descriptor function')
+    if program.spec.family != 'field' or tuple(v.type for v in t.args) != (I32, SLOT):
+        fail(b, 'accessor entry requires its selected descriptor')
+    flags, slot = (definitions.get(v) for v in t.args)
+    if (not flags or flags.op != 'field' or flags.attrs.get('field') != 'property.flags' or
+            not slot or slot.op != 'address'):
+        fail(b, 'accessor entry requires its selected descriptor')
+    values = definitions.get(slot.args[0])
+    if not values or values.op != 'field' or values.attrs.get('field') != 'object.values':
+        fail(b, 'accessor entry requires its selected descriptor values')
 
 
 def terminal(f, t):
-    payload, tag = f.pack(t.args[0])
+    flags = f.assign(f.temp(), f'zext {f.typed(t.args[0])} to i64')
+    slot = f.assign(f.temp(), f'ptrtoint {f.typed(t.args[1])} to i64')
     if f.cached:
         f.store_value('%vmsp', -16, '%entry_payload', '%entry_tag')
-    f.terminal('property_getter',
-               ['b '+f.m.symbol('qjs_bc_resume_native_property_getter_'+f.spec.name)],
-               [('x0', payload), ('x1', tag)])
+    f.terminal('property_accessor',
+               ['b '+f.m.symbol('qjs_bc_resume_native_property_accessor_'+f.spec.name)],
+               [('x0', flags), ('x1', slot)])
 
 
 def programs(op, C):
@@ -67,7 +57,27 @@ def programs(op, C):
     for phase, args in [('', (I64, I64)), ('result', (I64, I64)), ('released', ())]:
         define(role(phase), op.name, args,
                'retained getter released on success, exception, poll and overflow before receiver completion')
+    define('property_accessor_'+op.name, op.name, (I32, P),
+           'borrow selected descriptor until its getter is retained, before any callback')
     out = []
+    p = N('property_accessor_'+op.name, C)
+    flags, slot = p.param(0), p.param(1)
+    accessor, fallback = p.block('accessor'), p.block('other_descriptor')
+    mask = C['JS_ASM_PROP_TMASK'] << C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+    getset = C['JS_ASM_PROP_GETSET'] << C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+    p.branch(p.compare('eq', p.binary('and', flags, c(mask, I32)), c(getset, I32)), accessor, fallback)
+    p.at(fallback); p.jump_native('property_start_'+op.name)
+    p.at(accessor)
+    payload = p.load(slot)
+    present, missing = p.block('getter_present'), p.block('missing_getter')
+    p.branch(p.compare('ne', payload, c(0)), present, missing)
+    p.at(missing); p.jump_native('property_result_'+op.name, c(0), c(3))
+    p.at(present)
+    getter = (payload, c(-1))
+    # The receiver/realm roots this descriptor up to this no-C handoff.
+    # Retain before polling: a getter or callback can delete its descriptor.
+    p.retain(getter); p.jump_native(role(''), *getter)
+    out.append(p.build())
     p = N(role(''), C)
     getter = (p.param(0), p.param(1)); state = p.reg('state'); sp = p.reg('sp')
     p.put(state, C['JS_ASM_SCRATCH'], getter)

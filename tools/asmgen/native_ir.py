@@ -77,7 +77,7 @@ def verify_instruction(p,b,i,fail):
         if len(a)!=2 or any(v.type!=I64 for v in a) or t!=I1:fail(b,'native owner operation requires value lanes')
         if i.attrs.get('live_callee') and (op!='native_decref' or p.spec.service not in tuple('invoke_result_call'+str(n) for n in range(4)) or a[1]!=c(-1)):
             fail(b,'positive reference count requires a live compact callee')
-        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_')):fail(b,'only copied frame arguments acquire owners')
+        if op=='native_retain' and not p.spec.service.startswith(('frame_init_','frame_args_','frame_inline_call','builtin_','property_accessor_')):fail(b,'undeclared native owner acquisition')
     else:fail(b,'unknown native instruction')
 
 def verify_terminal(p,b,t,fail):
