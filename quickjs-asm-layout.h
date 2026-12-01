@@ -9,6 +9,7 @@
 #define JS_ASM_ARRAY_CAPACITY            40
 #define JS_ASM_ARRAY_VALUES              48
 #define JS_ASM_ARRAY_COUNT               56
+#define JS_ASM_CLASS_OBJECT              1
 #define JS_ASM_CLASS_ARRAY               2
 #define JS_ASM_CLASS_UINT8C_ARRAY        21
 #define JS_ASM_CLASS_INT8_ARRAY          22
@@ -125,6 +126,7 @@
 #define JS_ASM_IC_HANDLER_SIZE           32
 #define JS_ASM_IC_LOAD_FIELD             0
 #define JS_ASM_IC_STORE_FIELD            1
+#define JS_ASM_IC_STORE_TRANSITION       7
 #define JS_ASM_IC_POLYMORPHIC            2
 #define JS_ASM_IC_MEGAMORPHIC            3
 #define JS_ASM_IC_GENERIC                4

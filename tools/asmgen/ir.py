@@ -60,6 +60,7 @@ BYTECODE = Pointer('bytecode')
 FEEDBACK = Pointer('feedback')
 FEEDBACK_SLOT = Pointer('feedback_slot')
 IC_HANDLER = Pointer('ic_handler')
+IC_CELL = Pointer('ic_validity')
 MEGA_CACHE = Pointer('ic_megacache')
 
 
@@ -153,7 +154,7 @@ class Program:
             from reference_ir import release_order
             return frozenset({0,1}-set(release_order(self.phase)))
         if self.spec.family=='binding' and self.phase=='set':return frozenset([0])
-        if self.spec.family!='service_plan' or self.entry_abi in ('stack','keyed') or self.phase=='atom':return frozenset()
+        if self.spec.family!='service_plan' or self.entry_abi in ('stack','keyed','transition') or self.phase=='atom':return frozenset()
         from service_plans import PLANS
         plan=PLANS[self.spec.name]
         return frozenset(plan.consumed+plan.release[:self.release_stage])
@@ -193,6 +194,8 @@ FIELDS = {
     'handler.key': Field(IC_HANDLER, I32, 'JS_ASM_IC_KEY'),
     'handler.shape': Field(IC_HANDLER, I64, 'JS_ASM_IC_SHAPE'),
     'handler.class': Field(IC_HANDLER, I16, 'JS_ASM_IC_CLASS'),
+    'handler.validity': Field(IC_HANDLER, IC_CELL, 'JS_ASM_IC_VALIDITY'),
+    'cell.valid': Field(IC_CELL, I32, 'JS_ASM_IC_CELL_VALID'),
     'handler.kind': Field(IC_HANDLER, I8, 'JS_ASM_IC_KIND'),
     'handler.guard': Field(IC_HANDLER, I32, 'JS_ASM_IC_GUARD'),
     'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
@@ -411,6 +414,8 @@ def verify(program):
         atom_abi=plan.atom_slot is not None and program.entry_abi==('atom_result' if program.phase=='atom' else 'atom_property_'+plan.result)
     from keyed_ir import valid as keyed_valid
     keyed_abi=keyed_valid(program)
+    from transition_ir import valid as transition_valid
+    transition_abi=transition_valid(program)
     from field_backend import valid as field_valid
     field_abi=field_valid(program)
     from native_ir import valid as native_valid
@@ -422,7 +427,7 @@ def verify(program):
     from captured_branch import valid as fusion_valid
     fusion_abi=fusion_valid(program)
     if program.spec.family=='fusion' and not fusion_abi:raise CompileError(f'{name}: undeclared fusion ABI')
-    if not keyed_abi and not field_abi and not fusion_abi and not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
+    if not transition_abi and not keyed_abi and not field_abi and not fusion_abi and not native_abi and not reference_abi and not service_abi and not complex_abi and not binding_abi and not environment_abi and not atom_abi and (program.entry_abi not in ('stack','int_result') or program.entry_abi=='int_result' and
         (program.spec.service not in ('truthy','typeof_object') or program.spec.family not in ('flow','logical','predicate'))):
         raise CompileError(f'{name}: undeclared runtime result ABI')
     def fail(block, message):
@@ -483,7 +488,7 @@ def verify(program):
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
     from operations import has_feedback
     ordinary_bytes=program.spec.pc_advance-(4 if has_feedback(program.spec.name) and program.spec.family!='native' else 0)
-    if len(decoders)!=int((ordinary_bytes>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi and not keyed_abi):
+    if len(decoders)!=int((ordinary_bytes>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi and not keyed_abi and not transition_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
     feedback_decoders=[(b,i) for b in program.blocks for i in b.instructions if i.op=='feedback_index']
     if len(feedback_decoders)!=int(has_feedback(program.spec.name) and program.entry_abi=='stack'):
@@ -533,7 +538,7 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','ic_special','keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail','keyed_heap_complete','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_ic_fallback','native_ic_miss','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','ic_special','keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail','keyed_heap_complete','store_transition','transition_raise','transition_decline','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_ic_fallback','native_ic_miss','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
         if t.op in ('keyed_start','keyed_result','keyed_route','keyed_candidates','keyed_compared','keyed_fail'):
             from keyed_ir import verify_terminal
@@ -559,6 +564,9 @@ def verify(program):
         if t.op in ('local_number_store','local_coerce'):
             from local_numeric import verify_terminal
             verify_terminal(program,b,t,fail,definitions,dom)
+        if t.op in ('store_transition','transition_raise','transition_decline'):
+            from transition_ir import verify_terminal
+            verify_terminal(program,b,t,fail,definitions)
         if t.op=='keyed_heap_complete':
             if program.spec.name!='put_array_el' or program.spec.family!='service_plan' or len(t.args)!=1 or not isinstance(t.args[0],JSValue):fail(b,'undeclared keyed replaced-owner completion')
         if t.op=='heap_complete':
@@ -636,6 +644,12 @@ def verify(program):
 
 def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
+    if i.op=='field' and i.attrs.get('field')=='cell.valid':
+        from transition_ir import verify_cell_load
+        verify_cell_load(program,b,i,fail,definitions)
+    if i.op in ('transition_result','transition_slot','transition_atom'):
+        from transition_ir import verify_instruction
+        verify_instruction(program,b,i,fail,definitions);return
     if i.op in ('key_hash','key_lookup','key_compare','normalized_atom','lookup_hash','lookup_candidate'):
         from keyed_ir import verify_instruction
         verify_instruction(program,b,i,fail);return
@@ -928,7 +942,7 @@ def verify_effects(program, definitions, fail):
         if t.op=='field_accessor':
             if live!=set(inputs):fail(b,'accessor entry must preserve the descriptor roots')
             live.clear()
-        if t.op in ('field_extended','ic_miss','ic_special'):
+        if t.op in ('field_extended','ic_miss','ic_special','store_transition','transition_raise','transition_decline'):
             if live!=set(inputs):fail(b,'extended continuation must preserve its receiver')
             live.clear()
         if t.op in ('fusion_branch','fusion_miss'):

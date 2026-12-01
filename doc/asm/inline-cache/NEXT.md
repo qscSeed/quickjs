@@ -127,3 +127,33 @@ that regression open; do not infer its cause from timing or hand-tune placement.
 Prioritize the still-required allocating store transitions, including stable
 identities for repeated transient layouts, and measure feedback-addressing
 cost. Functional requirements and full performance acceptance remain open.
+
+## Allocating store stage
+
+The constraints in TRANSITIONS-NEXT are now implemented: see
+[TRANSITIONS.md](TRANSITIONS.md) for recipe IDs, weak prototype validity, allocation
+ABI, exact owners and directed hit/OOM proof. All three pinned test262 runs match
+upstream exactly. The integrated comparison improves parent-relative totals by +1.66/+2.97%,
+but original-relative totals are +0.47/-1.21% and cached throughput is -1.49%.
+Material original and parent component deficits remain; 68a1166 stays accepted.
+See the checkpoint for all samples and unresolved RegExp/zlib declines.
+
+A concrete next addressing candidate is the existing x27 constant-pool base.
+Current `frame_feedback` reads state.b then b.feedback, two dependent loads;
+V8 interpreter-assembler.cc:822 reads a frame feedback register directly. Our
+compiler/reader place cpool immediately after either the debug or stripped
+bytecode header. Moving the canonical feedback word out of the fixed header
+into an explicit 8-byte constant-pool prefix could make x27 minus 8 a single
+ordinary IR load. Removing the old word while adding that prefix preserves total
+function allocation and existing nonempty cpool addresses. It needs no extra
+GPR, new FP, enlarged frame or duplicate pointer synchronization. This is a
+candidate, not implemented or credited with a gain yet.
+
+Always initialize cpool for zero constants; centralize C feedback access through
+the prefix, account it correctly, and prove debug/stripped, compile/read/ROM,
+empty pools, lazy/disabled feedback, serialization reset and recursion/mixed-C
+lifetimes. Give property feedback an exact readonly negative-offset capability,
+not general authority before constant pools. Do not repurpose live
+jump_offset/cursor_delta or volatile owner scratch. Measure call/constant/IC
+controls before the next integrated batch. Avoid optional cold observations
+when feedback is disabled. Keep current .obj-ic-transitions images frozen.

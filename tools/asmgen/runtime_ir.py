@@ -137,7 +137,9 @@ def verify_terminal(program,b,t,fail):
     service=SERVICES.get(spec.service)
     if t.op=='service':
         keyed_store=program.entry_abi=='keyed' and program.phase=='probe' and spec.name=='put_array_el'
-        if not service or program.entry_abi!='stack' and not keyed_store or len(t.args)!=len(service.arguments):fail(b,'undeclared C semantic service boundary')
+        from transition_ir import valid as transition_valid
+        transition_store=transition_valid(program) and program.phase=='fallback'
+        if not service or program.entry_abi!='stack' and not keyed_store and not transition_store or len(t.args)!=len(service.arguments):fail(b,'undeclared C semantic service boundary')
         for arg,kind in zip(t.args,service.arguments):
             if kind=='owned_value':
                 if not isinstance(arg,JSValue) or arg.ownership!='owned':fail(b,'C service must consume a retained value')

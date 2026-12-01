@@ -1,8 +1,11 @@
+Historical implementation constraints: the implementation and directed proof now
+live in [TRANSITIONS.md](TRANSITIONS.md). Final performance acceptance remains open.
+
 # Constraints for the remaining store-transition stage
 
-This is implementation research, not a completed feature or a reduced goal.
-Named/keyed writable-own stores execute in IR; **allocating property additions
-still use generic semantic services**. Applicable transitions remain required.
+Allocating ordinary-object additions now use the transition path described in
+TRANSITIONS.md. These implementation constraints remain relevant to subsequent
+changes; full performance acceptance is a separate gate.
 
 The existing `add_property` in `quickjs.c` already isolates shape lookup/cloning,
 property-buffer growth and shape assignment after semantic eligibility is known.

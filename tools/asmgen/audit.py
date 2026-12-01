@@ -52,6 +52,14 @@ def atom_bank(function):
 
 
 def feedback_operand_bank(function):
+    if function.get('transition_atom'):
+        if (function.get('entry_abi')!='transition' or function.get('phase')!='fallback' or
+            function.get('family')!='service_plan' or function.get('opcode')!='put_field'):
+            raise ValueError('transition atom permission requires its named fallback')
+        expected={'register':'x20','bank':'transition.atom','fixed_index':None,'root_offset':-8,'width':4,'writable':False}
+        if [b for b in function.get('bank_reads',[]) if b['register']=='x20']!=[expected]:
+            raise ValueError('invalid readonly transition atom bank')
+        return expected
     if not function.get('feedback_snapshot'):return None
     if (function.get('entry_abi')!='keyed' or function.get('phase')!='probe' or
         function.get('opcode') not in ('get_array_el','get_array_el2','get_array_el3','put_array_el')):

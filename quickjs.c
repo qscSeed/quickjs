@@ -1194,6 +1194,12 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
     uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store);
 static __maybe_unused void js_ic_keyed_record(JSRuntime *rt, JSFunctionBytecode *b,
     uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store);
+static __maybe_unused JSICStoreObservation js_ic_store_begin(JSContext *ctx,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL keyed);
+static __maybe_unused void js_ic_store_end(JSContext *ctx, JSFunctionBytecode *b,
+    JSICStoreObservation *observation, JSValueConst receiver, JSAtom atom, int result);
+static __maybe_unused uintptr_t js_ic_store_allocate(JSContext *ctx,
+    JSValueConst receiver, JSICHandler *handler);
 #ifdef CONFIG_ASM_AARCH64
 typedef struct {
     void (*entry)(void);
@@ -5458,35 +5464,38 @@ static JSShape *js_new_shape(JSContext *ctx, JSObject *proto)
     return sh;
 }
 
-/* The shape is cloned. The new shape is not inserted in the shape
-   hash table */
-static JSShape *js_clone_shape(JSContext *ctx, JSShape *sh1)
+/* Initialize an allocated descriptor copy. The caller decides whether the
+ * source is being changed (and must invalidate) or merely observed. */
+static JSShape *js_clone_shape_data(JSRuntime *rt, JSShape *sh1, JSShape *sh,
+                                  size_t size)
 {
-    JSShape *sh;
-    size_t size;
     JSShapeProperty *pr;
-    uint32_t i, hash_size;
-
-    hash_size = sh1->prop_hash_mask + 1;
-    size = get_shape_size(hash_size, sh1->prop_size);
-    sh = js_malloc(ctx, size);
-    if (!sh)
-        return NULL;
-    js_ic_invalidate_shape(sh1);
+    uint32_t i;
     memcpy(&sh->header + 1, &sh1->header + 1,
            size - sizeof(JSGCObjectHeader));
     js_rc(sh)->ref_count = 1;
-    add_gc_object(ctx->rt, &sh->header, JS_GC_OBJ_TYPE_SHAPE);
+    add_gc_object(rt, &sh->header, JS_GC_OBJ_TYPE_SHAPE);
     sh->is_hashed = FALSE;
-    sh->ic_shape_id = js_ic_new_shape_id(ctx->rt);
+    sh->ic_shape_id = js_ic_new_shape_id(rt);
     sh->ic_dependencies = NULL;
     if (sh->proto) {
-        JS_DupValue(ctx, JS_MKPTR(JS_TAG_OBJECT, sh->proto));
+        JS_DupValueRT(rt, JS_MKPTR(JS_TAG_OBJECT, sh->proto));
     }
     for(i = 0, pr = get_shape_prop(sh); i < sh->prop_count; i++, pr++) {
-        JS_DupAtom(ctx, pr->atom);
+        JS_DupAtomRT(rt, pr->atom);
     }
     return sh;
+}
+
+/* The clone is not inserted in the shape hash table. */
+static JSShape *js_clone_shape(JSContext *ctx, JSShape *sh1)
+{
+    size_t size = get_shape_size(sh1->prop_hash_mask + 1, sh1->prop_size);
+    JSShape *sh = js_malloc(ctx, size);
+    if (!sh)
+        return NULL;
+    js_ic_invalidate_shape(sh1);
+    return js_clone_shape_data(ctx->rt, sh1, sh, size);
 }
 
 static JSShape *js_dup_shape(JSShape *sh)

@@ -67,3 +67,8 @@ The short fresh-key regression is repaired by one-name keyed polymorphism and
 word/width-specific normalization: [changing-name checkpoint](KEYED-NAMES.md).
 Targeted and whole-suite results remain separate. Applicable allocating store
 transitions and final competitive performance still remain required.
+
+Allocating named/keyed additions now have logical transition recipes and generated
+publication/error/owner continuations: [transition checkpoint](TRANSITIONS.md).
+This preserves intermediate-layout hits after prior objects die. The original
+performance baseline remains unchanged pending integrated measurement/repairs.

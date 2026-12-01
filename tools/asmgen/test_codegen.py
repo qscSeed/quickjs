@@ -22,6 +22,56 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_store_transition_guards_cannot_be_removed(self):
+        from ir import verify
+        for name in ('put_field','put_array_el'):
+            for guard in ('kind','cell','valid','ordinary','extensible'):
+                with self.subTest(opcode=name,guard=guard):
+                    op=next(s for s in operations() if s.name==name)
+                    if name=='put_field':p=describe(op,CONTRACT['constants'],ATOMS.index('length')+1)
+                    else:
+                        from keyed_ir import describe as keyed_program
+                        p=keyed_program(op,CONTRACT['constants'],'probe')
+                    defs={i.result:i for b in p.blocks for i in b.instructions}
+                    wanted={'kind':'handler.kind','cell':'handler.validity','valid':'cell.valid','ordinary':'object.class','extensible':'object.flags'}[guard]
+                    for b in p.blocks:
+                        t=b.terminator;test=defs.get(t.args[0]) if t.op=='branch' else None
+                        if not test or test.op!='compare':continue
+                        if guard=='ordinary' and c(CONTRACT['constants']['JS_ASM_CLASS_OBJECT'],I16) not in test.args:continue
+                        values=[defs.get(v) for v in test.args]
+                        if guard=='extensible':values=[defs.get(v) for x in values if x and x.op=='and' for v in x.args]
+                        if any(x and x.op=='field' and x.attrs['field']==wanted for x in values):
+                            t.args=(c(True,I1),*t.args[1:]);break
+                    else:self.fail('transition guard missing')
+                    with self.assertRaises(CompileError):verify(p)
+
+    def test_transition_slot_requires_actual_success_edges(self):
+        from ir import verify
+        from transition_ir import describe as transition_program
+        for name in ('put_field','put_array_el'):
+            for sentinel in (0,1):
+                p=transition_program(next(s for s in operations() if s.name==name),CONTRACT['constants'],'result')
+                defs={i.result:i for b in p.blocks for i in b.instructions}
+                b=next(b for b in p.blocks if b.terminator.op=='branch' and
+                       (d:=defs.get(b.terminator.args[0])) and d.op=='compare' and d.args[1]==c(sentinel))
+                b.terminator.args=(c(True,I1),*b.terminator.args[1:])
+                with self.assertRaisesRegex(CompileError,'non-error and non-decline'):verify(p)
+        p=transition_program(next(s for s in operations() if s.name=='put_field'),CONTRACT['constants'],'result')
+        slot=next(i for b in p.blocks for i in b.instructions if i.op=='transition_slot');slot.args=(c(16),slot.args[1])
+        with self.assertRaisesRegex(CompileError,'allocator result'):verify(p)
+
+    def test_transition_atom_read_has_an_exact_readonly_pc_permission(self):
+        from transition_ir import describe as transition_program
+        from backend import LLVMModule
+        from audit import feedback_operand_bank
+        p=transition_program(next(s for s in operations() if s.name=='put_field'),CONTRACT['constants'],'fallback')
+        module=LLVMModule(CONTRACT,'arm64-apple-macosx',False)
+        from backend import Function
+        f=Function(module,p,False);f.lower();manifest=f.manifest()
+        self.assertEqual(feedback_operand_bank(manifest)['root_offset'],-8)
+        manifest['phase']='result'
+        with self.assertRaisesRegex(ValueError,'named fallback'):feedback_operand_bank(manifest)
+
     def test_keyed_hits_require_exact_key_and_nonzero_normalization(self):
         from keyed_ir import describe as keyed_program
         from ir import verify
@@ -1418,6 +1468,7 @@ class NativeObjects(unittest.TestCase):
                 self.assertEqual({f['name'] for f in continuations},
                                  {'qjs_bc_resume_drop','qjs_bc_resume_nip','qjs_bc_resume_nip1',
                                   *{__import__('keyed_ir').symbol(s,phase) for s in specs if __import__('keyed_ir').keyed(s) for phase in ('hash','lookup','compare','probe')},
+                                  *{__import__('transition_ir').symbol(s,phase) for s in specs if s.name in ('put_field','put_array_el') for phase in ('result','fallback')},
                                   *{__import__('native_ir').symbol(p.spec.service) for p in __import__('native_ir').programs(specs,CONTRACT['constants'],re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M).index('length')+1,cached)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.name in __import__('reference_ir').NAMES for phase in __import__('reference_ir').phases(s)},
                                   *{__import__('protocol_backend').phase_name(s,b) for s in specs if s.family=='local_numeric' for g in [__import__('local_numeric').slow_graph(s,CONTRACT['constants'])] for b in [g.entry,*[node.terminator.args[3] for node in g.calls]]},

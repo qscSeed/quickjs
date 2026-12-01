@@ -363,6 +363,10 @@ static void js_ic_feedback_free(JSRuntime *rt, JSFeedbackVector *feedback)
 #ifdef CONFIG_IC_TEST
 static uint64_t js_ic_test_named_misses[2];
 static uint64_t js_ic_test_keyed_misses[2];
+static uint64_t js_ic_test_transition_records[2];
+static uint64_t js_ic_test_transition_hits;
+static uint64_t js_ic_test_transition_declines;
+static uint64_t js_ic_test_transition_errors;
 #endif
 
 static BOOL js_ic_can_walk(JSObject *object, JSAtom atom)
@@ -464,3 +468,155 @@ static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode 
 static __maybe_unused void js_ic_keyed_record(JSRuntime *rt, JSFunctionBytecode *b,
     uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store)
 { js_ic_record(rt, b, pc_offset, receiver, atom, store, TRUE); }
+
+/* Observe an ordinary addition once, rather than guessing from a missing own
+ * property. No conversion, accessor, exotic callback or JS GC occurs here.
+ * Retaining a hashed source preserves its descriptors through the cold store.
+ * A private source uses a temporary descriptor snapshot, never an extra owner
+ * of an unhashed shape (whose mutation requires reference count one). */
+static __maybe_unused JSICStoreObservation js_ic_store_begin(JSContext *ctx,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL keyed)
+{
+    JSICStoreObservation observation = {0};
+    JSObject *object, *holder;
+    JSProperty *value;
+    JSShapeProperty *property;
+    uint32_t depth = 0;
+    if (!JS_IsObject(receiver))
+        return observation;
+    object = JS_VALUE_GET_OBJ(receiver);
+    if (object->class_id != JS_CLASS_OBJECT || object->is_exotic || !object->extensible ||
+        !object->shape->ic_shape_id || find_own_property(&value, object, atom))
+        return observation;
+    for (holder = object->shape->proto; holder; holder = holder->shape->proto) {
+        if (holder->is_exotic || depth == UINT32_MAX)
+            return observation;
+        depth++;
+        property = find_own_property(&value, holder, atom);
+        if (property) {
+            if ((property->flags & (JS_PROP_TMASK | JS_PROP_LENGTH | JS_PROP_WRITABLE)) != JS_PROP_WRITABLE)
+                return observation;
+            break;
+        }
+    }
+    observation.validity = js_ic_cell_new(ctx->rt, object, NULL, depth, FALSE);
+    if (!observation.validity)
+        return observation;
+    if (object->shape->is_hashed) {
+        observation.source = js_dup_shape(object->shape);
+    } else {
+        size_t size = get_shape_size(object->shape->prop_hash_mask + 1, object->shape->prop_size);
+        JSShape *copy = js_malloc_rt(ctx->rt, size);
+        if (!copy) {
+            js_ic_cell_release(ctx->rt, observation.validity);
+            observation.validity = NULL;
+            return observation;
+        }
+        observation.source = js_clone_shape_data(ctx->rt, object->shape, copy, size);
+        observation.source->ic_shape_id = object->shape->ic_shape_id;
+    }
+    observation.source_id = object->shape->ic_shape_id;
+    observation.pc_offset = pc_offset;
+    observation.keyed = keyed;
+    return observation;
+}
+
+static __maybe_unused void js_ic_store_end(JSContext *ctx, JSFunctionBytecode *b,
+    JSICStoreObservation *observation, JSValueConst receiver, JSAtom atom, int result)
+{
+    JSShape *source = observation->source, *target;
+    JSShapeProperty *before, *after;
+    JSICHandler handler = {0};
+    JSFeedbackVector *feedback;
+    JSICFeedbackSlot *slot;
+    if (!source)
+        return;
+    target = JS_VALUE_GET_OBJ(receiver)->shape;
+    if (result <= 0 || !observation->validity->valid ||
+        source->ic_shape_id != observation->source_id ||
+        !target->ic_shape_id || target->proto != source->proto ||
+        target->deleted_prop_count != source->deleted_prop_count || target->prop_count != source->prop_count + 1)
+        goto done;
+    before = get_shape_prop(source);
+    after = get_shape_prop(target);
+    for (int i = 0; i < source->prop_count; i++) {
+        if (before[i].atom != after[i].atom || before[i].flags != after[i].flags)
+            goto done;
+    }
+    if (after[source->prop_count].atom != atom || after[source->prop_count].flags != JS_PROP_C_W_E)
+        goto done;
+    feedback = js_ic_feedback_prepare(ctx->rt, b);
+    slot = feedback ? js_ic_feedback_find(feedback, observation->pc_offset) : NULL;
+    if (!slot || slot->kind != (observation->keyed ? JS_IC_STORE_KEYED : JS_IC_STORE_NAMED) ||
+        (!observation->keyed && slot->atom != atom))
+        goto done;
+    handler.shape_id = observation->source_id;
+    handler.key = atom;
+    handler.property_index = source->prop_count;
+    handler.class_id = JS_CLASS_OBJECT;
+    handler.kind = JS_IC_STORE_TRANSITION;
+    handler.validity = observation->validity;
+    handler.validity->transition_id = target->ic_shape_id;
+    js_ic_feedback_record(ctx->rt, slot, &handler);
+#ifdef CONFIG_IC_TEST
+    js_ic_test_transition_records[observation->keyed]++;
+#endif
+done:
+    js_ic_cell_release(ctx->rt, observation->validity);
+    js_free_shape(ctx->rt, source);
+    memset(observation, 0, sizeof(*observation));
+}
+
+static __maybe_unused uintptr_t js_ic_store_allocate(JSContext *ctx,
+    JSValueConst receiver, JSICHandler *handler)
+{
+    JSObject *object;
+    JSICValidityCell *cell;
+    JSAtom key;
+    JSProperty *slot;
+    uint64_t target_id;
+    if (!JS_IsObject(receiver))
+        goto decline;
+    object = JS_VALUE_GET_OBJ(receiver);
+    cell = handler->validity;
+    if (object->class_id != JS_CLASS_OBJECT || object->is_exotic || !object->extensible ||
+        !handler->shape_id ||
+        handler->shape_id != object->shape->ic_shape_id || handler->class_id != JS_CLASS_OBJECT ||
+        handler->kind != JS_IC_STORE_TRANSITION || !cell || !cell->valid || !cell->transition_id ||
+        handler->property_index != (uint32_t)object->shape->prop_count)
+        goto decline;
+    /* Discard the borrowed cache entry before allocation. Re-entry/eviction
+     * cannot free the key or cell, and no receiver/shape is retained by a hit. */
+    key = JS_DupAtom(ctx, handler->key);
+    cell->ref_count++;
+    target_id = cell->transition_id;
+    slot = add_property(ctx, object, key, JS_PROP_C_W_E);
+    if (slot) {
+        slot->u.value = JS_UNDEFINED;
+        /* Never resurrect the exhausted-ID sentinel or rewrite a shared live
+         * layout's identity. A shared destination supplies the canonical ID. */
+        if (object->shape->ic_shape_id) {
+            if (js_rc(object->shape)->ref_count == 1) {
+                js_ic_invalidate_shape(object->shape);
+                object->shape->ic_shape_id = target_id;
+            } else {
+                cell->transition_id = object->shape->ic_shape_id;
+            }
+        }
+#ifdef CONFIG_IC_TEST
+        js_ic_test_transition_hits++;
+#endif
+    } else {
+#ifdef CONFIG_IC_TEST
+        js_ic_test_transition_errors++;
+#endif
+    }
+    JS_FreeAtom(ctx, key);
+    js_ic_cell_release(ctx->rt, cell);
+    return (uintptr_t)slot;
+decline:
+#ifdef CONFIG_IC_TEST
+    js_ic_test_transition_declines++;
+#endif
+    return 1;
+}

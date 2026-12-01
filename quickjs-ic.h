@@ -47,6 +47,7 @@ typedef enum JSICHandlerKind {
     JS_IC_LOAD_GETTER,
     JS_IC_LOAD_MISSING,
     JS_IC_TYPED_ARRAY_LENGTH,
+    JS_IC_STORE_TRANSITION,
 } JSICHandlerKind;
 
 typedef struct JSICValidityCell JSICValidityCell;
@@ -60,7 +61,10 @@ typedef struct JSICDependency {
 struct JSICValidityCell {
     uint32_t ref_count;
     uint32_t valid;
-    JSObject *holder; /* weak; use only after root-layout and validity guards */
+    union {
+        JSObject *holder; /* weak; guarded by root layout and validity */
+        uint64_t transition_id; /* logical layout, never a weak shape pointer */
+    };
     uint32_t dependency_count;
     JSICDependency dependencies[];
 };
@@ -80,6 +84,15 @@ typedef struct JSICHandler {
     uint32_t fast_guard; /* class_id | kind << 16; canonicalized on publish */
     JSICValidityCell *validity;
 } JSICHandler;
+
+/* Cold, temporary observation; never retained by bytecode or a handler. */
+typedef struct JSICStoreObservation {
+    JSShape *source;
+    JSICValidityCell *validity;
+    uint64_t source_id;
+    uint32_t pc_offset;
+    BOOL keyed;
+} JSICStoreObservation;
 
 /* Separate load/store namespaces; bounded shared cache with victim probing.
  * Entries own atoms/cells, never a shape, receiver or property value. */

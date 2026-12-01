@@ -49,6 +49,8 @@ def generate(operations,apple,cached,trace=False,natives=(),inline_calls=False):
     text.append(export('qjs_bc_native_next')+'    NEXT\n')
     from feedback_ir import bridges as feedback_bridges
     text.append(feedback_bridges(operations,export,symbol,cached))
+    from transition_ir import bridges as transition_bridges
+    text.append(transition_bridges(operations,export,symbol))
     text.append(export('qjs_bc_native_action','Laction'))
     text.append(export('qjs_bc_native_root_tables','Lnative_root_tables'))
     text.append(export('qjs_bc_native_root_epilogue','Lnative_root_epilogue'))

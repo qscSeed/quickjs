@@ -67,9 +67,11 @@ def describe(spec,C,phase):
     obj=g.pointer(receiver,OBJECT);index=g.emit('feedback_snapshot',I32)
     if store:
         from heap_ir import replace
+        from transition_ir import guarded
         probe(g,C,receiver,obj,slow,slow,
               lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver,keyed=True),
-              store=True,atom=atom,feedback_index=index,keyed=True)
+              store=True,atom=atom,feedback_index=index,keyed=True,
+              special=lambda handler:guarded(g,C,handler,atom,obj,slow))
     else:
         probe(g,C,receiver,obj,slow,slow,
               lambda slot:g.end('keyed_result',g.retain(g.load_value(slot,receiver))),

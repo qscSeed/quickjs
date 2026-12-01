@@ -1,0 +1,360 @@
+{
+  "binaries": {
+    "plain-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/names/plain/qjs",
+      "sha256": "58b4efe0c307cdf1eacef277a29cd89f492cd1140e094decc4c8e194a6565733"
+    },
+    "plain-current": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-transitions/plain/qjs",
+      "sha256": "d71b1269e4bb5f4ea34037c01b4e0b40f1b742ba62c48624e01abd905d4ffb8b"
+    },
+    "tos-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/names/tos/qjs",
+      "sha256": "d4b71ac6cc2f90f95aa3df12890163eca5501682202e82b72f30ba38c31fb83f"
+    },
+    "tos-current": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-transitions/tos/qjs",
+      "sha256": "f493fe36c447165a70f90c3c24680779a79edbe9b3a943e330768a4b17dead0b"
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 140.34999990463257,
+      "ns_per_iteration": 93.56666660308838,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 173.4119999408722,
+      "ns_per_iteration": 115.60799996058147,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 33.54200005531311,
+      "ns_per_iteration": 22.36133337020874,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 122.3439998626709,
+      "ns_per_iteration": 81.56266657511394,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 133.5770001411438,
+      "ns_per_iteration": 89.0513334274292,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 34.19099998474121,
+      "ns_per_iteration": 22.793999989827473,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 135.367999792099,
+      "ns_per_iteration": 90.24533319473267,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 175.73200011253357,
+      "ns_per_iteration": 117.15466674168904,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 31.598999977111816,
+      "ns_per_iteration": 21.06599998474121,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 122.62999987602234,
+      "ns_per_iteration": 81.75333325068156,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 132.2519998550415,
+      "ns_per_iteration": 88.16799990336101,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 30.85099983215332,
+      "ns_per_iteration": 20.567333221435547,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 113.85500001907349,
+      "ns_per_iteration": 75.903333346049,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 131.05299997329712,
+      "ns_per_iteration": 87.36866664886475,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 30.25499987602234,
+      "ns_per_iteration": 20.169999917348225,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 132.67199993133545,
+      "ns_per_iteration": 88.44799995422363,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 171.74000000953674,
+      "ns_per_iteration": 114.49333333969116,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 30.567000150680542,
+      "ns_per_iteration": 20.378000100453693,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 115.02799987792969,
+      "ns_per_iteration": 76.68533325195312,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 132.65100002288818,
+      "ns_per_iteration": 88.43400001525879,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 33.66000008583069,
+      "ns_per_iteration": 22.44000005722046,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 139.63199996948242,
+      "ns_per_iteration": 93.08799997965495,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 170.6969997882843,
+      "ns_per_iteration": 113.7979998588562,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 35.62599992752075,
+      "ns_per_iteration": 23.750666618347168,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 134.60199999809265,
+      "ns_per_iteration": 89.7346666653951,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 174.7369999885559,
+      "ns_per_iteration": 116.49133332570393,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 30.88100004196167,
+      "ns_per_iteration": 20.58733336130778,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 111.90599989891052,
+      "ns_per_iteration": 74.60399993260701,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 131.07299995422363,
+      "ns_per_iteration": 87.38199996948242,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 31.20900011062622,
+      "ns_per_iteration": 20.806000073750813,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 140.1890001296997,
+      "ns_per_iteration": 93.4593334197998,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 170.58400011062622,
+      "ns_per_iteration": 113.72266674041748,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 32.93899989128113,
+      "ns_per_iteration": 21.959333260854084,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "named",
+      "iterations": 1500000,
+      "ms": 116.4300000667572,
+      "ns_per_iteration": 77.6200000445048,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 1500000,
+      "ms": 132.11500000953674,
+      "ns_per_iteration": 88.07666667302449,
+      "checksum": 1125002250000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "own",
+      "iterations": 1500000,
+      "ms": 33.87700009346008,
+      "ns_per_iteration": 22.58466672897339,
+      "checksum": 1125002250000
+    }
+  ],
+  "elapsed_changes_percent": {
+    "named": {
+      "plain": -15.825616836045675,
+      "tos": -13.539355409950016
+    },
+    "keyed": {
+      "plain": -22.60426930400701,
+      "tos": -24.47598156789813
+    },
+    "own": {
+      "plain": -0.3169131813897108,
+      "tos": -0.7852490250927935
+    }
+  }
+}

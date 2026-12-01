@@ -33,10 +33,24 @@ uint32_t js_asm_ic_named_miss(JSAsmState *s, uint32_t atom, uint32_t pc_back)
 
 int js_asm_ic_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue value, JSValue receiver)
 {
-    js_ic_named_record(s->b->realm->rt, s->b, s->pc - s->b->byte_code_buf - 9,
+    JSContext *ctx = s->b->realm;
+    uint32_t pc_offset = s->pc - s->b->byte_code_buf - 9;
+    js_ic_named_record(ctx->rt, s->b, pc_offset,
                       obj, atom, TRUE);
+    JSICStoreObservation observation = js_ic_store_begin(ctx, pc_offset, obj, atom, FALSE);
     s->sf->cur_pc = s->pc;
-    return JS_SetPropertyInternal(s->b->realm, obj, atom, value, receiver, JS_PROP_THROW_STRICT);
+    int result = JS_SetPropertyInternal(ctx, obj, atom, value, receiver, JS_PROP_THROW_STRICT);
+    js_ic_store_end(ctx, s->b, &observation, obj, atom, result);
+    return result;
+}
+
+/* Borrows every VM owner. Zero reports an exception; one declines before any
+ * mutation; otherwise returns an initialized, receiver-owned property slot.
+ * Publication and all operand releases are generated IR. */
+uintptr_t js_asm_store_transition(JSAsmState *s, JSValue obj, JSICHandler *handler)
+{
+    s->sf->cur_pc = s->pc;
+    return js_ic_store_allocate(s->b->realm, obj, handler);
 }
 
 #ifdef CONFIG_ASM_PROTO_LOOKUP_TEST
@@ -128,7 +142,10 @@ int js_asm_rt_set_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
         }
         js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
                            obj, atom, TRUE);
+        JSICStoreObservation observation = js_ic_store_begin(ctx,
+            s->pc - s->b->byte_code_buf - 5, obj, atom, TRUE);
         int result = JS_SetPropertyInternal(ctx, obj, atom, val, obj, JS_PROP_THROW_STRICT);
+        js_ic_store_end(ctx, s->b, &observation, obj, atom, result);
         JS_FreeAtom(ctx, atom);
         return result;
     }

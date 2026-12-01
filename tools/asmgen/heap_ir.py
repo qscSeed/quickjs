@@ -21,8 +21,10 @@ def describe_heap(spec,constants):
     if spec.name=='put_field':
         fallback=g.block('ic_original_store')
         from feedback_ir import probe
+        from transition_ir import guarded
         probe(g,constants,receiver,obj,fallback,slow,
-              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded,feedback_index=feedback_index)
+              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded,feedback_index=feedback_index,
+              special=lambda handler:guarded(g,constants,handler,decoded,obj,slow))
         g.at(fallback)
         shape=g.load_field('object.shape',obj)
         mask=g.load_field('shape.mask',shape)
@@ -96,10 +98,12 @@ def describe_heap(spec,constants):
 
 
 def verify_instruction(program,b,i,fail,definitions,dom):
-    if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or program.entry_abi not in ('stack','keyed'):fail(b,'heap update requires its declared store operation')
+    if program.spec.name not in ('put_field','put_array_el') or program.spec.family!='service_plan' or program.entry_abi not in ('stack','keyed','transition'):fail(b,'heap update requires its declared store operation')
     def rooted(pointer,receiver,fields):
         if pointer.constant:return False
         origin=definitions[pointer.id][2]
+        if origin.op=='transition_slot':
+            return program.entry_abi=='transition' and program.phase=='result' and origin.args[1]==receiver
         if origin.op=='ic_property_slot':
             return origin.args[2]==receiver and origin.attrs.get('store') is True
         if origin.op=='address':return rooted(origin.args[0],receiver,fields)
@@ -125,7 +129,7 @@ def verify_instruction(program,b,i,fail,definitions,dom):
         if not rooted(i.args[0],i.args[2],{'object.values'} if program.spec.name=='put_field' else {'array.values'}):fail(b,'heap store destination must be rooted in its receiver')
         if i.attrs.get('keyed'):
             destination=definitions[i.args[0].id][2]
-            if program.spec.name!='put_array_el' or i.attrs.get('initialize') or destination.op!='ic_property_slot':
+            if program.spec.name!='put_array_el' or i.attrs.get('initialize') or destination.op not in ('ic_property_slot','transition_slot'):
                 fail(b,'keyed replacement requires its guarded own-property slot')
         if i.attrs.get('initialize') and program.spec.name!='put_array_el':fail(b,'only new array elements may skip the replaced-owner read')
         if i.attrs.get('initialize'):
