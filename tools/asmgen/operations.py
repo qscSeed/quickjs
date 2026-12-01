@@ -447,7 +447,7 @@ def describe(spec, constants, length_atom,from_service=False):
         return describe_binding(spec)
     if spec.family=='invocation':
         from invocation import describe_invocation
-        return describe_invocation(spec)
+        return describe_invocation(spec, constants)
     if spec.family=='service_plan':
         from service_plans import describe_plan
         return describe_plan(spec,from_service,constants=constants)

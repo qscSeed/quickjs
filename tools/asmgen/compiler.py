@@ -105,6 +105,7 @@ def _compile_handlers(clang,output,operations,contract,target=None,cached=False,
     (output/'source-map.json').write_text(json.dumps(module.source_map,indent=2)+'\n')
     manifest={'schema':2,'compiler':subprocess.check_output([clang,'--version'],text=True).splitlines()[0],
               'target':target,'cached':module.cached,'trace':trace,'inline_compact_calls':module.inline_calls,'static_branch_hints':False,
+              'call_class_branch_weights':[9,1],
               'captured_branch_fusion':module.captured_fusion,
               'profile':'generate' if profile_generate else 'use' if profile_use else 'off',
               'profile_sha256':hashlib.sha256(Path(profile_use).read_bytes()).hexdigest() if profile_use else None,

@@ -8,6 +8,8 @@ _Static_assert(JS_TAG_OBJECT == JS_ASM_TAG_OBJECT &&
                JS_TAG_FLOAT64 == JS_ASM_TAG_FLOAT64 &&
                JS_TAG_EXCEPTION == JS_ASM_TAG_EXCEPTION, "generated fragment tags");
 #ifdef CONFIG_ASM_AARCH64
+_Static_assert(JS_CLASS_IR_BUILTIN == JS_ASM_CLASS_IR_BUILTIN, "IR builtin class");
+ASM_OFFSET(JSObject, u.cfunc.ir_entry, JS_ASM_CFUNC_IR_ENTRY);
 #ifndef DUMP_LEAKS
 ASM_OFFSET(JSString, u.str8, JS_ASM_STRING_DATA);
 ASM_OFFSET(JSString, u.str16, JS_ASM_STRING_DATA);
@@ -118,11 +120,6 @@ static void __attribute__((constructor)) js_asm_validate_bitfields(void)
     object.fast_array = 0;
     object.is_HTMLDDA = 1;
     if (((uint8_t *)&object)[JS_ASM_OBJECT_HTMLDDA] != 1) abort();
-#ifdef CONFIG_ASM_AARCH64
-    object.asm_call_entry = 127;
-    if (((uint8_t *)&object)[JS_ASM_OBJECT_CALL_ENTRY] !=
-        (1 | (127 << JS_ASM_CALL_ENTRY_SHIFT))) abort();
-#endif
     property.hash_next = (1u << 26) - 1;
     memcpy(&bits, &property, sizeof(bits));
     if (bits != 0x03ffffff) abort();

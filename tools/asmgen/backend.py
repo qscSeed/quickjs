@@ -141,7 +141,7 @@ class LLVMModule:
             self.source_map[resume.name]=resume.mapping()
 
     def text(self):
-        declarations=['declare i64 @llvm.read_register.i64(metadata)', 'declare double @llvm.sqrt.f64(double)', 'declare i32 @llvm.fptosi.sat.i32.f64(double)']
+        declarations=['declare void @llvm.sideeffect()', 'declare i64 @llvm.read_register.i64(metadata)', 'declare double @llvm.sqrt.f64(double)', 'declare i32 @llvm.fptosi.sat.i32.f64(double)']
         declarations += [f'declare hidden void @{name}()' for name in sorted(getattr(self,'code_addresses',set()))]
         for op in ('add','sub','mul'):
             declarations.append(f'declare {{i32,i1}} @llvm.s{op}.with.overflow.i32(i32,i32)')
@@ -211,7 +211,7 @@ class Function:
                 if i.op=='retain' and hasattr(i,'result'):
                     self.end_labels[b]=f'retain_done_{i.result.id}'
                 if i.op in ('native_decref','native_retain'):self.end_labels[b]=f'native_rc_done_{i.result.id}'
-                if i.op in ('call_is_bytecode','call_entry'):self.end_labels[b]=f'call_guard_done_{i.result.id}'
+                if i.op in ('call_is_bytecode','call_class'):self.end_labels[b]=f'call_guard_done_{i.result.id}'
         self.sp_md=self.m.md('!{!"'+module.contract['registers']['sp']+'"}')
 
     def layout_offset(self,reference):
@@ -397,7 +397,7 @@ class Function:
         elif op in ('binding_index','binding_slot','binding_flags'):
             from bindings_backend import instruction
             instruction(self,i,lhs)
-        elif op in ('call_argv','call_is_bytecode','call_entry'):
+        elif op in ('call_argv','call_is_bytecode','call_class','call_entry'):
             from invocation_backend import instruction
             instruction(self,i,lhs)
         elif op=='operand':
@@ -852,7 +852,17 @@ class Function:
             #     weights=(2000,1) if t.attrs['likely'] else (1,2000)
             #     md=self.m.md(f'!{{!"branch_weights", i32 {weights[0]}, i32 {weights[1]}}}')
             #     annotation=', !prof '+md
-            self.out(f'br i1 {self.v(t.args[0])}, label %{self.block(t.args[1])}, label %{self.block(t.args[2])}')
+            # Keep the JS class check ahead of native dispatch. This intrinsic
+            # emits no instructions and prevents CFG folding into a switch
+            # whose case order can put the IR builtin check first.
+            if t.attrs.get('call_cold'):
+                self.out('call void @llvm.sideeffect()')
+            annotation = ''
+            if t.attrs.get('call_hot') or t.attrs.get('call_cold'):
+                weights = (9, 1) if t.attrs.get('call_hot') else (1, 9)
+                md = self.m.md(f'!{{!"branch_weights", i32 {weights[0]}, i32 {weights[1]}}}')
+                annotation = ', !prof ' + md
+            self.out(f'br i1 {self.v(t.args[0])}, label %{self.block(t.args[1])}, label %{self.block(t.args[2])}'+annotation)
         elif t.op=='slow':
             bindings=[]
             if self.cached:

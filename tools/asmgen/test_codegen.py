@@ -152,7 +152,7 @@ class TypedSemantics(unittest.TestCase):
     def test_native_call_requires_the_bytecode_guard(self):
         from invocation import describe_invocation
         from ir import verify
-        program=describe_invocation(next(s for s in operations() if s.name=='call0'))
+        program=describe_invocation(next(s for s in operations() if s.name=='call0'), CONTRACT['constants'])
         fast=next(b for b in program.blocks if b.name=='native_frame')
         fast.terminator.attrs['proof']=c(True,I1)
         with self.assertRaisesRegex(CompileError,'requires its function guard'):verify(program)
@@ -160,10 +160,20 @@ class TypedSemantics(unittest.TestCase):
     def test_registered_call_rejects_an_invented_entry(self):
         from invocation import describe_invocation
         from ir import I8, verify
-        program = describe_invocation(next(op for op in operations() if op.name == 'call1'))
-        term = program.entry.terminator
+        program = describe_invocation(next(op for op in operations() if op.name == 'call1'), CONTRACT['constants'])
+        term = next(b.terminator for b in program.blocks if b.name == 'IR_builtin')
         term.args = (*term.args[:4], c(1, I8))
         with self.assertRaisesRegex(CompileError, 'registered entry'):
+            verify(program)
+
+    def test_ir_entry_requires_the_ir_class_true_edge(self):
+        from invocation import describe_invocation
+        from ir import verify
+        program = describe_invocation(next(op for op in operations() if op.name == 'call1'), CONTRACT['constants'])
+        native = next(b for b in program.blocks if b.name == 'IR_builtin')
+        entry = next(i for i in native.instructions if i.op == 'call_entry')
+        entry.args = (entry.args[0], c(True, I1))
+        with self.assertRaisesRegex(CompileError, 'IR builtin class guard'):
             verify(program)
 
     def test_shared_builtin_cannot_return_to_the_fallback_link(self):

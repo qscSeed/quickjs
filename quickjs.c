@@ -191,6 +191,9 @@ enum {
     JS_CLASS_WEAK_REF,
     JS_CLASS_FINALIZATION_REGISTRY,
     
+#ifdef CONFIG_ASM_AARCH64
+    JS_CLASS_IR_BUILTIN,        /* u.cfunc; interpreter entry in ir_entry */
+#endif
     JS_CLASS_INIT_COUNT, /* last entry for predefined classes */
 };
 
@@ -1018,10 +1021,6 @@ struct JSObject {
     uint8_t has_immutable_prototype : 1; /* cannot modify the prototype */
     uint8_t tmp_mark : 1; /* used in JS_WriteObjectRec() */
     uint8_t is_HTMLDDA : 1; /* specific annex B IsHtmlDDA behavior */
-#ifdef CONFIG_ASM_AARCH64
-    /* Interpreter entry selected when the object is created or its builtin is installed. */
-    uint8_t asm_call_entry : 7;
-#endif
     uint16_t class_id; /* see JS_CLASS_x */
     /* count the number of weak references to this object. The object
        structure is freed only if header.ref_count = 0 and
@@ -1064,6 +1063,9 @@ struct JSObject {
             uint8_t length;
             uint8_t cproto;
             int16_t magic;
+#ifdef CONFIG_ASM_AARCH64
+            uint8_t ir_entry; /* JS_CLASS_IR_BUILTIN only; existing union padding */
+#endif
         } cfunc;
         /* array part for fast arrays and typed arrays */
         struct { /* JS_CLASS_ARRAY, JS_CLASS_ARGUMENTS, JS_CLASS_MAPPED_ARGUMENTS, JS_CLASS_UINT8C_ARRAY..JS_CLASS_FLOAT64_ARRAY */
@@ -2140,6 +2142,14 @@ JSRuntime *JS_NewRuntime2(const JSMallocFunctions *mf, void *opaque)
     rt->class_array[JS_CLASS_MODULE_NS].exotic = &js_module_ns_exotic_methods;
 
     rt->class_array[JS_CLASS_C_FUNCTION].call = js_call_c_function;
+#ifdef CONFIG_ASM_AARCH64
+    const JSClassShortDef ir_builtin_class = {
+        JS_ATOM_Function, js_c_function_finalizer, js_c_function_mark,
+    };
+    if (init_class_range(rt, &ir_builtin_class, JS_CLASS_IR_BUILTIN, 1) < 0)
+        goto fail;
+    rt->class_array[JS_CLASS_IR_BUILTIN].call = js_call_c_function;
+#endif
     rt->class_array[JS_CLASS_C_FUNCTION_DATA].call = js_c_function_data_call;
     rt->class_array[JS_CLASS_BOUND_FUNCTION].call = js_call_bound_function;
     rt->class_array[JS_CLASS_GENERATOR_FUNCTION].call = js_generator_function_call;
@@ -5745,10 +5755,6 @@ static JSValue JS_NewObjectFromShape(JSContext *ctx, JSShape *sh, JSClassID clas
     p->has_immutable_prototype = 0;
     p->tmp_mark = 0;
     p->is_HTMLDDA = 0;
-#ifdef CONFIG_ASM_AARCH64
-    p->asm_call_entry = class_id == JS_CLASS_BYTECODE_FUNCTION ?
-        JS_ASM_CALL_BYTECODE : JS_ASM_CALL_GENERIC;
-#endif
     p->weakref_count = 0;
     p->u.opaque = NULL;
     p->shape = sh;
@@ -5794,6 +5800,9 @@ static JSValue JS_NewObjectFromShape(JSContext *ctx, JSShape *sh, JSClassID clas
         }
         break;
     case JS_CLASS_C_FUNCTION:
+#ifdef CONFIG_ASM_AARCH64
+    case JS_CLASS_IR_BUILTIN:
+#endif
         p->prop[0].u.value = JS_UNDEFINED;
         break;
     case JS_CLASS_ARGUMENTS:
@@ -6073,11 +6082,17 @@ static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
     JSValue func_obj;
     JSObject *p;
     JSAtom name_atom;
+    JSClassID class_id = JS_CLASS_C_FUNCTION;
+#ifdef CONFIG_ASM_AARCH64
+    uint8_t ir_entry = js_asm_builtin_entry(func, cproto, length, magic);
+    if (ir_entry)
+        class_id = JS_CLASS_IR_BUILTIN;
+#endif
 
     if (n_fields > 0) {
-        func_obj = JS_NewObjectProtoClassAlloc(ctx, proto_val, JS_CLASS_C_FUNCTION, n_fields);
+        func_obj = JS_NewObjectProtoClassAlloc(ctx, proto_val, class_id, n_fields);
     } else {
-        func_obj = JS_NewObjectProtoClass(ctx, proto_val, JS_CLASS_C_FUNCTION);
+        func_obj = JS_NewObjectProtoClass(ctx, proto_val, class_id);
     }
     if (JS_IsException(func_obj))
         return func_obj;
@@ -6088,7 +6103,8 @@ static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
     p->u.cfunc.cproto = cproto;
     p->u.cfunc.magic = magic;
 #ifdef CONFIG_ASM_AARCH64
-    p->asm_call_entry = js_asm_builtin_entry(func, cproto, length, magic);
+    if (ir_entry)
+        p->u.cfunc.ir_entry = ir_entry;
 #endif
     p->is_constructor = (cproto == JS_CFUNC_constructor ||
                          cproto == JS_CFUNC_constructor_magic ||
@@ -6496,9 +6512,6 @@ static void free_object(JSRuntime *rt, JSObject *p)
 
     /* fail safe */
     p->class_id = 0;
-#ifdef CONFIG_ASM_AARCH64
-    p->asm_call_entry = JS_ASM_CALL_GENERIC;
-#endif
     p->u.opaque = NULL;
     p->u.func.var_refs = NULL;
     p->u.func.home_object = NULL;
@@ -7204,6 +7217,9 @@ void JS_ComputeMemoryUsage(JSRuntime *rt, JSMemoryUsage *s)
             compute_value_size(p->u.object_data, hp);
             break;
         case JS_CLASS_C_FUNCTION:        /* u.cfunc */
+#ifdef CONFIG_ASM_AARCH64
+        case JS_CLASS_IR_BUILTIN:
+#endif
             s->c_func_count++;
             break;
         case JS_CLASS_BYTECODE_FUNCTION: /* u.func */
@@ -11123,7 +11139,11 @@ BOOL JS_IsCFunction(JSContext *ctx, JSValueConst val, JSCFunction *func, int mag
     if (JS_VALUE_GET_TAG(val) != JS_TAG_OBJECT)
         return FALSE;
     p = JS_VALUE_GET_OBJ(val);
-    if (p->class_id == JS_CLASS_C_FUNCTION)
+    if (p->class_id == JS_CLASS_C_FUNCTION
+#ifdef CONFIG_ASM_AARCH64
+        || p->class_id == JS_CLASS_IR_BUILTIN
+#endif
+    )
         return (p->u.cfunc.c_function.generic == func && p->u.cfunc.magic == magic);
     else
         return FALSE;
@@ -18372,6 +18392,9 @@ static JSContext *JS_GetFunctionRealm(JSContext *ctx, JSValueConst func_obj)
     p = JS_VALUE_GET_OBJ(func_obj);
     switch(p->class_id) {
     case JS_CLASS_C_FUNCTION:
+#ifdef CONFIG_ASM_AARCH64
+    case JS_CLASS_IR_BUILTIN:
+#endif
         realm = p->u.cfunc.realm;
         break;
     case JS_CLASS_BYTECODE_FUNCTION:
@@ -47106,7 +47129,7 @@ static uint8_t js_asm_builtin_entry(JSCFunction *func, JSCFunctionEnum cproto,
     default:
         break;
     }
-    return JS_ASM_CALL_GENERIC;
+    return 0;
 }
 #endif
 

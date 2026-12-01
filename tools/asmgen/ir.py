@@ -635,7 +635,7 @@ def check_types(program,b,i,fail,definitions,dom):
         from bindings_ir import verify_instruction
         verify_instruction(program,b,i,fail)
         return
-    if i.op in ('call_argv','call_is_bytecode','call_entry'):
+    if i.op in ('call_argv','call_is_bytecode','call_class','call_entry'):
         from invocation import verify_instruction
         verify_instruction(program,b,i,fail)
         return
