@@ -77,6 +77,20 @@ static void branches(JSContext *ctx)
     /* with uses atom+relative-offset encoding; finally uses gosub/ret. */
     answer(ctx,eval(ctx,"(function(o){var n=0;with(o){try{n=x;x=7;}finally{n+=o.x;}}return n;})({x:3})"),10);
 }
+static void mapping_boundaries(JSContext *ctx)
+{
+    /* Real linear functions straddle the 256-entry inline-map boundary. */
+    for(int large=0;large<2;large++) {
+        DynBuf src;js_dbuf_init(ctx,&src);dbuf_printf(&src,"(function(o){");
+        for(int i=0;i<36;i++)dbuf_printf(&src,"o.x;");
+        dbuf_printf(&src,"return %d;})",large?128:8);dbuf_putc(&src,0);
+        JSValue fn=eval(ctx,(char *)src.buf);JSFunctionBytecode *b=code(fn);
+        CHECK(b->byte_code_len-36*4==255+large);inspect(ctx,b);
+        JSValue obj=JS_NewObject(ctx);CHECK(JS_SetPropertyStr(ctx,obj,"x",JS_NewInt32(ctx,1))==1);
+        answer(ctx,JS_Call(ctx,fn,JS_UNDEFINED,1,&obj),large?128:8);
+        JS_FreeValue(ctx,obj);JS_FreeValue(ctx,fn);dbuf_free(&src);
+    }
+}
 static void debug_and_roundtrip(JSContext *ctx)
 {
     JSValue fn=eval(ctx,"(function(o){\n o.x;\n o.y;\n return o.z;\n})");
@@ -124,6 +138,6 @@ static void true_rom(JSContext *ctx)
 int main(void)
 {
     JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
-    branches(ctx);debug_and_roundtrip(ctx);true_rom(ctx);JS_FreeContext(ctx);JS_FreeRuntime(rt);
+    branches(ctx);mapping_boundaries(ctx);debug_and_roundtrip(ctx);true_rom(ctx);JS_FreeContext(ctx);JS_FreeRuntime(rt);
     printf("feedback bytecode: %u checks passed\n",checks);return 0;
 }

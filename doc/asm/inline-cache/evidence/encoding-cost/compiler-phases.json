@@ -1,0 +1,25 @@
+[
+  {
+    "variant": "vector-alloc",
+    "production_source_sha256": "97baaee3413c6ea12d29387e4b16593713b24afab2823ff3420b0867a91b1b8b",
+    "diagnostic_source_sha256": "fdc5e6ab082e52c27ab0ca48158905398155a7bdcaefc710e5379a615f3fb981",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "process_seconds": 2.4857792500406504,
+    "counters": {
+      "calls": 338278,
+      "total_ns": 535045000,
+      "emission_ns": 187985000,
+      "encoding_ns": 165474000,
+      "shortening_ns": 47751000,
+      "debug_ns": 112469000,
+      "code_bytes": 36122634
+    },
+    "scope": "diagnostic compiler phase clocks only; adaptive iteration counts differ; not acceptance timing"
+  }
+]

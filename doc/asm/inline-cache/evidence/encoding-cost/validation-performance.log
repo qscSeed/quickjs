@@ -1,0 +1,36 @@
+feedback bytecode: 53330 checks passed
+feedback bytecode: 53330 checks passed
+BEGIN validate
+BEGIN plain
+{'mode': 'plain', 'returncode': 0, 'seconds': 24.75274583301507, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 80.982s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': 'f928d11d7852f75c5445a20ed54b775eec2df3c47b6c0d4fb32a6a69195d27a6', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN tos
+{'mode': 'tos', 'returncode': 0, 'seconds': 24.832449707901105, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 83.271s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': '3a2ec07b6ac7aa88fa622b1a1cc36b0e19e6a45bcf6c533dee31eec647ef5b1b', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN asan
+{'mode': 'plain', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_bytecode_asan'], 'returncode': 0, 'stdout': 'feedback bytecode: 53330 checks passed\n', 'stderr': '', 'sha256': 'b38adb3d7d5924eaa1049cf74185da64e67e5811734154353245948f909b80fb'}
+{'mode': 'tos', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_bytecode_asan'], 'returncode': 0, 'stdout': 'feedback bytecode: 53330 checks passed\n', 'stderr': '', 'sha256': 'c225d2791634523bfb335e40aed9cd78fe0ac46ae80f5d556843e41139e2e864'}
+BEGIN compiler-phases
+RUN clang -O2 -g -Wall -Werror -I/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/source -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE -c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/source/quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/octane
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/octane --run /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode --suite CodeLoad
+{'variant': 'vector-alloc', 'production_source_sha256': '97baaee3413c6ea12d29387e4b16593713b24afab2823ff3420b0867a91b1b8b', 'diagnostic_source_sha256': 'fdc5e6ab082e52c27ab0ca48158905398155a7bdcaefc710e5379a615f3fb981', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/diagnostic/vector/octane', '--run', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode', '--suite', 'CodeLoad'], 'process_seconds': 2.4857792500406504, 'counters': {'calls': 338278, 'total_ns': 535045000, 'emission_ns': 187985000, 'encoding_ns': 165474000, 'shortening_ns': 47751000, 'debug_ns': 112469000, 'code_bytes': 36122634}, 'scope': 'diagnostic compiler phase clocks only; adaptive iteration counts differ; not acceptance timing'}
+BEGIN codeload
+1 plain-mega 42858.0
+1 plain-vector 37631.0
+1 plain-alloc 38528.0
+1 tos-mega 42638.0
+1 tos-vector 37865.0
+1 tos-alloc 39031.0
+2 tos-alloc 38732.0
+2 tos-vector 37871.0
+2 tos-mega 43350.0
+2 plain-alloc 38641.0
+2 plain-vector 38141.0
+2 plain-mega 42560.0
+3 tos-mega 42884.0
+3 tos-vector 37776.0
+3 tos-alloc 38799.0
+3 plain-mega 43321.0
+3 plain-vector 37839.0
+3 plain-alloc 38927.0
+COMPLETE {'plain-mega': {'scores': [42858.0, 42560.0, 43321.0], 'geometric_mean': 42911.85917776134}, 'plain-vector': {'scores': [37631.0, 38141.0, 37839.0], 'geometric_mean': 37869.75496733675}, 'plain-alloc': {'scores': [38528.0, 38641.0, 38927.0], 'geometric_mean': 38698.3028586021}, 'tos-mega': {'scores': [42638.0, 43350.0, 42884.0], 'geometric_mean': 42956.32024783866}, 'tos-vector': {'scores': [37865.0, 37871.0, 37776.0], 'geometric_mean': 37837.30838579432}, 'tos-alloc': {'scores': [39031.0, 38732.0, 38799.0], 'geometric_mean': 38853.78905161212}} {'plain': {'mega-to-vector': -11.749908549843525, 'vector-to-alloc': 2.18788817614477, 'mega-to-alloc': -9.819095233568609}, 'tos': {'mega-to-vector': -11.916783915637886, 'vector-to-alloc': 2.686450778828209, 'mega-to-alloc': -9.550471671122619}}

@@ -1,0 +1,98 @@
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -c quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/run-test262
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_bytecode.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_bytecode
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_bytecode
+feedback bytecode: 52658 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_feedback.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_feedback
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_feedback
+IC feedback: 129 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_named.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_named
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_prototypes.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_prototypes
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_prototypes
+prototype IC: 582 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_megamorphic.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_megamorphic
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/test_ic_megamorphic
+mega: shared hits
+mega: key collisions
+mega: class collisions
+mega: eviction
+mega: weak lifetimes
+mega: optional OOM
+mega: memory/shutdown
+megamorphic IC: 577 checks passed; shared primary/victim hits, namespaces and weak lifecycle
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane --compile /Users/wangyimin/workspace/meituan/quickjs-ic-bench/octane /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/bytecode
+compiled base.js 17143
+compiled richards.js 14294
+compiled deltablue.js 25918
+compiled crypto.js 75633
+compiled raytrace.js 40851
+compiled earley-boyer.js 328128
+compiled regexp.js 328974
+compiled splay.js 11371
+compiled navier-stokes.js 30161
+compiled pdfjs.js 3862167
+compiled mandreel.js 8745580
+compiled gbemu-part1.js 76974
+compiled gbemu-part2.js 700424
+compiled code-load.js 109083
+compiled box2d.js 759158
+compiled zlib.js 4941
+compiled zlib-data.js 375191
+compiled typescript.js 4470
+compiled typescript-input.js 1243675
+compiled typescript-compiler.js 4046404
+compiled run.js 1659
+BYTECODE IDENTICAL plain
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE -c quickjs.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/quickjs.o
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/quickjs.o
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/run-test262
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_bytecode.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_bytecode
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_bytecode
+feedback bytecode: 52658 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_feedback.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_feedback
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_feedback
+IC feedback: 129 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_named.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_named
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_prototypes.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_prototypes
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_prototypes
+prototype IC: 582 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_megamorphic.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_megamorphic
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/test_ic_megamorphic
+mega: shared hits
+mega: key collisions
+mega: class collisions
+mega: eviction
+mega: weak lifetimes
+mega: optional OOM
+mega: memory/shutdown
+megamorphic IC: 577 checks passed; shared primary/victim hits, namespaces and weak lifecycle
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane --compile /Users/wangyimin/workspace/meituan/quickjs-ic-bench/octane /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/bytecode
+compiled base.js 17143
+compiled richards.js 14294
+compiled deltablue.js 25918
+compiled crypto.js 75633
+compiled raytrace.js 40851
+compiled earley-boyer.js 328128
+compiled regexp.js 328974
+compiled splay.js 11371
+compiled navier-stokes.js 30161
+compiled pdfjs.js 3862167
+compiled mandreel.js 8745580
+compiled gbemu-part1.js 76974
+compiled gbemu-part2.js 700424
+compiled code-load.js 109083
+compiled box2d.js 759158
+compiled zlib.js 4941
+compiled zlib-data.js 375191
+compiled typescript.js 4470
+compiled typescript-input.js 1243675
+compiled typescript-compiler.js 4046404
+compiled run.js 1659
+BYTECODE IDENTICAL tos

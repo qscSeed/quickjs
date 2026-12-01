@@ -33005,7 +33005,9 @@ static void put_short_code(DynBuf *bc_out, int op, int idx)
 static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc)
 {
     DynBuf out;
-    uint32_t *map;
+    /* CodeLoad compiles many tiny functions. Keep their temporary PC map
+     * off the allocator; large functions retain the bounded heap path. */
+    uint32_t local_map[256], *map = local_map;
     uint32_t count = 0;
     int pc, length, op, i, operand, target;
     int64_t size = bc->size;
@@ -33022,10 +33024,19 @@ static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc
         return 0;
     if (size > INT32_MAX || bc->size > (SIZE_MAX / sizeof(*map)) - 1)
         return JS_ThrowOutOfMemory(ctx), -1;
-    map = js_malloc(ctx, ((size_t)bc->size + 1) * sizeof(*map));
-    if (!map)
-        return -1;
+    if (bc->size >= countof(local_map)) {
+        map = js_malloc(ctx, ((size_t)bc->size + 1) * sizeof(*map));
+        if (!map)
+            return -1;
+    }
     js_dbuf_init(ctx, &out);
+    /* The exact output length is known. Avoid repeated growth and recopying
+     * while appending individual instructions and feedback operands. */
+    if (dbuf_claim(&out, size)) {
+        if (map != local_map)
+            js_free(ctx, map);
+        return JS_ThrowOutOfMemory(ctx), -1;
+    }
     for (pc = 0; pc < bc->size; pc += length) {
         op = bc->buf[pc];
         length = legacy_short_opcode_info(op).size;
@@ -33038,7 +33049,8 @@ static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc
     map[bc->size] = out.size;
     if (dbuf_error(&out)) {
         dbuf_free(&out);
-        js_free(ctx, map);
+        if (map != local_map)
+            js_free(ctx, map);
         return JS_ThrowOutOfMemory(ctx), -1;
     }
     for (pc = 0; pc < bc->size; pc += length) {
@@ -33072,7 +33084,8 @@ static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc
         s->line_number_slots[i].pc = map[s->line_number_slots[i].pc];
     dbuf_free(bc);
     *bc = out;
-    js_free(ctx, map);
+    if (map != local_map)
+        js_free(ctx, map);
     return 0;
 }
 

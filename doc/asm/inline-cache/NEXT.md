@@ -6,6 +6,8 @@ Explicit feedback slot operands and compact vectors are implemented: [FEEDBACK-V
 
 The explicit-slot batch improves total scores +0.78%/+0.69% against its parent but introduces a repeatable CodeLoad regression of −11.87%/−9.43%. Compiler phase clocks isolate added encoding work (about 576 ns per completed function) and extra shortening work. First repair this new regression without changing semantics, input sources or scoring. Preserve the frozen `.obj-ic-vector` images as the comparison point. Then continue the pre-existing cache misses and remaining handlers; this is not final acceptance.
 
+A first allocation repair is retained: [ENCODING-COST.md](ENCODING-COST.md). It preserves all 21 output files byte-for-byte and improves isolated CodeLoad +2.19%/+2.69%, but leaves about −9.82%/−9.55% versus shared-cache control. Encoding clocks remain about 489 ns/function. Replace the extra post-emission pass with a structured final-bytecode writer, not scattered per-peephole appends; retain safe relative-branch widths, source PCs, atom ownership and OOM cleanup. Keep the new partial repair distinct from the earlier full-suite vector measurements.
+
 RayTrace repeatedly constructs empty receiver shapes with unique IDs. A correct specialized empty-receiver/direct-prototype guard or stable constructor initial-layout ownership is needed; explicit vector addressing alone cannot fix these misses. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
 
 ## Prototype validity constraints implemented by this checkpoint

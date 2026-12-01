@@ -1,0 +1,446 @@
+{
+  "metadata": {
+    "started": "2026-12-02T02:04:30+0800",
+    "scope": "isolated CodeLoad; not full Octane",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "binaries": {
+      "plain-mega": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-mega",
+        "sha256": "6efcf1af1ca20300ac394f1f058baadeb5a14aad7c5533d11c28ddb51837609c"
+      },
+      "plain-vector": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-current",
+        "sha256": "a63d115aad488e2139de8a75eb137081b3280c7e332e1a494e2295b99a1e1795"
+      },
+      "plain-alloc": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane",
+        "sha256": "80397747e0c5b59add8fed7449739d514c246e8fab9cb9a896be099fe77ca56b"
+      },
+      "tos-mega": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-mega",
+        "sha256": "3c5cab2afabc4e860036c5cfc7dde1269a34f5eb016c37c47702f36ca6e95b96"
+      },
+      "tos-vector": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-current",
+        "sha256": "5e504d942097e8735389c7a82d3bd7149e963ece414fc16afb053f541392b6b4"
+      },
+      "tos-alloc": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane",
+        "sha256": "099951cf7845a257e714764807538fc2f4eb5de8a651bbd342c6f7f9480950a8"
+      }
+    },
+    "power_start": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_start": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+    "finished": "2026-12-02T02:05:20+0800",
+    "power_end": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_end": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.1189123331569135,
+      "scores": {
+        "CodeLoad": 42858.0,
+        "Score (version 9)": 42858.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "variant": "plain-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.09850720805116,
+      "scores": {
+        "CodeLoad": 37631.0,
+        "Score (version 9)": 37631.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "variant": "plain-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.103665000060573,
+      "scores": {
+        "CodeLoad": 38528.0,
+        "Score (version 9)": 38528.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "variant": "tos-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.113086499972269,
+      "scores": {
+        "CodeLoad": 42638.0,
+        "Score (version 9)": 42638.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "variant": "tos-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.099070917116478,
+      "scores": {
+        "CodeLoad": 37865.0,
+        "Score (version 9)": 37865.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 1,
+      "variant": "tos-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.100370166124776,
+      "scores": {
+        "CodeLoad": 39031.0,
+        "Score (version 9)": 39031.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "tos-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.1029835410881788,
+      "scores": {
+        "CodeLoad": 38732.0,
+        "Score (version 9)": 38732.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "tos-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.0974632089491934,
+      "scores": {
+        "CodeLoad": 37871.0,
+        "Score (version 9)": 37871.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "tos-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.120693833101541,
+      "scores": {
+        "CodeLoad": 43350.0,
+        "Score (version 9)": 43350.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "plain-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.098758624866605,
+      "scores": {
+        "CodeLoad": 38641.0,
+        "Score (version 9)": 38641.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "plain-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.097613957943395,
+      "scores": {
+        "CodeLoad": 38141.0,
+        "Score (version 9)": 38141.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 2,
+      "variant": "plain-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.114809083053842,
+      "scores": {
+        "CodeLoad": 42560.0,
+        "Score (version 9)": 42560.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "tos-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.115351209184155,
+      "scores": {
+        "CodeLoad": 42884.0,
+        "Score (version 9)": 42884.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "tos-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.0982107501477003,
+      "scores": {
+        "CodeLoad": 37776.0,
+        "Score (version 9)": 37776.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "tos-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.0990212499164045,
+      "scores": {
+        "CodeLoad": 38799.0,
+        "Score (version 9)": 38799.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "plain-mega",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-mega",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.118925208924338,
+      "scores": {
+        "CodeLoad": 43321.0,
+        "Score (version 9)": 43321.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "plain-vector",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.09597433404997,
+      "scores": {
+        "CodeLoad": 37839.0,
+        "Score (version 9)": 37839.0
+      },
+      "returncode": 0
+    },
+    {
+      "round": 3,
+      "variant": "plain-alloc",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector-alloc/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "seconds": 2.104791833087802,
+      "scores": {
+        "CodeLoad": 38927.0,
+        "Score (version 9)": 38927.0
+      },
+      "returncode": 0
+    }
+  ],
+  "summary": {
+    "plain-mega": {
+      "scores": [
+        42858.0,
+        42560.0,
+        43321.0
+      ],
+      "geometric_mean": 42911.85917776134
+    },
+    "plain-vector": {
+      "scores": [
+        37631.0,
+        38141.0,
+        37839.0
+      ],
+      "geometric_mean": 37869.75496733675
+    },
+    "plain-alloc": {
+      "scores": [
+        38528.0,
+        38641.0,
+        38927.0
+      ],
+      "geometric_mean": 38698.3028586021
+    },
+    "tos-mega": {
+      "scores": [
+        42638.0,
+        43350.0,
+        42884.0
+      ],
+      "geometric_mean": 42956.32024783866
+    },
+    "tos-vector": {
+      "scores": [
+        37865.0,
+        37871.0,
+        37776.0
+      ],
+      "geometric_mean": 37837.30838579432
+    },
+    "tos-alloc": {
+      "scores": [
+        39031.0,
+        38732.0,
+        38799.0
+      ],
+      "geometric_mean": 38853.78905161212
+    }
+  },
+  "contrasts": {
+    "plain": {
+      "mega-to-vector": -11.749908549843525,
+      "vector-to-alloc": 2.18788817614477,
+      "mega-to-alloc": -9.819095233568609
+    },
+    "tos": {
+      "mega-to-vector": -11.916783915637886,
+      "vector-to-alloc": 2.686450778828209,
+      "mega-to-alloc": -9.550471671122619
+    }
+  }
+}

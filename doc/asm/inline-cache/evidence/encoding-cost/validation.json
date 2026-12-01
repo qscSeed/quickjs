@@ -1,0 +1,25 @@
+{
+  "parent": "a62a602",
+  "stage": "partial compiler encoding-allocation repair; original accepted baseline remains 68a1166",
+  "source_sha256": {
+    "quickjs.c": "97baaee3413c6ea12d29387e4b16593713b24afab2823ff3420b0867a91b1b8b",
+    "tests/test_ic_bytecode.c": "2fcbac86dab1f9c46c328e0ee1fe1a29d3b48312664521a3beba88252a0180de"
+  },
+  "artifacts": {
+    ".obj-ic-vector-alloc/plain/quickjs.o": "13295a1c0295a74d64bcf31649c024f0fa9ab8a8c08138891408cf3131f3bd17",
+    ".obj-ic-vector-alloc/plain/libquickjs.a": "d80b8bfac5ac529026f3550ed38d45b1b197994dc3fe8781153c71f9a15764fa",
+    ".obj-ic-vector-alloc/plain/octane": "80397747e0c5b59add8fed7449739d514c246e8fab9cb9a896be099fe77ca56b",
+    ".obj-ic-vector-alloc/plain/run-test262": "f928d11d7852f75c5445a20ed54b775eec2df3c47b6c0d4fb32a6a69195d27a6",
+    ".obj-ic-vector-alloc/plain/test_ic_bytecode": "24c75013118575bf82452ec03638b88f1077a5038d495bcc0c0076f399d9cfe7",
+    ".obj-ic-vector-alloc/plain/test_ic_bytecode_asan": "b38adb3d7d5924eaa1049cf74185da64e67e5811734154353245948f909b80fb",
+    ".obj-ic-vector-alloc/tos/quickjs.o": "1ffa98584c801072df3323169cc5ca85e3714b27ff49673f5f641228e14285ee",
+    ".obj-ic-vector-alloc/tos/libquickjs.a": "c267c61c7312330a6b95c856e09c790c6c327527dec65e96b1a316347f6321bf",
+    ".obj-ic-vector-alloc/tos/octane": "099951cf7845a257e714764807538fc2f4eb5de8a651bbd342c6f7f9480950a8",
+    ".obj-ic-vector-alloc/tos/run-test262": "3a2ec07b6ac7aa88fa622b1a1cc36b0e19e6a45bcf6c533dee31eec647ef5b1b",
+    ".obj-ic-vector-alloc/tos/test_ic_bytecode": "b0cb93f3c0445ae63495e06e1d4f8ad598b981990934db95e9fa7feeb8b8dc87",
+    ".obj-ic-vector-alloc/tos/test_ic_bytecode_asan": "c225d2791634523bfb335e40aed9cd78fe0ac46ae80f5d556843e41139e2e864"
+  },
+  "bytecode_identical_to_a62a602": true,
+  "ir_objects_unchanged": true,
+  "c_directed": "53330 checks passed"
+}
