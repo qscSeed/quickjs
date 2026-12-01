@@ -1,0 +1,137 @@
+{
+  "current_executable_commit": "cc5097968d51ea31598911e10d2b1c471ad522eb",
+  "documentation_head": "d65c1641c789acb1ac6f3d8c6cf8cbcd4da30cfe",
+  "baseline_commit": "68a1166ed5a4710e4c35b55d959d3d6b2fa777be",
+  "upstream_commit": "7d1c13c5d8f8c6b32893786ed35cdcebd88194d2",
+  "unfinished_prototype_excluded": true,
+  "unfinished_patch_sha256": "03cb9c80842d1124a4c869f5a0593f0d825626854a37e085bdca42095396b601",
+  "optimization": {
+    "C": "O2",
+    "handlers": "O3",
+    "PGO": false,
+    "LTO": false
+  },
+  "source_proof": {
+    "source_parent": "edb2347",
+    "stage": "named own-property IC; not final performance acceptance",
+    "generator_tests": 178,
+    "feedback_checks": 129,
+    "named_checks_per_native_mode": 242,
+    "layout_checks": 906,
+    "source_sha256": {
+      "quickjs.c": "a2de5ddf7cc9501d3b071eaf6ac752fd43164fdc76edf7407dd02f5edc5d3e61",
+      "quickjs-ic.h": "e70f7bdc62c2df5605cb4b3c91986b5a2a2d98d844fe15cc23fcb9eb23d476a6",
+      "quickjs-ic-runtime.inc": "8f11644d28c8de5cbffdeb00cd8439da442fb0bfbe579dbd19b1302faf32d728",
+      "quickjs-asm-properties-runtime.inc": "1ac43e60ecf757b23f034a41041e1bae38e3348181fe9e1df90b477201358a5c",
+      "tools/asmgen/feedback_ir.py": "dd45195b95287027b5e2241b65d5fe126f775516d8dad3b72a01c8749e9bae74",
+      "tools/asmgen/backend.py": "a1affd3db6f77163e9b404ea682efe19aa9da79b6e975d7f05279f8b89a66800",
+      "tools/asmgen/operations.py": "453278e843c9fe2cfe8c4a3551f2031b2636c9f469c51ad62e9c7cecf4d447e0",
+      "tools/asmgen/heap_ir.py": "d4450f93830e7dca7fb869d12cee51d0f21215b9dde932171943efc0b24058e1",
+      "tools/asmgen/contract.json": "eb14349a62caae7437f12b6943cf9a735d7e21af6a6061390d5c62cccaa7c729"
+    },
+    "artifacts": {
+      "plain": {
+        "object_audit": {
+          "format": "macho",
+          "handlers": 692,
+          "dispatch_sites": 569,
+          "normal_calls": 0,
+          "native_local_links": 0,
+          "returns": 0,
+          "native_frame_return_sites": 4,
+          "native_boundary_return_sites": 9,
+          "profile_instrumentation": false
+        },
+        "sha256": {
+          "libquickjs.a": "8c4655a667c6f19885b07c9db90161cb86f1f9510f6e7268aec1ac445ce7da86",
+          "qjs": "d350f08f23c5233c67529c98661144c0c6a60833974bab6aec349d955b1d58d9",
+          "gen/handlers.o": "86103f980e045f276b5af95ce930db235522c9f4f70b59c370336116aca25790",
+          "run-test262": "854c05d5272236c47192d3585701bd88c085d6c2b1da000fbee1ddea5323dd4d"
+        }
+      },
+      "tos": {
+        "object_audit": {
+          "format": "macho",
+          "handlers": 953,
+          "dispatch_sites": 860,
+          "normal_calls": 0,
+          "native_local_links": 0,
+          "returns": 0,
+          "native_frame_return_sites": 4,
+          "native_boundary_return_sites": 9,
+          "profile_instrumentation": false
+        },
+        "sha256": {
+          "libquickjs.a": "385170c7459cbd8e44768ca3ed0de05cfb6a2780c18bf00e90d514afd324e751",
+          "qjs": "b83b1ab23d58dc154f057e525339af9937b9a94ba8888f74639e1095e97b695c",
+          "gen/handlers.o": "0d2797d13281e7d2454859d130ca751f915e1ace85901697b9e22f968d5b6ca8",
+          "run-test262": "994154a713fea9b92e3e884a3c7612cf4f1b2e83323e46f2cf881a59346b4606"
+        }
+      }
+    }
+  },
+  "variants": {
+    "plain-baseline": {
+      "backend": "aarch64-asm",
+      "library_source": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/plain/libquickjs.a",
+      "library_sha256": "686d7deeb7cb16f752a098d2fc265fb4a9f9dbda2ca627ffa1b7bce07c3b66ba",
+      "octane_sha256": "fb3c9aa32682ee47c9d3910599e003f83554330b4379558fad2f7642c1b56b95",
+      "test262_sha256": "1d5dca3b5444f6e9f1f452085eea15461c554813c9b055ea8b72b50388d66d7d"
+    },
+    "plain-current": {
+      "backend": "aarch64-asm",
+      "library_source": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-named-v4/plain/libquickjs.a",
+      "library_sha256": "8c4655a667c6f19885b07c9db90161cb86f1f9510f6e7268aec1ac445ce7da86",
+      "octane_sha256": "5cb6f654ec8fce29beaf9040944fd7c6216226af6c97f938e5c060f2ec4b2965",
+      "test262_sha256": "854c05d5272236c47192d3585701bd88c085d6c2b1da000fbee1ddea5323dd4d"
+    },
+    "tos-baseline": {
+      "backend": "aarch64-asm-tos",
+      "library_source": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/tos/libquickjs.a",
+      "library_sha256": "f32e5faa45169c80b85272581038e746abceb32ad7f5c82e3843ee7f96d3444a",
+      "octane_sha256": "4d853d9ae5d2645255c427d3edf9688a437ac74cd2ed286720a76a40a0c1ed66",
+      "test262_sha256": "5769d9004dc476e2c4bf839a1c1facbdac6d56a847dab450982a67d0c388a605"
+    },
+    "tos-current": {
+      "backend": "aarch64-asm-tos",
+      "library_source": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-named-v4/tos/libquickjs.a",
+      "library_sha256": "385170c7459cbd8e44768ca3ed0de05cfb6a2780c18bf00e90d514afd324e751",
+      "octane_sha256": "4a7a97bddd9d48c0fc4a78732d08d41db17a9be19883474af488541aab938f2e",
+      "test262_sha256": "994154a713fea9b92e3e884a3c7612cf4f1b2e83323e46f2cf881a59346b4606"
+    },
+    "upstream": {
+      "test262_sha256": "60ff678207d02b5d4dc6b20450d247f0da75b0fbe9b83a57d34fad9efa088466"
+    }
+  },
+  "test262_provenance": {
+    "upstream_commit": "7d1c13c5d8f8c6b32893786ed35cdcebd88194d2",
+    "current_commit": "97025e7e082a2e5fbb9abac000ccbbc3b659ff11",
+    "test262_commit": "7ab7fafa0003f73fc85c1b95d88094d33f7eb8bd",
+    "archive_sha256": "1d497a1e7430094a41d06f38db775df4a63db5d587b2a8b08aba6fad5de19585",
+    "patch_sha256": "f4b23b04641d438df0826fb17d7a5db276af2bdb085b42cc09aa8d50e0da9ba3",
+    "config_source_sha256": "d2685d6a98a62b56e6d1438fab331515b1d4b97b2ebb194db2226cc88910d693",
+    "runner_source_sha256": "755bb37eca20acdef4855dc0592ff6fa1fde7ec7b670076181eca3ca6752e77f",
+    "instrumented_runner_sha256": "a816056f087a5bbe451f00a1425fca308d53025ca15a182540b18d14f8daf6c6",
+    "test_file_count": 53891,
+    "optimization": {
+      "C": "O2",
+      "handlers": "O3",
+      "PGO": false,
+      "LTO": false
+    },
+    "engine_binaries": {
+      "upstream": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/upstream/run-test262",
+        "sha256": "60ff678207d02b5d4dc6b20450d247f0da75b0fbe9b83a57d34fad9efa088466"
+      },
+      "plain": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/plain/run-test262",
+        "sha256": "4c68b7f5d1e0e39c3b8ce9dd68adf35bc5e251ba506cca36056eab9c06a322e1"
+      },
+      "tos": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/tos/run-test262",
+        "sha256": "d4ced0eb22f58201d2c4fac328a66af1f7c156e083906b69124d208ca44c5276"
+      }
+    }
+  }
+}
