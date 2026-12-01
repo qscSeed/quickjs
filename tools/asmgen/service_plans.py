@@ -40,7 +40,7 @@ class Plan:
 
 
 PLANS={
- 'put_field':Plan('js_asm_rt_set','status',2,0,(('borrow',1),('decode',),('move',0),('borrow',1)),(1,),decoder='u32',error_after=True,fast_store='field'),
+ 'put_field':Plan('js_asm_ic_set','status',2,0,(('borrow',1),('decode',),('move',0),('borrow',1)),(1,),decoder='u32',error_after=True,fast_store='field'),
  'put_array_el':Plan('js_asm_rt_set_key','status',3,0,(('borrow',2),('move',1),('move',0)),(2,),error_after=True,fast_store='array'),
  'delete':Plan('js_asm_rt_delete','bool',2,1,(('borrow',1),('atom',)),(1,0),atom_slot=0),
  'in':Plan('js_asm_rt_has','bool',2,1,(('borrow',0),('atom',)),(1,0),atom_slot=1,object_guard=0),

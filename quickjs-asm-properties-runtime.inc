@@ -23,6 +23,22 @@ JSValue js_asm_prop_push_empty_string(JSAsmState *s, uint32_t atom)
 { return JS_AtomToString(s->b->realm, JS_ATOM_empty_string); }
 
 /* Value-based runtime APIs: no VM stack access or opcode algorithms. */
+uint32_t js_asm_ic_named_miss(JSAsmState *s, uint32_t atom, uint32_t pc_back)
+{
+    const uint8_t *pc = s->pc - pc_back;
+    js_ic_named_record(s->b->realm->rt, s->b, pc - s->b->byte_code_buf,
+                      s->sp[-1], atom, FALSE);
+    return atom;
+}
+
+int js_asm_ic_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue value, JSValue receiver)
+{
+    js_ic_named_record(s->b->realm->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+                      obj, atom, TRUE);
+    s->sf->cur_pc = s->pc;
+    return JS_SetPropertyInternal(s->b->realm, obj, atom, value, receiver, JS_PROP_THROW_STRICT);
+}
+
 #ifdef CONFIG_ASM_PROTO_LOOKUP_TEST
 static uint64_t js_asm_test_field_get_calls[3];
 #endif

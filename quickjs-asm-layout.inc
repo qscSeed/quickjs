@@ -36,6 +36,23 @@ ASM_OFFSET(JSShapeProperty, atom, JS_ASM_SHAPE_PROP_ATOM);
 ASM_OFFSET(JSAsmState, var_refs, JS_ASM_STATE_VAR_REFS);
 ASM_OFFSET(JSVarRef, pvalue, JS_ASM_VAR_REF_PVALUE);
 ASM_OFFSET(JSAsmState, b, JS_ASM_STATE_B);
+ASM_OFFSET(JSFunctionBytecode, feedback, JS_ASM_B_FEEDBACK);
+ASM_OFFSET(JSFeedbackVector, bytecode_start, JS_ASM_FEEDBACK_CODE);
+ASM_OFFSET(JSFeedbackVector, pc_map, JS_ASM_FEEDBACK_MAP);
+ASM_OFFSET(JSFeedbackVector, pc_bias, JS_ASM_FEEDBACK_BIAS);
+ASM_OFFSET(JSICFeedbackSlot, monomorphic, JS_ASM_IC_PRIMARY);
+ASM_OFFSET(JSICFeedbackSlot, state, JS_ASM_IC_STATE);
+ASM_OFFSET(JSICFeedbackSlot, count, JS_ASM_IC_COUNT);
+ASM_OFFSET(JSICFeedbackSlot, polymorphic, JS_ASM_IC_POLY);
+ASM_OFFSET(JSICHandler, shape_id, JS_ASM_IC_SHAPE);
+ASM_OFFSET(JSICHandler, property_index, JS_ASM_IC_INDEX);
+ASM_OFFSET(JSICHandler, class_id, JS_ASM_IC_CLASS);
+ASM_OFFSET(JSICHandler, kind, JS_ASM_IC_KIND);
+ASM_OFFSET(JSICHandler, fast_guard, JS_ASM_IC_GUARD);
+_Static_assert(sizeof(JSICHandler) == JS_ASM_IC_HANDLER_SIZE, "IC handler size");
+_Static_assert(JS_IC_LOAD_FIELD == JS_ASM_IC_LOAD_FIELD && JS_IC_STORE_FIELD == JS_ASM_IC_STORE_FIELD &&
+               JS_IC_POLYMORPHIC == JS_ASM_IC_POLYMORPHIC && JS_IC_MEGAMORPHIC == JS_ASM_IC_MEGAMORPHIC &&
+               JS_IC_GENERIC == JS_ASM_IC_GENERIC, "IC handler/state tags");
 ASM_OFFSET(JSAsmState, sf, JS_ASM_STATE_SF);
 ASM_OFFSET(JSAsmState, stack_buf, JS_ASM_STATE_STACK_BUF);
 ASM_OFFSET(JSAsmState, parent, JS_ASM_PARENT);

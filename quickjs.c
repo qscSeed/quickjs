@@ -700,6 +700,7 @@ typedef enum JSFunctionKindEnum {
 } JSFunctionKindEnum;
 
 #include "quickjs-ic.h"
+static JSFeedbackVector js_ic_disabled_feedback; /* optional allocation failed */
 
 typedef struct JSFunctionBytecode {
     JSGCObjectHeader header; /* must come first */
@@ -1184,6 +1185,8 @@ static JSAtom __JS_NewAtomInit(JSRuntime *rt, const char *str, int len,
                                int atom_type);
 static void JS_FreeAtomStruct(JSRuntime *rt, JSAtomStruct *p);
 static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b);
+static __maybe_unused void js_ic_named_record(JSRuntime *rt, JSFunctionBytecode *b,
+    uint32_t pc_offset, JSValueConst receiver, JSAtom atom, BOOL store);
 #ifdef CONFIG_ASM_AARCH64
 typedef struct {
     void (*entry)(void);
@@ -7076,7 +7079,7 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
 
     memory_used_count = 0;
     js_func_size = offsetof(JSFunctionBytecode, debug);
-    if (b->feedback) {
+    if (b->feedback && b->feedback != &js_ic_disabled_feedback) {
         uint32_t slot;
         js_func_size += b->feedback->allocation_size;
         memory_used_count++;

@@ -1,0 +1,59 @@
+{
+  "source_parent": "edb2347",
+  "stage": "named own-property IC; not final performance acceptance",
+  "generator_tests": 178,
+  "feedback_checks": 129,
+  "named_checks_per_native_mode": 242,
+  "layout_checks": 906,
+  "source_sha256": {
+    "quickjs.c": "a2de5ddf7cc9501d3b071eaf6ac752fd43164fdc76edf7407dd02f5edc5d3e61",
+    "quickjs-ic.h": "e70f7bdc62c2df5605cb4b3c91986b5a2a2d98d844fe15cc23fcb9eb23d476a6",
+    "quickjs-ic-runtime.inc": "8f11644d28c8de5cbffdeb00cd8439da442fb0bfbe579dbd19b1302faf32d728",
+    "quickjs-asm-properties-runtime.inc": "1ac43e60ecf757b23f034a41041e1bae38e3348181fe9e1df90b477201358a5c",
+    "tools/asmgen/feedback_ir.py": "dd45195b95287027b5e2241b65d5fe126f775516d8dad3b72a01c8749e9bae74",
+    "tools/asmgen/backend.py": "a1affd3db6f77163e9b404ea682efe19aa9da79b6e975d7f05279f8b89a66800",
+    "tools/asmgen/operations.py": "453278e843c9fe2cfe8c4a3551f2031b2636c9f469c51ad62e9c7cecf4d447e0",
+    "tools/asmgen/heap_ir.py": "d4450f93830e7dca7fb869d12cee51d0f21215b9dde932171943efc0b24058e1",
+    "tools/asmgen/contract.json": "eb14349a62caae7437f12b6943cf9a735d7e21af6a6061390d5c62cccaa7c729"
+  },
+  "artifacts": {
+    "plain": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 692,
+        "dispatch_sites": 569,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "8c4655a667c6f19885b07c9db90161cb86f1f9510f6e7268aec1ac445ce7da86",
+        "qjs": "d350f08f23c5233c67529c98661144c0c6a60833974bab6aec349d955b1d58d9",
+        "gen/handlers.o": "86103f980e045f276b5af95ce930db235522c9f4f70b59c370336116aca25790",
+        "run-test262": "854c05d5272236c47192d3585701bd88c085d6c2b1da000fbee1ddea5323dd4d"
+      }
+    },
+    "tos": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 953,
+        "dispatch_sites": 860,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "385170c7459cbd8e44768ca3ed0de05cfb6a2780c18bf00e90d514afd324e751",
+        "qjs": "b83b1ab23d58dc154f057e525339af9937b9a94ba8888f74639e1095e97b695c",
+        "gen/handlers.o": "0d2797d13281e7d2454859d130ca751f915e1ace85901697b9e22f968d5b6ca8",
+        "run-test262": "994154a713fea9b92e3e884a3c7612cf4f1b2e83323e46f2cf881a59346b4606"
+      }
+    }
+  }
+}

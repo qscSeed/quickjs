@@ -671,6 +671,9 @@ $(OBJDIR)/test_ic_feedback: $(OBJDIR)/tests/test_ic_feedback.o $(filter-out $(OB
 $(OBJDIR)/test_ic_shapes: $(OBJDIR)/tests/test_ic_shapes.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
+$(OBJDIR)/test_ic_named: $(OBJDIR)/tests/test_ic_named.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
 $(OBJDIR)/ic-bytecode-inventory.o: tools/ic-bytecode-inventory.c .quickjs-build-config | $(OBJDIR)
 	$(CC) $(CFLAGS_OPT) -c -o $@ $<
 
@@ -678,9 +681,10 @@ $(OBJDIR)/ic-bytecode-inventory: $(OBJDIR)/ic-bytecode-inventory.o $(filter-out 
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 .PHONY: test-ic
-test-ic: $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes
+test-ic: $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named
 	$(WINE) $(OBJDIR)/test_ic_feedback
 	$(WINE) $(OBJDIR)/test_ic_shapes
+	$(WINE) $(OBJDIR)/test_ic_named
 
 $(OBJDIR)/test_asm_raw: $(OBJDIR)/tests/test_asm_raw.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)

@@ -38,6 +38,8 @@ HIDDEN js_asm_rt_object
 HIDDEN js_asm_rt_own
 HIDDEN js_asm_rt_prototype
 HIDDEN js_asm_rt_set
+HIDDEN js_asm_ic_set
+HIDDEN js_asm_ic_named_miss
 HIDDEN js_asm_rt_set_key
 HIDDEN js_asm_rt_set_private
 HIDDEN js_asm_rt_strict

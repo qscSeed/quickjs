@@ -64,7 +64,7 @@ class LLVMModule:
         self.functions.append(function.lower())
         self.manifest.append(function.manifest())
         self.source_map[function.name]=function.mapping()
-        if program.spec.family=='field' and program.spec.name in ('get_field','get_field2'):
+        if program.spec.family=='field':
             from field_backend import add
             add(self,program.spec,inbound_cached)
         if not inbound_cached and program.spec.family=='numeric' and program.spec.name in REFERENCE_NAMES:
@@ -226,7 +226,7 @@ class Function:
         registers=set();state=False
         for block in self.p.blocks:
             for i in block.instructions:
-                if (i.op in ('state_field','state_scalar','state_slot') or
+                if (i.op in ('state_field','state_scalar','state_slot','frame_feedback') or
                     i.op=='frame_slot' and i.attrs['bank']=='var_refs' or
                     i.op=='native_register' and i.attrs['bank']=='state'):state=True
                 if i.op in ('current_opcode','fusion_pc'):registers.add('x20')
@@ -348,7 +348,8 @@ class Function:
                     self.store_value('%vmsp',-self.m.c['JS_ASM_VALUE_SIZE'],'%entry_payload','%entry_tag')
                 from service_plans import PLANS
                 snapshot_heap=self.spec.family=='service_plan' and bool(PLANS[self.spec.name].fast_store) and self.p.entry_abi=='stack'
-                if not self.cached and self.spec.family in ('flow','logical') or snapshot_heap:
+                snapshot_feedback=self.spec.family=='field' and any(i.op=='frame_feedback' for block in self.p.blocks for i in block.instructions)
+                if not self.cached and (self.spec.family in ('flow','logical') or snapshot_feedback) or snapshot_heap:
                     # A no-call IR region owns an immutable operand snapshot.
                     # PC-decoder inline asm clobbers LLVM memory knowledge;
                     # later releases must use the same classified owner.
@@ -384,6 +385,20 @@ class Function:
     def instruction(self,i):
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
+        if op=='frame_feedback':
+            bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
+            pointer=self.gep(bytecode,self.m.c['JS_ASM_B_FEEDBACK'])
+            self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
+        if op=='feedback_pc':
+            self.assign(lhs,'call i64 asm sideeffect "mov $0, x20", "=r,~{memory}"()');return
+        if op=='ic_property_slot':
+            values=self.gep(self.v(args[0]),self.m.c['JS_ASM_OBJECT_PROP'])
+            values=self.assign(self.temp(),f'load ptr, ptr {values}, align 8')
+            index=self.gep(self.v(args[1]),self.m.c['JS_ASM_IC_INDEX'])
+            index=self.assign(self.temp(),f'load i32, ptr {index}, align 4')
+            index=self.assign(self.temp(),f'zext i32 {index} to i64')
+            offset=self.assign(self.temp(),f'mul i64 {index}, 16')
+            self.assign(lhs,f'getelementptr i8, ptr {values}, i64 {offset}');return
         a=self.v(args[0]) if args and isinstance(args[0],Value) else None
         if op in ('fusion_pc','fusion_peek'):
             from captured_backend import instruction
@@ -776,6 +791,9 @@ class Function:
             self.terminal('poll' if cold else 'dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='ic_miss':
+            from feedback_ir import terminal
+            terminal(self,t);return
         if t.op=='field_accessor':
             from field_getters import terminal
             terminal(self,t);return
@@ -949,7 +967,7 @@ class Function:
             from runtime_ir import SERVICES
             if SERVICES[self.spec.service].marker:writes += [size,size+tag]
         if self.cached and self.spec.family in ('runtime_stack','runtime_guard'):writes += [-size,tag-size]
-        if self.cached and any(b.terminator.op=='field_accessor' for b in self.p.blocks):writes += [-size,tag-size]
+        if self.cached and any(b.terminator.op in ('field_accessor','ic_miss') for b in self.p.blocks):writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank
@@ -959,6 +977,10 @@ class Function:
                     'indexed':self.spec.family=='local_numeric','writable':self.spec.family in ('store','checked_store','clear_frame','binding','local_numeric') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
+                if i.op=='frame_feedback':
+                    record={'register':'sp','bank':'feedback.bytecode','fixed_index':None,
+                            'root_offset':self.native_stack_bytes+self.m.c['JS_ASM_STATE_B'],'width':8,'writable':False}
+                    if record not in banks:banks.append(record)
                 if i.op in ('state_field','state_scalar'):
                     field=(STATE_FIELDS if i.op=='state_field' else STATE_SCALARS)[i.attrs['field']]
                     offset=self.layout_offset(field[1])
@@ -1007,7 +1029,7 @@ class Function:
                 'typed_store_kinds':sorted({i.attrs['kind'] for b in self.p.blocks for i in b.instructions if i.op=='typed_store'}),
                 'fusion_window':fusion_window,
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
-                'pc_snapshot':any(i.op=='label_position' for b in self.p.blocks for i in b.instructions),
+                'pc_snapshot':any(i.op in ('label_position','feedback_pc') for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),
                 'native_stack_bytes':self.native_stack_bytes,'state_source':self.state_source,
                 'bank_reads':banks,'value_size':size,

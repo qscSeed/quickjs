@@ -42,6 +42,7 @@ static void check_directory(JSContext *ctx)
     feedback = js_ic_feedback_prepare(ctx->rt, b);
     JS_ComputeMemoryUsage(ctx->rt, &after);
     CHECK(feedback && feedback->slot_count == 6);
+    CHECK(feedback->bytecode_start == b->byte_code_buf && feedback->pc_map);
     CHECK(js_ic_feedback_prepare(ctx->rt, b) == feedback);
     CHECK(after.js_func_size - before.js_func_size == (int64_t)feedback->allocation_size);
     CHECK(js_ic_feedback_find(feedback, UINT32_MAX) == NULL);
@@ -50,6 +51,10 @@ static void check_directory(JSContext *ctx)
         CHECK(!i || feedback->slots[i-1].pc_offset < slot->pc_offset);
         CHECK(b->byte_code_buf[slot->pc_offset] == slot->opcode);
         CHECK(js_ic_feedback_find(feedback, slot->pc_offset) == slot);
+        uint32_t end = slot->pc_offset + short_opcode_info(slot->opcode).size;
+        CHECK((uint8_t *)feedback + feedback->pc_map[end] == (uint8_t *)slot);
+        CHECK(feedback->pc_bias + (uintptr_t)(b->byte_code_buf + end) * sizeof(uint32_t) ==
+              (uintptr_t)&feedback->pc_map[end]);
         CHECK(slot->state == JS_IC_UNINITIALIZED && slot->count == 0);
         CHECK(slot->polymorphic == NULL);
         kinds[slot->kind]++;
@@ -125,6 +130,7 @@ static void check_state_and_keys(JSContext *ctx)
     CHECK(handler.key != JS_ATOM_NULL);
     js_ic_feedback_record(ctx->rt, slot, &handler);
     CHECK(slot->state == JS_IC_MONOMORPHIC && slot->count == 1);
+    CHECK(slot->monomorphic.fast_guard == ((uint32_t)handler.class_id | (uint32_t)handler.kind << 16));
     JS_FreeAtom(ctx, handler.key);
     JS_RunGC(ctx->rt);
     JSValue key = JS_AtomToString(ctx, slot->monomorphic.key);

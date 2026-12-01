@@ -18,6 +18,11 @@ def describe_heap(spec,constants):
     g.guard(g.tag_in(receiver,{-1}),slow)
     obj=g.pointer(receiver,OBJECT)
     if spec.name=='put_field':
+        fallback=g.block('ic_original_store')
+        from feedback_ir import probe
+        probe(g,constants,receiver,obj,fallback,slow,
+              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True)
+        g.at(fallback)
         shape=g.load_field('object.shape',obj)
         mask=g.load_field('shape.mask',shape)
         bucket=g.cast('zext',g.binary('and',decoded,mask),I64)
@@ -92,6 +97,8 @@ def verify_instruction(program,b,i,fail,definitions,dom):
     def rooted(pointer,receiver,fields):
         if pointer.constant:return False
         origin=definitions[pointer.id][2]
+        if origin.op=='ic_property_slot':
+            return origin.args[2]==receiver and origin.attrs.get('store') is True
         if origin.op=='address':return rooted(origin.args[0],receiver,fields)
         if origin.op!='field' or origin.attrs.get('field') not in fields:return False
         base=origin.args[0]

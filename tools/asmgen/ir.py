@@ -57,6 +57,9 @@ SLOT = Pointer('value')
 BYTES = Pointer('bytes')
 HEAP = Pointer('heap')
 BYTECODE = Pointer('bytecode')
+FEEDBACK = Pointer('feedback')
+FEEDBACK_SLOT = Pointer('feedback_slot')
+IC_HANDLER = Pointer('ic_handler')
 
 
 @dataclass(frozen=True)
@@ -181,6 +184,16 @@ FIELDS = {
     'shape.mask': Field(SHAPE, I32, 'JS_ASM_SHAPE_HASH_MASK'),
     'shape.prototype': Field(SHAPE, OBJECT, 'JS_ASM_SHAPE_PROTO'),
     'shape.identity': Field(SHAPE, I64, 'JS_ASM_SHAPE_ID'),
+    'feedback.code': Field(FEEDBACK, BYTES, 'JS_ASM_FEEDBACK_CODE'),
+    'feedback.map': Field(FEEDBACK, BYTES, 'JS_ASM_FEEDBACK_MAP'),
+    'feedback.bias': Field(FEEDBACK, I64, 'JS_ASM_FEEDBACK_BIAS'),
+    'ic.state': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_STATE'),
+    'ic.count': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_COUNT'),
+    'ic.polymorphic': Field(FEEDBACK_SLOT, IC_HANDLER, 'JS_ASM_IC_POLY'),
+    'handler.shape': Field(IC_HANDLER, I64, 'JS_ASM_IC_SHAPE'),
+    'handler.class': Field(IC_HANDLER, I16, 'JS_ASM_IC_CLASS'),
+    'handler.kind': Field(IC_HANDLER, I8, 'JS_ASM_IC_KIND'),
+    'handler.guard': Field(IC_HANDLER, I32, 'JS_ASM_IC_GUARD'),
     'property.atom': Field(PROPERTY, I32, 'JS_ASM_SHAPE_PROP_ATOM'),
     'property.flags': Field(PROPERTY, I32, 0),
     'string.length': Field(BYTES, I32, 0),
@@ -446,6 +459,8 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if any(i.op=='binding_slot' for b in program.blocks for i in b.instructions):roots |= frozenset([FrameRoot('var_refs').owner])
     allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
+    if any(i.op=='frame_feedback' for b in program.blocks for i in b.instructions):
+        roots |= frozenset([FrameRoot('feedback').owner]);allowed_roots.add(FrameRoot('feedback').owner)
     if any(i.op=='realm_string_prototype' for b in program.blocks for i in b.instructions):
         roots |= frozenset([FrameRoot('realm').owner]);allowed_roots.add(FrameRoot('realm').owner)
     if program.spec.family=='invocation':
@@ -506,12 +521,12 @@ def verify(program):
         t=b.terminator
         if t.op == 'branch' and t.args[0].type != I1:
             fail(b,'branch condition must be boolean')
-        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
+        if t.op not in ('branch','jump','finish','slow','write_frame','stack_commit','flow','return','push_jump','return_to_pc','service','runtime_finish','runtime_stack_finish','raise','guard_pass','suspend','complete_service','invoke','truthy_continue','binding_call','binding_set_finish','binding_raise','guard_noop','throw_value','identity','skip_service','environment_call','environment_finish','environment_raise','error_service','plan_error','atom_convert','atom_property','atom_free','atom_raise','atom_guard_error','atom_alternate','heap_complete','typed_complete','field_accessor','field_extended','ic_miss','fusion_branch','fusion_miss','local_number_store','local_coerce','reference_finish','reference_service','native_service','native_jump','native_dispatch','native_raise','native_raise_sp','native_property_commit','native_getter_invoke','native_call_done','native_ctor_enter','native_frame_return','native_frame_slow','native_frame_poll','native_frame_poll_abort','native_frame_poll_resume','native_frame_overflow','native_frame_allocate','native_inline_slow','native_builtin_fallback','native_builtin_result','native_builtin_push_grow','native_frame_commit','native_root_commit','native_root_rebase','native_root_adjust_exit','native_root_epilogue','native_action_sp','native_flow_commit','native_flow_poll'):
             fail(b,'unknown terminator')
         if t.op=='field_accessor':
             from field_getters import verify_terminal
             verify_terminal(program,b,t,fail)
-        if t.op=='field_extended':
+        if t.op in ('field_extended','ic_miss'):
             from field_backend import verify_terminal
             verify_terminal(program,b,t,fail,definitions)
         if t.op in ('fusion_branch','fusion_miss'):
@@ -601,6 +616,10 @@ def verify(program):
 
 def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
+    if i.op in ('frame_feedback','feedback_pc','ic_property_slot'):
+        from feedback_ir import verify_instruction
+        verify_instruction(program,b,i,fail,definitions,dom)
+        return
     if i.op in ('operand', 'tag_in', 'operand_pointer'):
         if len(args)!=1 or args[0] not in program.inputs:
             fail(b,'invalid operand slot')
@@ -886,7 +905,7 @@ def verify_effects(program, definitions, fail):
         if t.op=='field_accessor':
             if live!=set(inputs):fail(b,'accessor entry must preserve the descriptor roots')
             live.clear()
-        if t.op=='field_extended':
+        if t.op in ('field_extended','ic_miss'):
             if live!=set(inputs):fail(b,'extended continuation must preserve its receiver')
             live.clear()
         if t.op in ('fusion_branch','fusion_miss'):

@@ -9,8 +9,8 @@ from operations import Operation,field_read
 
 def valid(program):
     return (program.entry_abi=='field_extended' and program.phase=='extended' and
-            program.spec.name in ('get_field','get_field2') and
-            program.spec==Operation(program.spec.name,'field',1,keep=program.spec.name=='get_field2'))
+            program.spec.name in ('get_field','get_field2','get_length') and
+            program.spec==Operation(program.spec.name,'field',1,keep=program.spec.name=='get_field2',length=program.spec.name=='get_length'))
 
 
 def symbol(spec,cached):return 'qjs_bc_resume_extended_'+('cached_' if cached else 'plain_')+spec.name
@@ -25,7 +25,7 @@ def add(module,spec,cached):
 
 
 def verify_terminal(program,b,t,fail,definitions):
-    if (program.entry_abi!='stack' or program.spec.family!='field' or program.spec.name not in ('get_field','get_field2') or
+    if (program.entry_abi!='stack' or program.spec.family!='field' or program.spec.name not in ('get_field','get_field2','get_length') or
         len(t.args)!=1 or t.args[0].type!=I32 or t.args[0].constant or
         definitions[t.args[0].id][2].op!='atom'):
         fail(b,'extended field continuation requires its original decoded atom')

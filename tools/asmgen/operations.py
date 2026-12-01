@@ -323,6 +323,9 @@ def unary(g):
 
 
 def field_read(spec, constants, length_atom,extended_entry=False):
+    if not extended_entry:
+        from feedback_ir import field_entry
+        return field_entry(spec,constants)
     g=Builder(spec,entry_abi='field_extended' if extended_entry else 'stack')
     if extended_entry:g.phase='extended'
     receiver=g.inputs[0]
@@ -338,7 +341,8 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     incoming=[]
     g.branch(g.tag_in(receiver,{-1}),object_entry,primitive)
     g.at(object_entry)
-    incoming.append((g.pointer(receiver,OBJECT),object_entry));g.jump(loop)
+    receiver_obj=g.pointer(receiver,OBJECT)
+    incoming.append((receiver_obj,g.current));g.jump(loop)
     g.at(loop)
     obj=g.merge(OBJECT,incoming)
     shape=g.load_field('object.shape',obj)
@@ -386,7 +390,7 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     values=g.load_field('object.values',obj)
     slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
     result=g.load_value(slot,receiver)
-    if extended_entry:
+    if extended_entry and not spec.length:
         # Object chains are rooted by the receiver; primitive chains by the
         # executing function's realm. Both roots stay live until the retain.
         result=JSValue(result.payload,result.tag,'borrowed',

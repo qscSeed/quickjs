@@ -22,6 +22,46 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_cache_slot_rejects_removed_layout_class_or_kind_guards(self):
+        from ir import verify
+        for field in ('handler.shape','handler.guard'):
+            with self.subTest(field=field):
+                program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                definitions={i.result:i for b in program.blocks for i in b.instructions}
+                for block in program.blocks:
+                    t=block.terminator
+                    if t.op!='branch':continue
+                    compare=definitions.get(t.args[0])
+                    if not compare or compare.op!='compare':continue
+                    if any((d:=definitions.get(v)) and d.op=='field' and d.attrs['field']==field for v in compare.args):
+                        t.args=(c(True,I1),*t.args[1:]);break
+                else:self.fail('cache guard was not generated')
+                with self.assertRaisesRegex(CompileError,'cached slot requires'):
+                    verify(program)
+
+    def test_feedback_pc_must_follow_operand_decode(self):
+        from ir import verify
+        program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+        block=next(b for b in program.blocks if any(i.op=='feedback_pc' for i in b.instructions))
+        snapshot=next(i for i in block.instructions if i.op=='feedback_pc');block.instructions.remove(snapshot)
+        program.entry.instructions.insert(0,snapshot)
+        with self.assertRaisesRegex(CompileError,'feedback PC must follow'):
+            verify(program)
+
+    def test_cached_tag_cannot_substitute_class_or_handler_kind(self):
+        from ir import verify
+        for substitute in ('class','kind'):
+            with self.subTest(substitute=substitute):
+                program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                definitions={i.result:i for b in program.blocks for i in b.instructions}
+                check=next(i for b in program.blocks for i in b.instructions if i.op=='compare' and
+                           any((d:=definitions.get(v)) and d.op=='field' and d.attrs['field']=='handler.guard' for v in i.args))
+                tag=definitions[check.args[1]]
+                if substitute=='kind':tag.args=(tag.args[0],c(1<<16,I32))
+                else:definitions[tag.args[0]].args=(c(0,I16),)
+                with self.assertRaisesRegex(CompileError,'cached slot requires'):
+                    verify(program)
+
     def test_accessor_cannot_use_a_fabricated_descriptor(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
         b.end('field_accessor',c(16<<26,I32),c(0,SLOT))
@@ -731,7 +771,10 @@ class NativeObjects(unittest.TestCase):
     def test_ordinary_property_does_not_classify_getters(self):
         text=(self.root/'release/handlers.ll').read_text()
         body=re.search(r'^define hidden void @qjs_bc_cached_get_field\(.*?^}',text,re.M|re.S)[0]
-        self.assertIn('property_accessor_get_field',body)
+        self.assertIn('resume_extended_cached_get_field',body)
+        self.assertNotIn('property_accessor_get_field',body)
+        lookup=re.search(r'^define hidden void @qjs_bc_resume_extended_cached_get_field\(.*?^}',text,re.M|re.S)[0]
+        self.assertIn('property_accessor_get_field',lookup)
         # This discriminator previously executed on every ordinary read after
         # LLVM combined the nested tests. It now belongs to a separate entry.
         self.assertNotIn(', 1073741824',body)
@@ -1161,7 +1204,7 @@ class NativeObjects(unittest.TestCase):
                                   *{'qjs_bc_resume_truthy_'+mode+n for mode in (('', 'cached_') if cached else ('',))
                                     for n in ('if_true','if_false','if_true8','if_false8','lnot')},
                                   *{'qjs_bc_resume_extended_'+mode+'_'+name for mode in (('plain','cached') if cached else ('plain',))
-                                    for name in ('get_field','get_field2')},
+                                    for name in ('get_field','get_field2','get_length')},
                                   *{'qjs_bc_resume_service_'+s.name for s in specs if s.family in ('runtime','runtime_stack','service_plan') and s.name not in ('invalid',)},
                                   *{'qjs_bc_resume_'+phase+'_'+s.name for s in specs if s.family=='service_plan' for phase in __import__('atom_ir').phases(__import__('service_plans').PLANS[s.name])},
                                   *{'qjs_bc_resume_environment_'+phase+'_'+s.name for s in specs if s.family=='environment' for phase in __import__('environment_ir').PHASES[s.name]},

@@ -25,6 +25,7 @@ typedef enum JSICState {
 typedef enum JSICHandlerKind {
     JS_IC_LOAD_FIELD,
     JS_IC_STORE_FIELD,
+    JS_IC_FALLBACK,
 } JSICHandlerKind;
 
 /* shape_id is a non-reused layout identity, not a retained shape pointer.
@@ -37,6 +38,7 @@ typedef struct JSICHandler {
     uint16_t class_id;
     uint8_t kind;
     uint8_t flags;
+    uint32_t fast_guard; /* class_id | kind << 16; canonicalized on publish */
 } JSICHandler;
 
 typedef struct JSICFeedbackSlot {
@@ -53,6 +55,9 @@ typedef struct JSICFeedbackSlot {
 typedef struct JSFeedbackVector {
     uint32_t slot_count;
     size_t allocation_size;
+    const uint8_t *bytecode_start; /* borrowed from the owning bytecode */
+    uint32_t *pc_map; /* end-PC -> byte offset of slot, zero for non-sites */
+    uintptr_t pc_bias; /* unsigned pc_map address minus bytecode_start * 4 */
     JSICFeedbackSlot slots[]; /* sorted by bytecode PC */
 } JSFeedbackVector;
 
