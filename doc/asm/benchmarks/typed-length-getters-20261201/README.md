@@ -1,5 +1,7 @@
 # TypedArray length and descriptor-selected getter calls
 
+Follow-up: [ordinary-property classification diagnosis and fix](../getter-data-path-20261201/README.md) identifies the added hot-path work and records recovery with commit `3a5037e`. The results below remain the original pre-fix cohort.
+
 Two separate implementation commits retain a performance baseline:
 
 - `66b5564`: validate the actual length descriptor and read intrinsic TypedArray length in IR.

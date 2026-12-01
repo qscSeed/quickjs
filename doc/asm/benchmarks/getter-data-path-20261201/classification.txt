@@ -1,0 +1,22 @@
+Ordinary get_field / get_field2 classification (cached ABI)
+
+Length-only baseline, 66b5564:
+    lsr  w8, w13, #30
+    cbnz w8, special_lookup
+    ... ordinary data slot load, ownership and dispatch ...
+
+Getter implementation, 4fee98f:
+    and  w8, w13, #0xc0000000
+    mov  w10, #0x40000000
+    cmp  w8, w10
+    b.eq getter_case
+    cbnz w8, other_special_lookup
+    ... same ordinary data slot load, ownership and dispatch ...
+
+Fixed implementation, 3a5037e (actual get_field register assignment):
+    lsr  w8, w0, #30
+    cbnz w8, descriptor_continuation
+    ... ordinary data slot load, ownership and dispatch ...
+
+Only the descriptor continuation tests GETSET and invokes a selected getter.
+No branch weights, padding, order files or reserved-register changes are used.
