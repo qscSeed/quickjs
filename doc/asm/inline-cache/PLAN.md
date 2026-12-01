@@ -62,3 +62,8 @@ prototype/getter machinery: [keyed checkpoint](KEYED.md). The original dense and
 typed integer fast paths stay first. Applicable shape-transition handlers and
 competitive final whole-suite performance remain required; this checkpoint does
 not promote the accepted baseline.
+
+The short fresh-key regression is repaired by one-name keyed polymorphism and
+word/width-specific normalization: [changing-name checkpoint](KEYED-NAMES.md).
+Targeted and whole-suite results remain separate. Applicable allocating store
+transitions and final competitive performance still remain required.

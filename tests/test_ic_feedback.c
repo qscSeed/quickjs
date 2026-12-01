@@ -87,9 +87,13 @@ static void check_cleanup(JSContext *ctx)
         CHECK(js_rc(ctx->rt->atom_array[keys[i]])->ref_count == 2);
     }
     CHECK(feedback->slots[0].state == JS_IC_MONOMORPHIC);
-    CHECK(feedback->slots[1].state == JS_IC_POLYMORPHIC);
+    CHECK(feedback->slots[1].state == JS_IC_MEGAMORPHIC);
     JS_FreeValue(ctx, function);
     JS_RunGC(ctx->rt);
+    CHECK(js_rc(ctx->rt->atom_array[keys[0]])->ref_count == 1);
+    CHECK(js_rc(ctx->rt->atom_array[keys[1]])->ref_count == 2);
+    CHECK(js_rc(ctx->rt->atom_array[keys[2]])->ref_count == 2);
+    js_ic_mega_free(ctx->rt);
     for (unsigned i = 0; i < countof(keys); i++) {
         CHECK(js_rc(ctx->rt->atom_array[keys[i]])->ref_count == 1);
         JS_FreeAtom(ctx, keys[i]);
@@ -142,10 +146,8 @@ static void check_state_and_keys(JSContext *ctx)
     js_ic_feedback_record(ctx->rt, slot, &handler);
     CHECK(slot->count == 1 && slot->monomorphic.property_index == 7);
     for (i = 2; i <= JS_IC_MAX_POLYMORPHIC; i++) {
-        char name[32];
-        snprintf(name, sizeof(name), "retained-key-%u", i);
         handler.shape_id = i;
-        handler.key = JS_NewAtom(ctx, name);
+        handler.key = JS_DupAtom(ctx, slot->monomorphic.key);
         js_ic_feedback_record(ctx->rt, slot, &handler);
         JS_FreeAtom(ctx, handler.key);
         CHECK(slot->state == JS_IC_POLYMORPHIC && slot->count == i);

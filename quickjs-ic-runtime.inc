@@ -258,6 +258,30 @@ static void js_ic_mega_record(JSRuntime *rt, const JSICHandler *source, BOOL sto
     *primary = copy;
 }
 
+/* Keyed polymorphism describes layouts for one name. A different name uses
+ * the shared (layout, key, class) table rather than a linear name search.
+ * Copy metadata before clearing the old owners, including validity cells. */
+static void js_ic_feedback_promote(JSRuntime *rt, JSICFeedbackSlot *slot,
+                                   const JSICHandler *handler)
+{
+    if (!rt->ic_mega)
+        rt->ic_mega = js_mallocz_rt(rt, sizeof(*rt->ic_mega));
+    if (!rt->ic_mega) {
+        js_ic_feedback_clear_slot(rt, slot);
+        slot->state = JS_IC_GENERIC;
+        return;
+    }
+    BOOL store = slot->kind == JS_IC_STORE_NAMED || slot->kind == JS_IC_STORE_KEYED;
+    if (slot->state == JS_IC_MONOMORPHIC)
+        js_ic_mega_record(rt, &slot->monomorphic, store);
+    else
+        for (uint32_t i = 0; i < slot->count; i++)
+            js_ic_mega_record(rt, &slot->polymorphic[i], store);
+    js_ic_mega_record(rt, handler, store);
+    js_ic_feedback_clear_slot(rt, slot);
+    slot->state = JS_IC_MEGAMORPHIC;
+}
+
 static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
                                                 JSICFeedbackSlot *slot,
                                                 const JSICHandler *handler)
@@ -273,6 +297,11 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
     case JS_IC_MONOMORPHIC:
         if (js_ic_handler_same_guard(&slot->monomorphic, handler)) {
             js_ic_handler_replace(rt, &slot->monomorphic, handler);
+            return;
+        }
+        if ((slot->kind == JS_IC_LOAD_KEYED || slot->kind == JS_IC_STORE_KEYED) &&
+            slot->monomorphic.key != handler->key) {
+            js_ic_feedback_promote(rt, slot, handler);
             return;
         }
         slot->polymorphic = js_malloc_rt(rt, JS_IC_MAX_POLYMORPHIC *
@@ -291,6 +320,11 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
         slot->state = JS_IC_POLYMORPHIC;
         return;
     case JS_IC_POLYMORPHIC:
+        if ((slot->kind == JS_IC_LOAD_KEYED || slot->kind == JS_IC_STORE_KEYED) &&
+            slot->monomorphic.key != handler->key) {
+            js_ic_feedback_promote(rt, slot, handler);
+            return;
+        }
         for (i = 0; i < slot->count; i++) {
             if (js_ic_handler_same_guard(&slot->polymorphic[i], handler)) {
                 js_ic_handler_replace(rt, &slot->polymorphic[i], handler);
@@ -303,21 +337,7 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
             js_ic_handler_copy(rt, &slot->polymorphic[slot->count++], handler);
             return;
         }
-        if (!rt->ic_mega)
-            rt->ic_mega = js_mallocz_rt(rt, sizeof(*rt->ic_mega));
-        if (!rt->ic_mega) {
-            js_ic_feedback_clear_slot(rt, slot);
-            slot->state = JS_IC_GENERIC;
-            return;
-        }
-        {
-            BOOL store = slot->kind == JS_IC_STORE_NAMED || slot->kind == JS_IC_STORE_KEYED;
-            for (i = 0; i < slot->count; i++)
-                js_ic_mega_record(rt, &slot->polymorphic[i], store);
-            js_ic_mega_record(rt, handler, store);
-        }
-        js_ic_feedback_clear_slot(rt, slot);
-        slot->state = JS_IC_MEGAMORPHIC;
+        js_ic_feedback_promote(rt, slot, handler);
         return;
     case JS_IC_MEGAMORPHIC:
         if (rt->ic_mega)

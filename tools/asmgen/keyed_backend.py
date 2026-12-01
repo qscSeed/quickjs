@@ -57,6 +57,18 @@ class KeyAtom:
         char=self.value(f'zext i16 {char} to i32')
         return self.value(f'and i32 {char}, {mask}')
 
+    def hash(self,pointer,length,width):
+        prefix='hash'+str(width)
+        self.label(prefix+'_entry');self.go(prefix+'_loop')
+        self.label(prefix+'_loop');next_hash=self.f.temp();next_index=self.f.temp()
+        hash_=self.phi('hash','i32',[('1',prefix+'_entry'),(next_hash,prefix+'_char')])
+        index=self.phi('index','i32',[('0',prefix+'_entry'),(next_index,prefix+'_char')])
+        remains=self.value(f'icmp ult i32 {index}, {length}');self.branch(remains,prefix+'_char',prefix+'_done')
+        self.label(prefix+'_char');ch=self.fixed_char(pointer,index,width);times=self.value(f'mul i32 {hash_}, 263')
+        self.f.assign(next_hash,f'add i32 {times}, {ch}');self.f.assign(next_index,f'add i32 {index}, 1');self.go(prefix+'_loop',scalar=True)
+        self.label(prefix+'_done');result=self.value(f'and i32 {hash_}, 1073741823');self.go('table')
+        return result,prefix+'_done'
+
     def lower_hash(self):
         key=self.i.args[0];payload=self.f.read(key,'bits');tag=self.f.read(key,'tag')
         integer=self.value(f'icmp eq i64 {tag}, 0');self.branch(integer,'integer','reference')
@@ -95,18 +107,11 @@ class KeyAtom:
         parsed_atom=self.value(f'or i32 {parsed}, -2147483648');parsed_atom=self.value(f'zext i32 {parsed_atom} to i64');self.go('done')
 
         self.label('string_hash');canonical=self.value(f'icmp eq i32 {kind}, 1')
-        self.branch(canonical,'canonical_hash','hash_entry')
+        self.branch(canonical,'canonical_hash','hash_width')
         self.label('canonical_hash');canonical_hash=self.value(f'and i32 {bits}, 1073741823');self.go('table')
-        self.label('hash_entry');self.go('hash_loop')
-        self.label('hash_loop');hash_next=self.f.temp();hash_index_next=self.f.temp()
-        hash_=self.phi('hash','i32',[('1','hash_entry'),(hash_next,'hash_char')])
-        index=self.phi('hash_index','i32',[('0','hash_entry'),(hash_index_next,'hash_char')])
-        remains=self.value(f'icmp ult i32 {index}, {length}');self.branch(remains,'hash_char','computed_hash')
-        self.label('hash_char');ch=self.char(pointer,index,width,mask);times=self.value(f'mul i32 {hash_}, 263')
-        self.f.assign(hash_next,f'add i32 {times}, {ch}');self.f.assign(hash_index_next,f'add i32 {index}, 1');self.go('hash_loop',scalar=True)
-        self.label('computed_hash');computed=self.value(f'and i32 {hash_}, 1073741823');self.go('table')
-
-        self.label('table');hash_=self.phi('hash_value','i32',[(global_hash,'global_hash'),(canonical_hash,'canonical_hash'),(computed,'computed_hash')])
+        self.label('hash_width');wide=self.value(f'icmp ne i64 {width}, 0');self.branch(wide,'hash2_entry','hash1_entry')
+        hashes=[self.hash(pointer,length,width) for width in (1,2)]
+        self.label('table');hash_=self.phi('hash_value','i32',[(global_hash,'global_hash'),(canonical_hash,'canonical_hash'),*hashes])
         hash64=self.value(f'zext i32 {hash_} to i64');hashed=self.value(f'or i64 {hash64}, 4294967296');self.go('done')
         self.label('unsupported');self.go('done')
         self.label('done');self.f.assign(self.lhs,'phi i64 '+', '.join(f'[ {v}, %{self.name(b)} ]' for v,b in
@@ -121,9 +126,36 @@ class KeyAtom:
         return self.value(f'zext {type} {char} to i32')
     def compare(self,left,right,length,left_width,right_width):
         prefix='compare'+str(left_width)+str(right_width)
-        self.label(prefix+'_entry');self.go(prefix+'_loop')
+        self.label(prefix+'_entry')
+        if left_width==right_width:
+            # Equality permits whole-word comparison for either encoding.
+            # Check the full word fits in the logical string, then finish the
+            # remaining code units individually. Never rely on allocator slack.
+            units=8//left_width
+            self.go(prefix+'_words')
+            self.label(prefix+'_words');word_next=self.f.temp()
+            word_index=self.phi('word_index','i32',[('0',prefix+'_entry'),(word_next,prefix+'_word_step')])
+            remaining=self.value(f'sub i32 {length}, {word_index}')
+            full=self.value(f'icmp uge i32 {remaining}, {units}')
+            self.branch(full,prefix+'_word',prefix+'_tail')
+            self.label(prefix+'_word')
+            index64=self.value(f'zext i32 {word_index} to i64')
+            offset=self.value(f'mul i64 {index64}, {left_width}')
+            words=[]
+            for pointer in (left,right):
+                data=self.f.gep(pointer,self.f.m.c['JS_ASM_STRING_DATA'])
+                address=self.value(f'getelementptr i8, ptr {data}, i64 {offset}')
+                words.append(self.value(f'load i64, ptr {address}, align 1'))
+            equal=self.value(f'icmp eq i64 {words[0]}, {words[1]}')
+            self.branch(equal,prefix+'_word_step','next')
+            self.label(prefix+'_word_step');self.f.assign(word_next,f'add i32 {word_index}, {units}')
+            self.go(prefix+'_words',scalar=True)
+            self.label(prefix+'_tail');self.go(prefix+'_loop')
+            initial=(word_index,prefix+'_tail')
+        else:
+            self.go(prefix+'_loop');initial=('0',prefix+'_entry')
         self.label(prefix+'_loop');next_index=self.f.temp()
-        index=self.phi('index','i32',[('0',prefix+'_entry'),(next_index,prefix+'_step')])
+        index=self.phi('index','i32',[initial,(next_index,prefix+'_step')])
         remains=self.value(f'icmp ult i32 {index}, {length}');self.branch(remains,prefix+'_char','found')
         self.label(prefix+'_char');a=self.fixed_char(left,index,left_width);b=self.fixed_char(right,index,right_width)
         equal=self.value(f'icmp eq i32 {a}, {b}');self.branch(equal,prefix+'_step','next')

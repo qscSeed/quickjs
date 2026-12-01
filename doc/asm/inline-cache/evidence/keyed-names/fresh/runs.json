@@ -1,0 +1,1658 @@
+[
+  {
+    "round": 1,
+    "variant": "plain-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 162.20700001716614,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 154.2020001411438,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 47.092000007629395,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 68.5939998626709,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 98.85500001907349,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 157.5880000591278,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 64.20600008964539,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 229.98600006103516,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 247.65599989891052,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.240467542083934,
+    "rusage": "        1.23 real         1.22 user         0.00 sys\n             2916352  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 345  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 264  involuntary context switches\n         34042311972  instructions retired\n          5313458923  cycles elapsed\n             1507736  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "plain-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 183.35000014305115,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 178.35999989509583,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.00099992752075,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 61.84100008010864,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 106.63199996948242,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 149.2409999370575,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 63.001999855041504,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 194.64600014686584,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 240.8659999370575,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.2291375000495464,
+    "rusage": "        1.22 real         1.21 user         0.00 sys\n             3063808  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 353  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 242  involuntary context switches\n         32495065083  instructions retired\n          5263698558  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "plain-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 183.53900003433228,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 179.8420000076294,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 37.99600005149841,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 53.11299991607666,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.28999996185303,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 139.32200002670288,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 53.43299984931946,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 190.68300008773804,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 234.15200018882751,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1650238330475986,
+    "rusage": "        1.16 real         1.15 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 354  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 198  involuntary context switches\n         31408442747  instructions retired\n          4982926904  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "plain-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 186.856999874115,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 176.75,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 38.31000018119812,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.479000091552734,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 81.4229998588562,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 138.6100001335144,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.25399994850159,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 195.56799983978271,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 233.04500007629395,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.8412229579407722,
+    "rusage": "        1.83 real         1.14 user         0.01 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 217  involuntary context switches\n         30649018970  instructions retired\n          4940825645  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 159.27100014686584,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 152.69899988174438,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.931999921798706,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 66.93899989128113,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 98.18299984931946,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 157.98499989509583,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 63.97200012207031,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 246.52099990844727,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 203.75300002098083,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.2022523749619722,
+    "rusage": "        1.19 real         1.18 user         0.00 sys\n             2949120  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 347  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 186  involuntary context switches\n         33890277313  instructions retired\n          5147941551  cycles elapsed\n             1491352  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 181.47699999809265,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 178.13499999046326,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 42.10600018501282,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 62.7279999256134,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 108.81299996376038,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 144.7110002040863,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 60.829999923706055,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 178.21699976921082,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 200.31500005722046,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1662740828469396,
+    "rusage": "        1.16 real         1.15 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 354  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 233  involuntary context switches\n         32342930833  instructions retired\n          4982489729  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 179.7630000114441,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 174.66999983787537,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 36.46399998664856,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.2189998626709,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.09800004959106,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 135.1859998703003,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.799999952316284,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 189.49399995803833,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 201.04299998283386,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1130053750239313,
+    "rusage": "        1.11 real         1.10 user         0.00 sys\n             3129344  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 357  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 171  involuntary context switches\n         31256961581  instructions retired\n          4758026106  cycles elapsed\n             1671576  peak memory footprint\n"
+  },
+  {
+    "round": 1,
+    "variant": "tos-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 191.88499999046326,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 174.18100023269653,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 36.71999979019165,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 50.7189998626709,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 82.03199982643127,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 137.25500011444092,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 51.651000022888184,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 181.45499992370605,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 204.13699984550476,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.5024383750278503,
+    "rusage": "        1.49 real         1.10 user         0.00 sys\n             3096576  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 356  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 178  involuntary context switches\n         30495310359  instructions retired\n          4723248011  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 182.41099977493286,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 175.7960000038147,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.33200001716614,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 61.384000062942505,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 106.78699994087219,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 149.34899997711182,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 63.22699999809265,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 189.66799998283386,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 233.26600003242493,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.2143089170567691,
+    "rusage": "        1.21 real         1.20 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 192  involuntary context switches\n         32495149341  instructions retired\n          5190634946  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 182.83500003814697,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 180.01699995994568,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 38.990999937057495,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 53.24600005149841,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.97699999809265,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 143.34100008010864,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 53.640000104904175,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 198.8619999885559,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 232.02499985694885,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1766731250099838,
+    "rusage": "        1.17 real         1.16 user         0.00 sys\n             3063808  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 354  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 218  involuntary context switches\n         31407564672  instructions retired\n          5019423874  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 181.91899991035461,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 175.6890001296997,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 38.41300010681152,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.90400004386902,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 82.92799997329712,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 142.4170000553131,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.90700006484985,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 189.55700016021729,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 234.64599990844727,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1588152078911662,
+    "rusage": "        1.15 real         1.14 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 203  involuntary context switches\n         30644405697  instructions retired\n          4943175832  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 160.83200001716614,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 155.26500010490417,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.86299991607666,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 65.71199989318848,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 98.72499990463257,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 158.50699996948242,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 64.08999991416931,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 233.3860001564026,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 204.1289999485016,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1929181250743568,
+    "rusage": "        1.19 real         1.18 user         0.00 sys\n             2965504  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 347  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 184  involuntary context switches\n         33886570073  instructions retired\n          5097942768  cycles elapsed\n             1507736  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 184.03199982643127,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 181.4170000553131,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 42.252999782562256,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 60.68400001525879,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 106.82400012016296,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 145.49000000953674,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 61.605000019073486,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 184.11899995803833,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 203.3510000705719,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1787581671960652,
+    "rusage": "        1.17 real         1.16 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 199  involuntary context switches\n         32343036892  instructions retired\n          5039933027  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 178.8639998435974,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 175.71399998664856,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 37.069000005722046,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.85699987411499,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.29999995231628,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 138.72500014305115,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.52300000190735,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 187.92499995231628,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 206.25,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1215927919838578,
+    "rusage": "        1.11 real         1.10 user         0.00 sys\n             3096576  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 356  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 202  involuntary context switches\n         31256537982  instructions retired\n          4787283273  cycles elapsed\n             1638808  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "tos-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 179.4850001335144,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 176.84699988365173,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 36.82200002670288,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 50.75200009346008,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 82.0569999217987,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 141.1840000152588,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 51.47200012207031,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 192.65199995040894,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 206.32999992370605,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1261004169937223,
+    "rusage": "        1.12 real         1.11 user         0.00 sys\n             3112960  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 356  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 182  involuntary context switches\n         30493284259  instructions retired\n          4811457139  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 2,
+    "variant": "plain-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 163.81399989128113,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 153.16400003433228,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 47.36199998855591,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 67.39500021934509,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 99.5569999217987,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 159.35000014305115,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 66.1800000667572,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 226.21399998664856,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 230.67400002479553,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.2225594578776509,
+    "rusage": "        1.21 real         1.21 user         0.00 sys\n             2899968  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 343  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 259  involuntary context switches\n         34037198942  instructions retired\n          5215017801  cycles elapsed\n             1491352  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 181.97000002861023,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 177.3860001564026,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 37.90899991989136,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 52.57599997520447,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.10800004005432,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 140.7810001373291,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 53.37899994850159,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 186.53900003433228,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 235.32800006866455,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.158654792001471,
+    "rusage": "        1.15 real         1.14 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 354  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 187  involuntary context switches\n         31406395010  instructions retired\n          4948621066  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 178.28000020980835,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 172.15899991989136,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 37.81399989128113,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.93300008773804,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 83.1470000743866,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 141.3659999370575,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.882999897003174,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 188.26899981498718,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 235.05499982833862,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1491344580426812,
+    "rusage": "        1.14 real         1.13 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 192  involuntary context switches\n         30644344683  instructions retired\n          4906433267  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 155.1579999923706,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 150.04499983787537,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.57799983024597,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 67.8989999294281,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 100.15999984741211,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 156.79699993133545,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 63.80800008773804,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 235.99300003051758,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 203.6289999485016,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1857540828641504,
+    "rusage": "        1.18 real         1.17 user         0.00 sys\n             2949120  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 346  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 258  involuntary context switches\n         33888197929  instructions retired\n          5054021574  cycles elapsed\n             1491352  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 182.8600001335144,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 177.7590000629425,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 42.64800000190735,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 60.312999963760376,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 106.66899991035461,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 147.0590000152588,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 61.12100005149841,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 183.83599996566772,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 203.3970000743866,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1740759580861777,
+    "rusage": "        1.17 real         1.16 user         0.00 sys\n             3096576  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 250  involuntary context switches\n         32343145645  instructions retired\n          5009375829  cycles elapsed\n             1655192  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-word",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 180.29699993133545,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 165.08100008964539,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 36.3050000667572,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.34400010108948,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 84.58700013160706,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 135.99300003051758,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.4539999961853,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 173.617999792099,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 207.5609998703003,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/word/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.0954024998936802,
+    "rusage": "        1.09 real         1.08 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 222  involuntary context switches\n         31256971771  instructions retired\n          4677221027  cycles elapsed\n             1622424  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "tos-width",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 181.0849997997284,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 174.65700006484985,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 36.848999977111816,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 51.040000200271606,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 82.70600008964539,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 136.94200015068054,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 52.02300000190735,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 195.5569999217987,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 203.64600014686584,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/width/tos/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.1230031249579042,
+    "rusage": "        1.12 real         1.10 user         0.00 sys\n             3129344  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 358  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 301  involuntary context switches\n         30494376624  instructions retired\n          4787587134  cycles elapsed\n             1671576  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-original",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 160.68600010871887,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 152.56299996376038,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 47.24199986457825,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 68.19099998474121,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 101.06699991226196,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 157.53200006484985,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 64.9779999256134,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 228.59899997711182,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 231.35400009155273,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs-before",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.22115158312954,
+    "rusage": "        1.21 real         1.20 user         0.00 sys\n             2899968  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 344  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 196  involuntary context switches\n         34037970056  instructions retired\n          5213012950  cycles elapsed\n             1491352  peak memory footprint\n"
+  },
+  {
+    "round": 3,
+    "variant": "plain-keyed",
+    "values": [
+      {
+        "name": "literal8",
+        "n": 4194304,
+        "ms": 183.91899991035461,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii8",
+        "n": 4194304,
+        "ms": 180.96900010108948,
+        "checksum": 29360128
+      },
+      {
+        "name": "ascii16",
+        "n": 1048576,
+        "ms": 43.45100021362305,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii32",
+        "n": 1048576,
+        "ms": 61.986000061035156,
+        "checksum": 7340032
+      },
+      {
+        "name": "ascii64",
+        "n": 1048576,
+        "ms": 109.28999996185303,
+        "checksum": 7340032
+      },
+      {
+        "name": "wide8",
+        "n": 4194304,
+        "ms": 149.5680000782013,
+        "checksum": 29360128
+      },
+      {
+        "name": "wide32",
+        "n": 1048576,
+        "ms": 63.03700017929077,
+        "checksum": 7340032
+      },
+      {
+        "name": "canonical",
+        "n": 16777216,
+        "ms": 189.35899996757507,
+        "checksum": 117440512
+      },
+      {
+        "name": "calls",
+        "n": 16777216,
+        "ms": 243.78099989891052,
+        "checksum": 8388608
+      }
+    ],
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-keyed/plain/qjs",
+      "--std",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-normalize/fresh.js"
+    ],
+    "seconds": 1.234304582932964,
+    "rusage": "        1.23 real         1.22 user         0.00 sys\n             3080192  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n                 355  page reclaims\n                   5  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                   0  voluntary context switches\n                 198  involuntary context switches\n         32495098659  instructions retired\n          5270173678  cycles elapsed\n             1655192  peak memory footprint\n"
+  }
+]

@@ -2,6 +2,10 @@
  * layout, preserve receiver/key variants and keep ownership across callbacks. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
 static unsigned checks;
 #define CHECK(c) do { checks++; if (!(c)) { fprintf(stderr,"keyed IC check %d: %s\n",__LINE__,#c);abort(); } } while(0)
 static JSValue eval(JSContext *ctx,const char *s)
@@ -40,7 +44,7 @@ static void loads(JSContext *ctx)
 #endif
     CHECK(number(ctx,call(ctx,fn,o,b))==42);
 #ifdef CONFIG_ASM_AARCH64
-    CHECK(site(fn,FALSE)->state==JS_IC_POLYMORPHIC);prove(ctx,fn,o,a,JS_VALUE_GET_OBJ(o),x,41);prove(ctx,fn,o,b,JS_VALUE_GET_OBJ(o),y,42);
+    CHECK(site(fn,FALSE)->state==JS_IC_MEGAMORPHIC);prove(ctx,fn,o,a,JS_VALUE_GET_OBJ(o),x,41);prove(ctx,fn,o,b,JS_VALUE_GET_OBJ(o),y,42);
 #endif
     JSValue integer=JS_NewInt32(ctx,7);JSAtom seven=__JS_AtomFromUInt32(7);set(ctx,o,seven,47);
     CHECK(number(ctx,call(ctx,fn,o,integer))==47);
@@ -237,9 +241,119 @@ static void collisions_and_gc(JSContext *ctx)
     JS_FreeValue(ctx,key);JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,fn);
 }
 
+static JSValue raw_key(JSContext *ctx,const uint16_t *text,unsigned len,BOOL wide)
+{
+    JSString *p=js_alloc_string(ctx,len,wide);CHECK(p);
+    if(wide)memcpy(p->u.str16,text,len*2);
+    else {for(unsigned i=0;i<len;i++)p->u.str8[i]=text[i];p->u.str8[len]=0;}
+    return JS_MKPTR(JS_TAG_STRING,p);
+}
+static void comparison_boundaries(JSContext *ctx)
+{
+#if defined(__unix__) || defined(__APPLE__)
+    const unsigned lengths[2][6]={{3,11,19,27,35,67},{2,6,10,14,18,34}};
+    long page=sysconf(_SC_PAGESIZE);CHECK(page>0);
+    JSValue fn=eval(ctx,"(function(o,k){return o[k];})");
+    for(unsigned stored_wide=0;stored_wide<2;stored_wide++)for(unsigned key_wide=0;key_wide<2;key_wide++)for(unsigned c=0;c<6;c++) {
+        unsigned len=lengths[key_wide][c],n=1;uint16_t text[4][80];JSAtom atoms[4];JSValue keys[4];
+        for(unsigned i=0;i<len;i++)text[0][i]='a'+i%23;
+        text[0][0]='!'+stored_wide*2+key_wide;text[0][1]='A'+c*4+stored_wide*2+key_wide;
+        unsigned positions[]={0,len/2,len-1};
+        for(unsigned i=0;i<countof(positions);i++) {
+            if(i&&positions[i]==positions[i-1])continue;
+            memcpy(text[n],text[0],len*2);text[n][positions[i]]='^';n++;
+        }
+        JSValue o=JS_NewObject(ctx);
+        for(unsigned i=0;i<n;i++) {
+            JSValue str=raw_key(ctx,text[i],len,stored_wide);atoms[i]=JS_ValueToAtom(ctx,str);CHECK(atoms[i]);JS_FreeValue(ctx,str);
+            keys[i]=JS_AtomToValue(ctx,atoms[i]);CHECK(JS_VALUE_GET_STRING(keys[i])->is_wide_char==stored_wide);
+            set(ctx,o,atoms[i],1000+i);
+        }
+        for(unsigned i=0;i<n;i++)CHECK(number(ctx,call(ctx,fn,o,keys[i]))==1000+(int)i);
+        unsigned old_size=ctx->rt->atom_hash_size;CHECK(JS_ResizeAtomHash(ctx->rt,1)==0);
+        uint8_t *map=mmap(NULL,page*2,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANON,-1,0);CHECK(map!=MAP_FAILED);
+        CHECK(mprotect(map+page,page,PROT_NONE)==0);
+        size_t bytes=offsetof(JSString,u)+(key_wide?2*len:len+1);
+        JSString *flat=(JSString *)(map+page-bytes);CHECK(((uintptr_t)flat&7)==0);
+        JSString header={0};header.len=len;header.is_wide_char=key_wide;
+        memcpy(flat,&header,offsetof(JSString,u));__js_rc(flat)->ref_count=1;
+        /* This fixture owns the mapping. JS_Call borrows its last reference;
+         * a hit must neither intern it nor transfer it into feedback metadata. */
+        JSValue key=JS_MKPTR(JS_TAG_STRING,flat);
+        for(unsigned i=0;i<n;i++) {
+            if(key_wide)memcpy(flat->u.str16,text[i],len*2);
+            else {for(unsigned j=0;j<len;j++)flat->u.str8[j]=text[i][j];flat->u.str8[len]=0;}
+#ifdef CONFIG_ASM_AARCH64
+            prove(ctx,fn,o,key,JS_VALUE_GET_OBJ(o),atoms[i],1000+i);
+#else
+            CHECK(number(ctx,call(ctx,fn,o,key))==1000+(int)i);
+#endif
+            CHECK(__js_rc(flat)->ref_count==1&&flat->atom_type==0);
+        }
+        CHECK(munmap(map,page*2)==0);CHECK(JS_ResizeAtomHash(ctx->rt,old_size)==0);
+        for(unsigned i=0;i<n;i++){JS_FreeValue(ctx,keys[i]);JS_FreeAtom(ctx,atoms[i]);}JS_FreeValue(ctx,o);
+    }
+    JS_FreeValue(ctx,fn);
+#endif
+}
+
+static void keyed_layouts(JSContext *ctx)
+{
+#ifdef CONFIG_ASM_AARCH64
+    JSValue fn=eval(ctx,"(function(o,k){return o[k];})"),poly=eval(ctx,"(function(o,k){return o[k];})"),store=eval(ctx,"(function(o,k,v){o[k]=v;})"),roots[4];
+    JSAtom a=JS_NewAtom(ctx,"value"),b=JS_NewAtom(ctx,"other");JSValue key=JS_AtomToValue(ctx,a),other=JS_AtomToValue(ctx,b);
+    for(unsigned i=0;i<4;i++) {
+        roots[i]=JS_NewObject(ctx);char name[32];snprintf(name,sizeof(name),"layout%u",i);
+        CHECK(JS_SetPropertyStr(ctx,roots[i],name,JS_NewInt32(ctx,0))==1);set(ctx,roots[i],a,1100+i);set(ctx,roots[i],b,1200+i);CHECK(JS_PreventExtensions(ctx,roots[i])==1);
+        CHECK(number(ctx,call(ctx,poly,roots[i],key))==1100+(int)i);
+    }
+    CHECK(site(poly,FALSE)->state==JS_IC_POLYMORPHIC&&site(poly,FALSE)->count==4);
+    for(unsigned i=0;i<4;i++)prove(ctx,poly,roots[i],key,JS_VALUE_GET_OBJ(roots[i]),a,1100+i);
+    for(unsigned i=0;i<2;i++)CHECK(number(ctx,call(ctx,fn,roots[i],key))==1100+(int)i);
+    CHECK(site(fn,FALSE)->state==JS_IC_POLYMORPHIC&&site(fn,FALSE)->count==2);
+    CHECK(number(ctx,call(ctx,fn,roots[1],other))==1201);
+    CHECK(site(fn,FALSE)->state==JS_IC_MEGAMORPHIC&&!site(fn,FALSE)->count&&!site(fn,FALSE)->polymorphic);
+    prove(ctx,fn,roots[0],key,JS_VALUE_GET_OBJ(roots[0]),a,1100);prove(ctx,fn,roots[1],other,JS_VALUE_GET_OBJ(roots[1]),b,1201);
+    for(unsigned i=0;i<3;i++) {
+        JSValue args[]={roots[i==2?1:i],i==2?other:key,JS_NewInt32(ctx,1300+i)};
+        JSValue v=JS_Call(ctx,store,JS_UNDEFINED,3,args);CHECK(!JS_IsException(v));JS_FreeValue(ctx,v);
+        if(i==1)CHECK(site(store,TRUE)->state==JS_IC_POLYMORPHIC&&site(store,TRUE)->count==2);
+    }
+    CHECK(site(store,TRUE)->state==JS_IC_MEGAMORPHIC);
+    for(unsigned i=0;i<2;i++) {
+        JSObject *o=JS_VALUE_GET_OBJ(roots[i]);JSAtom atom=i?b:a;JSValue k=i?other:key;
+        uint32_t *bucket=&o->shape->hash_table[atom&o->shape->prop_hash_mask],saved=*bucket;CHECK(saved);*bucket=0;
+        uint64_t misses=js_ic_test_keyed_misses[1];JSValue args[]={roots[i],k,JS_NewInt32(ctx,1400+i)};
+        JSValue v=JS_Call(ctx,store,JS_UNDEFINED,3,args);*bucket=saved;CHECK(!JS_IsException(v));JS_FreeValue(ctx,v);
+        CHECK(js_ic_test_keyed_misses[1]==misses);CHECK(number(ctx,JS_GetProperty(ctx,roots[i],atom))==1400+(int)i);
+    }
+    for(unsigned i=0;i<4;i++)JS_FreeValue(ctx,roots[i]);
+    JS_FreeValue(ctx,fn);JS_FreeValue(ctx,poly);JS_FreeValue(ctx,store);JS_FreeValue(ctx,key);JS_FreeValue(ctx,other);JS_FreeAtom(ctx,a);JS_FreeAtom(ctx,b);
+#endif
+}
+static void keyed_name_oom(void)
+{
+    for(unsigned store=0;store<2;store++) {
+        JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx&&!rt->ic_mega);
+        JSAtom a=JS_NewAtom(ctx,"keyed-state-a"),b=JS_NewAtom(ctx,"keyed-state-b");CHECK(a&&b);
+        JSICFeedbackSlot slot={.kind=store?JS_IC_STORE_KEYED:JS_IC_LOAD_KEYED};
+        JSICHandler h={.shape_id=1,.key=a,.class_id=JS_CLASS_OBJECT,.kind=store?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD};
+        js_ic_feedback_record(rt,&slot,&h);CHECK(slot.state==JS_IC_MONOMORPHIC&&slot.count==1);
+        CHECK(js_rc(rt->atom_array[a])->ref_count==2);h.key=b;
+        JS_ThrowTypeError(ctx,"keyed promotion keeps pending exception");JSValue pending=rt->current_exception;
+        size_t limit=rt->malloc_ctx.malloc_state.malloc_limit;JS_SetMemoryLimit(rt,0);
+        js_ic_feedback_record(rt,&slot,&h);JS_SetMemoryLimit(rt,limit);
+        CHECK(slot.state==JS_IC_GENERIC&&!slot.count&&!slot.polymorphic&&!rt->ic_mega);
+        CHECK(JS_VALUE_GET_TAG(rt->current_exception)==JS_VALUE_GET_TAG(pending)&&JS_VALUE_GET_PTR(rt->current_exception)==JS_VALUE_GET_PTR(pending));
+        CHECK(js_rc(rt->atom_array[a])->ref_count==1&&js_rc(rt->atom_array[b])->ref_count==1);
+        JSValue e=JS_GetException(ctx);JS_FreeValue(ctx,e);js_ic_feedback_clear_slot(rt,&slot);
+        JS_FreeAtom(ctx,a);JS_FreeAtom(ctx,b);JS_FreeContext(ctx);JS_FreeRuntime(rt);
+    }
+}
+
 int main(void)
 {
     JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
-    loads(ctx);normalization(ctx);prototypes(ctx);variants(ctx);getters(ctx);stores_and_lifetimes(ctx);arrays_and_intrinsics(ctx);collisions_and_gc(ctx);
+    loads(ctx);normalization(ctx);prototypes(ctx);variants(ctx);getters(ctx);stores_and_lifetimes(ctx);arrays_and_intrinsics(ctx);collisions_and_gc(ctx);comparison_boundaries(ctx);keyed_layouts(ctx);keyed_name_oom();
     JS_RunGC(rt);JS_FreeContext(ctx);JS_FreeRuntime(rt);printf("keyed IC: %u checks passed\n",checks);return 0;
 }

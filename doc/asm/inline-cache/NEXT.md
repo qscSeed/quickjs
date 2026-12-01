@@ -108,3 +108,22 @@ feedback-vector frame register directly. A frame slot may save a dependent load
 but has real call-entry/frame-size/lazy-recursion costs; measure them. The short
 JS-call controls in this batch change +2.07%/−2.33%, which is not proof of a cause.
 This is an implementation checkpoint, not an accepted performance baseline.
+
+## Changing-name repair
+
+[KEYED-NAMES.md](KEYED-NAMES.md) records the next integrated batch. Same-width
+word comparison fixes a long-key cost; changed-name sites now promote directly
+to the shared cache while same-name/multiple-layout sites retain polymorphism.
+Actual old/new state diagnostics establish that the short four-key cases used
+to remain in a linear four-entry list; later long-key cases already reached
+shared caching in both variants. The final short-key micros are now faster than
+`09cf854`, recovering the previous fresh-key regression. This does not promote
+the accepted `68a1166` baseline or complete the required store transitions.
+
+The integrated batch remains −1.11%/−4.19% against original `68a1166` in full
+non-PGO Octane (throughput −1.15%/−4.10%). Direct isolated checks against parent
+`6f15f71` find cached Gameboy −0.77%, with small Typescript/CodeLoad gains. Keep
+that regression open; do not infer its cause from timing or hand-tune placement.
+Prioritize the still-required allocating store transitions, including stable
+identities for repeated transient layouts, and measure feedback-addressing
+cost. Functional requirements and full performance acceptance remain open.
