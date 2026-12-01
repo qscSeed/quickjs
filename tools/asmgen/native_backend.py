@@ -101,14 +101,19 @@ def terminal(f,t):
         if a:inst=['mov x21, x0']
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
     elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
-    elif op=='native_builtin_fallback':
+    elif op in ('native_builtin_fallback', 'native_builtin_push_grow'):
         function, receiver, tag, argc, argv, result = a
         count = f.assign(f.temp(), f'zext {f.typed(argc)} to i64')
         args = f.assign(f.temp(), f'ptrtoint {f.typed(argv)} to i64')
         regs = [('x1', f.v(function)), ('x2', '-1'), ('x3', f.v(receiver)),
                 ('x4', f.v(tag)), ('x5', count), ('x6', args), ('x7', f.v(result))]
         name = f.p.spec.service.removeprefix('builtin_')
-        f.terminal(op, ['b '+f.m.symbol('qjs_ir_'+name+'_slow')], regs)
+        if name == 'push_variadic':
+            name = 'push'
+        if name == 'char_code_at_general':
+            name = 'char_code_at'
+        target = 'qjs_ir_push_grow' if op=='native_builtin_push_grow' else 'qjs_ir_'+name+'_slow'
+        f.terminal(op, ['b '+f.m.symbol(target)], regs)
     elif op=='native_builtin_result':
         link, bits, tag = map(f.v, a)
         f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])

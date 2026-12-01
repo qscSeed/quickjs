@@ -76,6 +76,8 @@ ASM_CLASS(FLOAT32_ARRAY);
 ASM_CLASS(FLOAT64_ARRAY);
 #undef ASM_CLASS
 ASM_OFFSET(JSStringRope, len, 0);
+ASM_OFFSET(JSStringRope, left, JS_ASM_ROPE_LEFT);
+ASM_OFFSET(JSStringRope, right, JS_ASM_ROPE_RIGHT);
 ASM_OFFSET(JSStackFrame, cur_func, 8);
 ASM_OFFSET(JSStackFrame, arg_buf, 24);
 ASM_OFFSET(JSStackFrame, var_buf, 32);

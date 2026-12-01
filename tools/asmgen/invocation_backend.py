@@ -62,6 +62,16 @@ def bridges(export,cached,inline_compact=False):
         text.append(publish_state())
         text.append('    CALL_C js_asm_builtin_'+leaf+'_slow\n')
         text.append('    ldr x7, [sp, #JS_ASM_SCRATCH+16]\n    br x7\n')
+    text.append(export('qjs_ir_push_grow'))
+    text.append('    str x7, [sp, #JS_ASM_SCRATCH+16]\n')
+    text.append('    str x3, [sp, #JS_ASM_SCRATCH+24]\n')
+    text.append(publish_state())
+    text.append('    CALL_C js_asm_builtin_push_grow\n')
+    text.append('    ldr x1, [sp, #JS_ASM_SCRATCH+24]\n')
+    text.append('    ldr w2, [sp, #JS_ASM_SCRATCH]\n')
+    text.append('    ldr x3, [sp, #JS_ASM_SCRATCH+8]\n')
+    text.append('    ldr x4, [sp, #JS_ASM_SCRATCH+16]\n')
+    text.append('    b C_SYMBOL('+native_symbol('builtin_push_after_grow')+')\n')
     for op in invocation_operations():
         if op.name=='call_constructor':
             from constructor_frame import bridges as constructor_bridges

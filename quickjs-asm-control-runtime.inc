@@ -47,6 +47,7 @@ static unsigned js_asm_test_c_base_constructors;
 static unsigned js_asm_test_small_apply_calls;
 #ifdef CONFIG_ASM_AARCH64
 static unsigned js_asm_test_builtin_misses[JS_ASM_BUILTIN_PUSH + 1];
+static unsigned js_asm_test_builtin_grows;
 #endif
 static void js_asm_test_call(JSValue func)
 {

@@ -201,6 +201,25 @@ class TypedSemantics(unittest.TestCase):
         p=N('test_lane',CONTRACT['constants']);p.param(0,I64);p.raise_()
         with self.assertRaisesRegex(CompileError,'differs from its ABI lane'):p.build()
 
+    def test_array_growth_must_preserve_the_rooted_argument_span(self):
+        from builtin_ir import describe_builtin, push
+        from native_ir import P
+        from ir import verify
+        program = describe_builtin('PUSH', 1, push, CONTRACT['constants'])
+        term = next(b.terminator for b in program.blocks if b.terminator.op == 'native_builtin_push_grow')
+        term.args = (*term.args[:4], c(0, P), term.args[5])
+        with self.assertRaisesRegex(CompileError, 'original call operands'):
+            verify(program)
+
+    def test_grown_array_must_return_through_the_saved_result_link(self):
+        from builtin_ir import programs
+        from ir import verify
+        program = next(p for p in programs(CONTRACT['constants']) if p.spec.service == 'builtin_push_after_grow')
+        term = next(b.terminator for b in program.blocks if b.terminator.op == 'native_builtin_result')
+        term.args = (c(0), *term.args[1:])
+        with self.assertRaisesRegex(CompileError, 'caller-supplied continuation'):
+            verify(program)
+
     def test_native_C_service_rejects_wrong_arguments(self):
         from native_ir import N,define
         define('test_service','call')

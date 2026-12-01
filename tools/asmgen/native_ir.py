@@ -98,16 +98,24 @@ def verify_terminal(p,b,t,fail):
         if len(t.args)!=(1 if t.op=='native_raise_sp' else 3) or t.args[0].type!=P or any(v.type!=I64 for v in t.args[1:]):fail(b,'invalid native stack/result commit')
     elif t.op=='native_call_done':
         if t.args or not p.spec.service.startswith('invoke_result_tail'):fail(b,'frame completion requires its tail-call role')
-    elif t.op in ('native_builtin_fallback', 'native_builtin_result'):
+    elif t.op in ('native_builtin_fallback', 'native_builtin_result', 'native_builtin_push_grow'):
         from builtin_ir import BUILTINS
         success = t.op == 'native_builtin_result'
         params = {i.result: i for block in p.blocks for i in block.instructions}
         link = params.get(t.args[0] if success else t.args[-1]) if t.args else None
-        if (p.spec.service not in {'builtin_'+name.lower() for name, _, _ in BUILTINS}
+        roles = {'builtin_'+name.lower() for name, _, _ in BUILTINS}
+        roles.add('builtin_push_variadic')
+        roles.add('builtin_char_code_at_general')
+        resumed_push = success and p.spec.service == 'builtin_push_after_grow'
+        if resumed_push:
+            roles.add('builtin_push_after_grow')
+        if (p.spec.service not in roles
                 or tuple(v.type for v in t.args) != ((I64,I64,I64) if success else (I64,I64,I64,I32,P,I64))
-                or not link or link.op != 'native_parameter' or link.attrs['index'] != 7):
+                or not link or link.op != 'native_parameter' or link.attrs['index'] != (4 if resumed_push else 7)):
             fail(b,'builtin exit requires its caller-supplied continuation')
         if not success:
+            if t.op == 'native_builtin_push_grow' and p.spec.service not in ('builtin_push', 'builtin_push_variadic'):
+                fail(b, 'checked array growth requires the push builtin')
             for value, index in zip(t.args, (1, 3, 4, 5, 6, 7)):
                 origin = params.get(value)
                 if not origin or origin.op != 'native_parameter' or origin.attrs['index'] != index:

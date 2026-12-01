@@ -21,7 +21,10 @@ static void eval_int(JSContext *ctx, const char *source, int expected)
         abort();
     }
     int actual;
-    CHECK(JS_ToInt32(ctx, &actual, result) == 0 && actual == expected);
+    int status = JS_ToInt32(ctx, &actual, result);
+    if (status || actual != expected)
+        fprintf(stderr, "evaluation got %d, expected %d: %s\n", actual, expected, source);
+    CHECK(status == 0 && actual == expected);
     JS_FreeValue(ctx, result);
     CHECK(ctx->rt->current_stack_frame == NULL);
     CHECK(js_asm_test_c_bytecode_calls == 0);
@@ -258,9 +261,66 @@ int main(void)
     test_tail(ctx, "(function(){return Math.imul(-6,7)})", 1, -42);
     test_tail(ctx, "(function(){return 'abc'.charCodeAt(1)})", 1, 98);
     CHECK(memcmp(saved, js_asm_test_builtin_misses, sizeof(saved)) == 0);
+    unsigned grows_before = js_asm_test_builtin_grows;
     eval_int(ctx, "'Z'.charCodeAt(0.5) + Math.imul('2',3) + Math.sqrt('9') + leafArray.push(5,6)", 104);
-    for (unsigned i = 1; i <= JS_ASM_BUILTIN_PUSH; i++)
-        CHECK(js_asm_test_builtin_misses[i] == saved[i] + 1);
+    CHECK(js_asm_test_builtin_misses[JS_ASM_BUILTIN_CHAR_CODE_AT] == saved[JS_ASM_BUILTIN_CHAR_CODE_AT]);
+    CHECK(js_asm_test_builtin_misses[JS_ASM_BUILTIN_PUSH] == saved[JS_ASM_BUILTIN_PUSH]);
+    CHECK(js_asm_test_builtin_misses[JS_ASM_BUILTIN_IMUL] == saved[JS_ASM_BUILTIN_IMUL] + 1);
+    CHECK(js_asm_test_builtin_misses[JS_ASM_BUILTIN_SQRT] == saved[JS_ASM_BUILTIN_SQRT] + 1);
+    CHECK(js_asm_test_builtin_grows > grows_before);
+    memcpy(saved, js_asm_test_builtin_misses, sizeof(saved));
+    eval_int(ctx, "var ropeLeft='ab'.repeat(512), ropeRight='中'.repeat(1024);"
+        "var fastRope=ropeLeft+ropeRight;", 0);
+    global = JS_GetGlobalObject(ctx);
+    JSValue checked_rope = JS_GetPropertyStr(ctx, global, "fastRope");
+    CHECK(JS_VALUE_GET_TAG(checked_rope) == JS_TAG_STRING_ROPE);
+    JS_FreeValue(ctx, checked_rope);
+    JS_FreeValue(ctx, global);
+    eval_int(ctx, "fastRope.charCodeAt(1024)===20013 && fastRope.charCodeAt(1023)===98 && "
+        "'Z'.charCodeAt()===90 && 'Z'.charCodeAt(NaN)===90 && "
+        "Math.imul()===0 && Math.imul(3.9,-4.1)===-12 && "
+        "Math.imul(2**64+4096,1)===4096 && Math.imul(Infinity,1)===0 && "
+        "Math.sqrt(true)===1 && Number.isNaN(Math.sqrt()) && "
+        "Math.sqrt(16,9,8)===4 && Math.imul(3,4,5)===12 && leafArray.push()===5", 1);
+    CHECK(memcmp(saved, js_asm_test_builtin_misses, sizeof(saved)) == 0);
+    /* A failed growth must neither append nor acquire argument owners. */
+    eval_int(ctx, "var oomArray=[], oomValue={};"
+        "function growUnderLimit(){return oomArray.push(oomValue)}", 0);
+    global = JS_GetGlobalObject(ctx);
+    JSValue grow_fn = JS_GetPropertyStr(ctx, global, "growUnderLimit");
+    JSValue grow_owner = JS_GetPropertyStr(ctx, global, "oomValue");
+    JSValue grow_array = JS_GetPropertyStr(ctx, global, "oomArray");
+    JSObject *grow_object = JS_VALUE_GET_OBJ(grow_array);
+    /* Small arena blocks can be served without consulting the heap limit.
+       Fill a backing store beyond the arena cutoff to force a real realloc. */
+    for (uint32_t i = 0; i < 128; i++)
+        CHECK(JS_SetPropertyUint32(ctx, grow_array, i, JS_UNDEFINED) > 0);
+    while (grow_object->u.array.count < grow_object->u.array.u1.size)
+        CHECK(JS_SetPropertyUint32(ctx, grow_array, grow_object->u.array.count, JS_UNDEFINED) > 0);
+    uint32_t grow_length = grow_object->u.array.count;
+    int grow_refs = js_rc(JS_VALUE_GET_PTR(grow_owner))->ref_count;
+    size_t saved_limit = rt->malloc_ctx.malloc_state.malloc_limit;
+    grows_before = js_asm_test_builtin_grows;
+    JS_SetMemoryLimit(rt, 0);
+    JSValue grow_result = JS_Call(ctx, grow_fn, JS_UNDEFINED, 0, NULL);
+    JS_SetMemoryLimit(rt, saved_limit);
+    CHECK(JS_IsException(grow_result));
+    CHECK(js_asm_test_builtin_grows == grows_before + 1);
+    CHECK(js_rc(JS_VALUE_GET_PTR(grow_owner))->ref_count == grow_refs);
+    JS_FreeValue(ctx, JS_GetException(ctx));
+    eval_int(ctx, "oomArray.length", grow_length);
+    /* GC can execute at the allocation boundary; operands remain rooted. */
+    size_t saved_gc_threshold = rt->malloc_gc_threshold;
+    JS_SetGCThreshold(rt, 0);
+    grow_result = JS_Call(ctx, grow_fn, JS_UNDEFINED, 0, NULL);
+    JS_SetGCThreshold(rt, saved_gc_threshold);
+    CHECK(JS_VALUE_GET_TAG(grow_result) == JS_TAG_INT && JS_VALUE_GET_INT(grow_result) == grow_length + 1);
+    JS_FreeValue(ctx, grow_result);
+    eval_int(ctx, "oomArray[oomArray.length-1]===oomValue", 1);
+    JS_FreeValue(ctx, grow_array);
+    JS_FreeValue(ctx, grow_owner);
+    JS_FreeValue(ctx, grow_fn);
+    JS_FreeValue(ctx, global);
 #endif
     native_realm = other;
     eval_int(ctx, "foreignApplyProbe.apply(null,[4])", 5);

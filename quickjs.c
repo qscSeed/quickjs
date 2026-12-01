@@ -47162,6 +47162,30 @@ static const JSCFunctionListEntry js_math_funcs[] = {
     JS_IR_BUILTIN_SLOW(name)
 
 #ifdef JS_ASM_ENABLED
+/* IR has checked the array representation, writable length, prototype and
+   final length. Allocation may run GC, so the caller publishes its rooted
+   operands before crossing this boundary. No user conversion or property
+   access is repeated here. The IR continuation appends only after success. */
+int js_asm_builtin_push_grow(JSAsmState *s, JSValue function,
+                           JSValue receiver, int argc, JSValue *argv)
+{
+    JSContext *ctx = s->b->realm;
+    JSObject *p = JS_VALUE_GET_OBJ(receiver);
+    uint32_t count = p->u.array.count;
+    uint32_t new_len = count + argc;
+    s->sf->cur_pc = s->pc;
+#ifdef CONFIG_ASM_CALL_TEST
+    js_asm_test_builtin_grows++;
+#endif
+    /* The guarded IR entry has already consumed this call's interrupt tick. */
+    if (js_check_stack_overflow(ctx->rt, sizeof(JSValue))) {
+        JS_ThrowStackOverflow(ctx);
+        return -1;
+    }
+    ctx = JS_VALUE_GET_OBJ(function)->u.cfunc.realm;
+    return expand_fast_array(ctx, p, new_len);
+}
+
 #define JS_IR_BUILTIN_SLOW(name)                                              \
     JSValue js_asm_builtin_##name##_slow(JSAsmState *s, JSValue function,      \
                                         JSValue receiver, int argc,          \

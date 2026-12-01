@@ -51,6 +51,8 @@
 #define JS_ASM_CFUNC_IR_ENTRY            60
 #define JS_ASM_CFUNC_FUNCTION            48
 #define JS_ASM_STRING_DATA               12
+#define JS_ASM_ROPE_LEFT                 8
+#define JS_ASM_ROPE_RIGHT                24
 #define JS_ASM_BUILTIN_CHAR_CODE_AT      1
 #define JS_ASM_BUILTIN_IMUL              2
 #define JS_ASM_BUILTIN_SQRT              3
