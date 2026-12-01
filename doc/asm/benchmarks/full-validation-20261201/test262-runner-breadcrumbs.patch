@@ -1,0 +1,28 @@
+--- a/run-test262.c
++++ b/run-test262.c
+@@ -1415,6 +1415,11 @@
+         }
+         pthread_mutex_lock(&error_list_mutex);
+         namelist_add(&error_list, NULL, str);
++        const char *checkpoint = getenv("QJS_TEST262_ERROR_LOG");
++        if (checkpoint) {
++            FILE *f = fopen(checkpoint, "a");
++            if (f) { fputs(str, f); fclose(f); }
++        }
+         pthread_mutex_unlock(&error_list_mutex);
+         if (str != buf)
+             free(str);
+@@ -2256,6 +2261,13 @@
+             ti = get_clock_ms();
+         } else {
+             ti = 0;
++        }
++        const char *marker_dir = getenv("QJS_TEST262_PROGRESS_DIR");
++        if (marker_dir) {
++            char marker[4096];
++            snprintf(marker, sizeof(marker), "%s/thread-%d.txt", marker_dir, th->thread_index);
++            FILE *mark = fopen(marker, "w");
++            if (mark) { fprintf(mark, "%d\t%s\n", i, p); fclose(mark); }
+         }
+         run_test(tls, p, i);
+         if (slow_test_threshold != 0) {

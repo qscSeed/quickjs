@@ -1,0 +1,85 @@
+{
+  "commit": "47797ebe19c37870d9cb541fc0ecd126bd69c58e",
+  "regression": "dynamic copy_data_properties selection reads stale cached slot zero before materialization",
+  "preexisting_in_pre_getter": "faa2a2e",
+  "reproducer_test": "language/expressions/class/dstr/gen-meth-static-obj-ptrn-rest-skip-non-enumerable.js",
+  "reproducer_pre_fix_returncode": -11,
+  "reproducer_post_fix_returncode": 0,
+  "regression_js_checks": 800,
+  "generator_tests": 175,
+  "directed_C_tests_per_mode": {
+    "getters": 235,
+    "prototype_lookup": 61,
+    "JS_calls": 469,
+    "ownership": 421
+  },
+  "smoke_per_mode": {
+    "getter_JS": 226,
+    "cached_properties": 78,
+    "codegen_cases": 16399,
+    "codegen_checksum": 3225258874,
+    "builtin_calls": 1156,
+    "frame_fallback": 1792,
+    "apply_paths": 44
+  },
+  "final_artifacts": {
+    "plain": {
+      "candidate": {
+        "path": ".obj-validation-fixed/plain/candidate",
+        "sha256": "112d9181826b6120cc5817a17ee9365fdea38a82761a387377a41b6e6737c165"
+      },
+      "qjs": {
+        "path": ".obj-validation-fixed/plain/qjs",
+        "sha256": "c76840cd2ac3c483d0174664116edda922300174c75025c287bba0b0d290b2a7"
+      },
+      "libquickjs.a": {
+        "path": ".obj-validation-fixed/plain/libquickjs.a",
+        "sha256": "686d7deeb7cb16f752a098d2fc265fb4a9f9dbda2ca627ffa1b7bce07c3b66ba"
+      },
+      "gen/handlers.o": {
+        "path": ".obj-validation-fixed/plain/gen/handlers.o",
+        "sha256": "6e06743e80935ea7eac283eb3c2a78053bc98bf4523fc526b80634a8aebd5848"
+      },
+      "object_audit": {
+        "format": "macho",
+        "handlers": 691,
+        "dispatch_sites": 564,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      }
+    },
+    "tos": {
+      "candidate": {
+        "path": ".obj-validation-fixed/tos/candidate",
+        "sha256": "e0a38954b85fd5f2d2fdd96e5f8db83fa251745283f64249f85ee7c7b39da305"
+      },
+      "qjs": {
+        "path": ".obj-validation-fixed/tos/qjs",
+        "sha256": "eb66fe13743e9dedf9e2ba066f177f84b79b95e0b2cf6e74a82218b757615611"
+      },
+      "libquickjs.a": {
+        "path": ".obj-validation-fixed/tos/libquickjs.a",
+        "sha256": "f32e5faa45169c80b85272581038e746abceb32ad7f5c82e3843ee7f96d3444a"
+      },
+      "gen/handlers.o": {
+        "path": ".obj-validation-fixed/tos/gen/handlers.o",
+        "sha256": "0ef593eeeb1be24119132e07e00dd3aac06e46296e4d674f277aa3aec6481d64"
+      },
+      "object_audit": {
+        "format": "macho",
+        "handlers": 951,
+        "dispatch_sites": 850,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      }
+    }
+  }
+}

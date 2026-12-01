@@ -1,0 +1,604 @@
+{
+  "records": [
+    {
+      "mode": "upstream",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/upstream/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/upstream/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 25.036064584041014,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped",
+      "binary_sha256": "60ff678207d02b5d4dc6b20450d247f0da75b0fbe9b83a57d34fad9efa088466",
+      "failed": 19,
+      "tested": 52644
+    },
+    {
+      "mode": "plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/plain/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/plain/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 25.04292295803316,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped",
+      "binary_sha256": "4c68b7f5d1e0e39c3b8ce9dd68adf35bc5e251ba506cca36056eab9c06a322e1",
+      "failed": 19,
+      "tested": 52644
+    },
+    {
+      "mode": "tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/tos/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/tos/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ],
+      "returncode": -11,
+      "elapsed_seconds": 20.036223665927537,
+      "summary": null,
+      "binary_sha256": "d4ced0eb22f58201d2c4fac328a66af1f7c156e083906b69124d208ca44c5276"
+    },
+    {
+      "mode": "plain-fixed",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/plain-fixed/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/plain-fixed/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 25.0456502919551,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped",
+      "binary_sha256": "1d5dca3b5444f6e9f1f452085eea15461c554813c9b055ea8b72b50388d66d7d",
+      "failed": 19,
+      "tested": 52644
+    },
+    {
+      "mode": "tos-fixed",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/tos-fixed/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/tos-fixed/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 30.057880832930095,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped",
+      "binary_sha256": "5769d9004dc476e2c4bf839a1c1facbdac6d56a847dab450982a67d0c388a605",
+      "failed": 19,
+      "tested": 52644
+    }
+  ],
+  "failure_records": {
+    "upstream": {
+      "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/using/initializer-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/using/initializer-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "staging/sm/Function/arguments-parameter-shadowing.js [default]": {
+        "test": "staging/sm/Function/arguments-parameter-shadowing.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abtrue\u00bb, \u00abfalse\u00bb) to be true"
+      },
+      "staging/sm/Function/constructor-binding.js [default]": {
+        "test": "staging/sm/Function/constructor-binding.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"undefined\"\u00bb) to be true"
+      },
+      "staging/sm/Function/function-bind.js [default]": {
+        "test": "staging/sm/Function/function-bind.js",
+        "strict": false,
+        "line": 24,
+        "message": "Test262Error: Conforms to NativeFunction Syntax: \"function bound unbound() {\\n    [native code]\\n}\""
+      },
+      "staging/sm/Function/implicit-this-in-parameter-expression.js [default]": {
+        "test": "staging/sm/Function/implicit-this-in-parameter-expression.js",
+        "strict": false,
+        "line": 12,
+        "message": "Test262Error: Expected SameValue(\u00ab[object Object]\u00bb, \u00abundefined\u00bb) to be true"
+      },
+      "staging/sm/Function/invalid-parameter-list.js [default]": {
+        "test": "staging/sm/Function/invalid-parameter-list.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/String/internalUsage.js [default]": {
+        "test": "staging/sm/String/internalUsage.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00abfalse\u00bb, \u00abtrue\u00bb) to be true"
+      },
+      "staging/sm/class/strictExecution.js [default]": {
+        "test": "staging/sm/class/strictExecution.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/class/superPropOrdering.js [default]": {
+        "test": "staging/sm/class/superPropOrdering.js",
+        "strict": false,
+        "line": 17,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected SameValue(\u00ab\"object\"\u00bb, \u00ab\"function\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"outer-gouter-geval-gtruefalseq\"\u00bb, \u00ab\"outer-geval-gwith-gtruefalseq\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js",
+        "strict": false,
+        "line": 19,
+        "message": "TypeError: not a function"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abfunction x() {2}\u00bb, \u00abfunction x() {1}\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js",
+        "strict": false,
+        "line": 23,
+        "message": "Test262Error: Expected SameValue(\u00ab3\u00bb, \u00ab4\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00ab\"g\"\u00bb, \u00ab\"global-x\"\u00bb) to be true"
+      },
+      "staging/sm/regress/regress-602621.js [default]": {
+        "test": "staging/sm/regress/regress-602621.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: function sub-statement must override arguments Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"object\"\u00bb) to be true"
+      },
+      "staging/sm/statements/arrow-function-in-for-statement-head.js [default]": {
+        "test": "staging/sm/statements/arrow-function-in-for-statement-head.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      }
+    },
+    "plain": {
+      "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/using/initializer-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/using/initializer-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "staging/sm/Function/arguments-parameter-shadowing.js [default]": {
+        "test": "staging/sm/Function/arguments-parameter-shadowing.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abtrue\u00bb, \u00abfalse\u00bb) to be true"
+      },
+      "staging/sm/Function/constructor-binding.js [default]": {
+        "test": "staging/sm/Function/constructor-binding.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"undefined\"\u00bb) to be true"
+      },
+      "staging/sm/Function/function-bind.js [default]": {
+        "test": "staging/sm/Function/function-bind.js",
+        "strict": false,
+        "line": 24,
+        "message": "Test262Error: Conforms to NativeFunction Syntax: \"function bound unbound() {\\n    [native code]\\n}\""
+      },
+      "staging/sm/Function/implicit-this-in-parameter-expression.js [default]": {
+        "test": "staging/sm/Function/implicit-this-in-parameter-expression.js",
+        "strict": false,
+        "line": 12,
+        "message": "Test262Error: Expected SameValue(\u00ab[object Object]\u00bb, \u00abundefined\u00bb) to be true"
+      },
+      "staging/sm/Function/invalid-parameter-list.js [default]": {
+        "test": "staging/sm/Function/invalid-parameter-list.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/String/internalUsage.js [default]": {
+        "test": "staging/sm/String/internalUsage.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00abfalse\u00bb, \u00abtrue\u00bb) to be true"
+      },
+      "staging/sm/class/strictExecution.js [default]": {
+        "test": "staging/sm/class/strictExecution.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/class/superPropOrdering.js [default]": {
+        "test": "staging/sm/class/superPropOrdering.js",
+        "strict": false,
+        "line": 17,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected SameValue(\u00ab\"object\"\u00bb, \u00ab\"function\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"outer-gouter-geval-gtruefalseq\"\u00bb, \u00ab\"outer-geval-gwith-gtruefalseq\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js",
+        "strict": false,
+        "line": 19,
+        "message": "TypeError: not a function"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abfunction x() {2}\u00bb, \u00abfunction x() {1}\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js",
+        "strict": false,
+        "line": 23,
+        "message": "Test262Error: Expected SameValue(\u00ab3\u00bb, \u00ab4\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00ab\"g\"\u00bb, \u00ab\"global-x\"\u00bb) to be true"
+      },
+      "staging/sm/regress/regress-602621.js [default]": {
+        "test": "staging/sm/regress/regress-602621.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: function sub-statement must override arguments Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"object\"\u00bb) to be true"
+      },
+      "staging/sm/statements/arrow-function-in-for-statement-head.js [default]": {
+        "test": "staging/sm/statements/arrow-function-in-for-statement-head.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      }
+    },
+    "plain-fixed": {
+      "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/using/initializer-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/using/initializer-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "staging/sm/Function/arguments-parameter-shadowing.js [default]": {
+        "test": "staging/sm/Function/arguments-parameter-shadowing.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abtrue\u00bb, \u00abfalse\u00bb) to be true"
+      },
+      "staging/sm/Function/constructor-binding.js [default]": {
+        "test": "staging/sm/Function/constructor-binding.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"undefined\"\u00bb) to be true"
+      },
+      "staging/sm/Function/function-bind.js [default]": {
+        "test": "staging/sm/Function/function-bind.js",
+        "strict": false,
+        "line": 24,
+        "message": "Test262Error: Conforms to NativeFunction Syntax: \"function bound unbound() {\\n    [native code]\\n}\""
+      },
+      "staging/sm/Function/implicit-this-in-parameter-expression.js [default]": {
+        "test": "staging/sm/Function/implicit-this-in-parameter-expression.js",
+        "strict": false,
+        "line": 12,
+        "message": "Test262Error: Expected SameValue(\u00ab[object Object]\u00bb, \u00abundefined\u00bb) to be true"
+      },
+      "staging/sm/Function/invalid-parameter-list.js [default]": {
+        "test": "staging/sm/Function/invalid-parameter-list.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/String/internalUsage.js [default]": {
+        "test": "staging/sm/String/internalUsage.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00abfalse\u00bb, \u00abtrue\u00bb) to be true"
+      },
+      "staging/sm/class/strictExecution.js [default]": {
+        "test": "staging/sm/class/strictExecution.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/class/superPropOrdering.js [default]": {
+        "test": "staging/sm/class/superPropOrdering.js",
+        "strict": false,
+        "line": 17,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected SameValue(\u00ab\"object\"\u00bb, \u00ab\"function\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"outer-gouter-geval-gtruefalseq\"\u00bb, \u00ab\"outer-geval-gwith-gtruefalseq\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js",
+        "strict": false,
+        "line": 19,
+        "message": "TypeError: not a function"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abfunction x() {2}\u00bb, \u00abfunction x() {1}\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js",
+        "strict": false,
+        "line": 23,
+        "message": "Test262Error: Expected SameValue(\u00ab3\u00bb, \u00ab4\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00ab\"g\"\u00bb, \u00ab\"global-x\"\u00bb) to be true"
+      },
+      "staging/sm/regress/regress-602621.js [default]": {
+        "test": "staging/sm/regress/regress-602621.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: function sub-statement must override arguments Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"object\"\u00bb) to be true"
+      },
+      "staging/sm/statements/arrow-function-in-for-statement-head.js [default]": {
+        "test": "staging/sm/statements/arrow-function-in-for-statement-head.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      }
+    },
+    "tos-fixed": {
+      "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.asyncDispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/await-using/initializer-Symbol.dispose-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "language/statements/using/initializer-disposed-at-end-of-imported-module.js [default]": {
+        "test": "language/statements/using/initializer-disposed-at-end-of-imported-module.js",
+        "strict": false,
+        "line": 11,
+        "message": "SyntaxError: exported variable 'resource' does not exist"
+      },
+      "staging/sm/Function/arguments-parameter-shadowing.js [default]": {
+        "test": "staging/sm/Function/arguments-parameter-shadowing.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abtrue\u00bb, \u00abfalse\u00bb) to be true"
+      },
+      "staging/sm/Function/constructor-binding.js [default]": {
+        "test": "staging/sm/Function/constructor-binding.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"undefined\"\u00bb) to be true"
+      },
+      "staging/sm/Function/function-bind.js [default]": {
+        "test": "staging/sm/Function/function-bind.js",
+        "strict": false,
+        "line": 24,
+        "message": "Test262Error: Conforms to NativeFunction Syntax: \"function bound unbound() {\\n    [native code]\\n}\""
+      },
+      "staging/sm/Function/implicit-this-in-parameter-expression.js [default]": {
+        "test": "staging/sm/Function/implicit-this-in-parameter-expression.js",
+        "strict": false,
+        "line": 12,
+        "message": "Test262Error: Expected SameValue(\u00ab[object Object]\u00bb, \u00abundefined\u00bb) to be true"
+      },
+      "staging/sm/Function/invalid-parameter-list.js [default]": {
+        "test": "staging/sm/Function/invalid-parameter-list.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/String/internalUsage.js [default]": {
+        "test": "staging/sm/String/internalUsage.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00abfalse\u00bb, \u00abtrue\u00bb) to be true"
+      },
+      "staging/sm/class/strictExecution.js [default]": {
+        "test": "staging/sm/class/strictExecution.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/class/superPropOrdering.js [default]": {
+        "test": "staging/sm/class/superPropOrdering.js",
+        "strict": false,
+        "line": 17,
+        "message": "Test262Error: Expected a TypeError to be thrown but no exception was thrown at all"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-arguments.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected SameValue(\u00ab\"object\"\u00bb, \u00ab\"function\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-eval.js",
+        "strict": false,
+        "line": 11,
+        "message": "Test262Error: Expected SameValue(\u00ab\"outer-gouter-geval-gtruefalseq\"\u00bb, \u00ab\"outer-geval-gwith-gtruefalseq\"\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-if.js",
+        "strict": false,
+        "line": 19,
+        "message": "TypeError: not a function"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-annex-b-notapplicable.js",
+        "strict": false,
+        "line": 14,
+        "message": "Test262Error: Expected SameValue(\u00abfunction x() {2}\u00bb, \u00abfunction x() {1}\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js [default]": {
+        "test": "staging/sm/lexical-environment/block-scoped-functions-deprecated-redecl.js",
+        "strict": false,
+        "line": 23,
+        "message": "Test262Error: Expected SameValue(\u00ab3\u00bb, \u00ab4\u00bb) to be true"
+      },
+      "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js [default]": {
+        "test": "staging/sm/lexical-environment/var-in-catch-body-annex-b-eval.js",
+        "strict": false,
+        "line": 16,
+        "message": "Test262Error: Expected SameValue(\u00ab\"g\"\u00bb, \u00ab\"global-x\"\u00bb) to be true"
+      },
+      "staging/sm/regress/regress-602621.js [default]": {
+        "test": "staging/sm/regress/regress-602621.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: function sub-statement must override arguments Expected SameValue(\u00ab\"function\"\u00bb, \u00ab\"object\"\u00bb) to be true"
+      },
+      "staging/sm/statements/arrow-function-in-for-statement-head.js [default]": {
+        "test": "staging/sm/statements/arrow-function-in-for-statement-head.js",
+        "strict": false,
+        "line": 13,
+        "message": "Test262Error: Expected a SyntaxError to be thrown but no exception was thrown at all"
+      }
+    }
+  },
+  "comparisons": {
+    "plain": {
+      "new_failure_count": 0,
+      "new_failures": {},
+      "fixed_baseline_failures": [],
+      "changed_failures": {}
+    },
+    "plain-fixed": {
+      "new_failure_count": 0,
+      "new_failures": {},
+      "fixed_baseline_failures": [],
+      "changed_failures": {}
+    },
+    "tos-fixed": {
+      "new_failure_count": 0,
+      "new_failures": {},
+      "fixed_baseline_failures": [],
+      "changed_failures": {}
+    }
+  },
+  "error_file_sha256": {
+    "upstream": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+    "plain": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+    "plain-fixed": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+    "tos-fixed": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+  }
+}

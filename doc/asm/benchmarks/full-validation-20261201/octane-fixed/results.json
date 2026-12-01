@@ -1,0 +1,388 @@
+{
+  "metadata": {
+    "started": "2026-12-01T21:00:57+0800",
+    "binaries": {
+      "tos-before": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-builtin-v2/tos/candidate",
+        "sha256": "d33d4958c4e16f3d29330edc1d56f9c8f21b7b5ca3dc55d78fb36bf30ddaa4fd"
+      },
+      "tos-current": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/tos/candidate",
+        "sha256": "e0a38954b85fd5f2d2fdd96e5f8db83fa251745283f64249f85ee7c7b39da305"
+      }
+    },
+    "bytecode_sha256": {
+      "mandreel.js.qbc": "bcd363b8fbc7fafa94fb365d6683a245bd73290ce23866024f3c3122845af70d",
+      "zlib-data.js.qbc": "0798a9744ece26be9ff63f53af8661c9ad3d0ad555f3c284cf5795151defbd7a",
+      "typescript-compiler.js.qbc": "5b97012de8768fce979ae4e84280de77ce57c26a4a78cba9e2144e2478ea2fb1",
+      "navier-stokes.js.qbc": "e526a11f598b170d4da3f1207eb6f2de7449f47222d60be2b8dca75386422a69",
+      "pdfjs.js.qbc": "27b06c8e7616ae8aba4ac14d5f8673e34cb3a709f18bb463ddb6e7694a1812ad",
+      "gbemu-part2.js.qbc": "914e96235a2f924d5ba596546e3b01acd29a03f62df10654d785049de9c3ca48",
+      "box2d.js.qbc": "a0d5733fc3a66fc9abb24e99dbe18076c04fe889175d5151774b6ac7fd66eb61",
+      "typescript-input.js.qbc": "9ba5c1767f888763b620bc1eea0158c7c46edd5c299be5940f767a292c357773",
+      "typescript.js.qbc": "076b91a3928e3aea8d2e8d2123f64bfe7c1fb49cb4f88b6350c20b849dea154c",
+      "richards.js.qbc": "2e7978efabc2e092cdbbf80cdcf7895982a02644a960850505370895755026a6",
+      "deltablue.js.qbc": "8729a821c69ae3fcd1c3002fef22d5b24c3a3198f17e32473d9c516af6afc389",
+      "regexp.js.qbc": "c739a1bf8e9dbfdf6aa94248cf79435c53d5d78b487f482ed6b5b3ff58ac8f06",
+      "raytrace.js.qbc": "dd292960127e453e7462cb82502598d5110e473c4bcf75b3ba0b0fc3996b90dd",
+      "splay.js.qbc": "e7ccd94268d39aa7ed360e6699830e136af0ddd783975e496e8bc28e6a9a0c42",
+      "base.js.qbc": "3fc9b67addc47ed2901e805f8297b0f98e5bb5d376d1d164a033c2afc7ef472f",
+      "earley-boyer.js.qbc": "206728f3d9ec9226284cc47210eb15d6d611fdfc87748290688a2e0c263a2e1f",
+      "run.js.qbc": "9adba4fbda528ce8d9e7f8d7cd456191fc5868f8d812899f3070dea44cd8d4ef",
+      "zlib.js.qbc": "7a9910de1881bc9cc72b3cf5b8bba08c0129074ca5caada41dafcca678e0ed89",
+      "gbemu-part1.js.qbc": "3afb86f0d1178b6dc32a5ff2ce88985f215db0a5dd2c8df6408f30f8b31cd0de",
+      "crypto.js.qbc": "518de9e1333309937868a6ca52a61eb46afb80c4460c74a8943f9c9aed514f6c",
+      "code-load.js.qbc": "dc3cb6574627b144a8aa95fbb098bd28b3bf8441c513c6d8163a740b07beedae"
+    },
+    "power_start": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_start": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "finished": "2026-12-01T21:06:33+0800",
+    "power_end": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "thermal_end": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "tos-before",
+      "scores": {
+        "Richards": 2450.0,
+        "DeltaBlue": 2343.0,
+        "Crypto": 3623.0,
+        "RayTrace": 5032.0,
+        "EarleyBoyer": 6276.0,
+        "RegExp": 1700.0,
+        "Splay": 10903.0,
+        "SplayLatency": 30463.0,
+        "NavierStokes": 7214.0,
+        "PdfJS": 13870.0,
+        "Mandreel": 3567.0,
+        "MandreelLatency": 32371.0,
+        "Gameboy": 25523.0,
+        "CodeLoad": 43687.0,
+        "Box2D": 11881.0,
+        "zlib": 5871.0,
+        "Typescript": 38198.0,
+        "Score (version 9)": 8858.0
+      },
+      "elapsed_seconds": 59.109349042060785,
+      "returncode": 0,
+      "valid": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "scores": {
+        "Richards": 2451.0,
+        "DeltaBlue": 2321.0,
+        "Crypto": 3657.0,
+        "RayTrace": 5060.0,
+        "EarleyBoyer": 6276.0,
+        "RegExp": 1712.0,
+        "Splay": 10969.0,
+        "SplayLatency": 26428.0,
+        "NavierStokes": 7200.0,
+        "PdfJS": 13897.0,
+        "Mandreel": 3556.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 27646.0,
+        "CodeLoad": 44230.0,
+        "Box2D": 11152.0,
+        "zlib": 7092.0,
+        "Typescript": 38175.0,
+        "Score (version 9)": 8909.0
+      },
+      "elapsed_seconds": 55.38627491600346,
+      "returncode": 0,
+      "valid": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "scores": {
+        "Richards": 2439.0,
+        "DeltaBlue": 2332.0,
+        "Crypto": 3604.0,
+        "RayTrace": 5012.0,
+        "EarleyBoyer": 6252.0,
+        "RegExp": 1714.0,
+        "Splay": 10879.0,
+        "SplayLatency": 23743.0,
+        "NavierStokes": 7228.0,
+        "PdfJS": 14035.0,
+        "Mandreel": 3554.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 27778.0,
+        "CodeLoad": 44313.0,
+        "Box2D": 11952.0,
+        "zlib": 7013.0,
+        "Typescript": 38141.0,
+        "Score (version 9)": 8875.0
+      },
+      "elapsed_seconds": 54.89898916601669,
+      "returncode": 0,
+      "valid": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-before",
+      "scores": {
+        "Richards": 2464.0,
+        "DeltaBlue": 2338.0,
+        "Crypto": 3573.0,
+        "RayTrace": 5007.0,
+        "EarleyBoyer": 6355.0,
+        "RegExp": 1721.0,
+        "Splay": 10977.0,
+        "SplayLatency": 25159.0,
+        "NavierStokes": 7250.0,
+        "PdfJS": 13911.0,
+        "Mandreel": 3564.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 25548.0,
+        "CodeLoad": 43899.0,
+        "Box2D": 7950.0,
+        "zlib": 7096.0,
+        "Typescript": 38371.0,
+        "Score (version 9)": 8671.0
+      },
+      "elapsed_seconds": 55.606211540987715,
+      "returncode": 0,
+      "valid": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-before",
+      "scores": {
+        "Richards": 2455.0,
+        "DeltaBlue": 2305.0,
+        "Crypto": 3551.0,
+        "RayTrace": 5017.0,
+        "EarleyBoyer": 6267.0,
+        "RegExp": 1710.0,
+        "Splay": 11066.0,
+        "SplayLatency": 30091.0,
+        "NavierStokes": 7264.0,
+        "PdfJS": 13911.0,
+        "Mandreel": 3560.0,
+        "MandreelLatency": 32371.0,
+        "Gameboy": 25548.0,
+        "CodeLoad": 43644.0,
+        "Box2D": 11752.0,
+        "zlib": 7043.0,
+        "Typescript": 38244.0,
+        "Score (version 9)": 8937.0
+      },
+      "elapsed_seconds": 55.759615584043786,
+      "returncode": 0,
+      "valid": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "scores": {
+        "Richards": 2469.0,
+        "DeltaBlue": 2393.0,
+        "Crypto": 3642.0,
+        "RayTrace": 4972.0,
+        "EarleyBoyer": 6341.0,
+        "RegExp": 1714.0,
+        "Splay": 10912.0,
+        "SplayLatency": 29722.0,
+        "NavierStokes": 7228.0,
+        "PdfJS": 13924.0,
+        "Mandreel": 3565.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 28130.0,
+        "CodeLoad": 43611.0,
+        "Box2D": 11869.0,
+        "zlib": 7032.0,
+        "Typescript": 38164.0,
+        "Score (version 9)": 9017.0
+      },
+      "elapsed_seconds": 54.859465959016234,
+      "returncode": 0,
+      "valid": true
+    }
+  ],
+  "summary": {
+    "tos-before": {
+      "scores": [
+        8858.0,
+        8671.0,
+        8937.0
+      ],
+      "geometric_mean": 8821.292172428693,
+      "median": 8858.0,
+      "cv_percent": 1.548461468625582
+    },
+    "tos-current": {
+      "scores": [
+        8909.0,
+        8875.0,
+        9017.0
+      ],
+      "geometric_mean": 8933.462048918438,
+      "median": 8909.0,
+      "cv_percent": 0.8299392264639074
+    }
+  },
+  "contrasts": {
+    "tos-current/tos-before": {
+      "total": {
+        "change_percent": 1.271581014404255,
+        "paired_changes_percent": [
+          0.5757507337999623,
+          2.3526698189366924,
+          0.8951549737048259
+        ]
+      },
+      "throughput": {
+        "change_percent": 1.8961946134035346,
+        "paired_changes_percent": [
+          1.5662642757654721,
+          3.069716405983769,
+          1.0632675963439864
+        ]
+      },
+      "Box2D": {
+        "change_percent": 12.53609884668123,
+        "paired_changes_percent": [
+          -6.135847150913221,
+          50.33962264150944,
+          0.9955752212389424
+        ]
+      },
+      "CodeLoad": {
+        "change_percent": 0.701880386352105,
+        "paired_changes_percent": [
+          1.2429326802023466,
+          0.9430738741201372,
+          -0.07561176794060875
+        ]
+      },
+      "Crypto": {
+        "change_percent": 1.453232060881815,
+        "paired_changes_percent": [
+          0.9384487993375545,
+          0.8676182479709027,
+          2.562658406082785
+        ]
+      },
+      "DeltaBlue": {
+        "change_percent": 0.8523959032940676,
+        "paired_changes_percent": [
+          -0.9389671361502372,
+          -0.2566295979469668,
+          3.8177874186551053
+        ]
+      },
+      "EarleyBoyer": {
+        "change_percent": -0.1532750338786082,
+        "paired_changes_percent": [
+          0.0,
+          -1.6207710464201441,
+          1.180788255943832
+        ]
+      },
+      "Gameboy": {
+        "change_percent": 9.048364888719673,
+        "paired_changes_percent": [
+          8.317987697370999,
+          8.728667606074847,
+          10.106466259589798
+        ]
+      },
+      "Mandreel": {
+        "change_percent": -0.1497164662057071,
+        "paired_changes_percent": [
+          -0.30838239416877133,
+          -0.2805836139169515,
+          0.1404494382022392
+        ]
+      },
+      "MandreelLatency": {
+        "change_percent": 0.4361296025081396,
+        "paired_changes_percent": [
+          0.6549071699978315,
+          0.0,
+          0.6549071699978315
+        ]
+      },
+      "NavierStokes": {
+        "change_percent": -0.33111464121098333,
+        "paired_changes_percent": [
+          -0.19406709176601478,
+          -0.3034482758620727,
+          -0.49559471365638874
+        ]
+      },
+      "PdfJS": {
+        "change_percent": 0.3925399874698199,
+        "paired_changes_percent": [
+          0.19466474405192002,
+          0.8913809215728596,
+          0.09345122564876629
+        ]
+      },
+      "RayTrace": {
+        "change_percent": -0.08206311867009486,
+        "paired_changes_percent": [
+          0.556438791732905,
+          0.09986019572598703,
+          -0.8969503687462632
+        ]
+      },
+      "RegExp": {
+        "change_percent": 0.17664848208502892,
+        "paired_changes_percent": [
+          0.7058823529411784,
+          -0.40674026728646506,
+          0.23391812865496409
+        ]
+      },
+      "Richards": {
+        "change_percent": -0.13668640996781223,
+        "paired_changes_percent": [
+          0.040816326530612734,
+          -1.014610389610393,
+          0.5702647657841231
+        ]
+      },
+      "Splay": {
+        "change_percent": -0.5633061453561017,
+        "paired_changes_percent": [
+          0.6053379803723669,
+          -0.8927758039537159,
+          -1.391650099403574
+        ]
+      },
+      "SplayLatency": {
+        "change_percent": -6.833792292761986,
+        "paired_changes_percent": [
+          -13.245576601122677,
+          -5.628204618625543,
+          -1.2262802831411346
+        ]
+      },
+      "Typescript": {
+        "change_percent": -0.2898616334527704,
+        "paired_changes_percent": [
+          -0.06021257657469192,
+          -0.5994110135258413,
+          -0.209183139838931
+        ]
+      },
+      "zlib": {
+        "change_percent": 6.028516277744211,
+        "paired_changes_percent": [
+          20.79713847726112,
+          -1.1696730552423928,
+          -0.15618344455488042
+        ]
+      }
+    }
+  }
+}
