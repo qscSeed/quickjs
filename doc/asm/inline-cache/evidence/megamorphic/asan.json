@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "plain",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/test_ic_megamorphic_asan"
+    ],
+    "returncode": 0,
+    "stdout": "megamorphic IC: 577 checks passed; shared primary/victim hits, namespaces and weak lifecycle\n",
+    "stderr": "mega: shared hits\nmega: key collisions\nmega: class collisions\nmega: eviction\nmega: weak lifetimes\nmega: optional OOM\nmega: memory/shutdown\n",
+    "sha256": "e816ec8ec54aacaa7250c877216a72754c8a8b70b7c77db532da11dd87a9bfcb"
+  },
+  {
+    "mode": "tos",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/test_ic_megamorphic_asan"
+    ],
+    "returncode": 0,
+    "stdout": "megamorphic IC: 577 checks passed; shared primary/victim hits, namespaces and weak lifecycle\n",
+    "stderr": "mega: shared hits\nmega: key collisions\nmega: class collisions\nmega: eviction\nmega: weak lifetimes\nmega: optional OOM\nmega: memory/shutdown\n",
+    "sha256": "d80ba7de1f4a206f47322fe7b7184afd0fde5fea45739e9c28622d624baed546"
+  }
+]

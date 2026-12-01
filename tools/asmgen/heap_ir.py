@@ -21,7 +21,7 @@ def describe_heap(spec,constants):
         fallback=g.block('ic_original_store')
         from feedback_ir import probe
         probe(g,constants,receiver,obj,fallback,slow,
-              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True)
+              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded)
         g.at(fallback)
         shape=g.load_field('object.shape',obj)
         mask=g.load_field('shape.mask',shape)

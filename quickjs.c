@@ -400,6 +400,7 @@ struct JSRuntime {
     JSShape **shape_hash;
     uint64_t ic_shape_counter; /* non-reused layout identities; zero is uncached */
     void *user_opaque;
+    struct JSICMegamorphicCache *ic_mega;
 };
 
 struct JSClass {
@@ -1418,6 +1419,7 @@ static void js_free_shape_null(JSRuntime *rt, JSShape *sh);
 static int js_shape_prepare_update(JSContext *ctx, JSObject *p,
                                    JSShapeProperty **pprs);
 static int init_shape_hash(JSRuntime *rt);
+static void js_ic_mega_free(JSRuntime *rt);
 static __exception int js_get_length32(JSContext *ctx, uint32_t *pres,
                                        JSValueConst obj);
 static __exception int js_get_length64(JSContext *ctx, int64_t *pres,
@@ -2499,6 +2501,8 @@ void JS_FreeRuntime(JSRuntime *rt)
     struct list_head *el, *el1;
     int i;
 
+    /* Cache bookkeeping is weak, but its keys must go before atom teardown. */
+    js_ic_mega_free(rt);
     JS_FreeValueRT(rt, rt->current_exception);
 
     list_for_each_safe(el, el1, &rt->job_list) {
@@ -7186,6 +7190,26 @@ void JS_ComputeMemoryUsage(JSRuntime *rt, JSMemoryUsage *s)
 
     s->memory_used_count = 2; /* rt + rt->class_array */
     s->memory_used_size = sizeof(JSRuntime) + sizeof(JSValue) * rt->class_count;
+
+    if (rt->ic_mega) {
+        double bytes = sizeof(*rt->ic_mega), count = 1;
+        for (unsigned store = 0; store < 2; store++) {
+            for (unsigned table = 0; table < 2; table++) {
+                JSICHandler *entries = table ? rt->ic_mega->secondary[store] : rt->ic_mega->primary[store];
+                unsigned length = 1U << (table ? JS_IC_MEGA_SECONDARY_BITS : JS_IC_MEGA_PRIMARY_BITS);
+                for (unsigned i = 0; i < length; i++) {
+                    JSICValidityCell *cell = entries[i].validity;
+                    if (cell) {
+                        bytes += (sizeof(*cell) + cell->dependency_count *
+                            sizeof(JSICDependency)) / (double)cell->ref_count;
+                        count += 1.0 / cell->ref_count;
+                    }
+                }
+            }
+        }
+        s->memory_used_size += bytes;
+        s->memory_used_count += count;
+    }
 
     list_for_each(el, &rt->context_list) {
         JSContext *ctx = list_entry(el, JSContext, link);

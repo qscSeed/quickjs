@@ -5,6 +5,10 @@
 #define QUICKJS_IC_H
 
 #define JS_IC_MAX_POLYMORPHIC 4
+#define JS_IC_MEGA_PRIMARY_BITS 10
+#define JS_IC_MEGA_SECONDARY_BITS 9
+#define JS_IC_MEGA_CLASS_SHIFT 5
+#define JS_IC_MEGA_KEY_SHIFT 3
 
 typedef enum JSICKind {
     JS_IC_NONE,
@@ -61,6 +65,13 @@ typedef struct JSICHandler {
     uint32_t fast_guard; /* class_id | kind << 16; canonicalized on publish */
     JSICValidityCell *validity;
 } JSICHandler;
+
+/* Separate load/store namespaces; bounded shared cache with victim probing.
+ * Entries own atoms/cells, never a shape, receiver or property value. */
+typedef struct JSICMegamorphicCache {
+    JSICHandler primary[2][1 << JS_IC_MEGA_PRIMARY_BITS];
+    JSICHandler secondary[2][1 << JS_IC_MEGA_SECONDARY_BITS];
+} JSICMegamorphicCache;
 
 typedef struct JSICFeedbackSlot {
     uint32_t pc_offset;

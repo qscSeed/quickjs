@@ -1,0 +1,936 @@
+{
+  "metadata": {
+    "started": "2026-12-02T00:50:28+0800",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "binaries": {
+      "plain-baseline": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-baseline",
+        "sha256": "d19cb6100091f7bb0136cb98b08f650f9d94965dc3504bacc4e495563e2fa7b1"
+      },
+      "plain-current": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-current",
+        "sha256": "cf6a1972fc7721ed2143c1cee9cc113a0f2ecfc4f0fecf9085fce809bd5661ca"
+      },
+      "tos-baseline": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-baseline",
+        "sha256": "770b5b453581b5896ae4d90761c2351c474698cd87631f2f0716bc2529f8b174"
+      },
+      "tos-current": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-current",
+        "sha256": "9023e740d1a56137dac8756e2963f826292a324998ed60d6e4e88a3f13e5da33"
+      }
+    },
+    "bytecode_sha256": {
+      "base.js.qbc": "3fc9b67addc47ed2901e805f8297b0f98e5bb5d376d1d164a033c2afc7ef472f",
+      "box2d.js.qbc": "a0d5733fc3a66fc9abb24e99dbe18076c04fe889175d5151774b6ac7fd66eb61",
+      "code-load.js.qbc": "dc3cb6574627b144a8aa95fbb098bd28b3bf8441c513c6d8163a740b07beedae",
+      "crypto.js.qbc": "518de9e1333309937868a6ca52a61eb46afb80c4460c74a8943f9c9aed514f6c",
+      "deltablue.js.qbc": "8729a821c69ae3fcd1c3002fef22d5b24c3a3198f17e32473d9c516af6afc389",
+      "earley-boyer.js.qbc": "206728f3d9ec9226284cc47210eb15d6d611fdfc87748290688a2e0c263a2e1f",
+      "gbemu-part1.js.qbc": "3afb86f0d1178b6dc32a5ff2ce88985f215db0a5dd2c8df6408f30f8b31cd0de",
+      "gbemu-part2.js.qbc": "914e96235a2f924d5ba596546e3b01acd29a03f62df10654d785049de9c3ca48",
+      "mandreel.js.qbc": "bcd363b8fbc7fafa94fb365d6683a245bd73290ce23866024f3c3122845af70d",
+      "navier-stokes.js.qbc": "e526a11f598b170d4da3f1207eb6f2de7449f47222d60be2b8dca75386422a69",
+      "pdfjs.js.qbc": "27b06c8e7616ae8aba4ac14d5f8673e34cb3a709f18bb463ddb6e7694a1812ad",
+      "raytrace.js.qbc": "dd292960127e453e7462cb82502598d5110e473c4bcf75b3ba0b0fc3996b90dd",
+      "regexp.js.qbc": "c739a1bf8e9dbfdf6aa94248cf79435c53d5d78b487f482ed6b5b3ff58ac8f06",
+      "richards.js.qbc": "2e7978efabc2e092cdbbf80cdcf7895982a02644a960850505370895755026a6",
+      "run.js.qbc": "9adba4fbda528ce8d9e7f8d7cd456191fc5868f8d812899f3070dea44cd8d4ef",
+      "splay.js.qbc": "e7ccd94268d39aa7ed360e6699830e136af0ddd783975e496e8bc28e6a9a0c42",
+      "typescript-compiler.js.qbc": "5b97012de8768fce979ae4e84280de77ce57c26a4a78cba9e2144e2478ea2fb1",
+      "typescript-input.js.qbc": "9ba5c1767f888763b620bc1eea0158c7c46edd5c299be5940f767a292c357773",
+      "typescript.js.qbc": "076b91a3928e3aea8d2e8d2123f64bfe7c1fb49cb4f88b6350c20b849dea154c",
+      "zlib-data.js.qbc": "0798a9744ece26be9ff63f53af8661c9ad3d0ad555f3c284cf5795151defbd7a",
+      "zlib.js.qbc": "7a9910de1881bc9cc72b3cf5b8bba08c0129074ca5caada41dafcca678e0ed89"
+    },
+    "state_start": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "finished": "2026-12-02T01:02:01+0800",
+    "state_end": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.342140374938026,
+      "scores": {
+        "Richards": 2014.0,
+        "DeltaBlue": 1982.0,
+        "Crypto": 3221.0,
+        "RayTrace": 4520.0,
+        "EarleyBoyer": 5925.0,
+        "RegExp": 1707.0,
+        "Splay": 10374.0,
+        "SplayLatency": 26921.0,
+        "NavierStokes": 7633.0,
+        "PdfJS": 13461.0,
+        "Mandreel": 3256.0,
+        "MandreelLatency": 29153.0,
+        "Gameboy": 24207.0,
+        "CodeLoad": 43641.0,
+        "Box2D": 10358.0,
+        "zlib": 6515.0,
+        "Typescript": 34582.0,
+        "Score (version 9)": 8268.0
+      },
+      "rusage": {
+        "maximum resident set size": 697319424,
+        "page reclaims": 43510,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 11543,
+        "instructions retired": 1125326299096,
+        "cycles elapsed": 245284000118
+      }
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.88557141716592,
+      "scores": {
+        "Richards": 2310.0,
+        "DeltaBlue": 2142.0,
+        "Crypto": 3224.0,
+        "RayTrace": 3413.0,
+        "EarleyBoyer": 5496.0,
+        "RegExp": 1674.0,
+        "Splay": 9510.0,
+        "SplayLatency": 25891.0,
+        "NavierStokes": 7749.0,
+        "PdfJS": 13360.0,
+        "Mandreel": 3281.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 22815.0,
+        "CodeLoad": 42966.0,
+        "Box2D": 10348.0,
+        "zlib": 6508.0,
+        "Typescript": 30562.0,
+        "Score (version 9)": 8040.0
+      },
+      "rusage": {
+        "maximum resident set size": 705560576,
+        "page reclaims": 44033,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10017,
+        "instructions retired": 1156515908160,
+        "cycles elapsed": 247483532010
+      }
+    },
+    {
+      "round": 1,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.23989516613074,
+      "scores": {
+        "Richards": 2425.0,
+        "DeltaBlue": 2380.0,
+        "Crypto": 3509.0,
+        "RayTrace": 5113.0,
+        "EarleyBoyer": 6276.0,
+        "RegExp": 1694.0,
+        "Splay": 10928.0,
+        "SplayLatency": 29623.0,
+        "NavierStokes": 7257.0,
+        "PdfJS": 13802.0,
+        "Mandreel": 3537.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 27805.0,
+        "CodeLoad": 43414.0,
+        "Box2D": 11980.0,
+        "zlib": 6962.0,
+        "Typescript": 37993.0,
+        "Score (version 9)": 8963.0
+      },
+      "rusage": {
+        "maximum resident set size": 692289536,
+        "page reclaims": 43202,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 9940,
+        "instructions retired": 1175983055936,
+        "cycles elapsed": 240505673748
+      }
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.13737212494016,
+      "scores": {
+        "Richards": 2582.0,
+        "DeltaBlue": 2341.0,
+        "Crypto": 3417.0,
+        "RayTrace": 3652.0,
+        "EarleyBoyer": 5731.0,
+        "RegExp": 1699.0,
+        "Splay": 9795.0,
+        "SplayLatency": 28737.0,
+        "NavierStokes": 7207.0,
+        "PdfJS": 13789.0,
+        "Mandreel": 3586.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 25060.0,
+        "CodeLoad": 43030.0,
+        "Box2D": 11318.0,
+        "zlib": 7157.0,
+        "Typescript": 32313.0,
+        "Score (version 9)": 8535.0
+      },
+      "rusage": {
+        "maximum resident set size": 704626688,
+        "page reclaims": 43954,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 9894,
+        "instructions retired": 1194733173464,
+        "cycles elapsed": 240024322662
+      }
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.788390582893044,
+      "scores": {
+        "Richards": 2577.0,
+        "DeltaBlue": 2323.0,
+        "Crypto": 3414.0,
+        "RayTrace": 3548.0,
+        "EarleyBoyer": 5723.0,
+        "RegExp": 1676.0,
+        "Splay": 9820.0,
+        "SplayLatency": 25842.0,
+        "NavierStokes": 7164.0,
+        "PdfJS": 13775.0,
+        "Mandreel": 3448.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 25108.0,
+        "CodeLoad": 42645.0,
+        "Box2D": 11341.0,
+        "zlib": 7008.0,
+        "Typescript": 32304.0,
+        "Score (version 9)": 8414.0
+      },
+      "rusage": {
+        "maximum resident set size": 685342720,
+        "page reclaims": 44138,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10165,
+        "instructions retired": 1193115086629,
+        "cycles elapsed": 243020749995
+      }
+    },
+    {
+      "round": 2,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 55.96626004204154,
+      "scores": {
+        "Richards": 2432.0,
+        "DeltaBlue": 2391.0,
+        "Crypto": 3535.0,
+        "RayTrace": 5101.0,
+        "EarleyBoyer": 6338.0,
+        "RegExp": 1709.0,
+        "Splay": 10944.0,
+        "SplayLatency": 30833.0,
+        "NavierStokes": 7228.0,
+        "PdfJS": 13938.0,
+        "Mandreel": 3507.0,
+        "MandreelLatency": 32371.0,
+        "Gameboy": 27778.0,
+        "CodeLoad": 43406.0,
+        "Box2D": 11916.0,
+        "zlib": 7015.0,
+        "Typescript": 38050.0,
+        "Score (version 9)": 9004.0
+      },
+      "rusage": {
+        "maximum resident set size": 691044352,
+        "page reclaims": 43125,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 9940,
+        "instructions retired": 1176653751141,
+        "cycles elapsed": 239525317932
+      }
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.590826833155006,
+      "scores": {
+        "Richards": 2309.0,
+        "DeltaBlue": 2138.0,
+        "Crypto": 3232.0,
+        "RayTrace": 3430.0,
+        "EarleyBoyer": 5490.0,
+        "RegExp": 1668.0,
+        "Splay": 9412.0,
+        "SplayLatency": 25108.0,
+        "NavierStokes": 7625.0,
+        "PdfJS": 13310.0,
+        "Mandreel": 3264.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 22904.0,
+        "CodeLoad": 42745.0,
+        "Box2D": 10368.0,
+        "zlib": 6590.0,
+        "Typescript": 30518.0,
+        "Score (version 9)": 8014.0
+      },
+      "rusage": {
+        "maximum resident set size": 708034560,
+        "page reclaims": 44183,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 12061,
+        "instructions retired": 1155699902557,
+        "cycles elapsed": 246175850288
+      }
+    },
+    {
+      "round": 2,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.50955612491816,
+      "scores": {
+        "Richards": 2017.0,
+        "DeltaBlue": 1978.0,
+        "Crypto": 3276.0,
+        "RayTrace": 4431.0,
+        "EarleyBoyer": 5923.0,
+        "RegExp": 1687.0,
+        "Splay": 10415.0,
+        "SplayLatency": 27232.0,
+        "NavierStokes": 7610.0,
+        "PdfJS": 13500.0,
+        "Mandreel": 3278.0,
+        "MandreelLatency": 29325.0,
+        "Gameboy": 24140.0,
+        "CodeLoad": 43664.0,
+        "Box2D": 10428.0,
+        "zlib": 6481.0,
+        "Typescript": 34667.0,
+        "Score (version 9)": 8275.0
+      },
+      "rusage": {
+        "maximum resident set size": 695664640,
+        "page reclaims": 43410,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10586,
+        "instructions retired": 1128654844635,
+        "cycles elapsed": 246085101809
+      }
+    },
+    {
+      "round": 3,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 55.87417787499726,
+      "scores": {
+        "Richards": 2429.0,
+        "DeltaBlue": 2312.0,
+        "Crypto": 3596.0,
+        "RayTrace": 5070.0,
+        "EarleyBoyer": 6267.0,
+        "RegExp": 1712.0,
+        "Splay": 10806.0,
+        "SplayLatency": 26349.0,
+        "NavierStokes": 7282.0,
+        "PdfJS": 14021.0,
+        "Mandreel": 3499.0,
+        "MandreelLatency": 31956.0,
+        "Gameboy": 28212.0,
+        "CodeLoad": 44583.0,
+        "Box2D": 11251.0,
+        "zlib": 7049.0,
+        "Typescript": 37768.0,
+        "Score (version 9)": 8887.0
+      },
+      "rusage": {
+        "maximum resident set size": 690143232,
+        "page reclaims": 44041,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10359,
+        "instructions retired": 1174428509190,
+        "cycles elapsed": 239120232368
+      }
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/tos/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.16115533304401,
+      "scores": {
+        "Richards": 2591.0,
+        "DeltaBlue": 2308.0,
+        "Crypto": 3469.0,
+        "RayTrace": 3626.0,
+        "EarleyBoyer": 5749.0,
+        "RegExp": 1700.0,
+        "Splay": 9763.0,
+        "SplayLatency": 27291.0,
+        "NavierStokes": 7192.0,
+        "PdfJS": 13843.0,
+        "Mandreel": 3588.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 25253.0,
+        "CodeLoad": 43079.0,
+        "Box2D": 11330.0,
+        "zlib": 7148.0,
+        "Typescript": 32387.0,
+        "Score (version 9)": 8515.0
+      },
+      "rusage": {
+        "maximum resident set size": 703807488,
+        "page reclaims": 43904,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10080,
+        "instructions retired": 1196630249837,
+        "cycles elapsed": 240403291956
+      }
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 58.08612308301963,
+      "scores": {
+        "Richards": 2298.0,
+        "DeltaBlue": 2127.0,
+        "Crypto": 3242.0,
+        "RayTrace": 3447.0,
+        "EarleyBoyer": 5472.0,
+        "RegExp": 1676.0,
+        "Splay": 9526.0,
+        "SplayLatency": 28351.0,
+        "NavierStokes": 7780.0,
+        "PdfJS": 13285.0,
+        "Mandreel": 3278.0,
+        "MandreelLatency": 29325.0,
+        "Gameboy": 22619.0,
+        "CodeLoad": 43553.0,
+        "Box2D": 10302.0,
+        "zlib": 6426.0,
+        "Typescript": 30344.0,
+        "Score (version 9)": 8079.0
+      },
+      "rusage": {
+        "maximum resident set size": 707641344,
+        "page reclaims": 44140,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 10265,
+        "instructions retired": 1154010172128,
+        "cycles elapsed": 248720621125
+      }
+    },
+    {
+      "round": 3,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-mega-v2/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.69290812499821,
+      "scores": {
+        "Richards": 2003.0,
+        "DeltaBlue": 1997.0,
+        "Crypto": 3269.0,
+        "RayTrace": 4620.0,
+        "EarleyBoyer": 5957.0,
+        "RegExp": 1689.0,
+        "Splay": 10423.0,
+        "SplayLatency": 30181.0,
+        "NavierStokes": 7757.0,
+        "PdfJS": 13487.0,
+        "Mandreel": 3300.0,
+        "MandreelLatency": 29498.0,
+        "Gameboy": 24296.0,
+        "CodeLoad": 44127.0,
+        "Box2D": 10438.0,
+        "zlib": 6429.0,
+        "Typescript": 34489.0,
+        "Score (version 9)": 8367.0
+      },
+      "rusage": {
+        "maximum resident set size": 695484416,
+        "page reclaims": 43397,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 11115,
+        "instructions retired": 1130331494563,
+        "cycles elapsed": 246965530735
+      }
+    }
+  ],
+  "summary": {
+    "plain-baseline": {
+      "scores": [
+        8268.0,
+        8275.0,
+        8367.0
+      ],
+      "geometric_mean": 8303.211105230994,
+      "median": 8275.0,
+      "cv_percent": 0.6653704462616097,
+      "median_elapsed_seconds": 57.50955612491816,
+      "median_max_rss_bytes": 695664640
+    },
+    "plain-current": {
+      "scores": [
+        8040.0,
+        8014.0,
+        8079.0
+      ],
+      "geometric_mean": 8044.289005119896,
+      "median": 8040.0,
+      "cv_percent": 0.4066955938280353,
+      "median_elapsed_seconds": 57.88557141716592,
+      "median_max_rss_bytes": 707641344
+    },
+    "tos-baseline": {
+      "scores": [
+        8963.0,
+        9004.0,
+        8887.0
+      ],
+      "geometric_mean": 8951.201926423546,
+      "median": 8963.0,
+      "cv_percent": 0.6632095310594732,
+      "median_elapsed_seconds": 55.96626004204154,
+      "median_max_rss_bytes": 691044352
+    },
+    "tos-current": {
+      "scores": [
+        8535.0,
+        8414.0,
+        8515.0
+      ],
+      "geometric_mean": 8487.834348660695,
+      "median": 8515.0,
+      "cv_percent": 0.7641539900179796,
+      "median_elapsed_seconds": 56.16115533304401,
+      "median_max_rss_bytes": 703807488
+    }
+  },
+  "contrasts": {
+    "plain": {
+      "total": {
+        "change_percent": -3.118336952169898,
+        "paired_changes_percent": [
+          -2.7576197387518153,
+          -3.1540785498489377,
+          -3.442093940480462
+        ]
+      },
+      "throughput": {
+        "change_percent": -3.0901405719651165,
+        "paired_changes_percent": [
+          -2.839569301615774,
+          -2.968261105178549,
+          -3.461478084309344
+        ]
+      },
+      "Box2D": {
+        "change_percent": -0.6595222824081426,
+        "paired_changes_percent": [
+          -0.09654373431163821,
+          -0.5753739930955071,
+          -1.3029315960912058
+        ]
+      },
+      "CodeLoad": {
+        "change_percent": -1.6513124384591515,
+        "paired_changes_percent": [
+          -1.5467106619921678,
+          -2.104708684499812,
+          -1.3007908989960848
+        ]
+      },
+      "Crypto": {
+        "change_percent": -0.6937416074493497,
+        "paired_changes_percent": [
+          0.09313877677739058,
+          -1.3431013431013383,
+          -0.8259406546344494
+        ]
+      },
+      "DeltaBlue": {
+        "change_percent": 7.554574131640268,
+        "paired_changes_percent": [
+          8.072653884964677,
+          8.088978766430731,
+          6.509764646970462
+        ]
+      },
+      "EarleyBoyer": {
+        "change_percent": -7.565132448469525,
+        "paired_changes_percent": [
+          -7.240506329113927,
+          -7.31048455174742,
+          -8.14168205472553
+        ]
+      },
+      "Gameboy": {
+        "change_percent": -5.927201304174479,
+        "paired_changes_percent": [
+          -5.750402776056518,
+          -5.120132560066281,
+          -6.9023707606190365
+        ]
+      },
+      "Mandreel": {
+        "change_percent": -0.11061296310878044,
+        "paired_changes_percent": [
+          0.7678132678132776,
+          -0.4270896888346587,
+          -0.666666666666671
+        ]
+      },
+      "MandreelLatency": {
+        "change_percent": -0.7767138902835535,
+        "paired_changes_percent": [
+          -0.5797002023805398,
+          -1.1628303495311187,
+          -0.5864804393518219
+        ]
+      },
+      "NavierStokes": {
+        "change_percent": 0.6693192384468638,
+        "paired_changes_percent": [
+          1.5197170182104092,
+          0.1971090670170872,
+          0.2965063813329838
+        ]
+      },
+      "PdfJS": {
+        "change_percent": -1.2190479961466827,
+        "paired_changes_percent": [
+          -0.7503157269147964,
+          -1.4074074074074128,
+          -1.4977385630607243
+        ]
+      },
+      "RayTrace": {
+        "change_percent": -24.16613744224746,
+        "paired_changes_percent": [
+          -24.49115044247787,
+          -22.590837282780406,
+          -25.389610389610382
+        ]
+      },
+      "RegExp": {
+        "change_percent": -1.2775888874086205,
+        "paired_changes_percent": [
+          -1.9332161687170446,
+          -1.1262596324836949,
+          -0.7696862048549469
+        ]
+      },
+      "Richards": {
+        "change_percent": 14.633936918949452,
+        "paired_changes_percent": [
+          14.697120158887778,
+          14.476945959345567,
+          14.7279081377933
+        ]
+      },
+      "Splay": {
+        "change_percent": -8.856664310388073,
+        "paired_changes_percent": [
+          -8.328513591671483,
+          -9.630340854536723,
+          -8.6059675717164
+        ]
+      },
+      "SplayLatency": {
+        "change_percent": -5.910392186499635,
+        "paired_changes_percent": [
+          -3.8260094350135554,
+          -7.799647473560523,
+          -6.063417381796499
+        ]
+      },
+      "Typescript": {
+        "change_percent": -11.870514743577276,
+        "paired_changes_percent": [
+          -11.624544560754146,
+          -11.968154152363919,
+          -12.01832468323234
+        ]
+      },
+      "zlib": {
+        "change_percent": 0.5058338207831303,
+        "paired_changes_percent": [
+          -0.10744435917113826,
+          1.6818392223422407,
+          -0.046663555762949116
+        ]
+      }
+    },
+    "tos": {
+      "total": {
+        "change_percent": -5.176596188663895,
+        "paired_changes_percent": [
+          -4.775186879393056,
+          -6.552643269657931,
+          -4.185889501519069
+        ]
+      },
+      "throughput": {
+        "change_percent": -5.535788163123367,
+        "paired_changes_percent": [
+          -5.271303989374909,
+          -6.257611560768561,
+          -5.074183262509568
+        ]
+      },
+      "Box2D": {
+        "change_percent": -3.255970816151621,
+        "paired_changes_percent": [
+          -5.525876460767942,
+          -4.8254447801275635,
+          0.7021598080170666
+        ]
+      },
+      "CodeLoad": {
+        "change_percent": -2.009176571647464,
+        "paired_changes_percent": [
+          -0.884507301792048,
+          -1.7532138414044107,
+          -3.3734831662292852
+        ]
+      },
+      "Crypto": {
+        "change_percent": -3.192996974924711,
+        "paired_changes_percent": [
+          -2.6218295810772285,
+          -3.422913719943421,
+          -3.531701890989991
+        ]
+      },
+      "DeltaBlue": {
+        "change_percent": -1.5579410937639149,
+        "paired_changes_percent": [
+          -1.6386554621848792,
+          -2.8439983270598046,
+          -0.17301038062284002
+        ]
+      },
+      "EarleyBoyer": {
+        "change_percent": -8.886261587600163,
+        "paired_changes_percent": [
+          -8.68387507966858,
+          -9.70337645945093,
+          -8.265517791606825
+        ]
+      },
+      "Gameboy": {
+        "change_percent": -9.991648903709516,
+        "paired_changes_percent": [
+          -9.872325121381042,
+          -9.611923104615162,
+          -10.48844463348929
+        ]
+      },
+      "Mandreel": {
+        "change_percent": 0.7329925821444538,
+        "paired_changes_percent": [
+          1.3853548204693311,
+          -1.6823495865411986,
+          2.5435838811088907
+        ]
+      },
+      "MandreelLatency": {
+        "change_percent": 0.869035815624275,
+        "paired_changes_percent": [
+          1.3058483350433692,
+          -0.64255043094128,
+          1.9620728501689833
+        ]
+      },
+      "NavierStokes": {
+        "change_percent": -0.9370449626145305,
+        "paired_changes_percent": [
+          -0.6889899407468647,
+          -0.8854454897620379,
+          -1.235924196649274
+        ]
+      },
+      "PdfJS": {
+        "change_percent": -0.8458166834446446,
+        "paired_changes_percent": [
+          -0.09418924793508365,
+          -1.1694647725642104,
+          -1.2695242850010668
+        ]
+      },
+      "RayTrace": {
+        "change_percent": -29.17264319551255,
+        "paired_changes_percent": [
+          -28.574222569919815,
+          -30.445010782199567,
+          -28.481262327416168
+        ]
+      },
+      "RegExp": {
+        "change_percent": -0.7830904870355648,
+        "paired_changes_percent": [
+          0.2951593860684776,
+          -1.9309537741369232,
+          -0.7009345794392496
+        ]
+      },
+      "Richards": {
+        "change_percent": 6.368184575116498,
+        "paired_changes_percent": [
+          6.474226804123706,
+          5.962171052631571,
+          6.669411280362292
+        ]
+      },
+      "Splay": {
+        "change_percent": -10.097349756659412,
+        "paired_changes_percent": [
+          -10.367862371888725,
+          -10.270467836257314,
+          -9.652045160096245
+        ]
+      },
+      "SplayLatency": {
+        "change_percent": -5.566515821126361,
+        "paired_changes_percent": [
+          -2.99091921817507,
+          -16.187202023805657,
+          3.5750882386428318
+        ]
+      },
+      "Typescript": {
+        "change_percent": -14.767082245892649,
+        "paired_changes_percent": [
+          -14.950122390966758,
+          -15.101182654402102,
+          -14.247511120525314
+        ]
+      },
+      "zlib": {
+        "change_percent": 1.361606024012918,
+        "paired_changes_percent": [
+          2.8009192760700907,
+          -0.09978617248752597,
+          1.4044545325578195
+        ]
+      }
+    }
+  }
+}

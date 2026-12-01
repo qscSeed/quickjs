@@ -1,6 +1,10 @@
-# Next integration after guarded prototype handlers
+# Next integration after shared megamorphic caching
 
-The guarded prototype checkpoint in `PROTOTYPE.md` is correct but still fails the original performance target; the active goal and full requirements remain those in PLAN.md. The next work must remove currently measured prototype/fallback overhead, supply real shared megamorphic behavior and integrate keyed paths. Do not promote the checkpoint or treat its anomalous micro aggregates as gains.
+See [MEGAMORPHIC.md](MEGAMORPHIC.md) for current correctness, full-suite regression and RayTrace white-box evidence. The accepted baseline is still `68a1166`. Shared caching is implemented; the original required keyed paths, applicable store transitions and performance acceptance remain open.
+
+The user explicitly permits changing bytecode layout (2026-12-02). Follow V8 explicit feedback operands and a function-shared vector rather than preserving the costly PC-to-slot directory. Update compilation, execution in C and both native ABIs, disassembly, atom lifecycle, serialization/version checks and branch/source mappings as one staged change. No warmed state or pointers may be serialized. Old bytecode must either load through a tested conversion or fail with a clear version check; do not reinterpret it silently. Regenerate benchmark bytecode from the identical pinned sources when required and document that provenance.
+
+RayTrace repeatedly constructs empty receiver shapes with unique IDs. A correct specialized empty-receiver/direct-prototype guard or stable constructor initial-layout ownership is needed; explicit vector addressing alone cannot fix these misses. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
 
 ## Prototype validity constraints implemented by this checkpoint
 

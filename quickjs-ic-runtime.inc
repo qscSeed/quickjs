@@ -206,6 +206,66 @@ static void js_ic_handler_replace(JSRuntime *rt, JSICHandler *target,
     *target = copy;
 }
 
+/* Use the same scalar hash in generated IR. Exact guards, not the hash,
+ * establish correctness; collisions can only evict or miss. */
+static uint32_t js_ic_mega_hash(const JSICHandler *handler)
+{
+    return (uint32_t)handler->shape_id ^ (uint32_t)(handler->shape_id >> 32) ^
+        handler->key ^ ((uint32_t)handler->class_id << JS_IC_MEGA_CLASS_SHIFT);
+}
+
+static uint32_t js_ic_mega_secondary(uint32_t hash, JSAtom atom)
+{
+    return ((hash >> JS_IC_MEGA_PRIMARY_BITS) ^ hash ^ (atom << JS_IC_MEGA_KEY_SHIFT)) &
+        ((1U << JS_IC_MEGA_SECONDARY_BITS) - 1);
+}
+
+static void js_ic_mega_clear_entry(JSRuntime *rt, JSICHandler *entry)
+{
+    if (entry->shape_id)
+        js_ic_handler_clear(rt, entry);
+    memset(entry, 0, sizeof(*entry));
+}
+
+static void js_ic_mega_free(JSRuntime *rt)
+{
+    JSICMegamorphicCache *cache = rt->ic_mega;
+    if (!cache)
+        return;
+    rt->ic_mega = NULL;
+    for (unsigned store = 0; store < 2; store++) {
+        for (unsigned i = 0; i < (1U << JS_IC_MEGA_PRIMARY_BITS); i++)
+            js_ic_mega_clear_entry(rt, &cache->primary[store][i]);
+        for (unsigned i = 0; i < (1U << JS_IC_MEGA_SECONDARY_BITS); i++)
+            js_ic_mega_clear_entry(rt, &cache->secondary[store][i]);
+    }
+    js_free_rt(rt, cache);
+}
+
+static void js_ic_mega_record(JSRuntime *rt, const JSICHandler *source, BOOL store)
+{
+    JSICHandler copy;
+    JSICMegamorphicCache *cache = rt->ic_mega;
+    uint32_t hash = js_ic_mega_hash(source);
+    JSICHandler *primary = &cache->primary[store][hash & ((1U << JS_IC_MEGA_PRIMARY_BITS) - 1)];
+    JSICHandler *secondary = &cache->secondary[store][js_ic_mega_secondary(hash, source->key)];
+    /* The source may alias an entry that insertion or victim movement evicts. */
+    js_ic_handler_copy(rt, &copy, source);
+    if (js_ic_handler_same_guard(primary, &copy)) {
+        js_ic_mega_clear_entry(rt, primary);
+    } else {
+        if (js_ic_handler_same_guard(secondary, &copy))
+            js_ic_mega_clear_entry(rt, secondary);
+        if (primary->shape_id) {
+            uint32_t victim_hash = js_ic_mega_hash(primary);
+            JSICHandler *victim = &cache->secondary[store][js_ic_mega_secondary(victim_hash, primary->key)];
+            js_ic_mega_clear_entry(rt, victim);
+            *victim = *primary; /* move the retained key/cell, no extra owner */
+        }
+    }
+    *primary = copy;
+}
+
 static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
                                                 JSICFeedbackSlot *slot,
                                                 const JSICHandler *handler)
@@ -251,10 +311,26 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
             js_ic_handler_copy(rt, &slot->polymorphic[slot->count++], handler);
             return;
         }
+        if (!rt->ic_mega)
+            rt->ic_mega = js_mallocz_rt(rt, sizeof(*rt->ic_mega));
+        if (!rt->ic_mega) {
+            js_ic_feedback_clear_slot(rt, slot);
+            slot->state = JS_IC_GENERIC;
+            return;
+        }
+        {
+            BOOL store = slot->kind == JS_IC_STORE_NAMED || slot->kind == JS_IC_STORE_KEYED;
+            for (i = 0; i < slot->count; i++)
+                js_ic_mega_record(rt, &slot->polymorphic[i], store);
+            js_ic_mega_record(rt, handler, store);
+        }
         js_ic_feedback_clear_slot(rt, slot);
         slot->state = JS_IC_MEGAMORPHIC;
         return;
     case JS_IC_MEGAMORPHIC:
+        if (rt->ic_mega)
+            js_ic_mega_record(rt, handler, slot->kind == JS_IC_STORE_NAMED || slot->kind == JS_IC_STORE_KEYED);
+        return;
     case JS_IC_GENERIC:
         return;
     default:

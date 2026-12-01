@@ -20,6 +20,18 @@ def realm_bank(function):
     return expected
 
 
+def megamorphic_bank(function):
+    if not function.get('runtime_megacache'):return None
+    if not (function.get('family')=='field' and function.get('opcode') in ('get_field','get_field2','get_length') or
+            function.get('family')=='service_plan' and function.get('opcode')=='put_field'):
+        raise ValueError('shared cache permission requires a property handler')
+    expected={'register':ABI['registers']['runtime'],'bank':'feedback.megamorphic',
+              'fixed_index':None,'root_offset':ABI['constants']['JS_ASM_RT_IC_MEGA'],'width':8,'writable':False}
+    if [b for b in function.get('bank_reads',[]) if b['register']==expected['register']]!=[expected]:
+        raise ValueError('invalid readonly runtime cache bank')
+    return expected
+
+
 def fusion_bank(function):
     size=function.get('fusion_window')
     if size is None:return None
@@ -56,6 +68,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
     native=bool(function.get('native_role'))
     protocol=function.get('entry_abi')=='protocol'
     fusion=fusion_bank(function)
+    mega=megamorphic_bank(function)
     if native and 'sp' in function.get('native_registers',[]):snapshots.add('sp')
     if protocol:snapshots.add('sp')
     if not snapshots:return set()
@@ -143,7 +156,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 targets=args[:memory.start()]
                 if re.search(r'\b(?:[xw](?:18|19|2[0-9]|30)|[bhsdqv](?:[89]|1[0-5]))\b',targets):
                     raise ValueError('protected register in frame access '+ins)
-                if base=='sp' or fusion and all(bank=='x20' for bank,_ in roots):
+                if base=='sp' or fusion and all(bank=='x20' for bank,_ in roots) or mega and all(bank==mega['register'] for bank,_ in roots):
                     approved.add(pc)
             if pre or post:
                 if pre and immediate:delta=int(immediate[1] or 0)
@@ -161,12 +174,12 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
                 source=parts[1]
                 value=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
                 out[destination]=compact((bank,None) for bank,_ in value) if parts[0].startswith('w') else value
-                if source=='sp' and 'sp' in snapshots or fusion and source=='x20':approved.add(pc)
+                if source=='sp' and 'sp' in snapshots or fusion and source=='x20' or mega and source==mega['register']:approved.add(pc)
         elif op in ('add','sub') and re.fullmatch(r'x(?:[0-9]|1[0-7]), (?:x\d+|sp), #-?\d+',args):
             destination,source,value=args.split(', ')
             roots=frozenset({(source,0)}) if source in snapshots else aliases(state,source)
             out[destination]=shifted(roots,int(value[1:])*(1 if op=='add' else -1))
-            if source=='sp' and 'sp' in snapshots or fusion and source=='x20':approved.add(pc)
+            if source=='sp' and 'sp' in snapshots or fusion and source=='x20' or mega and source==mega['register']:approved.add(pc)
         elif op not in ('cmp','cmn','tst','ccmp','ccmn','fcmp','fccmp','b','br','ret','cbz','cbnz','tbz','tbnz') and not op.startswith('b.'):
             parts=args.split(', ');destination=reg(parts[0])
             if destination:
@@ -199,6 +212,7 @@ def audit_object(path,manifest,objdump,profile=False):
         allowed={'sp'} if any(b['register']=='sp' and b.get('root_offset') is not None for b in function.get('bank_reads',[])) or function.get('state_slot_offsets') or function.get('native_role') and 'sp' in function.get('native_registers',[]) else set()
         if function.get('current_opcode'):allowed.add('x20')
         if realm_bank(function):allowed.add(ABI['registers']['context'])
+        if megamorphic_bank(function):allowed.add(ABI['registers']['runtime'])
         if fusion_bank(function):allowed.add('x20')
         if snapshots-allowed:raise ValueError('undeclared register snapshot '+function['name'])
         name=('_' if apple else '')+function['name']

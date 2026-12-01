@@ -139,6 +139,16 @@
 #define JS_ASM_IC_LOAD_MISSING           5
 #define JS_ASM_IC_TYPED_ARRAY_LENGTH     6
 #define JS_ASM_IC_FALLBACK               2
+#define JS_ASM_RT_IC_MEGA                1448
+#define JS_ASM_IC_KEY                    8
+#define JS_ASM_MEGA_PRIMARY_BITS         10
+#define JS_ASM_MEGA_SECONDARY_BITS       9
+#define JS_ASM_MEGA_CLASS_SHIFT          5
+#define JS_ASM_MEGA_KEY_SHIFT            3
+#define JS_ASM_MEGA_LOAD_PRIMARY         0
+#define JS_ASM_MEGA_STORE_PRIMARY        32768
+#define JS_ASM_MEGA_LOAD_SECONDARY       65536
+#define JS_ASM_MEGA_STORE_SECONDARY      81920
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21

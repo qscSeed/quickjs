@@ -119,6 +119,31 @@ class TypedSemantics(unittest.TestCase):
             t.args=(c(0,I32),)
             with self.assertRaisesRegex(CompileError,'original atom'):verify(p)
 
+    def test_shared_cache_requires_original_key_and_nonnull_cache(self):
+        from ir import verify,MEGA_CACHE
+        for target in ('key','nonnull'):
+            with self.subTest(target=target):
+                p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                d={i.result:i for b in p.blocks for i in b.instructions}
+                for b in p.blocks:
+                    t=b.terminator;i=d.get(t.args[0]) if t.op=='branch' else None
+                    if not i or i.op!='compare':continue
+                    match=any((a:=d.get(v)) and a.op=='field' and a.attrs['field']=='handler.key' for v in i.args) if target=='key' else (i.args[0].type==MEGA_CACHE and i.attrs['predicate']=='ne')
+                    if match:t.args=(c(True,I1),*t.args[1:]);break
+                else:self.fail('shared cache guard was not generated')
+                with self.assertRaisesRegex(CompileError,'key and cache-liveness guards'):verify(p)
+
+    def test_shared_cache_index_and_namespace_are_bounded(self):
+        from ir import verify,MEGA_CACHE
+        for target in ('index','namespace'):
+            with self.subTest(target=target):
+                p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                d={i.result:i for b in p.blocks for i in b.instructions}
+                a=next(i for b in p.blocks for i in b.instructions if i.op=='address' and i.args[0].type==MEGA_CACHE)
+                if target=='index':a.args=(a.args[0],c(1<<30))
+                else:a.attrs['offset']=CONTRACT['constants']['JS_ASM_MEGA_STORE_PRIMARY']
+                with self.assertRaisesRegex(CompileError,'bounded index and correct load/store namespace'):verify(p)
+
     def test_accessor_cannot_use_a_fabricated_descriptor(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
         b.end('field_accessor',c(16<<26,I32),c(0,SLOT))
@@ -847,6 +872,29 @@ class NativeObjects(unittest.TestCase):
         ir=(self.root/'release/handlers.ll').read_text()
         self.assertNotRegex(ir,r'(?m)^\s*ret ')
         self.assertIn('llvm.read_register',ir)
+
+    def mutate_runtime_cache_load(self,change,name):
+        obj=ObjectFile((self.root/'release/handlers.o').read_bytes());section=obj.section('__text','.text')
+        for offset in range(section.offset,section.offset+section.size,4):
+            word=struct.unpack_from('<I',obj.data,offset)[0]
+            if word&0xffc003e0==0xf9400300 and ((word>>10)&0xfff)*8==CONTRACT['constants']['JS_ASM_RT_IC_MEGA']:
+                struct.pack_into('<I',obj.data,offset,change(word));break
+        else:self.fail('expected a real readonly runtime cache load')
+        path=self.root/name;path.write_bytes(obj.data);return path
+
+    def test_runtime_cache_cannot_read_adjacent_memory_or_write(self):
+        for name,change,message in [('offset',lambda w:w+(1<<10),'undeclared register snapshot load'),
+                                    ('store',lambda w:w&~(1<<22),'readonly register snapshot')]:
+            with self.subTest(name=name):
+                path=self.mutate_runtime_cache_load(change,'runtime-'+name+'.o')
+                with self.assertRaisesRegex(ValueError,message):audit_object(path,self.release['functions'],self.objdump)
+
+    def test_runtime_cache_bank_permissions_cannot_be_widened(self):
+        functions=json.loads(json.dumps(self.release['functions']))
+        field=next(f for f in functions if f.get('runtime_megacache'))
+        next(b for b in field['bank_reads'] if b['bank']=='feedback.megamorphic')['writable']=True
+        with self.assertRaisesRegex(ValueError,'readonly runtime cache bank'):
+            audit_object(self.root/'release/handlers.o',functions,self.objdump)
 
     def mutate_realm_load(self,transform,name):
         obj=ObjectFile((self.root/'release/handlers.o').read_bytes());section=obj.section('__text','.text')

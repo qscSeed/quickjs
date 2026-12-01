@@ -1,0 +1,70 @@
+{
+  "parent": "adf6fef",
+  "stage": "shared megamorphic primary/victim cache; performance acceptance pending",
+  "source_sha256": {
+    "Makefile": "092543c89983ad5fc4750430b6d074d9219c42e49ffb206038eb075f39e55208",
+    "quickjs-asm-layout.h": "dba78f71c4b734d5c032e810759649f9f7e6ef39d8e778034e4900f1a47de715",
+    "quickjs-asm-layout.inc": "ffe184efd45886b58af081451b4dd69ad1a73883f2d5d0a3d12a4eda2c923e39",
+    "quickjs-ic-runtime.inc": "2c0dae1eb5d653e0a3a17410adf5eefab0f46e37bed249f6fef869791d006eaa",
+    "quickjs-ic.h": "96f941e4de5afe04a95f17501a9e6426d9b74d7c8e3ee42a3af4d24d01ed2c84",
+    "quickjs.c": "fe260f57080e4831b317a86df356140bbe11e14cabb01b6dfb9bbc4eb813888f",
+    "tests/ic-test-common.h": "649f73529356b8ed40d52bdf32ab4573f4583e3bfd11f0b53417ecbd47d45eac",
+    "tests/test_ic_megamorphic.c": "80f86745c3a14e1235bfe60de549c530726bf7284e7fc6ce45f88965a4fb4e3c",
+    "tests/test_ic_prototypes.c": "e088b4b0131d89d755cda8b49cad7242c6b5918dd7fda772696e10f9ad316703",
+    "tools/asmgen/audit.py": "3dae1c6a2d3d845aa1481b9d63255b5a94e1a48e7943ff765ba154a139501b0a",
+    "tools/asmgen/backend.py": "0831ef7aa57a4dc2c99e4a135dd4a10aedf0188ef662e4cf094edc877a4e9342",
+    "tools/asmgen/contract.json": "13b268c84cb04ed0fc1e306e0587d8dc5cded9ff562b4f050774c0baf806ad10",
+    "tools/asmgen/feedback_ir.py": "d3600b414f6bb95e63e2080e5d95cfd45e189211640657aea01f00d6de1cdbf6",
+    "tools/asmgen/heap_ir.py": "f02ddc5364e167fc6a48883829b9fd84aed40c4fc8adfaf63c92c1c3f6bf9115",
+    "tools/asmgen/ir.py": "39eaabb58b07ce04f209ac91ae36849395a2ff532c0f1f905e5b5ccf37aafd62",
+    "tools/asmgen/test_codegen.py": "f865842f9e99ad92768e98142164623ad3c30ef780df91551f2a68c65ffc988a"
+  },
+  "generator_checks": 186,
+  "shared_checks_per_mode": 577,
+  "artifacts": {
+    "plain": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 695,
+        "dispatch_sites": 577,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "d339177e7985c5f8f64bf4033e15ea1f68696504e588d0ef3f4de7def59c7686",
+        "qjs": "0aaedfc74a0f27aba9d1aa1c56652fec99f6f7ed03c5fd69fc03fe35ff7acaa6",
+        "gen/handlers.o": "b3ec6fd0812414ccabc97129ee3721c00722919223c0daa6d989fb9771c6313b",
+        "run-test262": "ed3bb1f8a8e8ded24a6a8951fb15cc52087e209d4b27a1eb968d20d2c3180b7f",
+        "test_ic_megamorphic": "b4d36bac5587e97b294d41db6d52b039711dd6643395307c340a7b5376625afd",
+        "test_ic_megamorphic_asan": "e816ec8ec54aacaa7250c877216a72754c8a8b70b7c77db532da11dd87a9bfcb",
+        "octane-current": "cf6a1972fc7721ed2143c1cee9cc113a0f2ecfc4f0fecf9085fce809bd5661ca"
+      }
+    },
+    "tos": {
+      "object_audit": {
+        "format": "macho",
+        "handlers": 956,
+        "dispatch_sites": 876,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "sha256": {
+        "libquickjs.a": "e72d13aa615d98fe11f815754c58b4ce0f02fda434eb7136281255fafdb50ced",
+        "qjs": "4c8ead4bd5879f7003efb087d3f5f1b0ebefc938734dbe99beb4cc132c2b2c80",
+        "gen/handlers.o": "8f998648711f17df0966a8c2f8ff27972de188e2028c104dbf32f79fe120d3ac",
+        "run-test262": "41bf36ba52ab7f8714d8d70ed1aedebd6c79ee3b345b860cb3164465aff541d8",
+        "test_ic_megamorphic": "64feda2fa6afe668f01cab9825adf15db174a4b55a29a452f49636b41537368f",
+        "test_ic_megamorphic_asan": "d80ba7de1f4a206f47322fe7b7184afd0fde5fea45739e9c28622d624baed546",
+        "octane-current": "9023e740d1a56137dac8756e2963f826292a324998ed60d6e4e88a3f13e5da33"
+      }
+    }
+  }
+}

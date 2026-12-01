@@ -385,6 +385,12 @@ class Function:
     def instruction(self,i):
         op,args,lhs=i.op,i.args,f'%v{i.result.id}'
         self.body_sources.append({'value':i.result.id,'operation':op,'source':i.source})
+        if op=='runtime_megacache':
+            reg=self.m.contract['registers']['runtime'];md=self.m.md('!{!"'+reg+'"}')
+            bits=self.assign(self.temp(),f'call i64 @llvm.read_register.i64(metadata {md})')
+            root=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr');self.register_bases[reg]=root
+            pointer=self.gep(root,self.m.c['JS_ASM_RT_IC_MEGA'])
+            self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
         if op=='frame_feedback':
             bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
             pointer=self.gep(bytecode,self.m.c['JS_ASM_B_FEEDBACK'])
@@ -977,6 +983,10 @@ class Function:
                     'indexed':self.spec.family=='local_numeric','writable':self.spec.family in ('store','checked_store','clear_frame','binding','local_numeric') and bank!='var_refs'}]
         for b in self.p.blocks:
             for i in b.instructions:
+                if i.op=='runtime_megacache':
+                    record={'register':self.m.contract['registers']['runtime'],'bank':'feedback.megamorphic','fixed_index':None,
+                            'root_offset':self.m.c['JS_ASM_RT_IC_MEGA'],'width':8,'writable':False}
+                    if record not in banks:banks.append(record)
                 if i.op=='frame_feedback':
                     record={'register':'sp','bank':'feedback.bytecode','fixed_index':None,
                             'root_offset':self.native_stack_bytes+self.m.c['JS_ASM_STATE_B'],'width':8,'writable':False}
@@ -1024,6 +1034,7 @@ class Function:
                 'call_argv':any(i.op=='call_argv' for b in self.p.blocks for i in b.instructions),
                 'vm_top':any(i.op=='vm_top' for b in self.p.blocks for i in b.instructions),
                 'current_opcode':any(i.op=='current_opcode' for b in self.p.blocks for i in b.instructions),
+                'runtime_megacache':any(i.op=='runtime_megacache' for b in self.p.blocks for i in b.instructions),
                 'realm_string_prototype':any(i.op=='realm_string_prototype' for b in self.p.blocks for i in b.instructions),
                 'double_pair_fast_path':any(b.name=='double_pair' for b in self.p.blocks),
                 'typed_store_kinds':sorted({i.attrs['kind'] for b in self.p.blocks for i in b.instructions if i.op=='typed_store'}),

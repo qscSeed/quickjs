@@ -45,6 +45,16 @@ ASM_OFFSET(JSICFeedbackSlot, state, JS_ASM_IC_STATE);
 ASM_OFFSET(JSICFeedbackSlot, count, JS_ASM_IC_COUNT);
 ASM_OFFSET(JSICFeedbackSlot, polymorphic, JS_ASM_IC_POLY);
 ASM_OFFSET(JSICHandler, shape_id, JS_ASM_IC_SHAPE);
+ASM_OFFSET(JSICHandler, key, JS_ASM_IC_KEY);
+ASM_OFFSET(JSRuntime, ic_mega, JS_ASM_RT_IC_MEGA);
+ASM_OFFSET(JSICMegamorphicCache, primary[0], JS_ASM_MEGA_LOAD_PRIMARY);
+ASM_OFFSET(JSICMegamorphicCache, primary[1], JS_ASM_MEGA_STORE_PRIMARY);
+ASM_OFFSET(JSICMegamorphicCache, secondary[0], JS_ASM_MEGA_LOAD_SECONDARY);
+ASM_OFFSET(JSICMegamorphicCache, secondary[1], JS_ASM_MEGA_STORE_SECONDARY);
+_Static_assert(JS_IC_MEGA_PRIMARY_BITS == JS_ASM_MEGA_PRIMARY_BITS &&
+               JS_IC_MEGA_SECONDARY_BITS == JS_ASM_MEGA_SECONDARY_BITS &&
+               JS_IC_MEGA_CLASS_SHIFT == JS_ASM_MEGA_CLASS_SHIFT &&
+               JS_IC_MEGA_KEY_SHIFT == JS_ASM_MEGA_KEY_SHIFT, "megamorphic hash geometry");
 ASM_OFFSET(JSICHandler, property_index, JS_ASM_IC_INDEX);
 ASM_OFFSET(JSICHandler, class_id, JS_ASM_IC_CLASS);
 ASM_OFFSET(JSICHandler, kind, JS_ASM_IC_KIND);

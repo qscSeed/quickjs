@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "constants": {
     "JS_ASM_OBJECT_FLAGS": 16,
     "JS_ASM_OBJECT_HTMLDDA": 17,
@@ -138,7 +138,17 @@
     "JS_ASM_IC_LOAD_GETTER": 4,
     "JS_ASM_IC_LOAD_MISSING": 5,
     "JS_ASM_IC_TYPED_ARRAY_LENGTH": 6,
-    "JS_ASM_IC_FALLBACK": 2
+    "JS_ASM_IC_FALLBACK": 2,
+    "JS_ASM_RT_IC_MEGA": 1448,
+    "JS_ASM_IC_KEY": 8,
+    "JS_ASM_MEGA_PRIMARY_BITS": 10,
+    "JS_ASM_MEGA_SECONDARY_BITS": 9,
+    "JS_ASM_MEGA_CLASS_SHIFT": 5,
+    "JS_ASM_MEGA_KEY_SHIFT": 3,
+    "JS_ASM_MEGA_LOAD_PRIMARY": 0,
+    "JS_ASM_MEGA_STORE_PRIMARY": 32768,
+    "JS_ASM_MEGA_LOAD_SECONDARY": 65536,
+    "JS_ASM_MEGA_STORE_SECONDARY": 81920
   },
   "registers": {
     "pc": "x20",

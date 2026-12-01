@@ -4,7 +4,7 @@ All cache hits are ordinary IR loads and owner operations. Only cold recording
 crosses a C bridge; unsupported/disabled feedback reuses the original IR lookup.
 """
 from ir import (I1,I8,I16,I32,I64,OBJECT,SLOT,FEEDBACK,FEEDBACK_SLOT,
-                IC_HANDLER,FrameRoot,c)
+                IC_HANDLER,MEGA_CACHE,FrameRoot,c)
 
 
 def field_entry(spec,C):
@@ -16,7 +16,7 @@ def field_entry(spec,C):
     g.at(object_);obj=g.pointer(receiver,OBJECT)
     probe(g,C,receiver,obj,fallback,miss,
           lambda slot:g.finish(g.retain(g.load_value(slot,receiver))),
-          special=lambda handler:g.end('ic_special',handler,atom,obj))
+          special=lambda handler:g.end('ic_special',handler,atom,obj),atom=atom)
     g.at(primitive)
     if spec.length:
         string=g.block('ic_string_length')
@@ -30,7 +30,7 @@ def field_entry(spec,C):
     return g.build()
 
 
-def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None):
+def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None):
     shape_id=g.load_field('shape.identity',g.load_field('object.shape',obj))
     g.guard(g.compare('ne',shape_id,c(0)),fallback)
     g.borrow_roots.add(FrameRoot('feedback').owner)
@@ -48,8 +48,9 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None):
     secondary=g.block('ic_secondary')
     wanted=C['JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD']
 
-    def attempt(handler,next_):
+    def attempt(handler,next_,shared=False):
         g.guard(g.compare('eq',shape_id,g.load_field('handler.shape',handler)),next_)
+        if shared:g.guard(g.compare('eq',g.load_field('handler.key',handler),atom),next_)
         cls=g.load_field('object.class',obj)
         tag=g.binary('or',g.cast('zext',cls,I32),c(wanted<<16,I32))
         fast,other=g.block('ic_direct_slot'),g.block('ic_other_handler')
@@ -68,9 +69,28 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None):
     poly,other=g.block('ic_polymorphic'),g.block('ic_other_state')
     g.branch(g.compare('eq',state,c(C['JS_ASM_IC_POLYMORPHIC'],I8)),poly,other)
     g.at(other)
-    disabled=g.binary('or',g.compare('eq',state,c(C['JS_ASM_IC_MEGAMORPHIC'],I8)),
-                      g.compare('eq',state,c(C['JS_ASM_IC_GENERIC'],I8)))
-    g.branch(disabled,fallback,miss)
+    shared=g.block('ic_shared_megamorphic')
+    g.guard(g.compare('ne',state,c(C['JS_ASM_IC_GENERIC'],I8)),fallback)
+    g.branch(g.compare('eq',state,c(C['JS_ASM_IC_MEGAMORPHIC'],I8)),shared,miss)
+    g.at(shared)
+    g.borrow_roots.add(FrameRoot('ic_runtime').owner)
+    cache=g.emit('runtime_megacache',MEGA_CACHE)
+    g.guard(g.compare('ne',cache,c(0,MEGA_CACHE)),fallback)
+    cls=g.cast('zext',g.load_field('object.class',obj),I32)
+    hash_=g.binary('xor',g.cast('trunc',shape_id,I32),
+                    g.cast('trunc',g.binary('lshr',shape_id,c(32)),I32))
+    hash_=g.binary('xor',hash_,g.binary('xor',atom,g.binary('shl',cls,c(C['JS_ASM_MEGA_CLASS_SHIFT'],I32))))
+    index=g.cast('zext',g.binary('and',hash_,c((1<<C['JS_ASM_MEGA_PRIMARY_BITS'])-1,I32)),I64)
+    mode='STORE' if store else 'LOAD'
+    handler=g.address(cache,index,C['JS_ASM_IC_HANDLER_SIZE'],C['JS_ASM_MEGA_'+mode+'_PRIMARY'],IC_HANDLER)
+    victim=g.block('ic_shared_victim')
+    attempt(handler,victim,True)
+    g.at(victim)
+    hash_=g.binary('xor',g.binary('xor',g.binary('lshr',hash_,c(C['JS_ASM_MEGA_PRIMARY_BITS'],I32)),hash_),
+                    g.binary('shl',atom,c(C['JS_ASM_MEGA_KEY_SHIFT'],I32)))
+    index=g.cast('zext',g.binary('and',hash_,c((1<<C['JS_ASM_MEGA_SECONDARY_BITS'])-1,I32)),I64)
+    handler=g.address(cache,index,C['JS_ASM_IC_HANDLER_SIZE'],C['JS_ASM_MEGA_'+mode+'_SECONDARY'],IC_HANDLER)
+    attempt(handler,miss,True)
     g.at(poly)
     table=g.load_field('ic.polymorphic',slot)
     count=g.cast('zext',g.load_field('ic.count',slot),I64)
@@ -90,8 +110,8 @@ def verify_instruction(program,b,i,fail,definitions,dom):
     if program.entry_abi!='stack' or not (program.spec.family=='field' or
             program.spec.family=='service_plan' and program.spec.name=='put_field'):
         fail(b,'feedback is restricted to property-handler entries')
-    if i.op in ('frame_feedback','feedback_pc'):
-        if i.args or i.result.type!=(FEEDBACK if i.op=='frame_feedback' else I64):
+    if i.op in ('frame_feedback','feedback_pc','runtime_megacache'):
+        if i.args or i.result.type!=({'frame_feedback':FEEDBACK,'feedback_pc':I64,'runtime_megacache':MEGA_CACHE}[i.op]):
             fail(b,'invalid feedback frame/PC snapshot')
         if i.op=='feedback_pc':
             position=next(n for n,x in enumerate(b.instructions) if x is i)
@@ -123,13 +143,29 @@ def verify_special(program,b,t,fail,definitions):
 
 def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None):
     def definition(v):return None if v.constant else definitions[v.id][2]
+    from generate import C
     def metadata(v):
         d=definition(v)
-        if not d:return False
-        if d.op=='frame_feedback':return True
-        if d.op=='address':return metadata(d.args[0])
-        return d.op=='field' and d.attrs['field']=='ic.polymorphic' and metadata(d.args[0])
-    if not metadata(handler):fail(b,'cache handler must originate in its feedback vector')
+        if not d:return None
+        if d.op=='frame_feedback':return ('site',None)
+        if d.op=='address':
+            base=definition(d.args[0])
+            if base and base.op=='runtime_megacache':
+                mode='STORE' if program.spec.name=='put_field' else 'LOAD'
+                offset=d.attrs['offset']
+                table=next((t for t in ('PRIMARY','SECONDARY') if offset==C['JS_ASM_MEGA_'+mode+'_'+t]),None)
+                index=definition(d.args[1])
+                masked=definition(index.args[0]) if index and index.op=='zext' else None
+                if (not table or d.attrs['scale']!=C['JS_ASM_IC_HANDLER_SIZE'] or not masked or
+                    masked.op!='and' or masked.args[1]!=c((1<<C['JS_ASM_MEGA_'+table+'_BITS'])-1,I32)):
+                    fail(b,'shared handler requires bounded index and correct load/store namespace')
+                return ('shared',d.args[0])
+            origin=metadata(d.args[0])
+            return origin if origin and origin[0]=='site' else None
+        if d.op=='field' and d.attrs['field']=='ic.polymorphic':return metadata(d.args[0])
+        return None
+    origin=metadata(handler)
+    if not origin:fail(b,'cache handler must originate in its feedback vector or shared table')
     pointer=definition(obj)
     if not pointer or pointer.op!='operand_pointer' or pointer.args!=(receiver,):
         fail(b,'cached property slot is not receiver-rooted')
@@ -146,7 +182,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
             successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
             pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
         return True
-    shape=False;class_=False;kind=False;nonzero=False
+    shape=False;class_=False;kind=False;nonzero=False;key=False;cache_live=False
     from generate import C
     expected=C[C_kind] if C_kind else None
     for block in program.blocks:
@@ -157,6 +193,10 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
         left,right=compare.args
         for a,z in [(left,right),(right,left)]:
             predicate=compare.attrs['predicate']
+            if origin[0]=='shared':
+                if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
+                atom=definition(z)
+                if predicate=='eq' and field(a,'handler.key',handler) and atom and atom.op in ('atom','decode'):key=True
             if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
                 shape_field=definition(z);base=definition(shape_field.args[0])
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):shape=True
@@ -173,6 +213,8 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):nonzero=True
     if not (shape and class_ and (kind or expected is None) and nonzero):
         fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
+    if origin[0]=='shared' and not(key and cache_live):
+        fail(b,'shared cache requires key and cache-liveness guards')
 
 
 def terminal(f,t):

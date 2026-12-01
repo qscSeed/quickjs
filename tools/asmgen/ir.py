@@ -60,6 +60,7 @@ BYTECODE = Pointer('bytecode')
 FEEDBACK = Pointer('feedback')
 FEEDBACK_SLOT = Pointer('feedback_slot')
 IC_HANDLER = Pointer('ic_handler')
+MEGA_CACHE = Pointer('ic_megacache')
 
 
 @dataclass(frozen=True)
@@ -190,6 +191,7 @@ FIELDS = {
     'ic.state': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_STATE'),
     'ic.count': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_COUNT'),
     'ic.polymorphic': Field(FEEDBACK_SLOT, IC_HANDLER, 'JS_ASM_IC_POLY'),
+    'handler.key': Field(IC_HANDLER, I32, 'JS_ASM_IC_KEY'),
     'handler.shape': Field(IC_HANDLER, I64, 'JS_ASM_IC_SHAPE'),
     'handler.class': Field(IC_HANDLER, I16, 'JS_ASM_IC_CLASS'),
     'handler.kind': Field(IC_HANDLER, I8, 'JS_ASM_IC_KIND'),
@@ -459,6 +461,8 @@ def verify(program):
     roots=frozenset(FrameRoot(i.attrs['bank']).owner for b in program.blocks for i in b.instructions if i.op=='frame_slot')
     if any(i.op=='binding_slot' for b in program.blocks for i in b.instructions):roots |= frozenset([FrameRoot('var_refs').owner])
     allowed_roots={FrameRoot(bank).owner for bank in FRAME_BANKS}
+    if any(i.op=='runtime_megacache' for b in program.blocks for i in b.instructions):
+        roots |= frozenset([FrameRoot('ic_runtime').owner]);allowed_roots.add(FrameRoot('ic_runtime').owner)
     if any(i.op=='frame_feedback' for b in program.blocks for i in b.instructions):
         roots |= frozenset([FrameRoot('feedback').owner]);allowed_roots.add(FrameRoot('feedback').owner)
     if any(i.op=='realm_string_prototype' for b in program.blocks for i in b.instructions):
@@ -619,7 +623,7 @@ def verify(program):
 
 def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
-    if i.op in ('frame_feedback','feedback_pc','ic_property_slot'):
+    if i.op in ('frame_feedback','feedback_pc','runtime_megacache','ic_property_slot'):
         from feedback_ir import verify_instruction
         verify_instruction(program,b,i,fail,definitions,dom)
         return
