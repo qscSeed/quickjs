@@ -162,7 +162,7 @@ class TypedSemantics(unittest.TestCase):
         from ir import I8, verify
         program = describe_invocation(next(op for op in operations() if op.name == 'call1'), CONTRACT['constants'])
         term = next(b.terminator for b in program.blocks if b.name == 'IR_builtin')
-        term.args = (*term.args[:4], c(1, I8))
+        term.args = (*term.args[:4], c(1, I64))
         with self.assertRaisesRegex(CompileError, 'registered entry'):
             verify(program)
 
@@ -182,8 +182,17 @@ class TypedSemantics(unittest.TestCase):
         program = describe_builtin('SQRT', 1, sqrt, CONTRACT['constants'])
         exits = {b.terminator.op: b.terminator for b in program.blocks}
         result = exits['native_builtin_result']
-        result.args = (*exits['native_builtin_fallback'].args, *result.args[1:])
+        result.args = (exits['native_builtin_fallback'].args[0], *result.args[1:])
         with self.assertRaisesRegex(CompileError, 'caller-supplied continuation'):
+            verify(program)
+
+    def test_static_builtin_slow_exit_preserves_the_original_function(self):
+        from builtin_ir import describe_builtin, sqrt
+        from ir import verify
+        program = describe_builtin('SQRT', 1, sqrt, CONTRACT['constants'])
+        term = next(b.terminator for b in program.blocks if b.terminator.op == 'native_builtin_fallback')
+        term.args = (c(0), *term.args[1:])
+        with self.assertRaisesRegex(CompileError, 'original call operands'):
             verify(program)
 
     def test_native_parameter_must_match_declared_lane(self):

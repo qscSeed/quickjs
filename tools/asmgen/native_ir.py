@@ -102,15 +102,20 @@ def verify_terminal(p,b,t,fail):
         from builtin_ir import BUILTINS
         success = t.op == 'native_builtin_result'
         params = {i.result: i for block in p.blocks for i in block.instructions}
-        link = params.get(t.args[0]) if t.args else None
+        link = params.get(t.args[0] if success else t.args[-1]) if t.args else None
         if (p.spec.service not in {'builtin_'+name.lower() for name, _, _ in BUILTINS}
-                or tuple(v.type for v in t.args) != ((I64,I64,I64) if success else (I64,))
-                or not link or link.op != 'native_parameter' or link.attrs['index'] != (7 if success else 0)):
+                or tuple(v.type for v in t.args) != ((I64,I64,I64) if success else (I64,I64,I64,I32,P,I64))
+                or not link or link.op != 'native_parameter' or link.attrs['index'] != 7):
             fail(b,'builtin exit requires its caller-supplied continuation')
+        if not success:
+            for value, index in zip(t.args, (1, 3, 4, 5, 6, 7)):
+                origin = params.get(value)
+                if not origin or origin.op != 'native_parameter' or origin.attrs['index'] != index:
+                    fail(b, 'builtin slow exit must preserve its original call operands')
     elif t.op=='native_inline_slow':
         from builtin_ir import supports
         lanes = (I64,I64,I64,I64,I32,P)
-        valid_lanes = (lanes, lanes+(I8,)) if supports(p.spec.name) else (lanes,)
+        valid_lanes = (lanes, lanes+(I64,)) if supports(p.spec.name) else (lanes,)
         if not p.spec.service.startswith('frame_inline_call') or tuple(v.type for v in t.args) not in valid_lanes:fail(b,'invalid inline invocation fallback')
     else:
         from native_frame import verify_terminal as frame_terminal

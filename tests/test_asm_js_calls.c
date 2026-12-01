@@ -227,6 +227,7 @@ int main(void)
     CHECK(JS_VALUE_GET_OBJ(root_alias)->class_id == JS_CLASS_IR_BUILTIN);
     CHECK(JS_VALUE_GET_OBJ(root_alias)->u.cfunc.ir_entry == JS_ASM_BUILTIN_SQRT);
     CHECK(JS_IsCFunction(ctx, root_alias, root_fn.generic, 0));
+    CHECK(JS_VALUE_GET_OBJ(root_alias)->u.cfunc.ir_function == qjs_bc_resume_native_builtin_sqrt);
     CHECK(JS_IsFunction(ctx, root_alias));
     CHECK(JS_GetFunctionRealm(ctx, root_alias) == ctx);
     JSValue foreign_root = JS_NewCFunction2(other, root_fn.generic, "foreignRoot",
@@ -236,6 +237,13 @@ int main(void)
     JSValue root_result = JS_Call(ctx, foreign_root, JS_UNDEFINED, 1, &root_arg);
     CHECK(JS_VALUE_GET_TAG(root_result) == JS_TAG_INT && JS_VALUE_GET_INT(root_result) == 7);
     JS_FreeValue(ctx, root_result);
+    JSValue invalid_arg = JS_Eval(ctx, "Symbol()", 8, "<symbol>", JS_EVAL_TYPE_GLOBAL);
+    root_result = JS_Call(ctx, foreign_root, JS_UNDEFINED, 1, &invalid_arg);
+    CHECK(JS_IsException(root_result));
+    JSValue root_error = JS_GetException(ctx);
+    CHECK(JS_GetFunctionRealm(ctx, foreign_root) == other);
+    JS_FreeValue(ctx, root_error);
+    JS_FreeValue(ctx, invalid_arg);
     JS_FreeValue(ctx, foreign_root);
     global = JS_GetGlobalObject(ctx);
     JS_SetPropertyStr(ctx, global, "rootAlias", root_alias);

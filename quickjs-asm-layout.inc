@@ -10,6 +10,7 @@ _Static_assert(JS_TAG_OBJECT == JS_ASM_TAG_OBJECT &&
 #ifdef CONFIG_ASM_AARCH64
 _Static_assert(JS_CLASS_IR_BUILTIN == JS_ASM_CLASS_IR_BUILTIN, "IR builtin class");
 ASM_OFFSET(JSObject, u.cfunc.ir_entry, JS_ASM_CFUNC_IR_ENTRY);
+ASM_OFFSET(JSObject, u.cfunc.ir_function, JS_ASM_CFUNC_FUNCTION);
 #ifndef DUMP_LEAKS
 ASM_OFFSET(JSString, u.str8, JS_ASM_STRING_DATA);
 ASM_OFFSET(JSString, u.str16, JS_ASM_STRING_DATA);

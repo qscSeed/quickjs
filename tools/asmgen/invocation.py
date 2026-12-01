@@ -36,7 +36,7 @@ def describe_invocation(spec, C):
         g.branch(ir_builtin, native, slow)
         g.current.terminator.attrs['call_cold'] = True
         g.at(native)
-        entry = g.emit('call_entry', I8, function, ir_builtin)
+        entry = g.emit('call_entry', I64, function, ir_builtin)
         g.end('invoke', function, receiver, argc, argv, entry)
     else:
         eligible = g.emit('call_is_bytecode', I1, function)
@@ -51,7 +51,7 @@ def verify_instruction(program,b,i,fail):
         if program.spec.family!='invocation' or len(i.args)!=1 or i.args[0].type!=I32 or i.result.type!=SLOT:fail(b,'invocation argv requires a decoded argument count')
     else:
         function = i.args[0] if i.args else None
-        expected = {'call_class': I16, 'call_entry': I8, 'call_is_bytecode': I1}[i.op]
+        expected = {'call_class': I16, 'call_entry': I64, 'call_is_bytecode': I1}[i.op]
         if (program.spec.family != 'invocation' or not isinstance(function, JSValue)
                 or function.dependencies != frozenset([FrameRoot('invocation').owner])
                 or i.result.type != expected or len(i.args) != (2 if i.op == 'call_entry' else 1)):

@@ -31,7 +31,7 @@ def describe(op,C,cached):
         p.branch(p.compare('eq', cls, c(C['JS_ASM_CLASS_IR_BUILTIN'], I16)), registered, slow)
         p.current.terminator.attrs['call_cold'] = True
         p.at(registered)
-        slot = p.load(obj, C['JS_ASM_CFUNC_IR_ENTRY'], I8)
+        slot = p.load(obj, C['JS_ASM_CFUNC_FUNCTION'], I64)
         p.end('native_inline_slow', fp, ft, c(0), c(3), argc, argv, slot)
     else:
         p.branch(p.compare('eq', cls, c(C['JS_ASM_CLASS_BYTECODE'], I16)), bytecode, slow)

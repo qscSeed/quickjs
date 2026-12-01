@@ -102,13 +102,22 @@ def terminal(f,t):
         f.terminal('native_exception',inst+['b '+f.m.symbol('qjs_bc_raise')],regs)
     elif op=='native_call_done':f.terminal('native_frame_done',['mov w0, #1','b '+f.m.symbol('qjs_bc_resume_native_root_exit')])
     elif op=='native_builtin_fallback':
-        f.terminal(op, ['br x0'], [('x0', f.v(a[0]))])
+        function, receiver, tag, argc, argv, result = a
+        count = f.assign(f.temp(), f'zext {f.typed(argc)} to i64')
+        args = f.assign(f.temp(), f'ptrtoint {f.typed(argv)} to i64')
+        regs = [('x1', f.v(function)), ('x2', '-1'), ('x3', f.v(receiver)),
+                ('x4', f.v(tag)), ('x5', count), ('x6', args), ('x7', f.v(result))]
+        name = f.p.spec.service.removeprefix('builtin_')
+        f.terminal(op, ['b '+f.m.symbol('qjs_ir_'+name+'_slow')], regs)
     elif op=='native_builtin_result':
         link, bits, tag = map(f.v, a)
         f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])
     elif op=='native_inline_slow':
         route = 'entry_' if len(a) == 7 else 'slow_'
-        f.terminal(op,['b '+f.m.symbol('qjs_bc_invoke_'+route+f.spec.name)],[(f'x{n+1}',value) for n,(_,value) in enumerate(bindings(f,a))])
+        regs = [(f'x{n+1}', value) for n, (_, value) in enumerate(bindings(f,a))]
+        if len(a) == 7:
+            regs[-1] = ('x8', regs[-1][1])
+        f.terminal(op, ['b '+f.m.symbol('qjs_bc_invoke_'+route+f.spec.name)], regs)
     else:
         from native_frame import terminal as frame_terminal
         frame_terminal(f,t)

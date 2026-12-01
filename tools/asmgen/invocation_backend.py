@@ -12,8 +12,8 @@ def instruction(f,i,lhs):
     elif i.op == 'call_entry':
         payload, _ = f.pack(i.args[0])
         obj = f.assign(f.temp(), f'inttoptr i64 {payload} to ptr')
-        pointer = f.gep(obj, f.m.c['JS_ASM_CFUNC_IR_ENTRY'])
-        f.assign(lhs, f'load i8, ptr {pointer}, align 1')
+        pointer = f.gep(obj, f.m.c['JS_ASM_CFUNC_FUNCTION'])
+        f.assign(lhs, f'load i64, ptr {pointer}, align 8')
     else:
         payload, tag = f.pack(i.args[0])
         n = i.result.id
@@ -43,7 +43,7 @@ def terminal(f,t):
     address=f.assign(f.temp(),f'ptrtoint {f.typed(argv)} to i64')
     regs = [('x1',fp),('x2',ft),('x3',rp),('x4',rt),('x5',count),('x6',address)]
     if len(t.args) == 5:
-        regs.append(('x7', f.assign(f.temp(), f'zext {f.typed(t.args[4])} to i64')))
+        regs.append(('x8', f.v(t.args[4])))
         route = 'entry_'
     else:
         route = 'fast_' if t.attrs['fast'] else 'slow_'
@@ -55,12 +55,13 @@ def bridges(export,cached,inline_compact=False):
     from invocation import invocation_operations
     from builtin_ir import BUILTINS, supports
     from native_ir import symbol as native_symbol
-    # Threaded entry slots are local branches, so the table needs no pointer
-    # relocations. Guard against the assembler and registration order drifting.
-    text.append('Lhc_builtin_entries:\n    br x0\n')
-    for slot, (name, _, _) in enumerate(BUILTINS, 1):
-        text.append(f'.if JS_ASM_BUILTIN_{name} != {slot}\n.error "builtin entry slot"\n.endif\n')
-        text.append('    b C_SYMBOL('+native_symbol('builtin_'+name.lower())+')\n')
+    for name, _, _ in BUILTINS:
+        leaf = name.lower()
+        text.append(export('qjs_ir_'+leaf+'_slow'))
+        text.append('    str x7, [sp, #JS_ASM_SCRATCH+16]\n')
+        text.append(publish_state())
+        text.append('    CALL_C js_asm_builtin_'+leaf+'_slow\n')
+        text.append('    ldr x7, [sp, #JS_ASM_SCRATCH+16]\n    br x7\n')
     for op in invocation_operations():
         if op.name=='call_constructor':
             from constructor_frame import bridges as constructor_bridges
@@ -76,14 +77,8 @@ def bridges(export,cached,inline_compact=False):
             text.append('Lhc_invoke_JS_'+mode+':\n    adr x16, '+slow+'\n    bl Ljs_call_enter\n')
         text.append(resume+':\n    b '+result+'\n')
         if supports(mode):
-            reload = 'Lhc_builtin_reload_'+mode
             text.append(export('qjs_bc_invoke_entry_'+mode) + save_args)
-            text.append('    adr x8, Lhc_builtin_entries\n    add x8, x8, x7, lsl #2\n')
-            text.append('    adr x0, '+reload+'\n    adr x7, '+resume+'\n    br x8\n')
-            text.append(reload+':\n    ldp x5, x6, [sp, #JS_ASM_SCRATCH]\n    ldp x1, x2, [x6, #-16]\n')
-            if method:
-                text.append('    ldp x3, x4, [x6, #-32]\n')
-            text.append('    b '+slow+'\n')
+            text.append('    adr x7, '+resume+'\n    br x8\n')
         text.append(export('qjs_bc_invoke_slow_'+mode) + save_args)
         text.append(slow+':\n')
         if not method:text.append('    mov w3, w5\n    mov x4, x6\n')

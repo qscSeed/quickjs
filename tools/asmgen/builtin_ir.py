@@ -1,4 +1,4 @@
-"""Leaf builtin calls. Misses re-enter C with the original, rooted call operands."""
+"""Direct leaf calls with statically linked builtin-specific semantic exits."""
 from ir import F64, I8, I16, I32, I64, c
 from native_ir import N, P, define
 from native_entry import publish
@@ -101,7 +101,7 @@ def push(p, argv, receiver, miss):
     return result, c(0)
 
 
-# The slots are assigned at installation. Each leaf is shared by all call opcodes.
+# Registration metadata identifies the leaves. Each is shared by all call opcodes.
 BUILTINS = (
     ('CHAR_CODE_AT', 1, char_code_at),
     ('IMUL', 2, imul),
@@ -116,13 +116,13 @@ def programs(C):
 
 def describe_builtin(name, arity, leaf, C):
     role = 'builtin_' + name.lower()
-    # x0 and x7 are opcode-specific miss and result continuations. The
-    # function and its arguments stay rooted until the caller consumes them.
+    # x7 is the call opcode's result continuation. Original operands stay
+    # rooted until the caller consumes them, including across the static slow exit.
     define(role, 'call', (I64, I64, I64, I64, I64, I32, P, I64),
            'borrow rooted call operands; push retains one element')
     p = N(role, C)
-    miss = p.block('generic_call')
-    fallback, result = p.param(0), p.param(7)
+    miss = p.block('builtin_slow')
+    function, result = p.param(1), p.param(7)
     argc, argv = p.param(5), p.param(6)
     receiver = (p.param(3), p.param(4))
     p.guard(p.compare('eq', argc, c(arity, I32)), miss)
@@ -135,5 +135,5 @@ def describe_builtin(name, arity, leaf, C):
     p.store(ctx, C['JS_ASM_CTX_INTERRUPT'], p.binary('sub', tick, c(1, I32)))
     publish(p, C)
     p.end('native_builtin_result', result, bits, tag)
-    p.at(miss).end('native_builtin_fallback', fallback)
+    p.at(miss).end('native_builtin_fallback', function, *receiver, argc, argv, result)
     return p.build()

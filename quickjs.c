@@ -192,7 +192,7 @@ enum {
     JS_CLASS_FINALIZATION_REGISTRY,
     
 #ifdef CONFIG_ASM_AARCH64
-    JS_CLASS_IR_BUILTIN,        /* u.cfunc; interpreter entry in ir_entry */
+    JS_CLASS_IR_BUILTIN,        /* u.cfunc; direct entry in ir_function */
 #endif
     JS_CLASS_INIT_COUNT, /* last entry for predefined classes */
 };
@@ -1059,7 +1059,12 @@ struct JSObject {
         } func;
         struct { /* JS_CLASS_C_FUNCTION: 12/20 bytes */
             JSContext *realm;
-            JSCFunctionType c_function;
+            union {
+                JSCFunctionType c_function;
+#ifdef CONFIG_ASM_AARCH64
+                void (*ir_function)(void); /* same slot, threaded interpreter ABI */
+#endif
+            };
             uint8_t length;
             uint8_t cproto;
             int16_t magic;
@@ -1174,6 +1179,17 @@ static JSAtom __JS_NewAtomInit(JSRuntime *rt, const char *str, int len,
                                int atom_type);
 static void JS_FreeAtomStruct(JSRuntime *rt, JSAtomStruct *p);
 static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b);
+#ifdef CONFIG_ASM_AARCH64
+typedef struct {
+    void (*entry)(void);
+    JSClassCall *call;
+    JSCFunctionType original;
+} JSIRBuiltin;
+static const JSIRBuiltin *js_ir_builtin(uint8_t entry);
+static JSValue js_call_ir_builtin(JSContext *ctx, JSValueConst func_obj,
+                                  JSValueConst this_obj, int argc,
+                                  JSValueConst *argv, int flags);
+#endif
 static JSValue js_call_c_function(JSContext *ctx, JSValueConst func_obj,
                                   JSValueConst this_obj,
                                   int argc, JSValueConst *argv, int flags);
@@ -2148,7 +2164,7 @@ JSRuntime *JS_NewRuntime2(const JSMallocFunctions *mf, void *opaque)
     };
     if (init_class_range(rt, &ir_builtin_class, JS_CLASS_IR_BUILTIN, 1) < 0)
         goto fail;
-    rt->class_array[JS_CLASS_IR_BUILTIN].call = js_call_c_function;
+    rt->class_array[JS_CLASS_IR_BUILTIN].call = js_call_ir_builtin;
 #endif
     rt->class_array[JS_CLASS_C_FUNCTION_DATA].call = js_c_function_data_call;
     rt->class_array[JS_CLASS_BOUND_FUNCTION].call = js_call_bound_function;
@@ -6098,7 +6114,12 @@ static JSValue JS_NewCFunction3(JSContext *ctx, JSCFunction *func,
         return func_obj;
     p = JS_VALUE_GET_OBJ(func_obj);
     p->u.cfunc.realm = JS_DupContext(ctx);
-    p->u.cfunc.c_function.generic = func;
+#ifdef CONFIG_ASM_AARCH64
+    if (ir_entry)
+        p->u.cfunc.ir_function = js_ir_builtin(ir_entry)->entry;
+    else
+#endif
+        p->u.cfunc.c_function.generic = func;
     p->u.cfunc.length = length;
     p->u.cfunc.cproto = cproto;
     p->u.cfunc.magic = magic;
@@ -11143,10 +11164,16 @@ BOOL JS_IsCFunction(JSContext *ctx, JSValueConst val, JSCFunction *func, int mag
 #ifdef CONFIG_ASM_AARCH64
         || p->class_id == JS_CLASS_IR_BUILTIN
 #endif
-    )
-        return (p->u.cfunc.c_function.generic == func && p->u.cfunc.magic == magic);
-    else
+    ) {
+        JSCFunctionType original = p->u.cfunc.c_function;
+#ifdef CONFIG_ASM_AARCH64
+        if (p->class_id == JS_CLASS_IR_BUILTIN)
+            original = js_ir_builtin(p->u.cfunc.ir_entry)->original;
+#endif
+        return original.generic == func && p->u.cfunc.magic == magic;
+    } else {
         return FALSE;
+    }
 }
 
 BOOL JS_IsConstructor(JSContext *ctx, JSValueConst val)
@@ -17914,22 +17941,20 @@ static __maybe_unused void close_lexical_var(JSContext *ctx, JSFunctionBytecode 
 #define JS_CALL_FLAG_COPY_ARGV   (1 << 1)
 #define JS_CALL_FLAG_GENERATOR   (1 << 2)
 
-static JSValue js_call_c_function(JSContext *ctx, JSValueConst func_obj,
-                                  JSValueConst this_obj,
-                                  int argc, JSValueConst *argv, int flags)
+static inline __attribute__((always_inline)) JSValue
+js_call_c_function_impl(JSContext *ctx, JSValueConst func_obj,
+                        JSValueConst this_obj, int argc, JSValueConst *argv,
+                        int flags, JSCFunctionType func,
+                        JSCFunctionEnum cproto, int arg_count)
 {
     JSRuntime *rt = ctx->rt;
-    JSCFunctionType func;
     JSObject *p;
     JSStackFrame sf_s, *sf = &sf_s, *prev_sf;
     JSValue ret_val;
     JSValueConst *arg_buf;
-    int arg_count, i;
-    JSCFunctionEnum cproto;
+    int i;
 
     p = JS_VALUE_GET_OBJ(func_obj);
-    cproto = p->u.cfunc.cproto;
-    arg_count = p->u.cfunc.length;
 
     /* better to always check stack overflow */
     if (js_check_stack_overflow(rt, sizeof(arg_buf[0]) * arg_count))
@@ -17955,7 +17980,6 @@ static JSValue js_call_c_function(JSContext *ctx, JSValueConst func_obj,
     }
     sf->arg_buf = (JSValue*)arg_buf;
 
-    func = p->u.cfunc.c_function;
     switch(cproto) {
     case JS_CFUNC_constructor:
     case JS_CFUNC_constructor_or_func:
@@ -18045,6 +18069,26 @@ static JSValue js_call_c_function(JSContext *ctx, JSValueConst func_obj,
     rt->current_stack_frame = sf->prev_frame;
     return ret_val;
 }
+
+static JSValue js_call_c_function(JSContext *ctx, JSValueConst func_obj,
+                                  JSValueConst this_obj,
+                                  int argc, JSValueConst *argv, int flags)
+{
+    JSObject *p = JS_VALUE_GET_OBJ(func_obj);
+    return js_call_c_function_impl(ctx, func_obj, this_obj, argc, argv, flags,
+                                   p->u.cfunc.c_function, p->u.cfunc.cproto,
+                                   p->u.cfunc.length);
+}
+#ifdef CONFIG_ASM_AARCH64
+static JSValue js_call_ir_builtin(JSContext *ctx, JSValueConst func_obj,
+                                  JSValueConst this_obj,
+                                  int argc, JSValueConst *argv, int flags)
+{
+    JSObject *p = JS_VALUE_GET_OBJ(func_obj);
+    return js_ir_builtin(p->u.cfunc.ir_entry)->call(ctx, func_obj, this_obj,
+                                                  argc, argv, flags);
+}
+#endif
 
 static JSValue js_call_bound_function(JSContext *ctx, JSValueConst func_obj,
                                       JSValueConst this_obj,
@@ -47103,6 +47147,80 @@ static const JSCFunctionListEntry js_math_funcs[] = {
 };
 
 #ifdef CONFIG_ASM_AARCH64
+/* Direct interpreter leaves retain the native frame rules through this shared
+   implementation. Each wrapper supplies a compile-time C target and signature. */
+#define JS_IR_BUILTIN_CALL(name, member, target, proto, arity)                 \
+    static inline __attribute__((always_inline)) JSValue                     \
+    js_ir_##name##_call(JSContext *ctx, JSValueConst function,                \
+                        JSValueConst receiver, int argc,                     \
+                        JSValueConst *argv, int flags)                       \
+    {                                                                        \
+        JSCFunctionType fn = { .member = target };                            \
+        return js_call_c_function_impl(ctx, function, receiver, argc, argv,   \
+                                        flags, fn, proto, arity);             \
+    }                                                                        \
+    JS_IR_BUILTIN_SLOW(name)
+
+#ifdef JS_ASM_ENABLED
+#define JS_IR_BUILTIN_SLOW(name)                                              \
+    JSValue js_asm_builtin_##name##_slow(JSAsmState *s, JSValue function,      \
+                                        JSValue receiver, int argc,          \
+                                        JSValue *argv)                       \
+    {                                                                        \
+        JSContext *ctx = s->b->realm;                                         \
+        s->sf->cur_pc = s->pc;                                               \
+        JS_IR_TEST_CALL(function);                                           \
+        if (js_poll_interrupts(ctx))                                         \
+            return JS_EXCEPTION;                                             \
+        return js_ir_##name##_call(ctx, function, receiver, argc, argv, 0);   \
+    }
+
+#else
+#define JS_IR_BUILTIN_SLOW(name)
+#endif
+
+#ifdef CONFIG_ASM_CALL_TEST
+#define JS_IR_TEST_CALL(function) js_asm_test_call(function)
+#else
+#define JS_IR_TEST_CALL(function) ((void)0)
+#endif
+JS_IR_BUILTIN_CALL(char_code_at, generic, js_string_charCodeAt, JS_CFUNC_generic, 1)
+JS_IR_BUILTIN_CALL(imul, generic, js_math_imul, JS_CFUNC_generic, 2)
+JS_IR_BUILTIN_CALL(sqrt, f_f, sqrt, JS_CFUNC_f_f, 1)
+JS_IR_BUILTIN_CALL(push, generic_magic, js_array_push, JS_CFUNC_generic_magic, 1)
+#undef JS_IR_TEST_CALL
+#undef JS_IR_BUILTIN_CALL
+#undef JS_IR_BUILTIN_SLOW
+
+extern void qjs_bc_resume_native_builtin_char_code_at(void);
+extern void qjs_bc_resume_native_builtin_imul(void);
+extern void qjs_bc_resume_native_builtin_sqrt(void);
+extern void qjs_bc_resume_native_builtin_push(void);
+
+static const JSIRBuiltin *js_ir_builtin(uint8_t entry)
+{
+    static const JSIRBuiltin entries[] = {
+        [JS_ASM_BUILTIN_CHAR_CODE_AT] = {
+            qjs_bc_resume_native_builtin_char_code_at,
+            js_ir_char_code_at_call, { .generic = js_string_charCodeAt },
+        },
+        [JS_ASM_BUILTIN_IMUL] = {
+            qjs_bc_resume_native_builtin_imul,
+            js_ir_imul_call, { .generic = js_math_imul },
+        },
+        [JS_ASM_BUILTIN_SQRT] = {
+            qjs_bc_resume_native_builtin_sqrt,
+            js_ir_sqrt_call, { .f_f = sqrt },
+        },
+        [JS_ASM_BUILTIN_PUSH] = {
+            qjs_bc_resume_native_builtin_push,
+            js_ir_push_call, { .generic_magic = js_array_push },
+        },
+    };
+    assert(entry > 0 && entry < countof(entries));
+    return &entries[entry];
+}
+
 /* The JS-visible name and the owning property are both mutable. Only the
    registered native ABI and implementation identify these leaf builtins. */
 static uint8_t js_asm_builtin_entry(JSCFunction *func, JSCFunctionEnum cproto,
