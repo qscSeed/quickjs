@@ -19,10 +19,10 @@ def fill(p,start,end,width,value):
     else:p.store(cursor,0,value)
     next_=p.address(cursor,width);p.jump(loop);p.add_incoming(cursor,next_,body);p.at(done)
 
-def programs(C):
+def programs(C,kinds=('call','ctor')):
     out=[]
-    for kind in ('call','ctor'):
-        opcode='call' if kind=='call' else 'call_constructor';role=lambda phase:'frame_'+phase+'_'+kind
+    for kind in kinds:
+        opcode='call_constructor' if kind=='ctor' else 'call';role=lambda phase:'frame_'+phase+'_'+kind
         for phase,params in [('enter',PARAMS),('checked',PARAMS),('poll_result',(I32,I64,P)),
                              ('init', (P,I64,I64,I64,I64,I32,P,I32))]:
             define(role(phase),opcode,params,'borrow invocation; retain copied arguments; frame owns initialized value area')
@@ -123,11 +123,11 @@ def verify_terminal(p,b,t,fail):
               'native_frame_commit':(P,)*6}
     if t.op not in expected or tuple(v.type for v in t.args)!=expected[t.op]:fail(b,'invalid frame-entry terminal ABI')
     kind=t.attrs.get('kind');role=p.spec.service
-    if t.op=='native_frame_commit':valid=role in ('frame_init_call','frame_init_ctor') or role.startswith('frame_inline_call')
-    elif t.op in ('native_frame_poll_abort','native_frame_poll_resume'):valid=kind in ('call','ctor') and role=='frame_poll_result_'+kind
-    elif t.op in ('native_frame_allocate','native_frame_overflow'):valid=kind in ('call','ctor') and (role in ('frame_enter_'+kind,'frame_checked_'+kind) or role.startswith('frame_inline_call'))
-    elif t.op=='native_frame_slow':valid=role in ('frame_enter_call','frame_enter_ctor') or role.startswith('frame_inline_call')
-    else:valid=kind in ('call','ctor') and (role=='frame_enter_'+kind or role.startswith('frame_inline_call'))
+    if t.op=='native_frame_commit':valid=role in ('frame_init_call','frame_init_ctor','frame_init_getter') or role.startswith('frame_inline_call')
+    elif t.op in ('native_frame_poll_abort','native_frame_poll_resume'):valid=kind in ('call','ctor','getter') and role=='frame_poll_result_'+kind
+    elif t.op in ('native_frame_allocate','native_frame_overflow'):valid=kind in ('call','ctor','getter') and (role in ('frame_enter_'+kind,'frame_checked_'+kind) or role.startswith('frame_inline_call'))
+    elif t.op=='native_frame_slow':valid=role in ('frame_enter_call','frame_enter_ctor','frame_enter_getter') or role.startswith('frame_inline_call')
+    else:valid=kind in ('call','ctor','getter') and (role=='frame_enter_'+kind or role.startswith('frame_inline_call'))
     if not valid:fail(b,'frame terminal differs from its declared phase')
     if t.op=='native_frame_slow' and not role.startswith('frame_inline_call'):
         definitions={i.result:i for block in p.blocks for i in block.instructions}
@@ -150,27 +150,27 @@ def terminal(f,t):
         f.terminal(op,['add sp, sp, #64','mov x21, x8','b '+f.m.symbol(symbol('frame_checked_'+kind))],regs)
     elif op=='native_frame_poll_abort':
         code=['add sp, sp, #64','mov x21, x2']
-        if kind=='ctor':code+=['mov x17, x1','mov x0, #0','mov x1, #6','ret x17']
+        if kind!='call':code+=['mov x17, x1','mov x0, #0','mov x1, #6','ret x17']
         else:code+=['b '+f.m.symbol('qjs_bc_native_action')]
         f.terminal(op,code,regs)
 
 def bridges(export,sym):
     out=[]
-    for kind in ('call','ctor'):
+    for kind in ('call','ctor','getter'):
         out.append(export('qjs_bc_native_frame_poll_'+kind))
-        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n'+state_argument(64)+'    CALL_C '+('js_asm_constructor_poll' if kind=='ctor' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
+        out.append('    sub sp, sp, #64\n    stp x0, x1, [sp]\n    stp x2, x3, [sp, #16]\n    stp x4, x5, [sp, #32]\n    stp x6, x7, [sp, #48]\n'+state_argument(64)+'    CALL_C '+('js_asm_constructor_poll' if kind!='call' else 'js_asm_poll')+'\n    mov x2, sp\n    b '+sym(symbol('frame_poll_result_'+kind))+'\n')
         out.append(export('qjs_bc_native_frame_overflow_'+kind))
-        out.append('    stp x0, x30, [sp, #-16]!\n'+state_argument(16)+'    CALL_C '+('js_asm_constructor_overflow' if kind=='ctor' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
-        if kind=='ctor':out.append('    ret x16\n')
+        out.append('    stp x0, x30, [sp, #-16]!\n'+state_argument(16)+'    CALL_C '+('js_asm_constructor_overflow' if kind!='call' else 'js_asm_call_stack_overflow')+'\n    ldp x16, x30, [sp], #16\n')
+        if kind!='call':out.append('    ret x16\n')
         else:out.append('    ldr x21, [sp, #JS_ASM_SP]\n    b '+sym('qjs_bc_native_action')+'\n')
     return ''.join(out)
 
 def audit_boundary(function,exit):
     """SP/register/RET authority belongs to specific phases, never arbitrary IR."""
-    op=exit['kind'];role=function.get('native_role','');kind='ctor' if role.endswith('_ctor') else 'call'
+    op=exit['kind'];role=function.get('native_role','');kind=role.rsplit('_',1)[-1] if role.endswith(('_ctor','_getter')) else 'call'
     expected=None
     if op=='native_frame_slow':
-        if role not in ('frame_enter_call','frame_enter_ctor') and not function.get('inline_frame'):raise ValueError('invalid frame slow return role')
+        if role not in ('frame_enter_call','frame_enter_ctor','frame_enter_getter') and not function.get('inline_frame'):raise ValueError('invalid frame slow return role')
         expected=['ret x7']
     elif op=='native_frame_inline_allocate':
         if not function.get('inline_frame') or role not in tuple('frame_inline_call'+str(n) for n in range(4)):
@@ -189,10 +189,10 @@ def audit_boundary(function,exit):
     elif op=='native_frame_poll_abort':
         if role!='frame_poll_result_'+kind:raise ValueError('invalid frame poll abort')
         expected=['add sp, sp, #64','mov x21, x2']
-        if kind=='ctor':expected+=['mov x17, x1','mov x0, #0','mov x1, #6','ret x17']
+        if kind!='call':expected+=['mov x17, x1','mov x0, #0','mov x1, #6','ret x17']
         else:expected+=['b '+('_' if exit['instructions'][-1].split()[1].startswith('_') else '')+'qjs_bc_native_action']
     elif op=='native_frame_commit':
-        if role not in ('frame_init_call','frame_init_ctor') and not role.startswith('frame_inline_call'):raise ValueError('invalid child commit role')
+        if role not in ('frame_init_call','frame_init_ctor','frame_init_getter') and not role.startswith('frame_inline_call'):raise ValueError('invalid child commit role')
         expected=['mov x27, x0','mov x20, x1','mov x21, x2','mov x26, x3','mov x25, x4','mov x28, x5',
                   f'ldrb {function["dispatch_opcode"]}, [x20], #1',f'ldr x9, [x22, {function["dispatch_opcode"]}, uxtw #3]','br x9']
     if op=='native_frame_commit' and exit['instructions'][-1].startswith(('b qjs_bc_trace_','b _qjs_bc_trace_')):

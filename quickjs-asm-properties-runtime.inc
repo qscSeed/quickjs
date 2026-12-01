@@ -37,6 +37,27 @@ JSValue js_asm_rt_get(JSAsmState *s, JSValue obj, uint32_t atom, JSValue receive
     return JS_GetPropertyInternal(s->b->realm, obj, atom, receiver, FALSE);
 }
 
+#ifdef CONFIG_ASM_GETTER_TEST
+static uint64_t js_asm_test_getter_calls[2];
+#endif
+
+/* The IR lookup already selected and retained this actual accessor. */
+JSValue js_asm_rt_call_getter(JSAsmState *s, JSValue getter, JSValue receiver)
+{
+    JSContext *ctx = s->b->realm;
+    JSObject *p = JS_VALUE_GET_OBJ(getter);
+#ifdef CONFIG_ASM_GETTER_TEST
+    js_asm_test_getter_calls[p->class_id == JS_CLASS_C_FUNCTION ? 0 : 1]++;
+#endif
+    s->sf->cur_pc = s->pc;
+    if (p->class_id == JS_CLASS_C_FUNCTION) {
+        if (js_poll_interrupts(ctx))
+            return JS_EXCEPTION;
+        return js_call_c_function(ctx, getter, receiver, 0, NULL, 0);
+    }
+    return JS_Call(ctx, getter, receiver, 0, NULL);
+}
+
 JSValue js_asm_rt_length(JSAsmState *s, JSValue obj)
 {
     s->sf->cur_pc = s->pc;

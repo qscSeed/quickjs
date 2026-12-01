@@ -21,6 +21,7 @@ HIDDEN js_asm_rt_descriptor_setter
 HIDDEN js_asm_rt_descriptor_value
 HIDDEN js_asm_rt_free_atom
 HIDDEN js_asm_rt_get
+HIDDEN js_asm_rt_call_getter
 HIDDEN js_asm_rt_get_key
 HIDDEN js_asm_rt_get_private
 HIDDEN js_asm_rt_global

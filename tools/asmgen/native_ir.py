@@ -120,6 +120,17 @@ def verify_terminal(p,b,t,fail):
                 origin = params.get(value)
                 if not origin or origin.op != 'native_parameter' or origin.attrs['index'] != index:
                     fail(b, 'builtin slow exit must preserve its original call operands')
+    elif t.op=='native_getter_invoke':
+        if p.spec.service!='property_getter_'+p.spec.name or tuple(v.type for v in t.args)!=(I64,I64,I64,I64,I32,P) or t.args[4]!=c(0,I32) or not isinstance(t.attrs.get('fast'),bool):
+            fail(b,'getter invocation requires its retained zero-argument accessor')
+        definitions={i.result:i for block in p.blocks for i in block.instructions}
+        for index,value in enumerate(t.args[:2]):
+            origin=definitions.get(value)
+            if not origin or origin.op!='native_parameter' or origin.attrs.get('index')!=index:
+                fail(b,'getter invocation must preserve its retained callee')
+        argv=definitions.get(t.args[5])
+        if not argv or argv.op!='native_register' or argv.attrs.get('bank')!='sp':
+            fail(b,'zero-argument getter must borrow the current operand boundary')
     elif t.op=='native_inline_slow':
         from builtin_ir import supports
         lanes = (I64,I64,I64,I64,I32,P)
@@ -232,6 +243,9 @@ def programs(ops,C,length_atom,cached=False):
             from native_control import flow_programs
             result+=flow_programs(op,C,cached)
         if op.family in ('field','indexed') and op.name in PROPERTY:result+=property_programs(op,C,length_atom)
+        if op.family=='field':
+            from field_getters import programs as getter_programs
+            result+=getter_programs(op,C)
         if op.family=='invocation' and op.name!='call_constructor':
             result+=invoke_programs(op,C)
     from builtin_ir import programs as builtin_programs, supports
@@ -244,4 +258,7 @@ def programs(ops,C,length_atom,cached=False):
         from native_entry import programs as entries
         from native_control import root_programs
         result+=cleanup(C)+entries(C)+root_programs(C)
+    if any(o.family=='field' for o in ops):
+        from native_entry import programs as entries
+        result+=entries(C,kinds=('getter',))
     return result

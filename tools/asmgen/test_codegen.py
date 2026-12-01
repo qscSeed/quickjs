@@ -22,6 +22,27 @@ ATOMS=re.findall(r'^DEF\((\w+),',(ROOT/'quickjs-atom.h').read_text(),re.M)
 
 
 class TypedSemantics(unittest.TestCase):
+    def test_getter_cannot_invoke_a_fabricated_reference(self):
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
+        fake=JSValue(c(1),c(-1),'borrowed',dependencies=frozenset([b.inputs[0].owner]))
+        b.end('field_getter',b.retain(fake))
+        with self.assertRaisesRegex(CompileError,'retained descriptor function'):b.build()
+
+    def test_getter_poll_state_is_above_its_saved_ABI_lanes(self):
+        from frames import policy
+        self.assertEqual(policy('frame_poll_result_getter'),(64,'current'))
+
+    def test_getter_call_cannot_add_arguments(self):
+        from field_getters import programs
+        from ir import verify
+        op=next(o for o in operations() if o.name=='get_field')
+        from native_ir import property_programs
+        property_programs(op,CONTRACT['constants'],ATOMS.index('length')+1)
+        p=programs(op,CONTRACT['constants'])[0]
+        t=next(b.terminator for b in p.blocks if b.terminator.op=='native_getter_invoke')
+        t.args=(*t.args[:4],c(1,I32),t.args[5])
+        with self.assertRaisesRegex(CompileError,'zero-argument accessor'):verify(p)
+
     def test_intrinsic_length_identity_is_not_a_general_symbol_escape(self):
         b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
         b.emit('typed_array_length_code',I64);b.slow()
@@ -710,12 +731,12 @@ class NativeObjects(unittest.TestCase):
 
     def test_linkable_object_and_explicit_jump_exits(self):
         a=self.release['object_audit']
-        self.assertEqual(a['handlers'],11)
+        self.assertEqual(a['handlers'],18)
         self.assertEqual(a['normal_calls'],0)
         self.assertEqual(a['returns'],0)
         self.assertGreater(a['dispatch_sites'],0)
         ir=(self.root/'release/handlers.ll').read_text()
-        self.assertNotIn('ret ',ir)
+        self.assertNotRegex(ir,r'(?m)^\s*ret ')
         self.assertIn('llvm.read_register',ir)
 
     def mutate_realm_load(self,transform,name):
@@ -887,11 +908,11 @@ class NativeObjects(unittest.TestCase):
         training=ObjectFile((self.root/'training/handlers.o').read_bytes())
         self.assertFalse(any('prf_cnts' in n for n in release.sections))
         self.assertTrue(any('prf_cnts' in n for n in training.sections))
-        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],11)
+        self.assertEqual(self.training['unwind_audit']['root_frame_fdes'],18)
 
     def test_root_cfi_fixup_is_idempotent_and_preserves_code(self):
         obj=ObjectFile((self.root/'training/handlers.o').read_bytes());before=bytes(obj.data)
-        self.assertEqual(fix_root_cfi(obj,11,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
+        self.assertEqual(fix_root_cfi(obj,18,CONTRACT['handler_abi']['root_frame'])['entry_pc_advances_removed'],0)
         self.assertEqual(bytes(obj.data),before)
 
     def mutate(self,word):
@@ -985,13 +1006,13 @@ class NativeObjects(unittest.TestCase):
     def test_elf_cross_object_preserves_unwind_and_abi(self):
         result=compile_handlers(self.clang,self.root/'elf',self.specs,CONTRACT,'aarch64-unknown-linux-gnu',cached=True,objdump=self.objdump)
         self.assertEqual(result['object_audit']['format'],'elf')
-        self.assertEqual(result['unwind_audit']['root_frame_fdes'],11)
+        self.assertEqual(result['unwind_audit']['root_frame_fdes'],18)
 
 
     def test_plain_mode_including_push_has_audited_stores(self):
         specs=[op for op in operations() if op.name in ('add','get_field2')]
         result=compile_handlers(self.clang,self.root/'plain',specs,CONTRACT,self.target,cached=False,objdump=self.objdump)
-        self.assertEqual(result['object_audit']['handlers'],7)
+        self.assertEqual(result['object_audit']['handlers'],14)
         self.assertFalse(result['cached'])
 
     def push_body(self,name):
@@ -1069,7 +1090,7 @@ class NativeObjects(unittest.TestCase):
                         '-mllvm','-enable-machine-outliner=never','-c','-x','ir',
                         str(source/'handlers.ll'),'-o',str(out)],check=True,capture_output=True)
         result=audit_object(out,manifest['functions'],self.objdump)
-        self.assertEqual(result['handlers'],11)
+        self.assertEqual(result['handlers'],18)
         sections={s for a,s in ObjectFile(out.read_bytes()).symbols.values() if s.startswith('.text.')}
         self.assertGreaterEqual(len(sections),4)
 

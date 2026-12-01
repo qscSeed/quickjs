@@ -770,6 +770,9 @@ class Function:
             self.terminal('poll' if cold else 'dispatch',instructions,bindings)
 
     def terminator(self,t):
+        if t.op=='field_getter':
+            from field_getters import terminal
+            terminal(self,t);return
         if t.op=='field_extended':
             from field_backend import terminal
             terminal(self,t);return
@@ -940,6 +943,7 @@ class Function:
             from runtime_ir import SERVICES
             if SERVICES[self.spec.service].marker:writes += [size,size+tag]
         if self.cached and self.spec.family in ('runtime_stack','runtime_guard'):writes += [-size,tag-size]
+        if self.cached and any(b.terminator.op=='field_getter' for b in self.p.blocks):writes += [-size,tag-size]
         banks=[]
         if self.spec.bank:
             bank=self.spec.bank

@@ -72,7 +72,7 @@ def audit_snapshot_memory(body,relocs,function,tails=()):
         size=272 if native else 176
         allowed['sp'].update(range(0 if protocol else debt,debt+size))
     cleanup=function.get('native_role') in ('frame_return_start','frame_return_init','frame_return_range','root_exit')
-    initializing=function.get('native_role') in ('frame_init_call','frame_init_ctor') or function.get('inline_frame',False)
+    initializing=function.get('native_role') in ('frame_init_call','frame_init_ctor','frame_init_getter') or function.get('inline_frame',False)
     inline=function.get('inline_frame',False)
     if inline:
         snapshots.add('parent_state');allowed['parent_state']=set(range(272))

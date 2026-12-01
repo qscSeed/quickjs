@@ -220,4 +220,6 @@ def generate(operations,apple,cached,trace=False,natives=(),inline_calls=False):
     for index,op in enumerate(operations):
         text.append(f'    {".if" if index==0 else ".elseif"} OP_\\name == OP_{op.name}\n    .quad Lcache_{op.name}\n')
     text.append('    .else\n    LEGACY_CACHE_TABLE_ENTRY \\name\n    .endif\n.endm\n')
+    from field_getters import bridges as getter_bridges
+    text.append(getter_bridges(operations,export,symbol))
     return ''.join(text)

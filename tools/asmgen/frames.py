@@ -21,7 +21,7 @@ def validate(contract):
 def policy(role):
     # The poll bridge retains eight ABI lanes below the caller state. Child
     # initialization receives its parent as a parameter; SP names the child.
-    if role in ('frame_poll_result_call','frame_poll_result_ctor'):return 64,'current'
+    if role in ('frame_poll_result_call','frame_poll_result_ctor','frame_poll_result_getter'):return 64,'current'
     return 0,'current'
 
 

@@ -117,6 +117,10 @@ def terminal(f,t):
     elif op=='native_builtin_result':
         link, bits, tag = map(f.v, a)
         f.terminal(op, ['br x7'], [('x7', link), ('x0', bits), ('x1', tag)])
+    elif op=='native_getter_invoke':
+        route='JS' if t.attrs['fast'] else 'C'
+        regs=[(f'x{n+1}',v) for n,(_,v) in enumerate(bindings(f,a))]
+        f.terminal('native_getter_invoke',['b '+f.m.symbol('qjs_bc_property_getter_'+route+'_'+f.spec.name)],regs)
     elif op=='native_inline_slow':
         route = 'entry_' if len(a) == 7 else 'slow_'
         regs = [(f'x{n+1}', value) for n, (_, value) in enumerate(bindings(f,a))]

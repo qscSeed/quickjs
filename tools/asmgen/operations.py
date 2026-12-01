@@ -364,16 +364,19 @@ def field_read(spec, constants, length_atom,extended_entry=False):
     g.at(found)
     special=constants['JS_ASM_PROP_TMASK'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
     ordinary=g.compare('eq',g.binary('and',flags,c(special,I32)),c(0,I32))
-    accessor=g.block('length_accessor') if spec.length else slow
+    accessor=g.block('accessor')
     g.branch(ordinary,value,accessor)
+    g.at(accessor)
+    getset=constants['JS_ASM_PROP_GETSET'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
+    g.guard(g.compare('eq',g.binary('and',flags,c(special,I32)),c(getset,I32)),slow)
+    slots=g.load_field('object.values',obj)
+    slot=g.address(slots,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
+    from field_getters import typed_array_length, invoke
     if spec.length:
-        g.at(accessor)
-        getset=constants['JS_ASM_PROP_GETSET'] << constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
-        g.guard(g.compare('eq',g.binary('and',flags,c(special,I32)),c(getset,I32)),slow)
-        slots=g.load_field('object.values',obj)
-        slot=g.address(slots,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
-        from field_getters import typed_array_length
-        typed_array_length(g,constants,receiver,slot,slow)
+        generic_getter=g.block('generic_length_getter')
+        typed_array_length(g,constants,receiver,slot,generic_getter)
+        g.at(generic_getter)
+    invoke(g,receiver,slot)
     g.at(value)
     values=g.load_field('object.values',obj)
     slot=g.address(values,idx,scale=constants['JS_ASM_VALUE_SIZE'],kind=SLOT)
