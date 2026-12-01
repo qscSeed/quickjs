@@ -1,0 +1,24 @@
+{
+  "runtime_baseline": "214fb5a (= a6d435a runtime)",
+  "scope": "UNSCORED, explicit manual instrumentation; not standard inferred entry counts",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "source_sha256": {
+    "tools/asmgen/feedback_ir.py": "6f9d7556219d0956d86d5ff336ef178a2ecfc9321383b271027b1fdae079e7ca",
+    "quickjs.c": "37ab72220b5cb6c831625685259f4fe6c0142b2c42522ff6527a4ed824b7e4b0",
+    "quickjs-ic-runtime.inc": "d2a550b105780b608e5dfb4af3f774f9e4cb05f935e77126f102ae6c53a84e43",
+    "quickjs-asm-properties-runtime.inc": "f21c2b953a77ddde3bc3b57f840c8a668945820c416241391911629e4fe1d7f5",
+    "tools/octane-bytecode.c": "5f9f6627efc42d574bd25bc051d1035dc274f161001f5f06033fb092c3cb5986"
+  },
+  "binaries": {
+    "plain": {
+      "qjs": "43484bbbe5cdd3ce4dbd21282398e2ca444731bab0a9afaa84fee8533e06c7e9",
+      "fixed-octane": "7c2ce128528b7e410f998365b463080ab5b669f4a4e2fd7cb1ce56310dcf45a0",
+      "handlers.o": "fad5c15385c449b3f142e0ce000826a1968f93930c0d0a2d3227c4cb296bf4a4"
+    },
+    "tos": {
+      "qjs": "d85846a3b507939915983dd53c896bb85b200a131e816b6da87f849976510cef",
+      "fixed-octane": "9b070ab88f1938920116ba609ed4478c10128391a4802eee425e4463f43f3ee2",
+      "handlers.o": "b3fc12ce0a24d9ad88c9a5110b4d290d641909bebb31535cd1ead9891d1f1880"
+    }
+  }
+}

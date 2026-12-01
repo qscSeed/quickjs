@@ -186,3 +186,15 @@ are open. Next use exact executed probe-block counters on fixed workloads,
 validated against known event counts, before another source-graph rewrite;
 do not infer those counts from profiles around asm unreachable exits or manually
 tune addresses. Keep diagnostic instrumentation separate from release scoring.
+
+
+Exact unscored block counters are now calibrated and recorded:
+[probe-count checkpoint](PROBE-COUNTS.md). All 16 known-count calibrations and
+24 fixed-work suite diagnostics pass without relaxing ABI audits. RegExp has
+254639 original-lookup special exits per two fixed body runs. A 3021-check
+fixture in each ABI proves a prototype AUTOINIT record stays FALLBACK after
+initialization; manually reclassifying immediately enables a real hash-ablated
+prototype-method hit. Next repair that specific refresh hole with weak
+invalidation and the existing cold path, preserving unsupported/OOM/VARREF
+fallback behavior. Then consider the 16.934 million Typescript prototype-method
+completions. Production runtime remains a6d435a and overall acceptance is open.

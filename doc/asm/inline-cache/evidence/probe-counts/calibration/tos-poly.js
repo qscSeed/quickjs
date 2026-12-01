@@ -1,0 +1,1 @@
+const a={x:1},b={p:0,x:1};function read(o){return o.x;}let sum=0;for(let i=0;i<1002;i++)sum+=read(i&1?b:a);if(sum!==1002)throw Error(sum);

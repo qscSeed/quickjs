@@ -1,0 +1,1 @@
+const a=[1,2];function read(o){return o[0];}let sum=0;for(let i=0;i<1001;i++)sum+=read(a);if(sum!==1001)throw Error(sum);
