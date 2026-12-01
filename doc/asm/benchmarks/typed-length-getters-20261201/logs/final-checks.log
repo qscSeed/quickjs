@@ -1,0 +1,36 @@
+..............................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 174 tests in 11.488s
+
+OK
+asm getters: 226 checks passed
+asm cached properties: 78 checks passed
+codegen differential: cases=16399 checksum=3225258874
+asm builtin calls: 1156 checks
+asm frame fallback: 1792 checks passed
+asm apply paths: 44 checks passed
+PASS getter-v2 plain
+asm getters: 226 checks passed
+asm cached properties: 78 checks passed
+codegen differential: cases=16399 checksum=3225258874
+asm builtin calls: 1156 checks
+asm frame fallback: 1792 checks passed
+asm apply paths: 44 checks passed
+PASS getter-v2 tos
+getter frames: 235 checks passed
+PASS plain test_asm_getters
+prototype lookup: 61 checks passed (active=1)
+PASS plain test_asm_proto_lookup
+asm JS calls: 469 checks, C ordinary-bytecode fallbacks=0, polls=15, base constructors=2854, C base-constructor fallbacks=0
+PASS plain test_asm_js_calls
+asm ownership: 421 checks passed (aarch64-asm)
+PASS plain test_asm_refcount
+getter frames: 235 checks passed
+PASS tos test_asm_getters
+prototype lookup: 61 checks passed (active=1)
+PASS tos test_asm_proto_lookup
+asm JS calls: 469 checks, C ordinary-bytecode fallbacks=0, polls=15, base constructors=2854, C base-constructor fallbacks=0
+PASS tos test_asm_js_calls
+asm ownership: 421 checks passed (aarch64-asm-tos)
+PASS tos test_asm_refcount
+PASS ALL GETTER CHECKS
