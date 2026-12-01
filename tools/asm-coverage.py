@@ -20,7 +20,9 @@ p.add_argument('--handler-object', help='native handlers.o, when --object is the
 p.add_argument('--native-object', help='production quickjs.o: reject the C opcode oracle symbol')
 p.add_argument('--objdump', help='AArch64-capable objdump, for per-handler indirect-dispatch checks')
 a = p.parse_args()
-opcodes = re.findall(r'^DEF\(\s*(\w+),\s*(\d+),', (root / 'quickjs-opcode.h').read_text(), re.M)
+opcodes = [(name, str(int(size) + (4 if marker == 'IC' else 0)))
+           for marker, name, size in re.findall(r'^(DEF|IC)\(\s*(\w+),\s*(\d+),',
+               (root / 'quickjs-opcode.h').read_text(), re.M)]
 
 def expand(path):
     if path.name == 'quickjs-asm-generated.S.inc':

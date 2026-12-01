@@ -1,8 +1,10 @@
-# Next integration after shared megamorphic caching
+# Next integration after explicit feedback vectors
 
 See [MEGAMORPHIC.md](MEGAMORPHIC.md) for current correctness, full-suite regression and RayTrace white-box evidence. The accepted baseline is still `68a1166`. Shared caching is implemented; the original required keyed paths, applicable store transitions and performance acceptance remain open.
 
-The user explicitly permits changing bytecode layout (2026-12-02). Follow V8 explicit feedback operands and a function-shared vector rather than preserving the costly PC-to-slot directory. Update compilation, execution in C and both native ABIs, disassembly, atom lifecycle, serialization/version checks and branch/source mappings as one staged change. No warmed state or pointers may be serialized. Old bytecode must either load through a tested conversion or fail with a clear version check; do not reinterpret it silently. Regenerate benchmark bytecode from the identical pinned sources when required and document that provenance.
+Explicit feedback slot operands and compact vectors are implemented: [FEEDBACK-VECTOR.md](FEEDBACK-VECTOR.md). Version 6 rejects old serialized bytecode explicitly; benchmark inputs are regenerated from the identical pinned sources. Runtime vectors remain lazy and fresh on roundtrip. Keep the immutable baseline and retain the full objective.
+
+The explicit-slot batch improves total scores +0.78%/+0.69% against its parent but introduces a repeatable CodeLoad regression of −11.87%/−9.43%. Compiler phase clocks isolate added encoding work (about 576 ns per completed function) and extra shortening work. First repair this new regression without changing semantics, input sources or scoring. Preserve the frozen `.obj-ic-vector` images as the comparison point. Then continue the pre-existing cache misses and remaining handlers; this is not final acceptance.
 
 RayTrace repeatedly constructs empty receiver shapes with unique IDs. A correct specialized empty-receiver/direct-prototype guard or stable constructor initial-layout ownership is needed; explicit vector addressing alone cannot fix these misses. Do not use bare shape addresses, retain arbitrary receivers, add normal hit-path C calls or hand-tune code placement.
 
@@ -26,17 +28,17 @@ Generated code keeps the own-data primary case short. Non-data handler dispatch 
 
 The separate cached Gameboy profile in `evidence/prototype/profile/` directly maps raw IR counters to actual exits. Of 107,187,417 get_field operations, 51,887,018 (48.41%) exit through the megamorphic state into old lookup and 37,101,971 (34.61%) hit a secondary own-data entry. TypedArray length records 8,315,098 real intrinsic hits, yet the isolated score remains 14.60% below pre-IC. Prototype execution alone therefore cannot remove most of the hot fallback work.
 
-Implement the bounded shared runtime megamorphic cache required by PLAN.md. Mega misses must record/update useful handlers instead of permanently bypassing recording. Reuse non-reused root IDs, class/key/kind guards, validity cells and retained bookkeeping; never retain receivers/holders. Eviction and runtime destruction must release keys/cells and memory reporting must include globally owned metadata without charging the borrowed primary mirror twice. Test actual shared hits across different bytecodes, collisions/eviction, invalidation, OOM and GC. Avoid a C call on hits.
+The bounded shared primary/victim cache is now implemented and correctness-verified. Its full-suite scores still regress. Use the newer RayTrace counters in MEGAMORPHIC.md rather than treating this older profile as the current hit distribution. It shows that stable prototype chains can still miss on every fresh empty receiver: the root shape is short-lived, and its identity never repeats.
 
 Investigate secondary-entry cost and primary selection using the recorded data. A cold-recording recency policy or bounded specialized poly probes is a possible experiment; compare exact hit distributions and elapsed work before changing it. Do not manually tune code addresses.
 
 The profiler's inferred function_entry_count for some asm-terminal handlers is inconsistent with direct executed exit counters. Use the latter, with verified counter-index mappings, rather than adding independently scaled optimized branch weights. Preserve this issue for a separate profile-quality investigation; it does not explain away non-PGO regressions.
 
-## Metadata addressing cost
+## Remaining metadata addressing cost
 
 The current hot path still reads state.b then b.feedback. A per-frame feedback pointer, analogous to V8's feedback frame slot, can remove that bytecode-pointer hop without reserving another register or defining a JS FP register. It is a candidate, not a proven free optimization. Measure JS-to-JS call-entry cost as well as property-heavy loops. A possible data-layout improvement is placing bytecode.feedback adjacent to bytecode.cpool so the entry code can pair their loads; verify actual emitted instructions and maintain all ABI assertions. Preserve and restore per-frame state across JS calls/re-entry, and refresh the active frame after lazy feedback preparation. An initially null parent cache must remain correct if recursive/child execution prepares the shared bytecode vector first.
 
-The current PC directory uses unsigned biased addressing; tests verify the resulting address against the actual allocated map. Preserve canonical bytecode/source/jump/ROM behavior. Do not replace this with opaque assembly memory reads or per-bytecode C calls.
+The old PC directory and explicit PC snapshot are removed by the feedback-vector checkpoint. The bytecode now supplies a compile-time index with generated bounds/stride verification. Do not reintroduce PC lookup or place warmed state/pointers in serialized instructions.
 
 ## Acceptance still pending
 

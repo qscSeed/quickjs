@@ -1,5 +1,7 @@
 # Executable named-property IC stage
 
+Historical checkpoint: the PC directory described below is superseded by [explicit feedback operands](FEEDBACK-VECTOR.md).
+
 This is an implementation checkpoint, **not final performance acceptance**. The frozen accepted baseline remains `68a1166`. Prototype/getter/missing-result handlers, a shared megamorphic cache, keyed integration and final full-suite acceptance remain required by `PLAN.md`.
 
 ## Executed paths

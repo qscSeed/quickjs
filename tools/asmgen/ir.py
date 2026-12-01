@@ -186,8 +186,7 @@ FIELDS = {
     'shape.prototype': Field(SHAPE, OBJECT, 'JS_ASM_SHAPE_PROTO'),
     'shape.identity': Field(SHAPE, I64, 'JS_ASM_SHAPE_ID'),
     'feedback.code': Field(FEEDBACK, BYTES, 'JS_ASM_FEEDBACK_CODE'),
-    'feedback.map': Field(FEEDBACK, BYTES, 'JS_ASM_FEEDBACK_MAP'),
-    'feedback.bias': Field(FEEDBACK, I64, 'JS_ASM_FEEDBACK_BIAS'),
+    'feedback.count': Field(FEEDBACK, I32, 'JS_ASM_FEEDBACK_COUNT'),
     'ic.state': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_STATE'),
     'ic.count': Field(FEEDBACK_SLOT, I8, 'JS_ASM_IC_COUNT'),
     'ic.polymorphic': Field(FEEDBACK_SLOT, IC_HANDLER, 'JS_ASM_IC_POLY'),
@@ -480,8 +479,15 @@ def verify(program):
     if program.borrow_roots!=roots or not roots <= allowed_roots:
         fail(program.entry,'invalid frame borrow roots')
     decoders=[i for b in program.blocks for i in b.instructions if i.op in ('decode','atom','branch_offset','label_position')]
-    if len(decoders)!=int((program.spec.pc_advance>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi):
+    from operations import has_feedback
+    ordinary_bytes=program.spec.pc_advance-(4 if has_feedback(program.spec.name) and program.spec.family!='native' else 0)
+    if len(decoders)!=int((ordinary_bytes>0 or program.spec.family=='field') and not service_abi and not binding_abi and not environment_abi and not atom_abi and not field_abi and not fusion_abi):
         fail(program.entry,'bytecode operand must be decoded exactly once')
+    feedback_decoders=[(b,i) for b in program.blocks for i in b.instructions if i.op=='feedback_index']
+    if len(feedback_decoders)!=int(has_feedback(program.spec.name) and program.entry_abi=='stack'):
+        fail(program.entry,'feedback operand must be decoded exactly once')
+    if feedback_decoders and feedback_decoders[0][0] is not program.entry:
+        fail(program.entry,'feedback operand must be decoded before any semantic branch')
     definitions = {}
     for b in program.blocks:
         for pos,i in enumerate(b.instructions):
@@ -623,7 +629,7 @@ def verify(program):
 
 def check_types(program,b,i,fail,definitions,dom):
     args, t = i.args, i.result.type
-    if i.op in ('frame_feedback','feedback_pc','runtime_megacache','ic_property_slot'):
+    if i.op in ('frame_feedback','feedback_index','runtime_megacache','ic_property_slot'):
         from feedback_ir import verify_instruction
         verify_instruction(program,b,i,fail,definitions,dom)
         return

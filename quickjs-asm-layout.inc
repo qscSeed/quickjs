@@ -38,8 +38,6 @@ ASM_OFFSET(JSVarRef, pvalue, JS_ASM_VAR_REF_PVALUE);
 ASM_OFFSET(JSAsmState, b, JS_ASM_STATE_B);
 ASM_OFFSET(JSFunctionBytecode, feedback, JS_ASM_B_FEEDBACK);
 ASM_OFFSET(JSFeedbackVector, bytecode_start, JS_ASM_FEEDBACK_CODE);
-ASM_OFFSET(JSFeedbackVector, pc_map, JS_ASM_FEEDBACK_MAP);
-ASM_OFFSET(JSFeedbackVector, pc_bias, JS_ASM_FEEDBACK_BIAS);
 ASM_OFFSET(JSICFeedbackSlot, monomorphic, JS_ASM_IC_PRIMARY);
 ASM_OFFSET(JSICFeedbackSlot, state, JS_ASM_IC_STATE);
 ASM_OFFSET(JSICFeedbackSlot, count, JS_ASM_IC_COUNT);
@@ -127,6 +125,11 @@ ASM_OFFSET(JSStackFrame, cur_pc, 48);
 ASM_OFFSET(JSStackFrame, arg_count, 56);
 ASM_OFFSET(JSStackFrame, js_mode, 60);
 ASM_OFFSET(JSStackFrame, cur_sp, 64);
+
+ASM_OFFSET(JSFeedbackVector, slots, JS_ASM_FEEDBACK_SLOTS);
+ASM_OFFSET(JSFeedbackVector, slot_count, JS_ASM_FEEDBACK_COUNT);
+_Static_assert(sizeof(JSICFeedbackSlot) == JS_ASM_IC_SLOT_SIZE, "feedback slot stride");
+
 #undef ASM_OFFSET
 _Static_assert(sizeof(JSShape) == JS_ASM_SHAPE_SIZE, "assembly shape size");
 _Static_assert(sizeof(JSShapeProperty) == JS_ASM_SHAPE_PROP_SIZE && sizeof(JSProperty) == JS_ASM_VALUE_SIZE,

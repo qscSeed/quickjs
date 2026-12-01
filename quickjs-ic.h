@@ -1,6 +1,6 @@
 /* Private property-feedback layout, shared by the runtime and handler compiler.
  * Feedback belongs to bytecode, never to a particular closure or receiver.
- * Executable bytecode and its serialized representation remain unchanged. */
+ * Executable bytecode carries a compile-time u32 slot index, never live state. */
 #ifndef QUICKJS_IC_H
 #define QUICKJS_IC_H
 
@@ -82,14 +82,14 @@ typedef struct JSICFeedbackSlot {
     uint8_t count;
     JSICHandler monomorphic;
     JSICHandler *polymorphic;
+    uint64_t reserved; /* 64-byte stride for direct scaled slot indexing */
 } JSICFeedbackSlot;
 
 typedef struct JSFeedbackVector {
     uint32_t slot_count;
+    uint32_t bytecode_length;
     size_t allocation_size;
     const uint8_t *bytecode_start; /* borrowed from the owning bytecode */
-    uint32_t *pc_map; /* end-PC -> byte offset of slot, zero for non-sites */
-    uintptr_t pc_bias; /* unsigned pc_map address minus bytecode_start * 4 */
     JSICFeedbackSlot slots[]; /* sorted by bytecode PC */
 } JSFeedbackVector;
 

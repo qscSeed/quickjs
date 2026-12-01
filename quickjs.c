@@ -19990,12 +19990,26 @@ static const JSOpCode opcode_info[OP_COUNT + (OP_TEMP_END - OP_TEMP_START)] = {
    opcodes overlap with the temporary opcodes which cannot appear in
    the final bytecode. Their description is after the temporary
    opcodes in opcode_info[]. */
-#define short_opcode_info(op)           \
+#define legacy_short_opcode_info(op)           \
     opcode_info[(op) >= OP_TEMP_START ? \
                 (op) + (OP_TEMP_END - OP_TEMP_START) : (op)]
 #else
-#define short_opcode_info(op) opcode_info[op]
+#define legacy_short_opcode_info(op) opcode_info[op]
 #endif
+
+/* IC operands are appended only after peephole rewriting. Temporary parser
+ * opcodes keep their original sizes; all executable consumers use this table. */
+static const JSOpCode final_opcode_info[OP_COUNT] = {
+#define def(id, size, n_pop, n_push, f)
+#ifdef DUMP_BYTECODE
+#define DEF(id, size, n_pop, n_push, f) { #id, size, n_pop, n_push, OP_FMT_ ## f },
+#else
+#define DEF(id, size, n_pop, n_push, f) { size, n_pop, n_push, OP_FMT_ ## f },
+#endif
+#define IC(id, size, n_pop, n_push, f) DEF(id, (size) + 4, n_pop, n_push, f)
+#include "quickjs-opcode.h"
+};
+#define short_opcode_info(op) final_opcode_info[op]
 
 #include "quickjs-ic-runtime.inc"
 
@@ -30708,6 +30722,8 @@ static void dump_byte_code(JSContext *ctx, int pass,
         default:
             break;
         }
+        if (pass == 3 && js_ic_opcode_kind(op) != JS_IC_NONE)
+            printf(" feedback[%u]", get_u32(tab + pos + oi->size - 5));
         printf("\n");
         pos += oi->size - 1;
     }
@@ -32983,6 +32999,83 @@ static void put_short_code(DynBuf *bc_out, int op, int idx)
     dbuf_put_u16(bc_out, idx);
 }
 
+/* Encode compile-time feedback slot indices after all instruction rewrites.
+ * Transfer atom ownership unchanged. Relocate branch operands, labels, jump
+ * records and uncompressed source PCs before the existing branch-shortener. */
+static int js_encode_feedback_slots(JSContext *ctx, JSFunctionDef *s, DynBuf *bc)
+{
+    DynBuf out;
+    uint32_t *map;
+    uint32_t count = 0;
+    int pc, length, op, i, operand, target;
+    int64_t size = bc->size;
+
+    if (dbuf_error(bc))
+        return JS_ThrowOutOfMemory(ctx), -1;
+    for (pc = 0; pc < bc->size; pc += length) {
+        op = bc->buf[pc];
+        length = legacy_short_opcode_info(op).size;
+        if (js_ic_opcode_kind(op) != JS_IC_NONE)
+            size += 4;
+    }
+    if (size == bc->size)
+        return 0;
+    if (size > INT32_MAX || bc->size > (SIZE_MAX / sizeof(*map)) - 1)
+        return JS_ThrowOutOfMemory(ctx), -1;
+    map = js_malloc(ctx, ((size_t)bc->size + 1) * sizeof(*map));
+    if (!map)
+        return -1;
+    js_dbuf_init(ctx, &out);
+    for (pc = 0; pc < bc->size; pc += length) {
+        op = bc->buf[pc];
+        length = legacy_short_opcode_info(op).size;
+        for (i = 0; i < length; i++)
+            map[pc + i] = out.size + i;
+        dbuf_put(&out, bc->buf + pc, length);
+        if (js_ic_opcode_kind(op) != JS_IC_NONE)
+            dbuf_put_u32(&out, count++);
+    }
+    map[bc->size] = out.size;
+    if (dbuf_error(&out)) {
+        dbuf_free(&out);
+        js_free(ctx, map);
+        return JS_ThrowOutOfMemory(ctx), -1;
+    }
+    for (pc = 0; pc < bc->size; pc += length) {
+        op = bc->buf[pc];
+        length = legacy_short_opcode_info(op).size;
+        switch (legacy_short_opcode_info(op).fmt) {
+        case OP_FMT_label:
+        case OP_FMT_label_u16:
+            operand = pc + 1;
+            break;
+        case OP_FMT_atom_label_u8:
+        case OP_FMT_atom_label_u16:
+            operand = pc + 5;
+            break;
+        default:
+            continue;
+        }
+        target = operand + (int32_t)get_u32(bc->buf + operand);
+        assert(target >= 0 && target <= bc->size);
+        put_u32(out.buf + map[operand], map[target] - map[operand]);
+    }
+    for (i = 0; i < s->label_count; i++) {
+        if (s->label_slots[i].addr >= 0)
+            s->label_slots[i].addr = map[s->label_slots[i].addr];
+    }
+#if SHORT_OPCODES
+    for (i = 0; i < s->jump_count; i++)
+        s->jump_slots[i].pos = map[s->jump_slots[i].pos];
+#endif
+    for (i = 0; i < s->line_number_count; i++)
+        s->line_number_slots[i].pc = map[s->line_number_slots[i].pc];
+    dbuf_free(bc);
+    *bc = out;
+    js_free(ctx, map);
+    return 0;
+}
+
 /* peephole optimizations and resolve goto/labels */
 static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
 {
@@ -33241,43 +33334,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
             jp->pos = bc_out.size + 1;
             jp->label = label;
 
-            if (ls->addr == -1) {
-                int diff = ls->pos2 - pos - 1;
-                if (diff < 128 && (op == OP_if_false || op == OP_if_true || op == OP_goto)) {
-                    jp->size = 1;
-                    jp->op = OP_if_false8 + (op - OP_if_false);
-                    dbuf_putc(&bc_out, OP_if_false8 + (op - OP_if_false));
-                    dbuf_putc(&bc_out, 0);
-                    if (!add_reloc(ctx, ls, bc_out.size - 1, 1))
-                        goto fail;
-                    break;
-                }
-                if (diff < 32768 && op == OP_goto) {
-                    jp->size = 2;
-                    jp->op = OP_goto16;
-                    dbuf_putc(&bc_out, OP_goto16);
-                    dbuf_put_u16(&bc_out, 0);
-                    if (!add_reloc(ctx, ls, bc_out.size - 2, 2))
-                        goto fail;
-                    break;
-                }
-            } else {
-                int diff = ls->addr - bc_out.size - 1;
-                if (diff == (int8_t)diff && (op == OP_if_false || op == OP_if_true || op == OP_goto)) {
-                    jp->size = 1;
-                    jp->op = OP_if_false8 + (op - OP_if_false);
-                    dbuf_putc(&bc_out, OP_if_false8 + (op - OP_if_false));
-                    dbuf_putc(&bc_out, diff);
-                    break;
-                }
-                if (diff == (int16_t)diff && op == OP_goto) {
-                    jp->size = 2;
-                    jp->op = OP_goto16;
-                    dbuf_putc(&bc_out, OP_goto16);
-                    dbuf_put_u16(&bc_out, diff);
-                    break;
-                }
-            }
+            /* Keep wide relocations until feedback operands have been
+             * inserted; final branch shortening below uses actual distances. */
 #endif
             dbuf_putc(&bc_out, op);
             dbuf_put_u32(&bc_out, ls->addr - bc_out.size);
@@ -33787,6 +33845,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     for(i = 0; i < s->label_count; i++) {
         assert(label_slots[i].first_reloc == NULL);
     }
+    if (js_encode_feedback_slots(ctx, s, &bc_out))
+        goto fail;
 #if SHORT_OPCODES
     if (OPTIMIZE) {
         /* more jump optimizations */
@@ -35744,7 +35804,7 @@ typedef enum BCTagEnum {
     BC_TAG_OBJECT_REFERENCE,
 } BCTagEnum;
 
-#define BC_VERSION 5
+#define BC_VERSION 6
 
 typedef struct BCWriterState {
     JSContext *ctx;
@@ -35952,6 +36012,9 @@ static void bc_byte_swap(uint8_t *bc_buf, int bc_len)
         default:
             break;
         }
+        if (js_ic_opcode_kind(op) != JS_IC_NONE)
+            put_u32(bc_buf + pos + len - 4,
+                    bswap32(get_u32(bc_buf + pos + len - 4)));
         pos += len;
     }
 }

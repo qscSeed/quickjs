@@ -1385,6 +1385,7 @@
                     pc += 4;                                            \
                 }                                                       \
                                                                         \
+                pc += 4; /* feedback slot */                             \
                 obj = sp[-1];                                           \
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {   \
                     p = JS_VALUE_GET_OBJ(obj);                          \
@@ -1450,7 +1451,7 @@
                 JSShapeProperty *prs;
 
                 atom = get_u32(pc);
-                pc += 4;
+                pc += 8;
 
                 obj = sp[-2];
                 if (likely(JS_VALUE_GET_TAG(obj) == JS_TAG_OBJECT)) {
@@ -1694,14 +1695,17 @@
             }
 
         CASE(OP_get_array_el):
+            pc += 4; /* feedback slot */
             GET_ARRAY_EL_INLINE(get_array_el, 0);
             BREAK;
 
         CASE(OP_get_array_el2):
+            pc += 4; /* feedback slot */
             GET_ARRAY_EL_INLINE(get_array_el2, 1);
             BREAK;
 
         CASE(OP_get_array_el3):
+            pc += 4; /* feedback slot */
             {
                 JSValue val;
                 JSObject *p;
@@ -1806,6 +1810,7 @@
             BREAK;
 
         CASE(OP_put_array_el):
+            pc += 4; /* feedback slot */
             {
                 int ret;
                 JSObject *p;

@@ -33,7 +33,7 @@ uint32_t js_asm_ic_named_miss(JSAsmState *s, uint32_t atom, uint32_t pc_back)
 
 int js_asm_ic_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue value, JSValue receiver)
 {
-    js_ic_named_record(s->b->realm->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+    js_ic_named_record(s->b->realm->rt, s->b, s->pc - s->b->byte_code_buf - 9,
                       obj, atom, TRUE);
     s->sf->cur_pc = s->pc;
     return JS_SetPropertyInternal(s->b->realm, obj, atom, value, receiver, JS_PROP_THROW_STRICT);

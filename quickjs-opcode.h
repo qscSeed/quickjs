@@ -58,6 +58,13 @@ FMT(label_u16)
 
 #ifdef DEF
 
+/* IC entries use the parser size below. Final executable bytecode appends
+ * a u32 feedback slot index after the normal operands. Opcode numbers and
+ * stack effects are shared; final_opcode_info accounts for the extra bytes. */
+#ifndef IC
+#define IC DEF
+#endif
+
 #ifndef def
 #define def(id, size, n_pop, n_push, f) DEF(id, size, n_pop, n_push, f)
 #endif
@@ -131,16 +138,16 @@ DEF(   put_var_init, 3, 1, 0, var_ref) /* must come after put_var. Used to initi
 DEF(  get_ref_value, 1, 2, 3, none)
 DEF(  put_ref_value, 1, 3, 0, none)
 
-DEF(      get_field, 5, 1, 1, atom)
-DEF(     get_field2, 5, 1, 2, atom)
-DEF(      put_field, 5, 2, 0, atom)
+IC(      get_field, 5, 1, 1, atom)
+IC(     get_field2, 5, 1, 2, atom)
+IC(      put_field, 5, 2, 0, atom)
 DEF( get_private_field, 1, 2, 1, none) /* obj prop -> value */
 DEF( put_private_field, 1, 3, 0, none) /* obj value prop -> */
 DEF(define_private_field, 1, 3, 1, none) /* obj prop value -> obj */
-DEF(   get_array_el, 1, 2, 1, none)
-DEF(  get_array_el2, 1, 2, 2, none) /* obj prop -> obj value */
-DEF(  get_array_el3, 1, 2, 3, none) /* obj prop -> obj prop1 value */
-DEF(   put_array_el, 1, 3, 0, none)
+IC(   get_array_el, 1, 2, 1, none)
+IC(  get_array_el2, 1, 2, 2, none) /* obj prop -> obj value */
+IC(  get_array_el3, 1, 2, 3, none) /* obj prop -> obj prop1 value */
+IC(   put_array_el, 1, 3, 0, none)
 DEF(get_super_value, 1, 3, 1, none) /* this obj prop -> value */
 DEF(put_super_value, 1, 4, 0, none) /* this obj prop value -> */
 DEF(   define_field, 5, 2, 1, atom)
@@ -349,7 +356,7 @@ DEF(   set_var_ref1, 1, 1, 1, none_var_ref)
 DEF(   set_var_ref2, 1, 1, 1, none_var_ref)
 DEF(   set_var_ref3, 1, 1, 1, none_var_ref)
 
-DEF(     get_length, 1, 1, 1, none)
+IC(     get_length, 1, 1, 1, none)
 
 DEF(      if_false8, 2, 1, 0, label8)
 DEF(       if_true8, 2, 1, 0, label8) /* must come after if_false8 */
@@ -367,6 +374,7 @@ DEF(typeof_is_undefined, 1, 1, 1, none)
 DEF( typeof_is_function, 1, 1, 1, none)
 #endif
 
+#undef IC
 #undef DEF
 #undef def
 #endif  /* DEF */

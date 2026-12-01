@@ -3,6 +3,15 @@ from dataclasses import dataclass
 from ir import Builder, InputEffect, JSValue, I1, I8, I16, I32, I64, F32, F64, OBJECT, PROPERTY, SLOT, BYTES, FrameRoot, DECODERS, c
 
 
+# The opcode registry marks only final executable encodings with IC(...).
+def has_feedback(name):
+    return name in FEEDBACK_OPCODES
+
+import re
+from pathlib import Path
+FEEDBACK_OPCODES=frozenset(re.findall(r'^IC\(\s*(\w+),',
+    (Path(__file__).resolve().parents[2]/'quickjs-opcode.h').read_text(),re.M))
+
 @dataclass(frozen=True)
 class Operation:
     name: str
@@ -30,7 +39,8 @@ class Operation:
 
     @property
     def pc_advance(self):
-        return DECODERS[self.decoder][1] if self.decoder else 4 if self.family=='field' and not self.length else 0
+        size=DECODERS[self.decoder][1] if self.decoder else 4 if self.family=='field' and not self.length else 0
+        return size + (4 if self.family!='native' and has_feedback(self.name) else 0)
 
 
     @property
@@ -503,6 +513,7 @@ def indexed_read(spec, constants):
     out-of-bounds, detached buffers and generic keys use the property service.
     """
     g=Builder(spec)
+    g.emit('feedback_index',I32)
     key,receiver=g.inputs
     slow,dense,typed=g.block('slow'),g.block('dense_array'),g.block('typed_array')
     g.guard(g.binary('and',g.tag_in(receiver,{-1}),g.tag_in(key,{0})),slow)

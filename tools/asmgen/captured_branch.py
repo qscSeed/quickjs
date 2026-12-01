@@ -12,7 +12,7 @@ from operations import Operation,COMPARISONS
 
 NAMES=('get_var_ref','get_var_ref0','get_var_ref1','get_var_ref2','get_var_ref3','get_var_ref_check')
 TAIL=(Operation('lte','numeric'),Operation('if_false8','flow',1,push_count=0,decoder='i8',service='truthy'))
-OPCODES={name:n for n,name in enumerate(re.findall(r'^DEF\(\s*(\w+),',
+OPCODES={name:n for n,name in enumerate(re.findall(r'^(?:DEF|IC)\(\s*(\w+),',
           (Path(__file__).resolve().parents[2]/'quickjs-opcode.h').read_text(),re.M))}
 
 

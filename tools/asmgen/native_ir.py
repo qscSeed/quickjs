@@ -175,7 +175,7 @@ def property_programs(op,C,length_atom):
     result=[];role=lambda phase:'property_'+phase+'_'+op.name
     p=N(role('start'),C);sp=p.reg('sp')
     if op.family=='field':
-        recv=p.value(sp,-16);atom=c(length_atom,I32) if op.length else p.load(p.reg('pc'),-4,I32)
+        recv=p.value(sp,-16);atom=c(length_atom,I32) if op.length else p.load(p.reg('pc'),-8,I32)
         p.service('get',(*recv,atom,*recv),role('result'))
     else:p.service('get_key',(*p.value(sp,-32),*p.value(sp,-16)),role('result'))
     result.append(p.build())

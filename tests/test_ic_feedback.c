@@ -1,5 +1,5 @@
 /* Exercise feedback against real compiler/reader output and runtime ownership.
- * The hit path is deliberately not enabled by this foundation commit. */
+ * Compiled slot operands and fresh runtime vectors are checked separately. */
 #include "../quickjs.c"
 
 static unsigned checks;
@@ -42,7 +42,7 @@ static void check_directory(JSContext *ctx)
     feedback = js_ic_feedback_prepare(ctx->rt, b);
     JS_ComputeMemoryUsage(ctx->rt, &after);
     CHECK(feedback && feedback->slot_count == 6);
-    CHECK(feedback->bytecode_start == b->byte_code_buf && feedback->pc_map);
+    CHECK(feedback->bytecode_start == b->byte_code_buf && feedback->bytecode_length == (uint32_t)b->byte_code_len);
     CHECK(js_ic_feedback_prepare(ctx->rt, b) == feedback);
     CHECK(after.js_func_size - before.js_func_size == (int64_t)feedback->allocation_size);
     CHECK(js_ic_feedback_find(feedback, UINT32_MAX) == NULL);
@@ -52,9 +52,9 @@ static void check_directory(JSContext *ctx)
         CHECK(b->byte_code_buf[slot->pc_offset] == slot->opcode);
         CHECK(js_ic_feedback_find(feedback, slot->pc_offset) == slot);
         uint32_t end = slot->pc_offset + short_opcode_info(slot->opcode).size;
-        CHECK((uint8_t *)feedback + feedback->pc_map[end] == (uint8_t *)slot);
-        CHECK(feedback->pc_bias + (uintptr_t)(b->byte_code_buf + end) * sizeof(uint32_t) ==
-              (uintptr_t)&feedback->pc_map[end]);
+        CHECK(get_u32(b->byte_code_buf + end - 4) == i);
+        CHECK((uint8_t *)&feedback->slots[i] == (uint8_t *)feedback +
+              offsetof(JSFeedbackVector, slots) + i * sizeof(JSICFeedbackSlot));
         CHECK(slot->state == JS_IC_UNINITIALIZED && slot->count == 0);
         CHECK(slot->polymorphic == NULL);
         kinds[slot->kind]++;

@@ -395,8 +395,8 @@ class Function:
             bytecode=self.load_state(self.temp(),'ptr',self.m.c['JS_ASM_STATE_B'])
             pointer=self.gep(bytecode,self.m.c['JS_ASM_B_FEEDBACK'])
             self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
-        if op=='feedback_pc':
-            self.assign(lhs,'call i64 asm sideeffect "mov $0, x20", "=r,~{memory}"()');return
+        if op=='feedback_index':
+            self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()');return
         if op=='ic_property_slot':
             values=self.gep(self.v(args[0]),self.m.c['JS_ASM_OBJECT_PROP'])
             values=self.assign(self.temp(),f'load ptr, ptr {values}, align 8')
@@ -571,6 +571,15 @@ class Function:
             self.assign(lhs,'or i1 true, false')
         else:
             raise ValueError('unlowered instruction '+op)
+
+    def decoder_parts(self):
+        if self.p.entry_abi!='stack' or self.spec.family=='fusion':return []
+        from operations import has_feedback
+        parts=DECODER_COMPONENTS.get(self.spec.decoder,())
+        if has_feedback(self.spec.name):
+            parts=(('u32',) if self.spec.name in ('get_field','get_field2','put_field') else ())+('u32',)
+        return [(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),
+                 {'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in parts]
 
     def asm_atom(self,lhs):
         # Explicit PC operand decoder. It advances once, before any semantic
@@ -1024,7 +1033,7 @@ class Function:
                                       'materialize_preserved_top' if self.cached and self.spec.pop==0 else 'consume_operand'),
                 'intrinsic_length_identity':any(i.op=='typed_array_length_code' for b in self.p.blocks for i in b.instructions),
                 'slow_boundary':'delegate_original_operand_stack','pc_advance':0 if self.spec.family=='fusion' or self.p.entry_abi.startswith(('service_','binding_','environment_','atom_','field_')) else self.spec.pc_advance,
-                'decoder_parts':[(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),{'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in DECODER_COMPONENTS.get(self.spec.decoder,())] if not self.service_resume and self.spec.family!='fusion' else [],
+                'decoder_parts':self.decoder_parts(),
                 'decoder':None if self.spec.family=='fusion' else self.spec.decoder,'branch_offset_bits':64 if any(i.op=='branch_offset' for b in self.p.blocks for i in b.instructions) else None,
                 'decoder_mode':'peek' if self.spec.family=='flow' else 'advance',
                 'call_fixed_argc':self.spec.literal if self.spec.family=='invocation' and self.spec.decoder is None else None,
@@ -1040,7 +1049,7 @@ class Function:
                 'typed_store_kinds':sorted({i.attrs['kind'] for b in self.p.blocks for i in b.instructions if i.op=='typed_store'}),
                 'fusion_window':fusion_window,
                 'binding_index':any(i.op=='binding_index' for b in self.p.blocks for i in b.instructions),
-                'pc_snapshot':any(i.op in ('label_position','feedback_pc') for b in self.p.blocks for i in b.instructions),
+                'pc_snapshot':any(i.op in ('label_position',) for b in self.p.blocks for i in b.instructions),
                 'register_snapshots':sorted(self.register_bases),
                 'native_stack_bytes':self.native_stack_bytes,'state_source':self.state_source,
                 'bank_reads':banks,'value_size':size,

@@ -27,7 +27,7 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
 {
     JSFeedbackVector *feedback;
     JSICFeedbackSlot *slot;
-    size_t size, directory_size, count = 0;
+    size_t size, count = 0;
     int pc, op, length;
 
     if (b->feedback)
@@ -47,25 +47,13 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
     if (!count || count > (SIZE_MAX - sizeof(*feedback)) / sizeof(*slot))
         return NULL;
     size = sizeof(*feedback) + count * sizeof(*slot);
-    /* A 32-bit byte offset avoids index multiplication or an index-width
-     * branch on every hit. Oversized optional caches use the original path. */
-    if (size > UINT32_MAX || (size_t)b->byte_code_len + 1 > SIZE_MAX / sizeof(uint32_t))
-        return NULL;
-    directory_size = ((size_t)b->byte_code_len + 1) * sizeof(uint32_t);
-    if (directory_size > SIZE_MAX - size)
-        return NULL;
-    feedback = js_mallocz_rt(rt, size + directory_size);
+    feedback = js_mallocz_rt(rt, size);
     if (!feedback)
         return NULL;
     feedback->slot_count = count;
-    feedback->allocation_size = size + directory_size;
+    feedback->bytecode_length = b->byte_code_len;
+    feedback->allocation_size = size;
     feedback->bytecode_start = b->byte_code_buf;
-    feedback->pc_map = (uint32_t *)((uint8_t *)feedback + size);
-    /* Unsigned address arithmetic lets the IR form pc_map[end-PC] with one
-     * scaled PC add. The resulting load address is inside the allocated map;
-     * no out-of-object C pointer is ever formed. Zero selects the old path. */
-    feedback->pc_bias = (uintptr_t)feedback->pc_map -
-        (uintptr_t)b->byte_code_buf * sizeof(*feedback->pc_map);
     slot = feedback->slots;
     for (pc = 0; pc < b->byte_code_len; pc += length) {
         JSICKind kind;
@@ -77,7 +65,12 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
         slot->pc_offset = pc;
         slot->opcode = op;
         slot->kind = kind;
-        feedback->pc_map[pc + length] = (uint8_t *)slot - (uint8_t *)feedback;
+        /* Compile-time slots are dense and canonical, including keyed sites.
+         * Never publish a vector for an inconsistent executable encoding. */
+        if (get_u32(b->byte_code_buf + pc + length - 4) != (uint32_t)(slot - feedback->slots)) {
+            js_free_rt(rt, feedback);
+            return NULL;
+        }
         if (op == OP_get_length)
             slot->atom = JS_ATOM_length;
         else if (kind == JS_IC_LOAD_NAMED || kind == JS_IC_STORE_NAMED)
@@ -93,21 +86,20 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
 static __maybe_unused JSICFeedbackSlot *
 js_ic_feedback_find(JSFeedbackVector *feedback, uint32_t pc_offset)
 {
-    uint32_t lo = 0, hi;
-    if (!feedback)
+    uint32_t index, length;
+    int op;
+    if (!feedback || pc_offset >= feedback->bytecode_length)
         return NULL;
-    hi = feedback->slot_count;
-    while (lo < hi) {
-        uint32_t mid = lo + (hi - lo) / 2;
-        JSICFeedbackSlot *slot = &feedback->slots[mid];
-        if (slot->pc_offset == pc_offset)
-            return slot;
-        if (slot->pc_offset < pc_offset)
-            lo = mid + 1;
-        else
-            hi = mid;
-    }
-    return NULL;
+    op = feedback->bytecode_start[pc_offset];
+    if (op >= OP_COUNT || js_ic_opcode_kind(op) == JS_IC_NONE)
+        return NULL;
+    length = short_opcode_info(op).size;
+    if (length > feedback->bytecode_length - pc_offset)
+        return NULL;
+    index = get_u32(feedback->bytecode_start + pc_offset + length - 4);
+    if (index >= feedback->slot_count || feedback->slots[index].pc_offset != pc_offset)
+        return NULL;
+    return &feedback->slots[index];
 }
 
 static void js_ic_cell_release(JSRuntime *rt, JSICValidityCell *cell)

@@ -1,0 +1,89 @@
+{
+  "parent": "5fa2996",
+  "stage": "compile-time feedback operands; correctness and three-way performance measured; acceptance pending",
+  "source_sha256": {
+    "Makefile": "8f128e1cdb2860388f0cd3fbbd2c7464833d85e1a0745f3a085e410c95beb512",
+    "quickjs-asm-layout.h": "cdeddef03b5abeb49bc98fd3e816f6be6e6234975b490568b7f86365ba1703db",
+    "quickjs-asm-layout.inc": "734dd745a3bc0d97276acc524002b2abeac32507a16ce539abb80b266c04ed7c",
+    "quickjs-asm-properties-runtime.inc": "a40701023dfa6c985ef0a121af64dbdfda0a2394989d1a9dc14a694619247cca",
+    "quickjs-ic-runtime.inc": "3aa99ac71445ec01b262d95aad3b59910cecea96e46c0e37b2c9bb4be96ecc3c",
+    "quickjs-ic.h": "2210426a6743a733802a1028580cca61850f03f659fa41baa186e0dc19cbc9c0",
+    "quickjs-interpreter.inc": "6c6f7a41a751c4bdcc955daf8723f443bb4838a34b10b1801e0f42df4ca0a422",
+    "quickjs-opcode.h": "2b234ecf121c41525e9351341c23dd925a26366bd056308d0f36ae73edd35fce",
+    "quickjs.c": "522e0f00d710a992abf9b7506bfaa5a3d320243d21d911f9cd088ae5dcfe6cbc",
+    "tests/test_ic_feedback.c": "059b474512c379f0033d2355f9c64b59bc3af797af4b853d96a4e567d6707d91",
+    "tools/asmgen/backend.py": "b89b16b2b4a6fb343158befc6d1ea9851df827d0683b7460b07daa0e1895fab8",
+    "tools/asmgen/captured_branch.py": "791d8cd53ecd7c5b6a05d5b94e664c24364db8480d755416c22b7cf023908f84",
+    "tools/asmgen/compiler.py": "fe708ea64706033c8759caef23079ba3ea8226f9e23d44d0ae23673bac8e8dd6",
+    "tools/asmgen/contract.json": "cf930fe094c87dad109944650cd2f3f199e38c75dc0eef1f99c8fe99ae53f368",
+    "tools/asmgen/feedback_ir.py": "79b116ac85478fadc1284987172f07c40a6a6f42c837e8de71851aaf00e4cba6",
+    "tools/asmgen/heap_ir.py": "64827906557e6ba4d16961336b0757d71bdb68f4cba308c4033c0a6744458eea",
+    "tools/asmgen/ir.py": "b2815eca349ed0976409b103318c7715511866f8b8bbd20aa6f3eaa3a9f685e7",
+    "tools/asmgen/native_ir.py": "3124a1808e4298e8569cead85212917d07493e31defbf7e1c4c24f4151eaeeef",
+    "tools/asmgen/operations.py": "66e0036d43d21ec4afbafcdc6f3b1cf6066b12044a0f4d876a1d9f5f3e2653b3",
+    "tools/asmgen/protocol_ops.py": "1ffee803f45427e3769363f1993cdc66801d90c4ac0aa19c3fed6d5565fc38ff",
+    "tools/asmgen/test_codegen.py": "63662cec53bb08c324d7f590fc9e6503b5508cf00b46ad897452d7773a217544",
+    "tests/test_ic_bytecode.c": "d797eac59522925a7f6ac99f223c85376b513e7cbb667b0fa717eb036a1ddf52",
+    "tools/asm-coverage.py": "71a0b5ca0c7445b6ccd1909e55c25fd59b0749c8f9a1728dd8b41f7e88896863",
+    "tools/handler-frequency.py": "a783126e2443b273731ae3eb3f707217d84580a281a122a2cadc6ad50508d7c9"
+  },
+  "artifacts": {
+    ".obj-ic-vector/plain/libquickjs.a": "c7e999dc38566bc349ca5ee01b29e59ad4370fdb4de0fa1b248ef6f426ce9acc",
+    ".obj-ic-vector/plain/qjs": "ec2e93e38aea43f17109e0cdd05ad0ef53da550a6907f88b2b3189e50cb9f1e6",
+    ".obj-ic-vector/plain/qjsc": "fa4d259d51c5bd6af1c485c54d7b19dc06dd2fdcd265e3ecfd87c6b4dc82295b",
+    ".obj-ic-vector/plain/run-test262": "aa2297020eecbc6ea3849b826b8a845fd6ab0f1ab82a5c9bad0e16e4cec9b28c",
+    ".obj-ic-vector/plain/test_ic_feedback": "622c5f29676c88cd28a8ac8fed8fddccdeed6df01cb36875ec0184fe94653b08",
+    ".obj-ic-vector/plain/test_ic_bytecode": "bafdac9698d25eeb24ecf1a945f631aa37abf231e2788465b1045d87126fd7ad",
+    ".obj-ic-vector/plain/test_ic_bytecode_asan": "876e17296cf14c05364a8166065f6f3b0d718dcc30f51c54efafcb6f6a84f672",
+    ".obj-ic-vector/plain/octane-baseline": "4e4266f7c1e0870cffda5db94c337a7689e0ddf9bdd5824588faa150e861793e",
+    ".obj-ic-vector/plain/octane-mega": "6efcf1af1ca20300ac394f1f058baadeb5a14aad7c5533d11c28ddb51837609c",
+    ".obj-ic-vector/plain/octane-current": "a63d115aad488e2139de8a75eb137081b3280c7e332e1a494e2295b99a1e1795",
+    ".obj-ic-vector/plain/gen/handlers.o": "0cdcd26abdc8279f735b3129daa61fdbe6660b9168f3c2b5d88165be460efad1",
+    ".obj-ic-vector/tos/libquickjs.a": "550b1e4900ef76880bf4a6285859dc21e52ba4f427772d865ed7c587f619ff4c",
+    ".obj-ic-vector/tos/qjs": "41038fb812fd465c1b23bc41039e542a70d7a84ee48557cd91fb44cc3b980ea3",
+    ".obj-ic-vector/tos/qjsc": "cc1c40ea2430604d2adb90a47ea03361ade33647ca342721bb9cb4329f5f8659",
+    ".obj-ic-vector/tos/run-test262": "784c96672f4545282545bd1802b6271ad43cdbeb6f7b80d14d3dc510e546be52",
+    ".obj-ic-vector/tos/test_ic_feedback": "06da0f9ed76769f8194fb47fc7b69dca116db392751df476029a91d1848f9ac1",
+    ".obj-ic-vector/tos/test_ic_bytecode": "be5b926e0c8b480712a2afa4a674262453653874e148455cb104fd63074ea8f4",
+    ".obj-ic-vector/tos/test_ic_bytecode_asan": "d683cc5d68fe47a39094268846de473d33a59055a720696ecf2a3cdeb5cd8c28",
+    ".obj-ic-vector/tos/octane-baseline": "892deebfb46fa8ab1fadd53aea03670f84196d434a7edd672f45b7a328fbb019",
+    ".obj-ic-vector/tos/octane-mega": "3c5cab2afabc4e860036c5cfc7dde1269a34f5eb016c37c47702f36ca6e95b96",
+    ".obj-ic-vector/tos/octane-current": "5e504d942097e8735389c7a82d3bd7149e963ece414fc16afb053f541392b6b4",
+    ".obj-ic-vector/tos/gen/handlers.o": "e9c1f927a0e3c7b937e8d618eb2f796a59c9f6a07a09a2a89001381906221a75",
+    ".obj-ic-vector/c/run-test262": "483b0d2a44c06daf91c8f606d668096c0d5b4b400aaeb0c01587cbfe0b410422"
+  },
+  "object_audits": {
+    "plain": {
+      "audit": {
+        "format": "macho",
+        "handlers": 695,
+        "dispatch_sites": 577,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "extra_runtime_calls": 0
+    },
+    "tos": {
+      "audit": {
+        "format": "macho",
+        "handlers": 956,
+        "dispatch_sites": 876,
+        "normal_calls": 0,
+        "native_local_links": 0,
+        "returns": 0,
+        "native_frame_return_sites": 4,
+        "native_boundary_return_sites": 9,
+        "profile_instrumentation": false
+      },
+      "extra_runtime_calls": 0
+    }
+  },
+  "repl_pty_validation": {
+    "plain": "banner loaded; 1+2 -> 3; \\q exits 0",
+    "tos": "banner loaded; 1+2 -> 3; \\q exits 0"
+  }
+}

@@ -114,7 +114,6 @@
 #define JS_ASM_PROP_GETSET               16
 #define JS_ASM_B_FEEDBACK                96
 #define JS_ASM_FEEDBACK_CODE             16
-#define JS_ASM_FEEDBACK_MAP              24
 #define JS_ASM_IC_PRIMARY                16
 #define JS_ASM_IC_STATE                  10
 #define JS_ASM_IC_COUNT                  11
@@ -129,7 +128,6 @@
 #define JS_ASM_IC_POLYMORPHIC            2
 #define JS_ASM_IC_MEGAMORPHIC            3
 #define JS_ASM_IC_GENERIC                4
-#define JS_ASM_FEEDBACK_BIAS             32
 #define JS_ASM_IC_GUARD                  20
 #define JS_ASM_IC_VALIDITY               24
 #define JS_ASM_IC_CELL_VALID             4
@@ -149,6 +147,9 @@
 #define JS_ASM_MEGA_STORE_PRIMARY        32768
 #define JS_ASM_MEGA_LOAD_SECONDARY       65536
 #define JS_ASM_MEGA_STORE_SECONDARY      81920
+#define JS_ASM_FEEDBACK_SLOTS            24
+#define JS_ASM_FEEDBACK_COUNT            0
+#define JS_ASM_IC_SLOT_SIZE              64
 #ifdef __ASSEMBLER__
 #define JS_ASM_REG_PC                    x20
 #define JS_ASM_REG_SP                    x21

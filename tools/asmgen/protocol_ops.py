@@ -12,7 +12,7 @@ PREFIX.update({n:'Lcontrol_' for n in ENABLED if n.startswith('using_')})
 FORMAT={'loc':'u16','u16':'u16','u8':'u8','atom':'u32','npop':'u16','npop_u16':'npop_u16','atom_u8':'atom_u8','atom_u16':'atom_u16','atom_label_u8':'atom_label_u8','loc8':'u8'}
 
 def protocol_operations():
-    registry={m[0]:(int(m[1]),int(m[2]),m[3]) for m in re.findall(r'^DEF\(\s*(\w+),\s*\d+,\s*(\d+),\s*(\d+),\s*(\w+)\)',(Path(__file__).resolve().parents[2]/'quickjs-opcode.h').read_text(),re.M)}
+    registry={m[0]:(int(m[1]),int(m[2]),m[3]) for m in re.findall(r'^(?:DEF|IC)\(\s*(\w+),\s*\d+,\s*(\d+),\s*(\d+),\s*(\w+)\)',(Path(__file__).resolve().parents[2]/'quickjs-opcode.h').read_text(),re.M)}
     return [Operation(n,'protocol',registry[n][0],push_count=registry[n][1],decoder=FORMAT.get(registry[n][2])) for n in ENABLED]
 
 # C prototypes and consumption are declared once for all protocol descriptions.

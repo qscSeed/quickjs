@@ -39,14 +39,38 @@ class TypedSemantics(unittest.TestCase):
                 with self.assertRaisesRegex(CompileError,'cached slot requires'):
                     verify(program)
 
-    def test_feedback_pc_must_follow_operand_decode(self):
+    def test_feedback_index_must_follow_operand_decode(self):
         from ir import verify
         program=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
-        block=next(b for b in program.blocks if any(i.op=='feedback_pc' for i in b.instructions))
-        snapshot=next(i for i in block.instructions if i.op=='feedback_pc');block.instructions.remove(snapshot)
+        block=next(b for b in program.blocks if any(i.op=='feedback_index' for i in b.instructions))
+        snapshot=next(i for i in block.instructions if i.op=='feedback_index');block.instructions.remove(snapshot)
         program.entry.instructions.insert(0,snapshot)
-        with self.assertRaisesRegex(CompileError,'feedback PC must follow'):
+        with self.assertRaisesRegex(CompileError,'feedback index must follow'):
             verify(program)
+
+    def test_feedback_slot_requires_decoded_index_stride_and_bounds(self):
+        from ir import verify,FEEDBACK,FEEDBACK_SLOT
+        for mutation in ('bounds','index','stride','base'):
+            with self.subTest(mutation=mutation):
+                p=describe(next(o for o in operations() if o.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                d={i.result:i for b in p.blocks for i in b.instructions}
+                if mutation=='bounds':
+                    for b in p.blocks:
+                        t=b.terminator;check=d.get(t.args[0]) if t.op=='branch' else None
+                        if check and check.op=='compare' and check.attrs['predicate']=='ult' and d.get(check.args[1]) and d[check.args[1]].op=='field' and d[check.args[1]].attrs['field']=='feedback.count':
+                            t.args=(c(True,I1),*t.args[1:]);break
+                else:
+                    slot=next(i for b in p.blocks for i in b.instructions if i.op=='address' and i.result.type==FEEDBACK_SLOT)
+                    if mutation=='index':slot.args=(slot.args[0],c(0))
+                    if mutation=='stride':slot.attrs['scale']=32
+                    if mutation=='base':slot.attrs['offset']+=8
+                with self.assertRaisesRegex(CompileError,'site (cache|handler) requires'):verify(p)
+
+    def test_feedback_decoder_cannot_be_removed(self):
+        from ir import verify
+        p=describe(next(o for o in operations() if o.name=='get_array_el'),CONTRACT['constants'],ATOMS.index('length')+1)
+        p.entry.instructions=[i for i in p.entry.instructions if i.op!='feedback_index']
+        with self.assertRaisesRegex(CompileError,'feedback operand must be decoded exactly once'):verify(p)
 
     def test_cached_tag_cannot_substitute_class_or_handler_kind(self):
         from ir import verify
@@ -145,7 +169,7 @@ class TypedSemantics(unittest.TestCase):
                 with self.assertRaisesRegex(CompileError,'bounded index and correct load/store namespace'):verify(p)
 
     def test_accessor_cannot_use_a_fabricated_descriptor(self):
-        b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('feedback_index',I32)
         b.end('field_accessor',c(16<<26,I32),c(0,SLOT))
         with self.assertRaisesRegex(CompileError,'selected descriptor'):b.build()
 
@@ -165,12 +189,12 @@ class TypedSemantics(unittest.TestCase):
         with self.assertRaisesRegex(CompileError,'zero-argument accessor'):verify(p)
 
     def test_intrinsic_length_identity_is_not_a_general_symbol_escape(self):
-        b=Builder(Operation('get_field','field',1));b.emit('atom',I32)
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('feedback_index',I32)
         b.emit('typed_array_length_code',I64);b.slow()
         with self.assertRaisesRegex(CompileError,'identity requires a length handler'):b.build()
 
     def test_extended_field_atom_requires_its_continuation_ABI(self):
-        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('field_atom',I32);b.slow()
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('feedback_index',I32);b.emit('field_atom',I32);b.slow()
         with self.assertRaisesRegex(CompileError,'declared extended continuation'):b.build()
 
     def test_extended_field_handoff_cannot_change_the_decoded_atom(self):
@@ -186,7 +210,7 @@ class TypedSemantics(unittest.TestCase):
             b.build()
 
     def test_realm_borrow_requires_a_declared_prototype_read(self):
-        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.borrow_roots.add('frame.realm');b.slow()
+        b=Builder(Operation('get_field','field',1));b.emit('atom',I32);b.emit('feedback_index',I32);b.borrow_roots.add('frame.realm');b.slow()
         with self.assertRaisesRegex(CompileError,'invalid frame borrow roots'):
             b.build()
 

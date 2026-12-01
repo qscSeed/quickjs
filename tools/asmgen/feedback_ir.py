@@ -10,13 +10,14 @@ from ir import (I1,I8,I16,I32,I64,OBJECT,SLOT,FEEDBACK,FEEDBACK_SLOT,
 def field_entry(spec,C):
     from ir import Builder,BYTES
     g=Builder(spec);receiver=g.inputs[0];atom=g.emit('atom',I32)
+    feedback_index=g.emit('feedback_index',I32)
     object_=g.block('ic_object');primitive=g.block('ic_primitive')
     fallback,miss=g.block('ic_original_lookup'),g.block('ic_record_miss')
     g.branch(g.tag_in(receiver,{-1}),object_,primitive)
     g.at(object_);obj=g.pointer(receiver,OBJECT)
     probe(g,C,receiver,obj,fallback,miss,
           lambda slot:g.finish(g.retain(g.load_value(slot,receiver))),
-          special=lambda handler:g.end('ic_special',handler,atom,obj),atom=atom)
+          special=lambda handler:g.end('ic_special',handler,atom,obj),atom=atom,feedback_index=feedback_index)
     g.at(primitive)
     if spec.length:
         string=g.block('ic_string_length')
@@ -30,20 +31,16 @@ def field_entry(spec,C):
     return g.build()
 
 
-def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None):
+def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None,feedback_index=None):
     shape_id=g.load_field('shape.identity',g.load_field('object.shape',obj))
     g.guard(g.compare('ne',shape_id,c(0)),fallback)
     g.borrow_roots.add(FrameRoot('feedback').owner)
     feedback=g.emit('frame_feedback',FEEDBACK)
     g.guard(g.compare('ne',feedback,c(0,FEEDBACK)),miss)
-    bias=g.load_field('feedback.bias',feedback)
-    g.guard(g.compare('ne',bias,c(0)),fallback)
-    pc=g.emit('feedback_pc',I64)
-    address=g.binary('add',bias,g.binary('shl',pc,c(2)))
-    from ir import BYTES
-    entry=g.load(g.cast('inttoptr',address,BYTES),I32)
-    g.guard(g.compare('ne',entry,c(0,I32)),fallback)
-    slot=g.address(feedback,g.cast('zext',entry,I64),kind=FEEDBACK_SLOT)
+    count=g.load_field('feedback.count',feedback)
+    g.guard(g.compare('ult',feedback_index,count),fallback)
+    slot=g.address(feedback,g.cast('zext',feedback_index,I64),
+                   C['JS_ASM_IC_SLOT_SIZE'],C['JS_ASM_FEEDBACK_SLOTS'],FEEDBACK_SLOT)
     primary=g.address(slot,c(0),offset=C['JS_ASM_IC_PRIMARY'],kind=IC_HANDLER)
     secondary=g.block('ic_secondary')
     wanted=C['JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD']
@@ -107,18 +104,21 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
 
 
 def verify_instruction(program,b,i,fail,definitions,dom):
-    if program.entry_abi!='stack' or not (program.spec.family=='field' or
-            program.spec.family=='service_plan' and program.spec.name=='put_field'):
+    if program.entry_abi!='stack' or not (program.spec.family in ('field','indexed') or
+            program.spec.family=='service_plan' and program.spec.name in ('put_field','put_array_el')):
         fail(b,'feedback is restricted to property-handler entries')
-    if i.op in ('frame_feedback','feedback_pc','runtime_megacache'):
-        if i.args or i.result.type!=({'frame_feedback':FEEDBACK,'feedback_pc':I64,'runtime_megacache':MEGA_CACHE}[i.op]):
+    if i.op in ('frame_feedback','feedback_index','runtime_megacache'):
+        if i.args or i.result.type!=({'frame_feedback':FEEDBACK,'feedback_index':I32,'runtime_megacache':MEGA_CACHE}[i.op]):
             fail(b,'invalid feedback frame/PC snapshot')
-        if i.op=='feedback_pc':
+        if i.op=='feedback_index':
+            if sum(x.op=='feedback_index' for block in program.blocks for x in block.instructions)!=1:
+                fail(b,'feedback index must be decoded exactly once')
+        if i.op=='feedback_index' and program.spec.name in ('get_field','get_field2','put_field'):
             position=next(n for n,x in enumerate(b.instructions) if x is i)
             if not any(d.op in ('atom','decode') and block in dom[b] and
                        (block is not b or n<position)
                        for block in program.blocks for n,d in enumerate(block.instructions)):
-                fail(b,'feedback PC must follow its completed operand decode')
+                fail(b,'feedback index must follow its completed operand decode')
         return
     if len(i.args)!=3 or i.result.type!=SLOT or i.args[0].type!=OBJECT or i.args[1].type!=IC_HANDLER:
         fail(b,'cached property slot requires its receiver and handler')
@@ -147,7 +147,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
     def metadata(v):
         d=definition(v)
         if not d:return None
-        if d.op=='frame_feedback':return ('site',None)
+        if d.op=='frame_feedback':return ('vector',v)
         if d.op=='address':
             base=definition(d.args[0])
             if base and base.op=='runtime_megacache':
@@ -161,6 +161,13 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
                     fail(b,'shared handler requires bounded index and correct load/store namespace')
                 return ('shared',d.args[0])
             origin=metadata(d.args[0])
+            if origin and origin[0]=='vector':
+                index=definition(d.args[1])
+                decoded=definition(index.args[0]) if index and index.op=='zext' else None
+                if (d.attrs['scale']!=C['JS_ASM_IC_SLOT_SIZE'] or d.attrs['offset']!=C['JS_ASM_FEEDBACK_SLOTS'] or
+                    not decoded or decoded.op!='feedback_index'):
+                    fail(b,'site handler requires its decoded slot index and vector stride')
+                return ('site',origin[1],decoded.result)
             return origin if origin and origin[0]=='site' else None
         if d.op=='field' and d.attrs['field']=='ic.polymorphic':return metadata(d.args[0])
         return None
@@ -182,7 +189,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
             successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
             pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
         return True
-    shape=False;class_=False;kind=False;nonzero=False;key=False;cache_live=False
+    shape=False;class_=False;kind=False;nonzero=False;key=False;cache_live=False;vector_live=False;bounded=False
     from generate import C
     expected=C[C_kind] if C_kind else None
     for block in program.blocks:
@@ -193,6 +200,9 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
         left,right=compare.args
         for a,z in [(left,right),(right,left)]:
             predicate=compare.attrs['predicate']
+            if origin[0]=='site':
+                if predicate=='ne' and a==origin[1] and z==c(0,FEEDBACK):vector_live=True
+                if predicate=='ult' and a==origin[2] and field(z,'feedback.count',origin[1]):bounded=True
             if origin[0]=='shared':
                 if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
                 atom=definition(z)
@@ -213,6 +223,8 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
                 if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):nonzero=True
     if not (shape and class_ and (kind or expected is None) and nonzero):
         fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
+    if origin[0]=='site' and not(vector_live and bounded):
+        fail(b,'site cache requires live vector and bounded slot index')
     if origin[0]=='shared' and not(key and cache_live):
         fail(b,'shared cache requires key and cache-liveness guards')
 

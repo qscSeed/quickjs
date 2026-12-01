@@ -13,6 +13,7 @@ def describe_heap(spec,constants):
     from service_plans import PLANS,arguments
     plan=PLANS[spec.name];g=Builder(spec)
     decoded=g.decode(spec.decoder) if spec.decoder else None
+    feedback_index=g.emit('feedback_index',I32)
     slow=g.block('property_service')
     receiver=g.inputs[1 if spec.name=='put_field' else 2]
     g.guard(g.tag_in(receiver,{-1}),slow)
@@ -21,7 +22,7 @@ def describe_heap(spec,constants):
         fallback=g.block('ic_original_store')
         from feedback_ir import probe
         probe(g,constants,receiver,obj,fallback,slow,
-              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded)
+              lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded,feedback_index=feedback_index)
         g.at(fallback)
         shape=g.load_field('object.shape',obj)
         mask=g.load_field('shape.mask',shape)

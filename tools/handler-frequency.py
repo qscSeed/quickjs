@@ -14,7 +14,7 @@ from operations import operations
 
 
 def census(paths,migrated=None):
-    names=re.findall(r'^DEF\(\s*(\w+),',(ROOT/'quickjs-opcode.h').read_text(),re.M)
+    names=re.findall(r'^(?:DEF|IC)\(\s*(\w+),',(ROOT/'quickjs-opcode.h').read_text(),re.M)
     families={name:p.stem.removeprefix('quickjs-asm-') for p in ROOT.glob('quickjs-asm-*.h')
               for name in re.findall(r'^ASM_NATIVE\((\w+),',p.read_text(),re.M)}
     counts=collections.Counter()
