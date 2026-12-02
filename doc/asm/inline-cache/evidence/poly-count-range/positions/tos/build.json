@@ -1,0 +1,38 @@
+{
+  "scope": "UNSCORED explicit block counters; no inferred counts",
+  "baseline": "retained db57c0d; unchanged native handlers",
+  "command": [
+    "clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-fprofile-instr-generate",
+    "-c",
+    "-x",
+    "ir",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-poly-probe/positions/tos/handlers.ll",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-poly-probe/positions/tos/handlers.o"
+  ],
+  "source_ir_sha256": "6a75a367a88cb07205f5c06c920322dfc0971dc4ae7b4c9236d6b314be4ee467",
+  "diagnostic_ir_sha256": "43309908599c4e101c9910adf38b85e2b659355f766c59908a30b412b7ed9a24",
+  "object_sha256": "4b425a644ebd5c84a3dcb0240268553945e36a71e7835dd5a34517b80a42e492",
+  "cfi": {
+    "root_frame_fdes": 1004,
+    "entry_pc_advances_removed": 81
+  },
+  "audit": {
+    "format": "macho",
+    "handlers": 1004,
+    "dispatch_sites": 880,
+    "normal_calls": 0,
+    "native_local_links": 0,
+    "returns": 0,
+    "native_frame_return_sites": 4,
+    "native_boundary_return_sites": 9,
+    "profile_instrumentation": true
+  }
+}

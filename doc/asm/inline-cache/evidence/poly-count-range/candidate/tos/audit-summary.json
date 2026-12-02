@@ -1,0 +1,1061 @@
+{
+  "schema": 2,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "target": "arm64-apple-darwin27.2.0",
+  "cached": true,
+  "trace": false,
+  "inline_compact_calls": false,
+  "static_branch_hints": false,
+  "call_class_branch_weights": [
+    9,
+    1
+  ],
+  "captured_branch_fusion": false,
+  "profile": "off",
+  "profile_sha256": null,
+  "ir_sha256": "945b830dfdd35987ca58923226e878c0f077a164fbe466ef6d3de03d4e1757f4",
+  "object_sha256": "e78b6da4dc480802005cc0bf2fd1057625808fa2592d988fa786ed203e0bf6b4",
+  "contract_sha256": "df7633b5bc4edf6392662a7b6c2d147fa5ac2a1611bd7daa286546d538dd77ca",
+  "generated_runtime_handlers": 250,
+  "remaining_runtime_handlers": 0,
+  "object_audit": {
+    "format": "macho",
+    "handlers": 1004,
+    "dispatch_sites": 878,
+    "normal_calls": 0,
+    "native_local_links": 0,
+    "returns": 0,
+    "native_frame_return_sites": 4,
+    "native_boundary_return_sites": 9,
+    "profile_instrumentation": false
+  },
+  "unwind_audit": {
+    "root_frame_fdes": 1004,
+    "entry_pc_advances_removed": 60
+  },
+  "extra_runtime_calls": 0,
+  "command": [
+    "/usr/bin/clang",
+    "-target",
+    "arm64-apple-darwin27.2.0",
+    "-O3",
+    "-Wno-override-module",
+    "-mllvm",
+    "-enable-machine-outliner=never",
+    "-c",
+    "-x",
+    "ir",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-poly-probe/tos/gen/handlers.ll",
+    "-o",
+    "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-poly-probe/tos/gen/handlers.o"
+  ],
+  "semantics": {
+    "add": {
+      "blocks": 13,
+      "instructions": 22
+    },
+    "sub": {
+      "blocks": 13,
+      "instructions": 22
+    },
+    "mul": {
+      "blocks": 13,
+      "instructions": 27
+    },
+    "div": {
+      "blocks": 14,
+      "instructions": 31
+    },
+    "mod": {
+      "blocks": 4,
+      "instructions": 9
+    },
+    "pow": {
+      "blocks": 4,
+      "instructions": 6
+    },
+    "and": {
+      "blocks": 3,
+      "instructions": 6
+    },
+    "or": {
+      "blocks": 3,
+      "instructions": 6
+    },
+    "xor": {
+      "blocks": 3,
+      "instructions": 6
+    },
+    "shl": {
+      "blocks": 3,
+      "instructions": 7
+    },
+    "sar": {
+      "blocks": 3,
+      "instructions": 7
+    },
+    "shr": {
+      "blocks": 5,
+      "instructions": 9
+    },
+    "lt": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "lte": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "gt": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "gte": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "eq": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "neq": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "strict_eq": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "strict_neq": {
+      "blocks": 12,
+      "instructions": 19
+    },
+    "neg": {
+      "blocks": 7,
+      "instructions": 11
+    },
+    "not": {
+      "blocks": 3,
+      "instructions": 3
+    },
+    "inc": {
+      "blocks": 4,
+      "instructions": 6
+    },
+    "dec": {
+      "blocks": 4,
+      "instructions": 6
+    },
+    "plus": {
+      "blocks": 3,
+      "instructions": 4
+    },
+    "get_field": {
+      "blocks": 36,
+      "instructions": 102
+    },
+    "get_field2": {
+      "blocks": 36,
+      "instructions": 102
+    },
+    "get_length": {
+      "blocks": 37,
+      "instructions": 106
+    },
+    "get_array_el": {
+      "blocks": 29,
+      "instructions": 86
+    },
+    "get_array_el2": {
+      "blocks": 29,
+      "instructions": 86
+    },
+    "get_array_el3": {
+      "blocks": 29,
+      "instructions": 86
+    },
+    "push_minus1": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_0": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_1": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_2": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_3": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_4": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_5": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_6": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_7": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "undefined": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "null": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_false": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_true": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_i8": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "push_i16": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "push_i32": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "push_bigint_i32": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "get_loc": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "get_loc8": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "get_loc0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_loc1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_loc2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_loc3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_arg": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "get_arg0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_arg1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_arg2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_arg3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_var_ref": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "get_var_ref0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_var_ref1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_var_ref2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_var_ref3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "push_const": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "push_const8": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "put_loc": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "put_loc8": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "put_loc0": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_loc1": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_loc2": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_loc3": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "set_loc": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "set_loc8": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "set_loc0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_loc1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_loc2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_loc3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "put_arg": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "put_arg0": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_arg1": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_arg2": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_arg3": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "set_arg": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "set_arg0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_arg1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_arg2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_arg3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "put_var_ref": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "put_var_ref0": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_var_ref1": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_var_ref2": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "put_var_ref3": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "set_var_ref": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "set_var_ref0": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_var_ref1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_var_ref2": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_var_ref3": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "nop": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "drop": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "nip": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "nip1": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "dup": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "dup1": {
+      "blocks": 1,
+      "instructions": 7
+    },
+    "dup2": {
+      "blocks": 1,
+      "instructions": 10
+    },
+    "dup3": {
+      "blocks": 1,
+      "instructions": 15
+    },
+    "insert2": {
+      "blocks": 1,
+      "instructions": 7
+    },
+    "insert3": {
+      "blocks": 1,
+      "instructions": 9
+    },
+    "insert4": {
+      "blocks": 1,
+      "instructions": 11
+    },
+    "perm3": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "perm4": {
+      "blocks": 1,
+      "instructions": 8
+    },
+    "perm5": {
+      "blocks": 1,
+      "instructions": 10
+    },
+    "swap": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "swap2": {
+      "blocks": 1,
+      "instructions": 8
+    },
+    "rot3l": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "rot3r": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "rot4l": {
+      "blocks": 1,
+      "instructions": 8
+    },
+    "rot5l": {
+      "blocks": 1,
+      "instructions": 10
+    },
+    "if_true": {
+      "blocks": 5,
+      "instructions": 4
+    },
+    "if_false": {
+      "blocks": 5,
+      "instructions": 5
+    },
+    "if_true8": {
+      "blocks": 5,
+      "instructions": 4
+    },
+    "if_false8": {
+      "blocks": 5,
+      "instructions": 5
+    },
+    "goto": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "goto16": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "goto8": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "lnot": {
+      "blocks": 3,
+      "instructions": 4
+    },
+    "is_undefined_or_null": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "is_undefined": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "is_null": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "typeof_is_undefined": {
+      "blocks": 3,
+      "instructions": 6
+    },
+    "typeof_is_function": {
+      "blocks": 3,
+      "instructions": 1
+    },
+    "get_loc_check": {
+      "blocks": 3,
+      "instructions": 7
+    },
+    "get_loc_checkthis": {
+      "blocks": 3,
+      "instructions": 7
+    },
+    "get_var_ref_check": {
+      "blocks": 3,
+      "instructions": 7
+    },
+    "put_loc_check": {
+      "blocks": 3,
+      "instructions": 8
+    },
+    "set_loc_check": {
+      "blocks": 3,
+      "instructions": 9
+    },
+    "put_loc_check_init": {
+      "blocks": 3,
+      "instructions": 8
+    },
+    "put_var_ref_check": {
+      "blocks": 3,
+      "instructions": 8
+    },
+    "put_var_ref_check_init": {
+      "blocks": 3,
+      "instructions": 8
+    },
+    "set_loc_uninitialized": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "catch": {
+      "blocks": 1,
+      "instructions": 12
+    },
+    "gosub": {
+      "blocks": 1,
+      "instructions": 12
+    },
+    "ret": {
+      "blocks": 4,
+      "instructions": 9
+    },
+    "return": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "return_undef": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_atom_value": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "private_symbol": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "object": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "push_empty_string": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "fclosure": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "fclosure8": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "rest": {
+      "blocks": 1,
+      "instructions": 8
+    },
+    "delete_var": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "invalid": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "iterator_check_object": {
+      "blocks": 3,
+      "instructions": 1
+    },
+    "for_in_start": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "for_in_next": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "for_of_start": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "for_await_of_start": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "for_of_next": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "for_await_of_next": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "iterator_get_value_done": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "define_class": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "define_class_computed": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "return_async": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "initial_yield": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "yield": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "yield_star": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "async_yield_star": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "await": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "using_dispose_init": {
+      "blocks": 1,
+      "instructions": 0
+    },
+    "put_field": {
+      "blocks": 60,
+      "instructions": 191
+    },
+    "put_array_el": {
+      "blocks": 54,
+      "instructions": 165
+    },
+    "delete": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "in": {
+      "blocks": 3,
+      "instructions": 3
+    },
+    "private_in": {
+      "blocks": 5,
+      "instructions": 8
+    },
+    "get_super_value": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "put_super_value": {
+      "blocks": 3,
+      "instructions": 3
+    },
+    "using_check": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "check_brand": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "append": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "copy_data_properties": {
+      "blocks": 1,
+      "instructions": 28
+    },
+    "to_object": {
+      "blocks": 3,
+      "instructions": 3
+    },
+    "to_propkey": {
+      "blocks": 3,
+      "instructions": 3
+    },
+    "set_proto": {
+      "blocks": 3,
+      "instructions": 5
+    },
+    "get_private_field": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "put_private_field": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "define_private_field": {
+      "blocks": 1,
+      "instructions": 6
+    },
+    "define_field": {
+      "blocks": 1,
+      "instructions": 5
+    },
+    "set_name": {
+      "blocks": 1,
+      "instructions": 3
+    },
+    "set_name_computed": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "set_home_object": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "define_array_el": {
+      "blocks": 1,
+      "instructions": 7
+    },
+    "regexp": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "get_super": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "import": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "add_brand": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "instanceof": {
+      "blocks": 1,
+      "instructions": 4
+    },
+    "call": {
+      "blocks": 5,
+      "instructions": 9
+    },
+    "tail_call": {
+      "blocks": 5,
+      "instructions": 9
+    },
+    "call_method": {
+      "blocks": 5,
+      "instructions": 12
+    },
+    "tail_call_method": {
+      "blocks": 5,
+      "instructions": 12
+    },
+    "call0": {
+      "blocks": 5,
+      "instructions": 8
+    },
+    "call1": {
+      "blocks": 5,
+      "instructions": 8
+    },
+    "call2": {
+      "blocks": 5,
+      "instructions": 8
+    },
+    "call3": {
+      "blocks": 5,
+      "instructions": 8
+    },
+    "call_constructor": {
+      "blocks": 3,
+      "instructions": 9
+    },
+    "get_var": {
+      "blocks": 5,
+      "instructions": 9
+    },
+    "get_var_undef": {
+      "blocks": 5,
+      "instructions": 9
+    },
+    "put_var": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "put_var_init": {
+      "blocks": 1,
+      "instructions": 1
+    },
+    "post_inc": {
+      "blocks": 4,
+      "instructions": 6
+    },
+    "post_dec": {
+      "blocks": 4,
+      "instructions": 6
+    },
+    "check_ctor_return": {
+      "blocks": 3,
+      "instructions": 2
+    },
+    "check_ctor": {
+      "blocks": 3,
+      "instructions": 2
+    },
+    "throw": {
+      "blocks": 1,
+      "instructions": 2
+    },
+    "push_this": {
+      "blocks": 3,
+      "instructions": 5
+    },
+    "special_object": {
+      "blocks": 15,
+      "instructions": 12
+    },
+    "throw_error": {
+      "blocks": 13,
+      "instructions": 9
+    },
+    "close_loc": {
+      "blocks": 5,
+      "instructions": 4
+    },
+    "make_loc_ref": {
+      "blocks": 16,
+      "instructions": 16
+    },
+    "make_arg_ref": {
+      "blocks": 16,
+      "instructions": 16
+    },
+    "make_var_ref_ref": {
+      "blocks": 14,
+      "instructions": 16
+    },
+    "make_var_ref": {
+      "blocks": 4,
+      "instructions": 3
+    },
+    "typeof": {
+      "blocks": 30,
+      "instructions": 19
+    },
+    "iterator_next": {
+      "blocks": 12,
+      "instructions": 10
+    },
+    "using_dispose": {
+      "blocks": 26,
+      "instructions": 24
+    },
+    "using_dispose_async": {
+      "blocks": 10,
+      "instructions": 12
+    },
+    "using_dispose_merge": {
+      "blocks": 16,
+      "instructions": 16
+    },
+    "using_dispose_end": {
+      "blocks": 4,
+      "instructions": 2
+    },
+    "get_ref_value": {
+      "blocks": 24,
+      "instructions": 12
+    },
+    "put_ref_value": {
+      "blocks": 31,
+      "instructions": 19
+    },
+    "define_method": {
+      "blocks": 22,
+      "instructions": 16
+    },
+    "define_method_computed": {
+      "blocks": 30,
+      "instructions": 21
+    },
+    "with_get_var": {
+      "blocks": 35,
+      "instructions": 26
+    },
+    "with_put_var": {
+      "blocks": 29,
+      "instructions": 21
+    },
+    "with_delete_var": {
+      "blocks": 21,
+      "instructions": 19
+    },
+    "with_make_ref": {
+      "blocks": 16,
+      "instructions": 16
+    },
+    "with_get_ref": {
+      "blocks": 27,
+      "instructions": 22
+    },
+    "nip_catch": {
+      "blocks": 16,
+      "instructions": 14
+    },
+    "iterator_close": {
+      "blocks": 14,
+      "instructions": 12
+    },
+    "iterator_call": {
+      "blocks": 29,
+      "instructions": 26
+    },
+    "array_from": {
+      "blocks": 8,
+      "instructions": 10
+    },
+    "apply": {
+      "blocks": 15,
+      "instructions": 17
+    },
+    "eval": {
+      "blocks": 23,
+      "instructions": 25
+    },
+    "apply_eval": {
+      "blocks": 27,
+      "instructions": 25
+    },
+    "init_ctor": {
+      "blocks": 22,
+      "instructions": 16
+    },
+    "inc_loc": {
+      "blocks": 4,
+      "instructions": 12
+    },
+    "dec_loc": {
+      "blocks": 4,
+      "instructions": 12
+    },
+    "add_loc": {
+      "blocks": 7,
+      "instructions": 25
+    }
+  },
+  "fingerprint": "fdbf99788b03d23aa973f404c23624f6ec3fe120eceb2ba96020014600d4b0db",
+  "artifacts": {
+    "handlers.ll": "945b830dfdd35987ca58923226e878c0f077a164fbe466ef6d3de03d4e1757f4",
+    "handlers.o": "e78b6da4dc480802005cc0bf2fd1057625808fa2592d988fa786ed203e0bf6b4",
+    "quickjs-asm-generated.S.inc": "422b22ceb40b026dd1c9b210d55c34b041491dfd24d8fea187fc0d536f0f69b9",
+    "source-map.json": "aa09d7c17491ffacd676c5ffbc04a18d3d7a8398bf4a6d7e7a582320dd000b10"
+  }
+}
