@@ -425,7 +425,7 @@ class Function:
             base=self.assign(self.temp(),f'inttoptr i64 {bits} to ptr');self.register_bases['x20']=base
             pointer=self.gep(base,-4);self.assign(lhs,f'load i32, ptr {pointer}, align 1');return
         if op=='feedback_index':
-            self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()');return
+            self.asm_u32(lhs,address=True);return
         if op=='ic_property_slot':
             values=self.gep(self.v(args[0]),self.m.c['JS_ASM_OBJECT_PROP'])
             values=self.assign(self.temp(),f'load ptr, ptr {values}, align 8')
@@ -548,7 +548,7 @@ class Function:
             if self.spec.length:
                 self.assign(lhs,f'add i32 {self.m.length_atom}, 0')
             else:
-                self.asm_atom(lhs)
+                self.asm_u32(lhs)
         elif op=='phi':
             incoming=', '.join(f'[ {self.v(v)}, %{self.end_labels[p]} ]' for v,p in i.attrs['incoming'])
             self.assign(lhs,f'phi {i.result.type.value} {incoming}')
@@ -610,10 +610,20 @@ class Function:
         return [(('ldr' if part in ('u32','i32') else 'ldrb' if part=='u8' else 'ldrh'),
                  {'u32':4,'i32':4,'u8':1,'u16':2}[part]) for part in parts]
 
-    def asm_atom(self,lhs):
+    def asm_u32(self,lhs,address=False):
         # Explicit PC operand decoder. It advances once, before any semantic
         # branch, and has no C ABI clobber or function-call overhead.
-        self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()')
+        if not address:
+            # Scalar atoms stay in the original GPR32 class. Widening these
+            # outputs can force a receiver-tag save before the common hit.
+            self.assign(lhs,'call i32 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"()')
+            return
+        # LDR W defines the entire X register with zero upper bits. Expose that
+        # fact before truncating to the typed i32 operand; an i32 asm output
+        # alone makes LLVM insert a zero-extension move for later addressing.
+        unsigned=self.m.md('!{i64 0, i64 4294967296}')
+        wide=self.assign(self.temp(),'call i64 asm sideeffect "ldr ${0:w}, [x20], #4", "=r,~{memory}"(), !range '+unsigned)
+        self.assign(lhs,f'trunc i64 {wide} to i32')
 
     def parts(self,result):
         if isinstance(result,JSValue):

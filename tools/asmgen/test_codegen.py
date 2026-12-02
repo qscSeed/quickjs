@@ -1073,6 +1073,27 @@ class NativeObjects(unittest.TestCase):
         else:self.fail('expected a real readonly runtime cache load')
         path=self.root/name;path.write_bytes(obj.data);return path
 
+    def test_feedback_index_zero_extension_requires_a_real_unsigned_word_load(self):
+        # The i64 range promise is justified by LDR W, not LDR X/LDRSW.
+        # Mutate the real index decoder while preserving its four-byte PC step.
+        for name,opcode in [('wide',0xf8400400),('signed',0xb8800400)]:
+            with self.subTest(mutation=name):
+                obj=ObjectFile((self.root/'release/handlers.o').read_bytes())
+                section=obj.section('__text','.text')
+                symbol=('_' if obj.format=='macho' else '')+'qjs_bc_cached_get_field'
+                start=section.offset+obj.symbols[symbol][0]-section.address
+                loads=[]
+                for offset in range(start,start+80,4):
+                    word=struct.unpack_from('<I',obj.data,offset)[0]
+                    if (word&0xffe00c00==0xb8400400 and (word>>5)&31==20 and (word>>12)&511==4):
+                        loads.append(offset)
+                self.assertEqual(len(loads),2)
+                offset=loads[1];word=struct.unpack_from('<I',obj.data,offset)[0]
+                # Keep Rt/Rn and imm9 from the actual post-index instruction.
+                struct.pack_into('<I',obj.data,offset,opcode|(word&0x001ff3ff))
+                path=self.root/('bad-feedback-'+name+'.o');path.write_bytes(obj.data)
+                with self.assertRaises(ValueError):audit_object(path,self.release['functions'],self.objdump)
+
     def test_feedback_prefix_machine_access_is_exact_and_readonly(self):
         for name,change,message in [
             ('offset',lambda w:w+(1<<12),'invalid feedback prefix load'),
