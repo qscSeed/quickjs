@@ -145,7 +145,8 @@ instructions 2.83% but cycles only 0.42%, illustrating why instruction removal
 must not be equated with proportional speedup. No new complete Octane score
 is claimed for either helper split.
 
-The next substantive fast-path work is ordinary own numeric properties on
+The follow-up [sparse elements stage](SPARSE-ELEMENTS.md) implements the next
+substantive fast-path work: ordinary own numeric properties on
 non-fast arrays, sharing typed descriptor lookup rather than sending every
 access to C or blindly caching every numeric name. Reads must retain the value
 before releasing the receiver; writes must check ordinary/writable/non-length

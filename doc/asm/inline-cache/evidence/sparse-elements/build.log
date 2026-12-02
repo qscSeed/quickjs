@@ -1,0 +1,26 @@
+RUN python3 tools/asmgen/generate.py --check --output-dir /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/gen
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/gen/handlers.o
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_keyed.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_ic_keyed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_ic_keyed
+keyed IC: 2968 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_refcount.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_asm_refcount
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm)
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_raw.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_asm_raw
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/test_asm_raw
+raw bytecode: 27092 checks passed (AArch64 backend)
+RUN clang /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/plain/octane
+plain SPARSE BUILD AND DIRECTED PASS
+RUN python3 tools/asmgen/generate.py --check --output-dir /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/gen --tos
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/gen/handlers.o
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_keyed.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_ic_keyed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_ic_keyed
+keyed IC: 2968 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_asm_refcount.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_asm_refcount
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm-tos)
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_asm_raw.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_asm_raw
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/test_asm_raw
+raw bytecode: 27092 checks passed (AArch64 backend)
+RUN clang /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/tos/octane
+tos SPARSE BUILD AND DIRECTED PASS

@@ -1,11 +1,14 @@
 # V8-style inline caches for the generated interpreter
 
-Current diagnosis and retained C-service fix:
-[cached numeric services](CACHED-NUMERIC-SERVICES.md). The overall goal remains
-active: named-read ICs have measured benefits, but integer accesses to non-fast
-arrays still bypass keyed IC execution and ordinary own descriptors fall to C.
-Repair this applicable coverage gap and retain full performance acceptance;
-the historical milestones below are not a completion claim.
+Current integrated stage: [sparse numeric elements](SPARSE-ELEMENTS.md).
+The numeric non-fast own-descriptor coverage gap is repaired with shared checked
+IR, keeping generic semantics for misses/accessors/new properties. Full original
+Octane improves +1.04% ordinary / +2.51% cached versus parent `d4e4fe6`, or
++3.17% / +1.38% versus original `68a1166`, with exact test262 parity in both
+native modes. The objective remains active: historical cached Typescript/Splay/
+CodeLoad deficits and isolated NavierStokes -0.73% versus parent remain open.
+The prior [numeric-service fix](CACHED-NUMERIC-SERVICES.md) and milestones below
+retain their original evidence; neither is a completion claim.
 
 Objective: migrate V8's inline-cache architecture into this QuickJS interpreter, preserve JavaScript semantics and ownership, and validate an actual performance benefit. This is an active implementation plan, not a completion report. The accepted baseline is `68a1166` in `../quickjs-llvm-builtins`; implementation lives on `perf/v8-inline-cache` in `quickjs-llvm-ic`. Baseline binaries and the pinned test262 corpus remain frozen in that worktree.
 

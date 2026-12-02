@@ -116,8 +116,14 @@ static no_inline JSValue js_asm_ic_get_key(JSAsmState *s, JSValue obj, JSValue k
     return result;
 }
 
+#ifdef CONFIG_ASM_TYPED_STORE_TEST
+static unsigned js_asm_test_get_key_calls;
+#endif
 JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
 {
+#ifdef CONFIG_ASM_TYPED_STORE_TEST
+    js_asm_test_get_key_calls++;
+#endif
     JSContext *ctx = s->b->realm;
     s->sf->cur_pc = s->pc;
     /* Integer array/TypedArray services keep their existing specialized APIs.

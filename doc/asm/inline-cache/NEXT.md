@@ -1,13 +1,24 @@
 # Next integration after explicit feedback vectors
 
-Latest diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
-Crypto's approximately 4.7 million integer-array C calls do not probe keyed ICs;
-the shared service's learning code forces unnecessary 64/128-byte frames.
-Private no_inline learning helpers restore stack-free tail-call wrappers,
-with exact test262 parity and measured fixed-work savings. Overall score
-recovery is not established. The next uncovered applicable path is ordinary
-own numeric descriptors on non-fast arrays (about 3 million reads in Crypto,
-0.706 million in Typescript), preserving generic prototype/error semantics.
+Latest integrated stage: [sparse numeric elements](SPARSE-ELEMENTS.md), parent
+`d4e4fe6`. Ordinary own numeric descriptors on non-fast arrays now stay in IR;
+missing/accessor/error/growth semantics retain their C services. Crypto's about
+3 million C reads are eliminated; only about 5.6 thousand absent-property writes
+remain. Both ABIs preserve exact pinned test262 parity. Full original Octane,
+three non-PGO/non-LTO rounds: versus parent +1.04% ordinary / +2.51% cached;
+versus original `68a1166` +3.17% / +1.38%.
+
+The broader performance goal remains open. Cached Typescript, Splay throughput
+and CodeLoad still trail the original. Isolated NavierStokes is -0.73% versus
+this stage's parent (all three pairs negative); inspect generated typed/dense
+paths before blaming GC or dismissing it as noise. DeltaBlue's full-cohort
+-2.78% does not recur in isolation (+1.61%). Preserve both sets of samples.
+Do not hand-adjust layout or move useful named IC paths out of the hot loop.
+
+Preceding diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
+Those numeric C calls do not probe keyed ICs. Splitting learning into private
+no_inline helpers removes unnecessary C-wrapper frames; this new stage then
+fills the uncovered non-fast numeric representation path.
 
 Preceding checkpoint: [compiler-owned feedback metadata](COMPILE-METADATA.md)
 removes both lazy bytecode scans and advances serialized bytecode to version 7.

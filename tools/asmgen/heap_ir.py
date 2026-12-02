@@ -26,24 +26,8 @@ def describe_heap(spec,constants):
               lambda slot:replace(g,slot,g.move_operand(g.inputs[0]),receiver),store=True,atom=decoded,feedback_index=feedback_index,
               special=lambda handler:guarded(g,constants,handler,decoded,obj,slow))
         g.at(fallback)
-        shape=g.load_field('object.shape',obj)
-        mask=g.load_field('shape.mask',shape)
-        bucket=g.cast('zext',g.binary('and',decoded,mask),I64)
-        hashbase=g.address(shape,c(0),offset=constants['JS_ASM_SHAPE_HASH_TABLE'])
-        first=g.load(g.address(hashbase,bucket,4),I32)
-        count=g.binary('add',g.cast('zext',mask,I64),c(1))
-        properties=g.address(hashbase,count,4,kind=PROPERTY)
-        entry=g.current;lookup,candidate,collision,found=[g.block(n) for n in ('hash_chain','candidate','collision','own_property')]
-        g.jump(lookup);g.at(lookup)
-        index=g.merge(I32,[(first,entry)])
-        g.branch(g.compare('eq',index,c(0,I32)),slow,candidate)
-        g.at(candidate)
-        offset=g.cast('zext',g.binary('sub',index,c(1,I32)),I64)
-        prop=g.address(properties,offset,constants['JS_ASM_SHAPE_PROP_SIZE'],kind=PROPERTY)
-        flags=g.load_field('property.flags',prop)
-        g.branch(g.compare('eq',g.load_field('property.atom',prop),decoded),found,collision)
-        g.at(collision);next_index=g.binary('and',flags,c(constants['JS_ASM_SHAPE_PROP_NEXT_MASK'],I32));g.jump(lookup)
-        g.add_incoming(index,next_index,collision);g.at(found)
+        from own_property import lookup
+        prop,offset,flags=lookup(g,constants,obj,decoded,slow)
         shift=constants['JS_ASM_SHAPE_PROP_FLAGS_SHIFT']
         ordinary=g.compare('eq',g.binary('and',flags,c((constants['JS_ASM_PROP_TMASK']|8)<<shift,I32)),c(0,I32))
         writable=g.compare('ne',g.binary('and',flags,c(2<<shift,I32)),c(0,I32))
@@ -63,7 +47,15 @@ def describe_heap(spec,constants):
         g.at(existing)
         slot=g.address(g.load_field('array.values',obj),g.cast('zext',index,I64),16,kind=SLOT)
         replace(g,slot,g.move_operand(g.inputs[0]),receiver)
-        g.at(append);g.guard(g.compare('eq',index,count),slow)
+        g.at(append)
+        sparse,append_dense=g.block('sparse_array'),g.block('append_dense')
+        fast=g.binary('and',g.load_field('object.flags',obj),c(16,I8))
+        g.branch(g.compare('eq',fast,c(0,I8)),sparse,append_dense)
+        g.at(sparse)
+        from own_property import sparse_slot
+        slot=sparse_slot(g,constants,obj,key,receiver,slow,store=True)
+        replace(g,slot,g.move_operand(g.inputs[0]),receiver)
+        g.at(append_dense);g.guard(g.compare('eq',index,count),slow)
         flags=g.load_field('object.flags',obj)
         g.guard(g.compare('eq',g.binary('and',flags,c(18,I8)),c(18,I8)),slow)
         shape=g.load_field('object.shape',obj);prototype=g.load_field('shape.prototype',shape)
@@ -104,9 +96,14 @@ def verify_instruction(program,b,i,fail,definitions,dom):
         origin=definitions[pointer.id][2]
         if origin.op=='transition_slot':
             return program.entry_abi=='transition' and program.phase=='result' and origin.args[1]==receiver
+        if origin.op=='array_property_slot':
+            return origin.args[3]==receiver and origin.attrs.get('store') is True
         if origin.op=='ic_property_slot':
             return origin.args[2]==receiver and origin.attrs.get('store') is True
-        if origin.op=='address':return rooted(origin.args[0],receiver,fields)
+        if origin.op=='address':
+            base=origin.args[0]
+            if not base.constant and definitions[base.id][2].op=='array_property_slot':return False
+            return rooted(base,receiver,fields)
         if origin.op!='field' or origin.attrs.get('field') not in fields:return False
         base=origin.args[0]
         return not base.constant and definitions[base.id][2].op=='operand_pointer' and definitions[base.id][2].args==(receiver,)

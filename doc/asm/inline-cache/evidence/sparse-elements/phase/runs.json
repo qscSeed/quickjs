@@ -1,0 +1,2396 @@
+[
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153108480,
+      "involuntary context switches": 174,
+      "instructions retired": 22009387379,
+      "cycles elapsed": 6261720926
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162136573,
+        "cycles": 83304537,
+        "user_time_raw": 382572,
+        "system_time_raw": 85148,
+        "footprint_end": 41812400
+      },
+      {
+        "phase": "suite",
+        "instructions": 21481922493,
+        "cycles": 5901534308,
+        "user_time_raw": 32275567,
+        "system_time_raw": 403653,
+        "footprint_end": 87573032
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157138944,
+      "involuntary context switches": 185,
+      "instructions retired": 23476173686,
+      "cycles elapsed": 6494424019
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198035179,
+        "cycles": 78022130,
+        "user_time_raw": 347127,
+        "system_time_raw": 82857,
+        "footprint_end": 43418056
+      },
+      {
+        "phase": "suite",
+        "instructions": 22914132411,
+        "cycles": 6125096990,
+        "user_time_raw": 33646981,
+        "system_time_raw": 362677,
+        "footprint_end": 91456016
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157319168,
+      "involuntary context switches": 143,
+      "instructions retired": 23407867152,
+      "cycles elapsed": 6500489997
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195521778,
+        "cycles": 78933307,
+        "user_time_raw": 354031,
+        "system_time_raw": 82668,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 22848364005,
+        "cycles": 6128814841,
+        "user_time_raw": 33484739,
+        "system_time_raw": 489985,
+        "footprint_end": 91652624
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191365120,
+      "involuntary context switches": 17,
+      "instructions retired": 1920007624,
+      "cycles elapsed": 718638328
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159655792,
+        "cycles": 82387454,
+        "user_time_raw": 366980,
+        "system_time_raw": 81191,
+        "footprint_end": 41812400
+      },
+      {
+        "phase": "suite",
+        "instructions": 1700383621,
+        "cycles": 600011562,
+        "user_time_raw": 2987350,
+        "system_time_raw": 296914,
+        "footprint_end": 59163152
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192856064,
+      "involuntary context switches": 18,
+      "instructions retired": 2000733986,
+      "cycles elapsed": 722354715
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195338777,
+        "cycles": 75620096,
+        "user_time_raw": 344760,
+        "system_time_raw": 71157,
+        "footprint_end": 43418056
+      },
+      {
+        "phase": "suite",
+        "instructions": 1749064356,
+        "cycles": 612721978,
+        "user_time_raw": 3044658,
+        "system_time_raw": 297324,
+        "footprint_end": 60342800
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 193036288,
+      "involuntary context switches": 16,
+      "instructions retired": 2001355640,
+      "cycles elapsed": 731230396
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195444182,
+        "cycles": 78094845,
+        "user_time_raw": 346954,
+        "system_time_raw": 76332,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 1749539230,
+        "cycles": 618326319,
+        "user_time_raw": 3073844,
+        "system_time_raw": 305071,
+        "footprint_end": 60523024
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 44793856,
+      "involuntary context switches": 10,
+      "instructions retired": 376888714,
+      "cycles elapsed": 167169425
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159714323,
+        "cycles": 80495917,
+        "user_time_raw": 363777,
+        "system_time_raw": 71715,
+        "footprint_end": 41845192
+      },
+      {
+        "phase": "suite",
+        "instructions": 154494402,
+        "cycles": 49022608,
+        "user_time_raw": 266240,
+        "system_time_raw": 5458,
+        "footprint_end": 43319752
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46530560,
+      "involuntary context switches": 11,
+      "instructions retired": 415186071,
+      "cycles elapsed": 161318759
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195442362,
+        "cycles": 76892832,
+        "user_time_raw": 342597,
+        "system_time_raw": 80261,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 160482962,
+        "cycles": 48994265,
+        "user_time_raw": 263214,
+        "system_time_raw": 5924,
+        "footprint_end": 45007304
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46678016,
+      "involuntary context switches": 13,
+      "instructions retired": 415309300,
+      "cycles elapsed": 164388169
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195493526,
+        "cycles": 79286606,
+        "user_time_raw": 346698,
+        "system_time_raw": 86234,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 160552003,
+        "cycles": 48975168,
+        "user_time_raw": 260827,
+        "system_time_raw": 6788,
+        "footprint_end": 45154760
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 55230464,
+      "involuntary context switches": 40,
+      "instructions retired": 5411096797,
+      "cycles elapsed": 1057205371
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159890133,
+        "cycles": 79955215,
+        "user_time_raw": 364395,
+        "system_time_raw": 71453,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 5191167458,
+        "cycles": 941210948,
+        "user_time_raw": 5206588,
+        "system_time_raw": 42186,
+        "footprint_end": 53805512
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56770560,
+      "involuntary context switches": 30,
+      "instructions retired": 5504933231,
+      "cycles elapsed": 1037306924
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195409992,
+        "cycles": 77602474,
+        "user_time_raw": 346113,
+        "system_time_raw": 82153,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 5252683051,
+        "cycles": 925145205,
+        "user_time_raw": 5114105,
+        "system_time_raw": 44840,
+        "footprint_end": 55280072
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56934400,
+      "involuntary context switches": 33,
+      "instructions retired": 5516978602,
+      "cycles elapsed": 1042123147
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195520535,
+        "cycles": 78780097,
+        "user_time_raw": 350381,
+        "system_time_raw": 82173,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 5264637370,
+        "cycles": 928805064,
+        "user_time_raw": 5141506,
+        "system_time_raw": 40721,
+        "footprint_end": 55443912
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43433984,
+      "involuntary context switches": 13,
+      "instructions retired": 269824764,
+      "cycles elapsed": 131781866
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159869158,
+        "cycles": 83561476,
+        "user_time_raw": 369002,
+        "system_time_raw": 83429,
+        "footprint_end": 42172872
+      },
+      {
+        "phase": "suite",
+        "instructions": 49846996,
+        "cycles": 12565469,
+        "user_time_raw": 69864,
+        "system_time_raw": 591,
+        "footprint_end": 42172872
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44728320,
+      "involuntary context switches": 8,
+      "instructions retired": 303882415,
+      "cycles elapsed": 121659707
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195423167,
+        "cycles": 77876054,
+        "user_time_raw": 350022,
+        "system_time_raw": 75848,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 51997037,
+        "cycles": 11082604,
+        "user_time_raw": 61871,
+        "system_time_raw": 601,
+        "footprint_end": 43450824
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44875776,
+      "involuntary context switches": 12,
+      "instructions retired": 304029221,
+      "cycles elapsed": 124833061
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195407905,
+        "cycles": 79797517,
+        "user_time_raw": 356625,
+        "system_time_raw": 88090,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 52014024,
+        "cycles": 11240978,
+        "user_time_raw": 61226,
+        "system_time_raw": 1004,
+        "footprint_end": 43598280
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43859968,
+      "involuntary context switches": 12,
+      "instructions retired": 321736031,
+      "cycles elapsed": 144592061
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159966136,
+        "cycles": 83289365,
+        "user_time_raw": 366603,
+        "system_time_raw": 82813,
+        "footprint_end": 42172872
+      },
+      {
+        "phase": "suite",
+        "instructions": 100376471,
+        "cycles": 24733059,
+        "user_time_raw": 135367,
+        "system_time_raw": 1885,
+        "footprint_end": 42598856
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45203456,
+      "involuntary context switches": 11,
+      "instructions retired": 357952866,
+      "cycles elapsed": 131650947
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195469963,
+        "cycles": 76951861,
+        "user_time_raw": 345450,
+        "system_time_raw": 73802,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 104730953,
+        "cycles": 20812049,
+        "user_time_raw": 113511,
+        "system_time_raw": 1265,
+        "footprint_end": 43893192
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45236224,
+      "involuntary context switches": 11,
+      "instructions retired": 358051175,
+      "cycles elapsed": 132994699
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195379737,
+        "cycles": 78700821,
+        "user_time_raw": 351167,
+        "system_time_raw": 80902,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 104844190,
+        "cycles": 20528867,
+        "user_time_raw": 112239,
+        "system_time_raw": 1820,
+        "footprint_end": 43925960
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43122688,
+      "involuntary context switches": 19,
+      "instructions retired": 2035787712,
+      "cycles elapsed": 414851619
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159610878,
+        "cycles": 82385069,
+        "user_time_raw": 371617,
+        "system_time_raw": 79408,
+        "footprint_end": 41845192
+      },
+      {
+        "phase": "suite",
+        "instructions": 1816001161,
+        "cycles": 295988591,
+        "user_time_raw": 1641517,
+        "system_time_raw": 10670,
+        "footprint_end": 41861576
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44761088,
+      "involuntary context switches": 17,
+      "instructions retired": 2118760847,
+      "cycles elapsed": 412388832
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195375050,
+        "cycles": 78605786,
+        "user_time_raw": 346794,
+        "system_time_raw": 80870,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 1866893224,
+        "cycles": 298994742,
+        "user_time_raw": 1656807,
+        "system_time_raw": 11242,
+        "footprint_end": 43467208
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44580864,
+      "involuntary context switches": 13,
+      "instructions retired": 1591087315,
+      "cycles elapsed": 328691254
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195252324,
+        "cycles": 77276194,
+        "user_time_raw": 350375,
+        "system_time_raw": 74257,
+        "footprint_end": 43270600
+      },
+      {
+        "phase": "suite",
+        "instructions": 1339299350,
+        "cycles": 217369257,
+        "user_time_raw": 1206625,
+        "system_time_raw": 7773,
+        "footprint_end": 43286984
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157319168,
+      "involuntary context switches": 172,
+      "instructions retired": 23401261224,
+      "cycles elapsed": 6510777078
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195493934,
+        "cycles": 79150129,
+        "user_time_raw": 347419,
+        "system_time_raw": 85902,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 22841222062,
+        "cycles": 6137599279,
+        "user_time_raw": 33633134,
+        "system_time_raw": 473131,
+        "footprint_end": 91652624
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157171712,
+      "involuntary context switches": 174,
+      "instructions retired": 23459468847,
+      "cycles elapsed": 6519283612
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195395823,
+        "cycles": 78857198,
+        "user_time_raw": 348728,
+        "system_time_raw": 82101,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 22899971574,
+        "cycles": 6153023425,
+        "user_time_raw": 33803902,
+        "system_time_raw": 477959,
+        "footprint_end": 91505168
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153108480,
+      "involuntary context switches": 220,
+      "instructions retired": 22012299262,
+      "cycles elapsed": 6253727868
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159788101,
+        "cycles": 81632287,
+        "user_time_raw": 366621,
+        "system_time_raw": 76881,
+        "footprint_end": 41812400
+      },
+      {
+        "phase": "suite",
+        "instructions": 21487210448,
+        "cycles": 5894045900,
+        "user_time_raw": 32366582,
+        "system_time_raw": 439552,
+        "footprint_end": 87573032
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192692224,
+      "involuntary context switches": 24,
+      "instructions retired": 1997369813,
+      "cycles elapsed": 731696698
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195435787,
+        "cycles": 78660521,
+        "user_time_raw": 345572,
+        "system_time_raw": 82691,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 1745590614,
+        "cycles": 618700624,
+        "user_time_raw": 3083663,
+        "system_time_raw": 298103,
+        "footprint_end": 60178960
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192872448,
+      "involuntary context switches": 62,
+      "instructions retired": 2000460109,
+      "cycles elapsed": 735664762
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195358146,
+        "cycles": 77939030,
+        "user_time_raw": 358025,
+        "system_time_raw": 81731,
+        "footprint_end": 43418056
+      },
+      {
+        "phase": "suite",
+        "instructions": 1748604565,
+        "cycles": 623318230,
+        "user_time_raw": 3212533,
+        "system_time_raw": 294875,
+        "footprint_end": 60359184
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191709184,
+      "involuntary context switches": 19,
+      "instructions retired": 1917743051,
+      "cycles elapsed": 728574960
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159794977,
+        "cycles": 82340586,
+        "user_time_raw": 373054,
+        "system_time_raw": 78569,
+        "footprint_end": 42172872
+      },
+      {
+        "phase": "suite",
+        "instructions": 1697918336,
+        "cycles": 610063794,
+        "user_time_raw": 3037348,
+        "system_time_raw": 306930,
+        "footprint_end": 59523624
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46678016,
+      "involuntary context switches": 10,
+      "instructions retired": 415022715,
+      "cycles elapsed": 161778503
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195705055,
+        "cycles": 77582563,
+        "user_time_raw": 353918,
+        "system_time_raw": 83088,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 160170702,
+        "cycles": 48338266,
+        "user_time_raw": 263291,
+        "system_time_raw": 4420,
+        "footprint_end": 45154760
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46530560,
+      "involuntary context switches": 8,
+      "instructions retired": 414608328,
+      "cycles elapsed": 161042387
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195357018,
+        "cycles": 77773251,
+        "user_time_raw": 349456,
+        "system_time_raw": 78537,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 160191624,
+        "cycles": 47435885,
+        "user_time_raw": 263298,
+        "system_time_raw": 3953,
+        "footprint_end": 45007304
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 44793856,
+      "involuntary context switches": 10,
+      "instructions retired": 376716526,
+      "cycles elapsed": 167964686
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159867646,
+        "cycles": 81778624,
+        "user_time_raw": 367848,
+        "system_time_raw": 79526,
+        "footprint_end": 41845192
+      },
+      {
+        "phase": "suite",
+        "instructions": 154103692,
+        "cycles": 48568375,
+        "user_time_raw": 263926,
+        "system_time_raw": 5083,
+        "footprint_end": 43319752
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56950784,
+      "involuntary context switches": 35,
+      "instructions retired": 5516172774,
+      "cycles elapsed": 1043805191
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195573146,
+        "cycles": 78746075,
+        "user_time_raw": 354295,
+        "system_time_raw": 83756,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 5263742786,
+        "cycles": 930028097,
+        "user_time_raw": 5173972,
+        "system_time_raw": 20335,
+        "footprint_end": 55460296
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56770560,
+      "involuntary context switches": 34,
+      "instructions retired": 5503757827,
+      "cycles elapsed": 1036888671
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195258302,
+        "cycles": 77184584,
+        "user_time_raw": 358021,
+        "system_time_raw": 73253,
+        "footprint_end": 43418056
+      },
+      {
+        "phase": "suite",
+        "instructions": 5251674236,
+        "cycles": 925786621,
+        "user_time_raw": 5156734,
+        "system_time_raw": 16047,
+        "footprint_end": 55280072
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 55230464,
+      "involuntary context switches": 41,
+      "instructions retired": 5410693213,
+      "cycles elapsed": 1057525774
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159776133,
+        "cycles": 80997153,
+        "user_time_raw": 369270,
+        "system_time_raw": 72922,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 5191004114,
+        "cycles": 940550253,
+        "user_time_raw": 5225134,
+        "system_time_raw": 39409,
+        "footprint_end": 53805512
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44711936,
+      "involuntary context switches": 11,
+      "instructions retired": 303887667,
+      "cycles elapsed": 120687407
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195338849,
+        "cycles": 76689671,
+        "user_time_raw": 346228,
+        "system_time_raw": 74547,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 51990698,
+        "cycles": 11131005,
+        "user_time_raw": 61318,
+        "system_time_raw": 390,
+        "footprint_end": 43434440
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44859392,
+      "involuntary context switches": 9,
+      "instructions retired": 303999315,
+      "cycles elapsed": 120850212
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195427262,
+        "cycles": 76507253,
+        "user_time_raw": 344813,
+        "system_time_raw": 79493,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 52037987,
+        "cycles": 11345407,
+        "user_time_raw": 61241,
+        "system_time_raw": 1629,
+        "footprint_end": 43581896
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43073536,
+      "involuntary context switches": 7,
+      "instructions retired": 269386747,
+      "cycles elapsed": 128382330
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159506444,
+        "cycles": 80604923,
+        "user_time_raw": 364047,
+        "system_time_raw": 74320,
+        "footprint_end": 41812424
+      },
+      {
+        "phase": "suite",
+        "instructions": 49855919,
+        "cycles": 12726024,
+        "user_time_raw": 68434,
+        "system_time_raw": 849,
+        "footprint_end": 41812424
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45203456,
+      "involuntary context switches": 8,
+      "instructions retired": 357950782,
+      "cycles elapsed": 129912143
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195481838,
+        "cycles": 76435282,
+        "user_time_raw": 340970,
+        "system_time_raw": 75828,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 104757674,
+        "cycles": 20456179,
+        "user_time_raw": 112859,
+        "system_time_raw": 860,
+        "footprint_end": 43893192
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45203456,
+      "involuntary context switches": 13,
+      "instructions retired": 358063515,
+      "cycles elapsed": 133923305
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195448638,
+        "cycles": 78617997,
+        "user_time_raw": 349540,
+        "system_time_raw": 84631,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 104750470,
+        "cycles": 20710981,
+        "user_time_raw": 113895,
+        "system_time_raw": 1850,
+        "footprint_end": 43893192
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43859968,
+      "involuntary context switches": 12,
+      "instructions retired": 321670876,
+      "cycles elapsed": 143315089
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159804902,
+        "cycles": 82138683,
+        "user_time_raw": 369839,
+        "system_time_raw": 80168,
+        "footprint_end": 42172872
+      },
+      {
+        "phase": "suite",
+        "instructions": 100371726,
+        "cycles": 24734369,
+        "user_time_raw": 135561,
+        "system_time_raw": 1772,
+        "footprint_end": 42598856
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44941312,
+      "involuntary context switches": 14,
+      "instructions retired": 1590893901,
+      "cycles elapsed": 330256344
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195541381,
+        "cycles": 79110774,
+        "user_time_raw": 354290,
+        "system_time_raw": 86418,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1338928570,
+        "cycles": 217813776,
+        "user_time_raw": 1208960,
+        "system_time_raw": 9964,
+        "footprint_end": 43647432
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44761088,
+      "involuntary context switches": 24,
+      "instructions retired": 2118341226,
+      "cycles elapsed": 410299583
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195323410,
+        "cycles": 77252426,
+        "user_time_raw": 348673,
+        "system_time_raw": 76407,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 1866470331,
+        "cycles": 298800479,
+        "user_time_raw": 1670639,
+        "system_time_raw": 5482,
+        "footprint_end": 43467208
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43089920,
+      "involuntary context switches": 22,
+      "instructions retired": 2035575372,
+      "cycles elapsed": 416117842
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159751824,
+        "cycles": 80473297,
+        "user_time_raw": 368403,
+        "system_time_raw": 73077,
+        "footprint_end": 41812424
+      },
+      {
+        "phase": "suite",
+        "instructions": 1815731922,
+        "cycles": 298505816,
+        "user_time_raw": 1654944,
+        "system_time_raw": 11178,
+        "footprint_end": 41828808
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157155328,
+      "involuntary context switches": 182,
+      "instructions retired": 23466959458,
+      "cycles elapsed": 6456341172
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195464877,
+        "cycles": 78664291,
+        "user_time_raw": 347316,
+        "system_time_raw": 81896,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 22906913293,
+        "cycles": 6082150004,
+        "user_time_raw": 33353551,
+        "system_time_raw": 401941,
+        "footprint_end": 91488784
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157286400,
+      "involuntary context switches": 183,
+      "instructions retired": 23396145045,
+      "cycles elapsed": 6448419854
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195740310,
+        "cycles": 77634248,
+        "user_time_raw": 349999,
+        "system_time_raw": 78319,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 22836628793,
+        "cycles": 6101878967,
+        "user_time_raw": 33510523,
+        "system_time_raw": 433206,
+        "footprint_end": 91603472
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153600000,
+      "involuntary context switches": 162,
+      "instructions retired": 22004466354,
+      "cycles elapsed": 6197659347
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159746965,
+        "cycles": 80799074,
+        "user_time_raw": 362641,
+        "system_time_raw": 76121,
+        "footprint_end": 42172872
+      },
+      {
+        "phase": "suite",
+        "instructions": 21479523235,
+        "cycles": 5842180967,
+        "user_time_raw": 32006517,
+        "system_time_raw": 395517,
+        "footprint_end": 88080936
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192888832,
+      "involuntary context switches": 25,
+      "instructions retired": 1997787598,
+      "cycles elapsed": 731243007
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195427333,
+        "cycles": 76544997,
+        "user_time_raw": 349205,
+        "system_time_raw": 76318,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 1745965286,
+        "cycles": 620541178,
+        "user_time_raw": 3120739,
+        "system_time_raw": 278555,
+        "footprint_end": 60375568
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 193069056,
+      "involuntary context switches": 50,
+      "instructions retired": 1999751741,
+      "cycles elapsed": 718719649
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195560161,
+        "cycles": 78032432,
+        "user_time_raw": 361336,
+        "system_time_raw": 75490,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1747718138,
+        "cycles": 606560924,
+        "user_time_raw": 3121084,
+        "system_time_raw": 275513,
+        "footprint_end": 60555792
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191365120,
+      "involuntary context switches": 20,
+      "instructions retired": 1917676725,
+      "cycles elapsed": 705654501
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159649376,
+        "cycles": 81699529,
+        "user_time_raw": 373108,
+        "system_time_raw": 75172,
+        "footprint_end": 41812400
+      },
+      {
+        "phase": "suite",
+        "instructions": 1698111857,
+        "cycles": 587788776,
+        "user_time_raw": 2914177,
+        "system_time_raw": 286668,
+        "footprint_end": 59163152
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46514176,
+      "involuntary context switches": 8,
+      "instructions retired": 414566662,
+      "cycles elapsed": 159557598
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195358545,
+        "cycles": 76715043,
+        "user_time_raw": 342416,
+        "system_time_raw": 75872,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 160113282,
+        "cycles": 47601467,
+        "user_time_raw": 260147,
+        "system_time_raw": 4077,
+        "footprint_end": 44990920
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46661632,
+      "involuntary context switches": 7,
+      "instructions retired": 414757928,
+      "cycles elapsed": 160150679
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195471469,
+        "cycles": 76986787,
+        "user_time_raw": 345001,
+        "system_time_raw": 75867,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 160149812,
+        "cycles": 48352298,
+        "user_time_raw": 261353,
+        "system_time_raw": 4611,
+        "footprint_end": 45138376
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 45285376,
+      "involuntary context switches": 9,
+      "instructions retired": 376646639,
+      "cycles elapsed": 168037047
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159758231,
+        "cycles": 81641143,
+        "user_time_raw": 376112,
+        "system_time_raw": 78480,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 154104855,
+        "cycles": 48531748,
+        "user_time_raw": 263821,
+        "system_time_raw": 5042,
+        "footprint_end": 43811272
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56950784,
+      "involuntary context switches": 37,
+      "instructions retired": 5504724215,
+      "cycles elapsed": 1045579407
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195441899,
+        "cycles": 78524153,
+        "user_time_raw": 358165,
+        "system_time_raw": 83147,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 5252394676,
+        "cycles": 931852129,
+        "user_time_raw": 5172316,
+        "system_time_raw": 38452,
+        "footprint_end": 55460296
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56934400,
+      "involuntary context switches": 40,
+      "instructions retired": 5517181907,
+      "cycles elapsed": 1042618762
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195531350,
+        "cycles": 76841754,
+        "user_time_raw": 352385,
+        "system_time_raw": 77678,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 5264819735,
+        "cycles": 931568227,
+        "user_time_raw": 5145073,
+        "system_time_raw": 47877,
+        "footprint_end": 55443912
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 54886400,
+      "involuntary context switches": 37,
+      "instructions retired": 5410314691,
+      "cycles elapsed": 1069481956
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159606098,
+        "cycles": 82490758,
+        "user_time_raw": 374367,
+        "system_time_raw": 80229,
+        "footprint_end": 41812400
+      },
+      {
+        "phase": "suite",
+        "instructions": 5190734473,
+        "cycles": 949875418,
+        "user_time_raw": 5279698,
+        "system_time_raw": 39158,
+        "footprint_end": 53461448
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44695552,
+      "involuntary context switches": 9,
+      "instructions retired": 303804307,
+      "cycles elapsed": 120766093
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195350431,
+        "cycles": 76155690,
+        "user_time_raw": 349900,
+        "system_time_raw": 74402,
+        "footprint_end": 43418056
+      },
+      {
+        "phase": "suite",
+        "instructions": 51994740,
+        "cycles": 10995831,
+        "user_time_raw": 61229,
+        "system_time_raw": 469,
+        "footprint_end": 43418056
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44875776,
+      "involuntary context switches": 7,
+      "instructions retired": 304093260,
+      "cycles elapsed": 120990461
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195554076,
+        "cycles": 76812936,
+        "user_time_raw": 343984,
+        "system_time_raw": 76703,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 51996525,
+        "cycles": 11127375,
+        "user_time_raw": 60892,
+        "system_time_raw": 797,
+        "footprint_end": 43598280
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43417600,
+      "involuntary context switches": 16,
+      "instructions retired": 270001255,
+      "cycles elapsed": 129301606
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159958675,
+        "cycles": 81045178,
+        "user_time_raw": 381688,
+        "system_time_raw": 75555,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 49838055,
+        "cycles": 12582435,
+        "user_time_raw": 70365,
+        "system_time_raw": 429,
+        "footprint_end": 42156488
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45072384,
+      "involuntary context switches": 14,
+      "instructions retired": 357915564,
+      "cycles elapsed": 130967701
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195358500,
+        "cycles": 77059039,
+        "user_time_raw": 359520,
+        "system_time_raw": 74890,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 104766267,
+        "cycles": 20417857,
+        "user_time_raw": 114210,
+        "system_time_raw": 677,
+        "footprint_end": 43762120
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45187072,
+      "involuntary context switches": 23,
+      "instructions retired": 358256351,
+      "cycles elapsed": 134134065
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195775005,
+        "cycles": 77688873,
+        "user_time_raw": 360586,
+        "system_time_raw": 78181,
+        "footprint_end": 43565512
+      },
+      {
+        "phase": "suite",
+        "instructions": 104733698,
+        "cycles": 20809268,
+        "user_time_raw": 116284,
+        "system_time_raw": 1173,
+        "footprint_end": 43876808
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43466752,
+      "involuntary context switches": 7,
+      "instructions retired": 321188135,
+      "cycles elapsed": 138286946
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159554992,
+        "cycles": 79004312,
+        "user_time_raw": 364392,
+        "system_time_raw": 68266,
+        "footprint_end": 41796016
+      },
+      {
+        "phase": "suite",
+        "instructions": 100382431,
+        "cycles": 24621156,
+        "user_time_raw": 136775,
+        "system_time_raw": 1015,
+        "footprint_end": 42189232
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44908544,
+      "involuntary context switches": 20,
+      "instructions retired": 2118739980,
+      "cycles elapsed": 404809079
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195602903,
+        "cycles": 76378243,
+        "user_time_raw": 347428,
+        "system_time_raw": 76975,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 1866556562,
+        "cycles": 294287870,
+        "user_time_raw": 1638218,
+        "system_time_raw": 4744,
+        "footprint_end": 43614664
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44941312,
+      "involuntary context switches": 11,
+      "instructions retired": 1591029405,
+      "cycles elapsed": 326361970
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 195480818,
+        "cycles": 77821539,
+        "user_time_raw": 351893,
+        "system_time_raw": 82131,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1339055049,
+        "cycles": 215670290,
+        "user_time_raw": 1196427,
+        "system_time_raw": 3050,
+        "footprint_end": 43647432
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-sparse/.obj-sparse/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43122688,
+      "involuntary context switches": 14,
+      "instructions retired": 2035551197,
+      "cycles elapsed": 418441989
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159830268,
+        "cycles": 80955750,
+        "user_time_raw": 367437,
+        "system_time_raw": 76102,
+        "footprint_end": 41845192
+      },
+      {
+        "phase": "suite",
+        "instructions": 1815685442,
+        "cycles": 301965243,
+        "user_time_raw": 1669633,
+        "system_time_raw": 4273,
+        "footprint_end": 41861576
+      }
+    ]
+  }
+]

@@ -426,6 +426,11 @@ class Function:
             pointer=self.gep(base,-4);self.assign(lhs,f'load i32, ptr {pointer}, align 1');return
         if op=='feedback_index':
             self.asm_u32(lhs,address=True);return
+        if op=='array_property_slot':
+            pointer=self.gep(self.v(args[0]),self.m.c['JS_ASM_OBJECT_PROP'])
+            values=self.assign(self.temp(),f'load ptr, ptr {pointer}, align 8')
+            offset=self.assign(self.temp(),f'mul i64 {self.v(args[2])}, 16')
+            self.assign(lhs,f'getelementptr i8, ptr {values}, i64 {offset}');return
         if op=='ic_property_slot':
             values=self.gep(self.v(args[0]),self.m.c['JS_ASM_OBJECT_PROP'])
             values=self.assign(self.temp(),f'load ptr, ptr {values}, align 8')

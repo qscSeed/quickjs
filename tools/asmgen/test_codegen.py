@@ -715,7 +715,7 @@ class TypedSemantics(unittest.TestCase):
         from heap_ir import describe_heap
         from ir import verify
         program=describe_heap(next(op for op in operations() if op.name=='put_array_el'),CONTRACT['constants'])
-        branch=next(b.terminator for b in program.blocks if b.name=='append_element')
+        branch=next(b.terminator for b in program.blocks if b.name=='append_dense')
         branch.args=(branch.args[0],branch.args[1],branch.args[1])
         with self.assertRaisesRegex(CompileError,'guarded append'):verify(program)
 

@@ -647,6 +647,9 @@ def check_types(program,b,i,fail,definitions,dom):
     if i.op=='field' and i.attrs.get('field')=='cell.valid':
         from transition_ir import verify_cell_load
         verify_cell_load(program,b,i,fail,definitions)
+    if i.op=='array_property_slot':
+        from own_property import verify
+        verify(program,b,i,fail,definitions);return
     if i.op in ('transition_result','transition_slot','transition_atom'):
         from transition_ir import verify_instruction
         verify_instruction(program,b,i,fail,definitions);return
@@ -819,6 +822,9 @@ def check_types(program,b,i,fail,definitions,dom):
         if not isinstance(args[0].type,Pointer) or args[1].type!=I64 or not isinstance(t,Pointer):
             fail(b,'address requires a pointer and i64 index')
     elif i.op in ('load','load_payload','load_tag'):
+        if i.op in ('load_payload','load_tag'):
+            from own_property import verify_load
+            verify_load(program,b,args[0],fail,definitions)
         if not isinstance(args[0].type,Pointer) or i.op in ('load_payload','load_tag') and args[0].type!=SLOT:
             fail(b,'invalid load pointer')
     elif i.op=='retain':
