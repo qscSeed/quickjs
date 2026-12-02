@@ -4,15 +4,37 @@
  * from the start, without a second bytecode buffer or a PC relocation map. */
 typedef struct JSBytecodeWriter {
     DynBuf *out;
+    DynBuf *metadata;
     uint32_t feedback_count;
     uint8_t remaining;
-    uint8_t feedback;
+    uint8_t feedback; /* pending JSICKind, or JS_IC_NONE */
 } JSBytecodeWriter;
+
+static inline void js_bc_feedback(JSBytecodeWriter *w, JSICKind kind)
+{
+    uint32_t index = w->feedback_count;
+    uint8_t bits = kind - JS_IC_LOAD_NAMED;
+    assert(w->metadata && kind >= JS_IC_LOAD_NAMED && kind <= JS_IC_STORE_KEYED);
+    if (dbuf_error(w->out))
+        return;
+    if (!(index % 4)) {
+        dbuf_putc(w->metadata, bits);
+    } else if (!dbuf_error(w->metadata)) {
+        w->metadata->buf[index / 4] |= bits << (2 * (index % 4));
+    }
+    if (dbuf_error(w->metadata)) {
+        dbuf_set_error(w->out);
+        return;
+    }
+    dbuf_put_u32(w->out, index);
+    if (!dbuf_error(w->out))
+        w->feedback_count++;
+}
 
 static inline void js_bc_finish(JSBytecodeWriter *w)
 {
     if (!w->remaining && w->feedback) {
-        dbuf_put_u32(w->out, w->feedback_count++);
+        js_bc_feedback(w, w->feedback);
         w->feedback = FALSE;
     }
 }
@@ -24,7 +46,7 @@ static inline void js_bc_putc(JSBytecodeWriter *w, uint8_t byte)
     if (!w->remaining) {
         assert(byte < OP_COUNT);
         w->remaining = legacy_short_opcode_info(byte).size - 1;
-        w->feedback = js_ic_opcode_kind(byte) != JS_IC_NONE;
+        w->feedback = js_ic_opcode_kind(byte);
     } else {
         w->remaining--;
     }
@@ -71,7 +93,7 @@ static void js_bc_put(JSBytecodeWriter *w, const uint8_t *bytes, size_t length)
             } else {
                 dbuf_put(w->out, bytes, count);
                 if (js_ic_opcode_kind(op) != JS_IC_NONE)
-                    dbuf_put_u32(w->out, w->feedback_count++);
+                    js_bc_feedback(w, js_ic_opcode_kind(op));
             }
         }
         bytes += count;

@@ -116,8 +116,8 @@
 #define JS_ASM_CPOOL_FEEDBACK            -8
 #define JS_ASM_FEEDBACK_CODE             16
 #define JS_ASM_IC_PRIMARY                16
-#define JS_ASM_IC_STATE                  10
-#define JS_ASM_IC_COUNT                  11
+#define JS_ASM_IC_STATE                  1
+#define JS_ASM_IC_COUNT                  2
 #define JS_ASM_IC_POLY                   48
 #define JS_ASM_IC_SHAPE                  0
 #define JS_ASM_IC_INDEX                  12

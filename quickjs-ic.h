@@ -31,6 +31,19 @@ typedef enum JSICKind {
     JS_IC_STORE_KEYED,
 } JSICKind;
 
+/* Immutable compiler output: four property-slot kinds, two bits per slot.
+ * The count lives in the bytecode header; bytes follow its instruction buffer.
+ * No PC directory, atom owner or runtime cache state is serialized here. */
+static inline size_t js_ic_metadata_size(uint32_t count)
+{
+    return count / 4 + (count % 4 != 0);
+}
+
+static inline JSICKind js_ic_metadata_kind(const uint8_t *metadata, uint32_t index)
+{
+    return JS_IC_LOAD_NAMED + ((metadata[index / 4] >> (2 * (index % 4))) & 3);
+}
+
 typedef enum JSICState {
     JS_IC_UNINITIALIZED,
     JS_IC_MONOMORPHIC,
@@ -102,12 +115,10 @@ typedef struct JSICMegamorphicCache {
 } JSICMegamorphicCache;
 
 typedef struct JSICFeedbackSlot {
-    uint32_t pc_offset;
-    JSAtom atom; /* borrowed from the bytecode; null at a keyed access */
-    uint8_t opcode;
     uint8_t kind;
     uint8_t state;
     uint8_t count;
+    uint8_t reserved_header[13]; /* keep the primary at its 16-byte boundary */
     JSICHandler monomorphic;
     JSICHandler *polymorphic;
     uint64_t reserved; /* 64-byte stride for direct scaled slot indexing */
@@ -118,7 +129,7 @@ typedef struct JSFeedbackVector {
     uint32_t bytecode_length;
     size_t allocation_size;
     const uint8_t *bytecode_start; /* borrowed from the owning bytecode */
-    JSICFeedbackSlot slots[]; /* sorted by bytecode PC */
+    JSICFeedbackSlot slots[]; /* direct compile-time slot indices */
 } JSFeedbackVector;
 
 #endif

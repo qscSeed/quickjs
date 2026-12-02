@@ -1,5 +1,8 @@
 # Explicit feedback operands and a function-shared vector
 
+Historical checkpoint: the current compiler-owned slot layout and version-7
+format are documented in [COMPILE-METADATA.md](COMPILE-METADATA.md).
+
 Parent: `5fa2996`. This implements the user's 2026-12-02 instruction permitting bytecode layout changes. The accepted performance baseline remains `68a1166`; keyed execution, applicable store transitions and whole-suite acceptance are still pending.
 
 ## Reference and representation

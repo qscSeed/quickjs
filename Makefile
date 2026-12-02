@@ -680,6 +680,9 @@ $(OBJDIR)/test_ic_bytecode: $(OBJDIR)/tests/test_ic_bytecode.o $(filter-out $(OB
 $(OBJDIR)/test_ic_feedback: $(OBJDIR)/tests/test_ic_feedback.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
+$(OBJDIR)/test_ic_metadata: $(OBJDIR)/tests/test_ic_metadata.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+
 $(OBJDIR)/test_ic_decode: $(OBJDIR)/tests/test_ic_decode.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
@@ -702,7 +705,8 @@ $(OBJDIR)/ic-bytecode-inventory: $(OBJDIR)/ic-bytecode-inventory.o $(filter-out 
 	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 .PHONY: test-ic
-test-ic: $(OBJDIR)/test_ic_decode $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
+test-ic: $(OBJDIR)/test_ic_metadata $(OBJDIR)/test_ic_decode $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
+	$(WINE) $(OBJDIR)/test_ic_metadata
 	$(WINE) $(OBJDIR)/test_bc_shrink
 	$(WINE) $(OBJDIR)/test_ic_keyed
 	$(WINE) $(OBJDIR)/test_ic_initial

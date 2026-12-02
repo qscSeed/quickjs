@@ -1,6 +1,7 @@
 /* End-to-end encoding checks: real parser/optimizer, control flow, debug PCs,
  * serialization, endian conversion and ROM input. No synthetic op stream. */
 #include "../quickjs.c"
+#include "ic-site-test.h"
 static unsigned checks;
 #define CHECK(c) do { checks++; if (!(c)) { \
     fprintf(stderr,"feedback bytecode check %d: %s\n",__LINE__,#c); abort(); \
@@ -48,7 +49,7 @@ static void inspect(JSContext *ctx,JSFunctionBytecode *b)
         JSFeedbackVector *v=js_ic_feedback_prepare(ctx->rt,b);
         CHECK(v&&v->slot_count==count);
         CHECK(v->allocation_size==offsetof(JSFeedbackVector,slots)+count*sizeof(JSICFeedbackSlot));
-        for(unsigned i=0;i<count;i++)CHECK(js_ic_feedback_find(v,v->slots[i].pc_offset)==v->slots+i);
+        for(unsigned i=0;i<count;i++)CHECK(js_ic_feedback_find(v,ic_site_pc(b,i))==v->slots+i);
     }
     js_free(ctx,boundaries);
 }
@@ -117,7 +118,7 @@ static void writer_chunks(JSContext *ctx)
     }
     CHECK(!dbuf_error(&raw));
     for(unsigned chunk=1;chunk<=17;chunk++) {
-        DynBuf out;js_dbuf_init(ctx,&out);JSBytecodeWriter w={.out=&out};
+        DynBuf out,metadata;js_dbuf_init(ctx,&out);js_dbuf_init(ctx,&metadata);JSBytecodeWriter w={.out=&out,.metadata=&metadata};
         for(size_t pos=0;pos<raw.size;) {
             size_t count=raw.size-pos<chunk?raw.size-pos:chunk;
             js_bc_put(&w,raw.buf+pos,count);pos+=count;
@@ -125,12 +126,14 @@ static void writer_chunks(JSContext *ctx)
         CHECK(!dbuf_error(&out)&&!w.remaining);
         CHECK(w.feedback_count==js_ic_feedback(b)->slot_count);
         CHECK(out.size==(size_t)b->byte_code_len&&!memcmp(out.buf,b->byte_code_buf,out.size));
-        dbuf_free(&out);
+        CHECK(metadata.size==js_ic_metadata_size(b->ic_slot_count));
+        CHECK(!memcmp(metadata.buf,b->byte_code_buf+b->byte_code_len,metadata.size));
+        dbuf_free(&out);dbuf_free(&metadata);
     }
     unsigned failures=0,successes=0;
     for(unsigned budget=0;budget<32;budget++) {
-        WriterAllocation a={ctx,budget};DynBuf out;dbuf_init2(&out,&a,writer_realloc);
-        JSBytecodeWriter w={.out=&out};
+        WriterAllocation a={ctx,budget};DynBuf out,metadata;dbuf_init2(&out,&a,writer_realloc);dbuf_init2(&metadata,&a,writer_realloc);
+        JSBytecodeWriter w={.out=&out,.metadata=&metadata};
         for(size_t i=0;i<raw.size;i++)js_bc_putc(&w,raw.buf[i]);
         if(dbuf_error(&out)) {
             failures++;size_t before=out.size;uint32_t slots=w.feedback_count;
@@ -140,8 +143,10 @@ static void writer_chunks(JSContext *ctx)
         } else {
             successes++;CHECK(!w.remaining);
             CHECK(out.size==(size_t)b->byte_code_len&&!memcmp(out.buf,b->byte_code_buf,out.size));
+            CHECK(metadata.size==js_ic_metadata_size(b->ic_slot_count));
+            CHECK(!memcmp(metadata.buf,b->byte_code_buf+b->byte_code_len,metadata.size));
         }
-        dbuf_free(&out);
+        dbuf_free(&out);dbuf_free(&metadata);
     }
     CHECK(failures&&successes);
     dbuf_free(&source);dbuf_free(&raw);JS_FreeValue(ctx,fn);
@@ -152,12 +157,12 @@ static void debug_and_roundtrip(JSContext *ctx)
     JSFunctionBytecode *b=code(fn);inspect(ctx,b);
     JSFeedbackVector *v=js_ic_feedback(b);CHECK(v&&v->slot_count==3);
     for(unsigned i=0;i<3;i++) {
-        int col;CHECK(find_line_num(ctx,b,v->slots[i].pc_offset,&col)==(int)i+2);
+        int col;CHECK(find_line_num(ctx,b,ic_site_pc(b,i),&col)==(int)i+2);
         CHECK(col==(i==2?10:3)); /* position of the '.' in each source property access */
     }
     size_t length;JSValue bytecode=JS_MKPTR(JS_TAG_FUNCTION_BYTECODE,b);
     uint8_t *wire=JS_WriteObject(ctx,&length,bytecode,JS_WRITE_OBJ_BYTECODE);
-    CHECK(wire&&wire[0]==6);
+    CHECK(wire&&wire[0]==BC_VERSION);
     uint8_t *original=js_malloc(ctx,b->byte_code_len);CHECK(original);memcpy(original,b->byte_code_buf,b->byte_code_len);
     bc_byte_swap(b->byte_code_buf,b->byte_code_len);bc_byte_swap(b->byte_code_buf,b->byte_code_len);
     CHECK(!memcmp(original,b->byte_code_buf,b->byte_code_len));js_free(ctx,original);

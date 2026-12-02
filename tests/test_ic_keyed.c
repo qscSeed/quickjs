@@ -2,6 +2,7 @@
  * layout, preserve receiver/key variants and keep ownership across callbacks. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#include "ic-site-test.h"
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/mman.h>
 #include <unistd.h>
@@ -26,6 +27,13 @@ static JSICFeedbackSlot *site(JSValue fn,BOOL store)
     JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;CHECK(js_ic_feedback(b));
     for(unsigned i=0;i<js_ic_feedback(b)->slot_count;i++)if(js_ic_feedback(b)->slots[i].kind==(store?JS_IC_STORE_KEYED:JS_IC_LOAD_KEYED))return &js_ic_feedback(b)->slots[i];
     CHECK(0);return NULL;
+}
+static int site_opcode(JSValue fn,BOOL store)
+{
+    JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;
+    uint32_t index=site(fn,store)-js_ic_feedback(b)->slots;
+    uint32_t pc=ic_site_pc(b,index);CHECK(pc!=UINT32_MAX);
+    return b->byte_code_buf[pc];
 }
 static void prove(JSContext *ctx,JSValue fn,JSValue receiver,JSValue key,JSObject *holder,JSAtom atom,int expected)
 {
@@ -129,11 +137,11 @@ static void variants(JSContext *ctx)
     JSAtom ma=JS_NewAtom(ctx,"method"),va=JS_NewAtom(ctx,"value");JSValue mk=JS_AtomToValue(ctx,ma),vk=JS_AtomToValue(ctx,va);
     CHECK(number(ctx,call(ctx,method,o,mk))==60);
 #ifdef CONFIG_ASM_AARCH64
-    CHECK(site(method,FALSE)->opcode==OP_get_array_el2);prove(ctx,method,o,mk,JS_VALUE_GET_OBJ(o),ma,60);
+    CHECK(site_opcode(method,FALSE)==OP_get_array_el2);prove(ctx,method,o,mk,JS_VALUE_GET_OBJ(o),ma,60);
 #endif
     CHECK(number(ctx,call(ctx,compound,o,vk))==62);CHECK(number(ctx,call(ctx,compound,o,vk))==64);
 #ifdef CONFIG_ASM_AARCH64
-    CHECK(site(compound,FALSE)->opcode==OP_get_array_el3);CHECK(site(compound,TRUE)->monomorphic.kind==JS_IC_STORE_FIELD);
+    CHECK(site_opcode(compound,FALSE)==OP_get_array_el3);CHECK(site(compound,TRUE)->monomorphic.kind==JS_IC_STORE_FIELD);
 #endif
     CHECK(number(ctx,call(ctx,compound,o,keyobj))==66);CHECK(number(ctx,JS_Call(ctx,count,JS_UNDEFINED,0,NULL))==1);
     JS_FreeValue(ctx,mk);JS_FreeValue(ctx,vk);JS_FreeAtom(ctx,ma);JS_FreeAtom(ctx,va);

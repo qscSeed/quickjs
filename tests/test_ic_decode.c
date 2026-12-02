@@ -2,6 +2,7 @@
  * Mutated operands are restored before freeing or serializing bytecode. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#include "ic-site-test.h"
 static unsigned __maybe_unused checks;
 #define CHECK(c) do { checks++; if (!(c)) { \
     fprintf(stderr,"IC decode check %d: %s\n",__LINE__,#c);abort(); \
@@ -40,7 +41,8 @@ static void bounded_index(JSContext *ctx)
         JSValue fn=eval(ctx,sources[kind]);CHECK(call(ctx,fn,root,store)==18);
         JSFunctionBytecode *b=bytecode(fn);JSFeedbackVector *fb=js_ic_feedback(b);
         CHECK(fb&&fb->slot_count==1);JSICFeedbackSlot *site=fb->slots;
-        uint8_t *operand=b->byte_code_buf+site->pc_offset+short_opcode_info(site->opcode).size-4;
+        uint32_t pc=ic_site_pc(b,0);CHECK(pc!=UINT32_MAX);
+        uint8_t *operand=b->byte_code_buf+pc+short_opcode_info(b->byte_code_buf[pc]).size-4;
         uint32_t original=get_u32(operand);CHECK(original==0);
         uint64_t before=js_ic_test_named_misses[store];
         for(unsigned i=0;i<countof(indices);i++) {
@@ -64,7 +66,7 @@ static void unsigned_atom(JSContext *ctx)
         JSValue fn=eval(ctx,store?"(function(o,v){o.value=v;return v+1;})":"(function(o){return o.value+1;})");
         CHECK(call(ctx,fn,root,store)==18);JSFunctionBytecode *b=bytecode(fn);
         JSFeedbackVector *fb=js_ic_feedback(b);CHECK(fb&&fb->slot_count==1);
-        JSICFeedbackSlot *site=fb->slots;uint8_t *operand=b->byte_code_buf+site->pc_offset+1;
+        uint32_t pc=ic_site_pc(b,0);CHECK(pc!=UINT32_MAX);uint8_t *operand=b->byte_code_buf+pc+1;
         JSAtom original=get_u32(operand);
         /* Disable feedback while changing the named key: a named cache is
          * intentionally keyed by its immutable bytecode access site. */

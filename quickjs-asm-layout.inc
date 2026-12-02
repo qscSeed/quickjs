@@ -82,6 +82,8 @@ ASM_OFFSET(JSAsmState, parent, JS_ASM_PARENT);
 ASM_OFFSET(JSAsmState, scratch, JS_ASM_SCRATCH);
 ASM_OFFSET(JSFunctionBytecode, js_mode, JS_ASM_B_MODE);
 ASM_OFFSET(JSFunctionBytecode, byte_code_buf, JS_ASM_B_CODE);
+_Static_assert(offsetof(JSFunctionBytecode, ic_slot_count) + sizeof(uint32_t) ==
+               offsetof(JSFunctionBytecode, byte_code_buf), "feedback count uses header padding");
 ASM_OFFSET(JSFunctionBytecode, byte_code_len, JS_ASM_B_CODE_LEN);
 ASM_OFFSET(JSFunctionBytecode, arg_count, JS_ASM_B_ARG_COUNT);
 ASM_OFFSET(JSFunctionBytecode, var_count, JS_ASM_B_VAR_COUNT);

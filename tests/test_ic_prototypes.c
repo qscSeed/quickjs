@@ -2,6 +2,7 @@
  * hits bypass lookup; every raw bucket is restored before further JS work. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#include "ic-site-test.h"
 
 static unsigned __maybe_unused checks;
 #define CHECK(c) do { checks++; if (!(c)) { \
@@ -231,7 +232,7 @@ static void optional_cell_oom(JSContext *ctx)
     void *held[4096];size_t count=0;JSAtom atom=JS_NewAtom(ctx,"value");
     JS_ThrowTypeError(ctx,"prototype IC OOM keeps pending exception");JS_SetMemoryLimit(rt,0);
     while(count<countof(held)) {void *p=js_malloc_rt(rt,size);if(!p)break;held[count++]=p;}
-    CHECK(count<countof(held));js_ic_named_record(rt,bytecode(fn),feedback->slots[0].pc_offset,root,atom,FALSE);
+    CHECK(count<countof(held));js_ic_named_record(rt,bytecode(fn),ic_site_pc(bytecode(fn),0),root,atom,FALSE);
     JS_SetMemoryLimit(rt,limit);while(count)js_free_rt(rt,held[--count]);
     CHECK(handler(fn)->kind==JS_IC_FALLBACK&&!handler(fn)->validity);
     CHECK(JS_VALUE_GET_OBJ(proto)->shape->ic_dependencies==NULL);

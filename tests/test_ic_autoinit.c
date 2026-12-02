@@ -2,6 +2,7 @@
  * Named/keyed calls retain the original receiver; actual hits bypass lookup. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#include "ic-site-test.h"
 static unsigned checks;
 #define CHECK(c) do { checks++; if (!(c)) { \
     fprintf(stderr,"autoinit IC check %d: %s\n",__LINE__,#c);abort(); \
@@ -151,8 +152,8 @@ static void changed_before_initialization(JSContext *ctx,BOOL keyed,BOOL oom) {
         }
         CHECK(held_count<countof(held));
     }
-    if(keyed)js_ic_keyed_record(ctx->rt,code,v->slots[0].pc_offset,root,atom,FALSE);
-    else js_ic_named_record(ctx->rt,code,v->slots[0].pc_offset,root,atom,FALSE);
+    if(keyed)js_ic_keyed_record(ctx->rt,code,ic_site_pc(code,0),root,atom,FALSE);
+    else js_ic_named_record(ctx->rt,code,ic_site_pc(code,0),root,atom,FALSE);
     if(oom) {
         JS_SetMemoryLimit(ctx->rt,limit);while(held_count)js_free_rt(ctx->rt,held[--held_count]);
         JSValue error=JS_GetException(ctx);

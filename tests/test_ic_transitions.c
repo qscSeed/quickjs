@@ -2,6 +2,7 @@
  * and intermediate shape, without retaining receivers or skipping semantics. */
 #define CONFIG_IC_TEST 1
 #include "../quickjs.c"
+#include "ic-site-test.h"
 
 static unsigned checks;
 #define CHECK(c) do { checks++; if (!(c)) { fprintf(stderr,"transition IC %d: %s\n",__LINE__,#c); abort(); } } while (0)
@@ -145,7 +146,7 @@ static void allocator(JSContext *ctx)
     JSAtom atom=JS_NewAtom(ctx,"x");
     JSFeedbackVector *feedback=js_ic_feedback_prepare(rt,bytecode(fn));CHECK(feedback&&feedback->slot_count==1);
     JSValue first=JS_NewObjectProto(ctx,proto);
-    JSICStoreObservation observation=js_ic_store_begin(ctx,feedback->slots[0].pc_offset,first,atom,FALSE);
+    JSICStoreObservation observation=js_ic_store_begin(ctx,ic_site_pc(bytecode(fn),0),first,atom,FALSE);
     CHECK(observation.source&&observation.validity);
     CHECK(JS_SetProperty(ctx,first,atom,JS_NewInt32(ctx,1))==1);
     js_ic_store_end(ctx,bytecode(fn),&observation,first,atom,1);
@@ -187,7 +188,7 @@ static void allocation_oom(JSContext *ctx, BOOL keyed)
     CHECK(JS_SetProperty(ctx,first,b,JS_NewInt32(ctx,2))==1);
     CHECK(JS_VALUE_GET_OBJ(first)->shape==JS_VALUE_GET_OBJ(source)->shape);
     JSFeedbackVector *feedback=js_ic_feedback_prepare(rt,bytecode(fn));CHECK(feedback);
-    JSICStoreObservation observation=js_ic_store_begin(ctx,feedback->slots[0].pc_offset,first,x,keyed);
+    JSICStoreObservation observation=js_ic_store_begin(ctx,ic_site_pc(bytecode(fn),0),first,x,keyed);
     CHECK(observation.source);CHECK(JS_SetProperty(ctx,first,x,JS_NewInt32(ctx,3))==1);
     js_ic_store_end(ctx,bytecode(fn),&observation,first,x,1);
     JSICHandler *handler=&feedback->slots[0].monomorphic;CHECK(handler->kind==JS_IC_STORE_TRANSITION);
@@ -226,7 +227,7 @@ static void allocation_oom(JSContext *ctx, BOOL keyed)
     size=sizeof(JSICValidityCell)+sizeof(JSICDependency);count=0;JS_SetMemoryLimit(rt,0);
     while(count<countof(held)){void *block=js_malloc_rt(rt,size);if(!block)break;held[count++]=block;}
     CHECK(count<countof(held));
-    observation=js_ic_store_begin(ctx,feedback->slots[0].pc_offset,source,x,keyed);
+    observation=js_ic_store_begin(ctx,ic_site_pc(bytecode(fn),0),source,x,keyed);
     CHECK(!observation.source&&!observation.validity);
     CHECK(JS_VALUE_GET_PTR(pending)==JS_VALUE_GET_PTR(rt->current_exception));
     JS_SetMemoryLimit(rt,limit);while(count)js_free_rt(rt,held[--count]);
@@ -245,7 +246,7 @@ static void private_observation(JSContext *ctx)
     JSObject *root=JS_VALUE_GET_OBJ(object);CHECK(!root->shape->is_hashed&&js_rc(root->shape)->ref_count==1);
     JSFeedbackVector *feedback=js_ic_feedback_prepare(ctx->rt,bytecode(fn));CHECK(feedback);
     int references=js_rc(JS_VALUE_GET_OBJ(proto))->ref_count;
-    JSICStoreObservation observation=js_ic_store_begin(ctx,feedback->slots[0].pc_offset,object,x,FALSE);
+    JSICStoreObservation observation=js_ic_store_begin(ctx,ic_site_pc(bytecode(fn),0),object,x,FALSE);
     CHECK(observation.source&&observation.source!=root->shape);
     CHECK(observation.source->ic_shape_id==root->shape->ic_shape_id&&js_rc(root->shape)->ref_count==1);
     CHECK(js_rc(JS_VALUE_GET_OBJ(proto))->ref_count==references+1);

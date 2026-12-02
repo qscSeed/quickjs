@@ -1,5 +1,11 @@
 # Next integration after explicit feedback vectors
 
+Latest checkpoint: [compiler-owned feedback metadata](COMPILE-METADATA.md)
+removes both lazy bytecode scans and advances serialized bytecode to version 7.
+Its targeted performance gate follows the accepted cold-primary publication
+stage; older measurements below are historical. The full IC performance goal
+remains open.
+
 See [MEGAMORPHIC.md](MEGAMORPHIC.md) for current correctness, full-suite regression and RayTrace white-box evidence. The accepted baseline is still `68a1166`. Shared caching is implemented; keyed execution is now implemented in the [keyed checkpoint](KEYED.md). Applicable store transitions and performance acceptance remain open.
 
 Explicit feedback slot operands and compact vectors are implemented: [FEEDBACK-VECTOR.md](FEEDBACK-VECTOR.md). Version 6 rejects old serialized bytecode explicitly; benchmark inputs are regenerated from the identical pinned sources. Runtime vectors remain lazy and fresh on roundtrip. Keep the immutable baseline and retain the full objective.

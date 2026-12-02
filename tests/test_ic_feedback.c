@@ -1,6 +1,7 @@
 /* Exercise feedback against real compiler/reader output and runtime ownership.
  * Compiled slot operands and fresh runtime vectors are checked separately. */
 #include "../quickjs.c"
+#include "ic-site-test.h"
 
 static unsigned checks;
 #define CHECK(condition) do { \
@@ -48,20 +49,19 @@ static void check_directory(JSContext *ctx)
     CHECK(js_ic_feedback_find(feedback, UINT32_MAX) == NULL);
     for (i = 0; i < feedback->slot_count; i++) {
         JSICFeedbackSlot *slot = &feedback->slots[i];
-        CHECK(!i || feedback->slots[i-1].pc_offset < slot->pc_offset);
-        CHECK(b->byte_code_buf[slot->pc_offset] == slot->opcode);
-        CHECK(js_ic_feedback_find(feedback, slot->pc_offset) == slot);
-        uint32_t end = slot->pc_offset + short_opcode_info(slot->opcode).size;
+        uint32_t pc = ic_site_pc(b, i);
+        CHECK(pc != UINT32_MAX);
+        int op = b->byte_code_buf[pc];
+        CHECK(js_ic_opcode_kind(op) == slot->kind);
+        CHECK(js_ic_metadata_kind(b->byte_code_buf + b->byte_code_len, i) == slot->kind);
+        CHECK(js_ic_feedback_find(feedback, pc) == slot);
+        uint32_t end = pc + short_opcode_info(op).size;
         CHECK(get_u32(b->byte_code_buf + end - 4) == i);
         CHECK((uint8_t *)&feedback->slots[i] == (uint8_t *)feedback +
               offsetof(JSFeedbackVector, slots) + i * sizeof(JSICFeedbackSlot));
         CHECK(slot->state == JS_IC_UNINITIALIZED && slot->count == 0);
         CHECK(slot->polymorphic == NULL);
         kinds[slot->kind]++;
-        if (slot->kind == JS_IC_LOAD_KEYED || slot->kind == JS_IC_STORE_KEYED)
-            CHECK(slot->atom == JS_ATOM_NULL);
-        else
-            CHECK(slot->atom != JS_ATOM_NULL);
     }
     CHECK(kinds[JS_IC_LOAD_NAMED] == 3);
     CHECK(kinds[JS_IC_LOAD_KEYED] == 1);
@@ -191,7 +191,7 @@ static void check_packed_guard(JSContext *ctx)
     JSFeedbackVector *feedback=js_ic_feedback_prepare(ctx->rt,function_bytecode(fn));
     CHECK(feedback&&feedback->slot_count==1);
     JSICFeedbackSlot *slot=feedback->slots;
-    JSICHandler source={.key=slot->atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_PROTO_FIELD,
+    JSICHandler source={.key=get_u32(function_bytecode(fn)->byte_code_buf+ic_site_pc(function_bytecode(fn),0)+1),.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_PROTO_FIELD,
                         .fast_guard=UINT32_MAX};
     for(unsigned shape=1;shape<=JS_IC_MAX_POLYMORPHIC;shape++) {
         source.shape_id=shape;js_ic_feedback_record(ctx->rt,slot,&source);
@@ -225,7 +225,7 @@ static void check_serialization(JSContext *ctx)
     uint8_t *cold = JS_WriteObject(ctx, &cold_len, code, JS_WRITE_OBJ_BYTECODE);
     CHECK(cold != NULL);
     CHECK(js_ic_feedback_prepare(ctx->rt, b) != NULL);
-    JSICHandler handler = { .shape_id = 99, .key = js_ic_feedback(b)->slots[0].atom,
+    JSICHandler handler = { .shape_id = 99, .key = get_u32(b->byte_code_buf+ic_site_pc(b,0)+1),
                             .class_id = JS_CLASS_OBJECT, .kind = JS_IC_LOAD_FIELD };
     js_ic_feedback_record(ctx->rt, &js_ic_feedback(b)->slots[0], &handler);
     uint8_t *warm = JS_WriteObject(ctx, &warm_len, code, JS_WRITE_OBJ_BYTECODE);
@@ -274,7 +274,7 @@ static void check_oom(JSContext *ctx)
     JS_FreeValue(ctx, exception);
     JSFeedbackVector *feedback = js_ic_feedback_prepare(rt, b);
     CHECK(feedback != NULL);
-    JSICHandler handler = { .shape_id = 1, .key = feedback->slots[0].atom,
+    JSICHandler handler = { .shape_id = 1, .key = get_u32(b->byte_code_buf + ic_site_pc(b,0) + 1),
                             .class_id = JS_CLASS_OBJECT, .kind = JS_IC_LOAD_FIELD };
     js_ic_feedback_record(rt, feedback->slots, &handler);
     handler.shape_id = 2;

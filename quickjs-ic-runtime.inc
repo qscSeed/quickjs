@@ -27,26 +27,15 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
 {
     JSFeedbackVector *feedback;
     JSICFeedbackSlot *slot;
-    size_t size, count = 0;
-    int pc, op, length;
+    size_t size;
+    size_t count = b->ic_slot_count;
+    const uint8_t *metadata;
 
     if (js_ic_feedback(b))
         return js_ic_feedback(b);
-    /* Never scan operands as instructions, including short/temporary opcode
-     * number overlap. The directory describes final executable bytecode. */
-    for (pc = 0; pc < b->byte_code_len; pc += length) {
-        op = b->byte_code_buf[pc];
-        if (op >= OP_COUNT)
-            return NULL;
-        length = short_opcode_info(op).size;
-        if (length <= 0 || length > b->byte_code_len - pc)
-            return NULL;
-        if (js_ic_opcode_kind(op) != JS_IC_NONE)
-            count++;
-    }
     if (!count || count > (SIZE_MAX - sizeof(*feedback)) / sizeof(*slot))
         return NULL;
-    size = sizeof(*feedback) + count * sizeof(*slot);
+    size = sizeof(*feedback) + (size_t)count * sizeof(*slot);
     feedback = js_mallocz_rt(rt, size);
     if (!feedback)
         return NULL;
@@ -54,31 +43,11 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
     feedback->bytecode_length = b->byte_code_len;
     feedback->allocation_size = size;
     feedback->bytecode_start = b->byte_code_buf;
-    slot = feedback->slots;
-    for (pc = 0; pc < b->byte_code_len; pc += length) {
-        JSICKind kind;
-        op = b->byte_code_buf[pc];
-        length = short_opcode_info(op).size;
-        kind = js_ic_opcode_kind(op);
-        if (kind == JS_IC_NONE)
-            continue;
-        slot->pc_offset = pc;
-        slot->opcode = op;
-        slot->kind = kind;
-        /* Compile-time slots are dense and canonical, including keyed sites.
-         * Never publish a vector for an inconsistent executable encoding. */
-        if (get_u32(b->byte_code_buf + pc + length - 4) != (uint32_t)(slot - feedback->slots)) {
-            js_free_rt(rt, feedback);
-            return NULL;
-        }
-        if (op == OP_get_length)
-            slot->atom = JS_ATOM_length;
-        else if (kind == JS_IC_LOAD_NAMED || kind == JS_IC_STORE_NAMED)
-            slot->atom = get_u32(b->byte_code_buf + pc + 1);
-        slot++;
-    }
+    metadata = b->byte_code_buf + b->byte_code_len;
+    for (uint32_t i = 0; i < count; i++)
+        feedback->slots[i].kind = js_ic_metadata_kind(metadata, i);
     /* No JS callbacks, GC entry or executing bytecode between construction
-     * and publication. The bytecode owns all borrowed slot atoms. */
+     * and publication. The bytecode owns the vector and immutable kinds. */
     js_ic_feedback_set(b, feedback);
     return feedback;
 }
@@ -97,7 +66,7 @@ js_ic_feedback_find(JSFeedbackVector *feedback, uint32_t pc_offset)
     if (length > feedback->bytecode_length - pc_offset)
         return NULL;
     index = get_u32(feedback->bytecode_start + pc_offset + length - 4);
-    if (index >= feedback->slot_count || feedback->slots[index].pc_offset != pc_offset)
+    if (index >= feedback->slot_count || feedback->slots[index].kind != js_ic_opcode_kind(op))
         return NULL;
     return &feedback->slots[index];
 }
@@ -426,8 +395,8 @@ static __maybe_unused void js_ic_record(JSRuntime *rt, JSFunctionBytecode *b,
         return;
     }
     slot = js_ic_feedback_find(feedback, pc_offset);
-    if (!slot || (keyed ? slot->kind != (store ? JS_IC_STORE_KEYED : JS_IC_LOAD_KEYED) :
-                           slot->atom != atom))
+    if (!slot || slot->kind != (keyed ? (store ? JS_IC_STORE_KEYED : JS_IC_LOAD_KEYED) :
+                                       (store ? JS_IC_STORE_NAMED : JS_IC_LOAD_NAMED)))
         return;
     handler.shape_id = object->shape->ic_shape_id;
     handler.class_id = object->class_id;
@@ -562,8 +531,7 @@ static __maybe_unused void js_ic_store_end(JSContext *ctx, JSFunctionBytecode *b
         goto done;
     feedback = js_ic_feedback_prepare(ctx->rt, b);
     slot = feedback ? js_ic_feedback_find(feedback, observation->pc_offset) : NULL;
-    if (!slot || slot->kind != (observation->keyed ? JS_IC_STORE_KEYED : JS_IC_STORE_NAMED) ||
-        (!observation->keyed && slot->atom != atom))
+    if (!slot || slot->kind != (observation->keyed ? JS_IC_STORE_KEYED : JS_IC_STORE_NAMED))
         goto done;
     handler.shape_id = observation->source_id;
     handler.key = atom;

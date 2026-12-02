@@ -722,6 +722,7 @@ typedef struct JSFunctionBytecode {
     uint8_t read_only_bytecode : 1;
     uint8_t is_direct_or_indirect_eval : 1; /* used by JS_GetScriptOrModuleName() */
     /* XXX: 10 bits available */
+    uint32_t ic_slot_count; /* immutable; uses existing 64-bit header padding */
     uint8_t *byte_code_buf; /* (self pointer) */
     int byte_code_len;
     JSAtom func_name;
@@ -7190,7 +7191,7 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
         js_func_size += b->closure_var_count * sizeof(*b->closure_var);
     }
     if (!b->read_only_bytecode && b->byte_code_buf) {
-        hp->js_func_code_size += b->byte_code_len;
+        hp->js_func_code_size += b->byte_code_len + js_ic_metadata_size(b->ic_slot_count);
     }
     if (b->has_debug) {
         js_func_size += sizeof(*b) - offsetof(JSFunctionBytecode, debug);
@@ -19926,6 +19927,8 @@ typedef struct JSFunctionDef {
     JSGlobalVar *global_vars;
 
     DynBuf byte_code;
+    DynBuf ic_metadata; /* final writer's packed slot kinds, never runtime state */
+    uint32_t ic_slot_count; /* resolver upper bound, exact after final emission */
     int last_opcode_pos; /* -1 if no last opcode */
     const uint8_t *last_opcode_source_ptr;
     BOOL use_short_opcodes; /* true if short opcodes are used in byte_code */
@@ -30345,6 +30348,7 @@ static JSFunctionDef *js_new_function_def(JSContext *ctx,
     fd->is_eval = is_eval;
     fd->is_func_expr = is_func_expr;
     js_dbuf_bytecode_init(ctx, &fd->byte_code);
+    js_dbuf_init(ctx, &fd->ic_metadata);
     fd->last_opcode_pos = -1;
     fd->func_name = JS_ATOM_NULL;
     fd->var_object_idx = -1;
@@ -30429,6 +30433,7 @@ static void js_free_function_def(JSContext *ctx, JSFunctionDef *fd)
     free_bytecode_atoms(ctx->rt, fd->byte_code.buf, fd->byte_code.size,
                         fd->use_short_opcodes);
     dbuf_free(&fd->byte_code);
+    dbuf_free(&fd->ic_metadata);
     js_free(ctx, fd->jump_slots);
     js_free(ctx, fd->label_slots);
     js_free(ctx, fd->line_number_slots);
@@ -32601,6 +32606,8 @@ static __exception int resolve_variables(JSContext *ctx, JSFunctionDef *s)
             if (OPTIMIZE) {
                 /* Transformation: insert3 put_array_el|put_ref_value drop -> put_array_el|put_ref_value */
                 if (code_match(&cc, pos_next, M2(OP_put_array_el, OP_put_ref_value), OP_drop, -1)) {
+                    if (cc.op == OP_put_array_el)
+                        s->ic_slot_count++;
                     dbuf_putc(&bc_out, cc.op);
                     pos_next = cc.pos;
                     if (cc.line_num != -1 && cc.line_num != line_num) {
@@ -32762,14 +32769,29 @@ static __exception int resolve_variables(JSContext *ctx, JSFunctionDef *s)
 
         case OP_get_field_opt_chain: /* equivalent to OP_get_field */
             {
+                s->ic_slot_count++;
                 JSAtom name = get_u32(bc_buf + pos + 1);
                 dbuf_putc(&bc_out, OP_get_field);
                 dbuf_put_u32(&bc_out, name);
             }
             break;
         case OP_get_array_el_opt_chain: /* equivalent to OP_get_array_el */
+            s->ic_slot_count++;
             dbuf_putc(&bc_out, OP_get_array_el);
             break;
+
+        /* Final peepholes retain or remove these sites, never duplicate them.
+         * get_length is derived from get_field; its short opcode number can
+         * overlap temporary parser opcodes and must not be classified here. */
+        case OP_get_field:
+        case OP_get_field2:
+        case OP_put_field:
+        case OP_get_array_el:
+        case OP_get_array_el2:
+        case OP_get_array_el3:
+        case OP_put_array_el:
+            s->ic_slot_count++;
+            goto no_change;
 
         default:
         no_change:
@@ -33058,7 +33080,7 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     int pos, pos_next, bc_len, op, op1, len, i, line_num;
     const uint8_t *bc_buf;
     DynBuf bc_out;
-    JSBytecodeWriter writer = { .out = &bc_out };
+    JSBytecodeWriter writer = { .out = &bc_out, .metadata = &s->ic_metadata };
     LabelSlot *label_slots, *ls;
     RelocEntry *re, *re_next;
     CodeContext cc;
@@ -33074,6 +33096,13 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     cc.bc_buf = bc_buf = s->byte_code.buf;
     cc.bc_len = bc_len = s->byte_code.size;
     js_dbuf_bytecode_init(ctx, &bc_out);
+
+    /* Reserve before atom ownership moves into final instructions. A metadata
+     * allocation failure must leave the resolver's original buffer intact. */
+    if (dbuf_claim(&s->ic_metadata, js_ic_metadata_size(s->ic_slot_count))) {
+        JS_ThrowOutOfMemory(ctx);
+        return -1;
+    }
 
 #if SHORT_OPCODES
     if (s->jump_size) {
@@ -33847,6 +33876,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     /* set the new byte code */
     dbuf_free(&s->byte_code);
     s->byte_code = bc_out;
+    assert(writer.feedback_count <= s->ic_slot_count);
+    s->ic_slot_count = writer.feedback_count;
     s->use_short_opcodes = TRUE;
     if (dbuf_error(&s->byte_code)) {
         JS_ThrowOutOfMemory(ctx);
@@ -34330,6 +34361,7 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
     function_size += fd->closure_var_count * sizeof(*fd->closure_var);
     byte_code_offset = function_size;
     function_size += fd->byte_code.size;
+    function_size += fd->ic_metadata.size;
 
     b = js_mallocz(ctx, function_size);
     if (!b)
@@ -34339,7 +34371,12 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
 
     b->byte_code_buf = (void *)((uint8_t*)b + byte_code_offset);
     b->byte_code_len = fd->byte_code.size;
+    b->ic_slot_count = fd->ic_slot_count;
     memcpy(b->byte_code_buf, fd->byte_code.buf, fd->byte_code.size);
+    assert(fd->ic_metadata.size == js_ic_metadata_size(fd->ic_slot_count));
+    if (fd->ic_metadata.size)
+        memcpy(b->byte_code_buf + b->byte_code_len, fd->ic_metadata.buf, fd->ic_metadata.size);
+    dbuf_free(&fd->ic_metadata);
     js_free(ctx, fd->byte_code.buf);
     fd->byte_code.buf = NULL;
 
@@ -35717,7 +35754,7 @@ typedef enum BCTagEnum {
     BC_TAG_OBJECT_REFERENCE,
 } BCTagEnum;
 
-#define BC_VERSION 6
+#define BC_VERSION 7
 
 typedef struct BCWriterState {
     JSContext *ctx;
@@ -36073,6 +36110,7 @@ static int JS_WriteFunctionTag(BCWriterState *s, JSValueConst obj)
     bc_put_leb128(s, b->closure_var_count);
     bc_put_leb128(s, b->cpool_count);
     bc_put_leb128(s, b->byte_code_len);
+    bc_put_leb128(s, b->ic_slot_count);
     if (b->vardefs) {
         bc_put_leb128(s, b->arg_count + b->var_count);
         for(i = 0; i < b->arg_count + b->var_count; i++) {
@@ -36108,6 +36146,8 @@ static int JS_WriteFunctionTag(BCWriterState *s, JSValueConst obj)
 
     if (JS_WriteFunctionBytecode(s, b->byte_code_buf, b->byte_code_len))
         goto fail;
+    dbuf_put(&s->dbuf, b->byte_code_buf + b->byte_code_len,
+             js_ic_metadata_size(b->ic_slot_count));
 
     if (b->has_debug) {
         bc_put_atom(s, b->debug.filename);
@@ -36836,20 +36876,32 @@ static int JS_ReadFunctionBytecode(BCReaderState *s, JSFunctionBytecode *b,
     uint8_t *bc_buf;
     int pos, len, op;
     JSAtom atom;
-    uint32_t idx;
+    uint32_t idx, slot_index = 0;
+    size_t metadata_size = js_ic_metadata_size(b->ic_slot_count);
+    const uint8_t *metadata;
 
     if (s->is_rom_data) {
         /* directly use the input buffer */
-        if (unlikely(s->buf_end - s->ptr < bc_len))
+        if (unlikely((size_t)(s->buf_end - s->ptr) < (size_t)bc_len + metadata_size))
             return bc_read_error_end(s);
         bc_buf = (uint8_t *)s->ptr;
-        s->ptr += bc_len;
+        s->ptr += bc_len + metadata_size;
     } else {
         bc_buf = (void *)((uint8_t*)b + byte_code_offset);
-        if (bc_get_buf(s, bc_buf, bc_len))
+        if (bc_get_buf(s, bc_buf, bc_len) ||
+            bc_get_buf(s, bc_buf + bc_len, metadata_size)) {
+            b->byte_code_len = 0;
             return -1;
+        }
     }
     b->byte_code_buf = bc_buf;
+    metadata = bc_buf + bc_len;
+    if (metadata_size && (b->ic_slot_count % 4) &&
+        (metadata[metadata_size - 1] >> (2 * (b->ic_slot_count % 4)))) {
+        b->byte_code_len = 0;
+        JS_ThrowSyntaxError(s->ctx, "invalid feedback metadata padding");
+        return -1;
+    }
 
     if (is_be())
         bc_byte_swap(bc_buf, bc_len);
@@ -36857,7 +36909,19 @@ static int JS_ReadFunctionBytecode(BCReaderState *s, JSFunctionBytecode *b,
     pos = 0;
     while (pos < bc_len) {
         op = bc_buf[pos];
+        if (op <= 0 || op >= OP_COUNT)
+            goto invalid;
         len = short_opcode_info(op).size;
+        if (len > bc_len - pos)
+            goto invalid;
+        JSICKind kind = js_ic_opcode_kind(op);
+        if (kind != JS_IC_NONE) {
+            if (slot_index >= b->ic_slot_count ||
+                js_ic_metadata_kind(metadata, slot_index) != kind ||
+                get_u32(bc_buf + pos + len - 4) != slot_index)
+                goto invalid;
+            slot_index++;
+        }
         switch(short_opcode_info(op).fmt) {
         case OP_FMT_atom:
         case OP_FMT_atom_u8:
@@ -36885,7 +36949,14 @@ static int JS_ReadFunctionBytecode(BCReaderState *s, JSFunctionBytecode *b,
         }
         pos += len;
     }
+    if (slot_index != b->ic_slot_count)
+        goto invalid;
     return 0;
+ invalid:
+    /* Only the prefix owns relocated atoms; do not free raw wire indices. */
+    b->byte_code_len = pos;
+    JS_ThrowSyntaxError(s->ctx, "inconsistent bytecode feedback metadata");
+    return -1;
 }
 
 static JSValue JS_ReadBigInt(BCReaderState *s)
@@ -37009,6 +37080,12 @@ static JSValue JS_ReadFunctionTag(BCReaderState *s)
         goto fail;
     if (bc_get_leb128_int(s, &bc.byte_code_len))
         goto fail;
+    if (bc_get_leb128(s, &bc.ic_slot_count))
+        goto fail;
+    if (bc.ic_slot_count > (uint32_t)bc.byte_code_len / (1 + sizeof(uint32_t))) {
+        JS_ThrowSyntaxError(ctx, "invalid feedback slot count");
+        goto fail;
+    }
     if (bc_get_leb128_int(s, &local_count))
         goto fail;
 
@@ -37027,6 +37104,7 @@ static JSValue JS_ReadFunctionTag(BCReaderState *s)
     byte_code_offset = function_size;
     if (!bc.read_only_bytecode) {
         function_size += bc.byte_code_len;
+        function_size += js_ic_metadata_size(bc.ic_slot_count);
     }
 
     if (function_size > INT32_MAX)
