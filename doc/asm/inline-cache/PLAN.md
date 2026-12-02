@@ -213,3 +213,18 @@ a million-call C-bridge opportunity. Crypto's original-relative −3.23/−4.48%
 needs setup/GC/body separation; tiny C field-get counts do not rule out other
 C/runtime work. Ordinary RegExp's apparent +15.93% is influenced by the original
 1129 low sample, retained rather than discarded.
+
+The follow-up [compact primary experiment](HOT-PRIMARY.md) is rejected and
+archived. A dense 16-byte own-field view preserves all class/shape/bounds/owner
+guards and passes 200 candidate generator tests, directed fixtures, fresh
+standard-handler PGO semantics and exact full upstream test262 parity in all
+three modes. However, it temporarily adds 16 bytes per site to the old 64-byte
+directory and grows cached named handlers. Three isolated non-PGO/non-LTO rounds
+give Splay +0.108/-1.136% and EarleyBoyer -0.311/-2.623% versus retained parent
+(ordinary/cached); both cached suites decline in every pair. No full Octane
+candidate run follows this failed preliminary gate. All samples and the first
+ordinary micro-process anomaly remain in evidence. Restore production runtime
+db57c0d; do not call the temporary mirror the final compact V8-style layout or
+claim a proven cache/GC cause. A future replacement should avoid permanent hot/
+cold duplication while retaining all semantic and ABI proofs. Overall original-
+relative performance acceptance remains open.

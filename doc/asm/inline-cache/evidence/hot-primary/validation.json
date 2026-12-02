@@ -1,0 +1,19 @@
+{
+  "decision": "rejected; retained production runtime db57c0d",
+  "candidate_base": "99cc490",
+  "original_baseline": "68a1166",
+  "source_unchanged_during_preliminary_timing": true,
+  "patch_reproduces_all_16_changed_files": true,
+  "generator_tests": 200,
+  "three_full_test262_modes_exact_upstream_errors": true,
+  "score_scope": "3 rotating rounds, isolated Splay/EarleyBoyer, non-PGO/non-LTO, original checks",
+  "full_octane_run_for_candidate": false,
+  "counter_scope": "16 known-event calibrations only",
+  "memory": "transitional 16-byte mirror plus existing 64-byte slot; header 24->32",
+  "all_samples_preserved": true,
+  "micro_caution": "First ordinary parent process has 46.992 ns mono vs 18.883/18.414 ns later; apparent -26% is not an established optimization gain.",
+  "retained_generator_tests": 199,
+  "restored_both_abis_ir_object_assembly_byte_identical": true,
+  "restored_feedback_fixture_checks_per_mode": 205,
+  "archived_counter_text_normalization": "Removed trailing blank lines only; original tool text remains in .obj-ic-hot-primary-counts. Numeric samples unchanged."
+}

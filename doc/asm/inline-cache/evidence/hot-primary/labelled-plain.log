@@ -1,0 +1,8 @@
+BEGIN plain test_ic_primary
+compact primary: 74 checks passed
+BEGIN plain test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+BEGIN plain test_ic_feedback
+IC feedback: 205 checks passed
+BEGIN plain test_ic_bytecode
+feedback bytecode: 53488 checks passed

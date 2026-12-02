@@ -1,0 +1,360 @@
+diff --git a/Makefile b/Makefile
+index 7a9d306..000e850 100644
+--- a/Makefile
++++ b/Makefile
+@@ -676,0 +677,3 @@ $(OBJDIR)/test_bc_shrink: $(OBJDIR)/tests/test_bc_shrink.o $(filter-out $(OBJDIR
++$(OBJDIR)/test_ic_primary: $(OBJDIR)/tests/test_ic_primary.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
++	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
++
+@@ -702 +705,2 @@ $(OBJDIR)/ic-bytecode-inventory: $(OBJDIR)/ic-bytecode-inventory.o $(filter-out
+-test-ic: $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
++test-ic: $(OBJDIR)/test_ic_primary $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
++	$(WINE) $(OBJDIR)/test_ic_primary
+diff --git a/quickjs-asm-layout.h b/quickjs-asm-layout.h
+index 4db529c..73d20eb 100644
+--- a/quickjs-asm-layout.h
++++ b/quickjs-asm-layout.h
+@@ -159,0 +160,4 @@
++#define JS_ASM_FEEDBACK_PRIMARY          32
++#define JS_ASM_IC_PRIMARY_SIZE           16
++#define JS_ASM_PRIMARY_SHAPE             0
++#define JS_ASM_PRIMARY_FIELD             8
+diff --git a/quickjs-asm-layout.inc b/quickjs-asm-layout.inc
+index ab13f7d..1411e89 100644
+--- a/quickjs-asm-layout.inc
++++ b/quickjs-asm-layout.inc
+@@ -137,0 +138,4 @@ ASM_OFFSET(JSFeedbackVector, slot_count, JS_ASM_FEEDBACK_COUNT);
++ASM_OFFSET(JSFeedbackVector, primary, JS_ASM_FEEDBACK_PRIMARY);
++ASM_OFFSET(JSICPrimary, shape_id, JS_ASM_PRIMARY_SHAPE);
++ASM_OFFSET(JSICPrimary, field, JS_ASM_PRIMARY_FIELD);
++_Static_assert(sizeof(JSICPrimary) == JS_ASM_IC_PRIMARY_SIZE, "compact primary stride");
+diff --git a/quickjs-ic-runtime.inc b/quickjs-ic-runtime.inc
+index 1f3fa60..bbd220a 100644
+--- a/quickjs-ic-runtime.inc
++++ b/quickjs-ic-runtime.inc
+@@ -47 +47 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
+-    if (!count || count > (SIZE_MAX - sizeof(*feedback)) / sizeof(*slot))
++    if (!count || count > (SIZE_MAX - sizeof(*feedback)) / (sizeof(*slot) + sizeof(JSICPrimary)))
+@@ -49 +49 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
+-    size = sizeof(*feedback) + count * sizeof(*slot);
++    size = sizeof(*feedback) + count * (sizeof(*slot) + sizeof(JSICPrimary));
+@@ -56,0 +57 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
++    feedback->slots = (JSICFeedbackSlot *)(feedback->primary + count);
+@@ -64,0 +66 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
++        slot->primary = &feedback->primary[slot - feedback->slots];
+@@ -162,0 +165,2 @@ static void js_ic_feedback_clear_slot(JSRuntime *rt, JSICFeedbackSlot *slot)
++    if (slot->primary)
++        memset(slot->primary, 0, sizeof(*slot->primary));
+@@ -285 +289 @@ static void js_ic_feedback_promote(JSRuntime *rt, JSICFeedbackSlot *slot,
+-static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++static void js_ic_feedback_record_impl(JSRuntime *rt,
+@@ -352,0 +357,21 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++/* Central publication keeps the borrowed hot record coherent with every
++ * replace, mirror refresh, promotion and optional-allocation failure. */
++static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++                                                JSICFeedbackSlot *slot,
++                                                const JSICHandler *handler)
++{
++    js_ic_feedback_record_impl(rt, slot, handler);
++    JSICPrimary *primary = slot->primary;
++    if (!primary)
++        return;
++    primary->shape_id = 0;
++    primary->field = 0;
++    if ((slot->state == JS_IC_MONOMORPHIC || slot->state == JS_IC_POLYMORPHIC) &&
++        ((slot->kind == JS_IC_LOAD_NAMED && slot->monomorphic.kind == JS_IC_LOAD_FIELD) ||
++         (slot->kind == JS_IC_STORE_NAMED && slot->monomorphic.kind == JS_IC_STORE_FIELD))) {
++        primary->field = ((uint64_t)slot->monomorphic.property_index << 32) |
++                         slot->monomorphic.fast_guard;
++        primary->shape_id = slot->monomorphic.shape_id;
++    }
++}
++
+diff --git a/quickjs-ic.h b/quickjs-ic.h
+index 1719997..1cfc9d8 100644
+--- a/quickjs-ic.h
++++ b/quickjs-ic.h
+@@ -103,0 +104,6 @@ typedef struct JSICMegamorphicCache {
++/* Borrowed compact primary: no keys, objects or validity-cell owners. */
++typedef struct JSICPrimary {
++    uint64_t shape_id;
++    uint64_t field; /* canonical guard in low 32 bits, property index in high 32 */
++} JSICPrimary;
++
+@@ -113 +119 @@ typedef struct JSICFeedbackSlot {
+-    uint64_t reserved; /* 64-byte stride for direct scaled slot indexing */
++    JSICPrimary *primary; /* borrowed pointer into the owning vector */
+@@ -121 +127,2 @@ typedef struct JSFeedbackVector {
+-    JSICFeedbackSlot slots[]; /* sorted by bytecode PC */
++    JSICFeedbackSlot *slots; /* cold directory, sorted by bytecode PC */
++    JSICPrimary primary[]; /* dense 16-byte hot records, then cold slots */
+diff --git a/tests/test_ic_bytecode.c b/tests/test_ic_bytecode.c
+index 8883e9c..82d9881 100644
+--- a/tests/test_ic_bytecode.c
++++ b/tests/test_ic_bytecode.c
+@@ -50 +50 @@ static void inspect(JSContext *ctx,JSFunctionBytecode *b)
+-        CHECK(v->allocation_size==offsetof(JSFeedbackVector,slots)+count*sizeof(JSICFeedbackSlot));
++        CHECK(v->allocation_size==sizeof(JSFeedbackVector)+count*(sizeof(JSICFeedbackSlot)+sizeof(JSICPrimary)));
+diff --git a/tests/test_ic_feedback.c b/tests/test_ic_feedback.c
+index 1a6f064..dea3a3e 100644
+--- a/tests/test_ic_feedback.c
++++ b/tests/test_ic_feedback.c
+@@ -57 +57 @@ static void check_directory(JSContext *ctx)
+-              offsetof(JSFeedbackVector, slots) + i * sizeof(JSICFeedbackSlot));
++              offsetof(JSFeedbackVector, primary) + feedback->slot_count * sizeof(JSICPrimary) + i * sizeof(JSICFeedbackSlot));
+diff --git a/tests/test_ic_named.c b/tests/test_ic_named.c
+index 4b37323..2d18d52 100644
+--- a/tests/test_ic_named.c
++++ b/tests/test_ic_named.c
+@@ -181 +181 @@ static void check_disabled_oom(JSContext *ctx)
+-    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot)+(b->byte_code_len+1)*sizeof(uint32_t);
++    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot)+sizeof(JSICPrimary);
+diff --git a/tools/asmgen/backend.py b/tools/asmgen/backend.py
+index 81cec37..9f6cba1 100644
+--- a/tools/asmgen/backend.py
++++ b/tools/asmgen/backend.py
+@@ -429 +429 @@ class Function:
+-        if op=='ic_property_slot':
++        if op in ('ic_property_slot','ic_primary_slot'):
+@@ -432,3 +432,6 @@ class Function:
+-            index=self.gep(self.v(args[1]),self.m.c['JS_ASM_IC_INDEX'])
+-            index=self.assign(self.temp(),f'load i32, ptr {index}, align 4')
+-            index=self.assign(self.temp(),f'zext i32 {index} to i64')
++            if op=='ic_primary_slot':
++                index=self.assign(self.temp(),f'lshr i64 {self.v(args[3])}, 32')
++            else:
++                index=self.gep(self.v(args[1]),self.m.c['JS_ASM_IC_INDEX'])
++                index=self.assign(self.temp(),f'load i32, ptr {index}, align 4')
++                index=self.assign(self.temp(),f'zext i32 {index} to i64')
+diff --git a/tools/asmgen/contract.json b/tools/asmgen/contract.json
+index 6fa8d7f..b992af8 100644
+--- a/tools/asmgen/contract.json
++++ b/tools/asmgen/contract.json
+@@ -2 +2 @@
+-  "version": 10,
++  "version": 11,
+@@ -159 +159,5 @@
+-    "JS_ASM_RT_ATOM_ARRAY": 1096
++    "JS_ASM_RT_ATOM_ARRAY": 1096,
++    "JS_ASM_FEEDBACK_PRIMARY": 32,
++    "JS_ASM_IC_PRIMARY_SIZE": 16,
++    "JS_ASM_PRIMARY_SHAPE": 0,
++    "JS_ASM_PRIMARY_FIELD": 8
+diff --git a/tools/asmgen/feedback_ir.py b/tools/asmgen/feedback_ir.py
+index daad75d..b62133e 100644
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -7 +7 @@ from ir import (I1,I8,I16,I32,I64,OBJECT,SLOT,FEEDBACK,FEEDBACK_SLOT,
+-                IC_HANDLER,MEGA_CACHE,FrameRoot,c)
++                IC_HANDLER,IC_PRIMARY,MEGA_CACHE,FrameRoot,c)
+@@ -42,2 +42,18 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-    slot=g.address(feedback,g.cast('zext',feedback_index,I64),
+-                   C['JS_ASM_IC_SLOT_SIZE'],C['JS_ASM_FEEDBACK_SLOTS'],FEEDBACK_SLOT)
++    wanted=C['JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD']
++    if not keyed:
++        hot=g.address(feedback,g.cast('zext',feedback_index,I64),
++                      C['JS_ASM_IC_PRIMARY_SIZE'],C['JS_ASM_FEEDBACK_PRIMARY'],IC_PRIMARY)
++        cold=g.block('ic_cold_directory')
++        g.guard(g.compare('eq',shape_id,g.load_field('primary.shape',hot)),cold)
++        word=g.load_field('primary.field',hot)
++        cls=g.load_field('object.class',obj)
++        tag=g.binary('or',g.cast('zext',cls,I32),c(wanted<<16,I32))
++        fast=g.block('ic_compact_primary')
++        g.branch(g.compare('eq',g.cast('trunc',word,I32),tag),fast,cold,True)
++        g.at(fast)
++        checked=g.emit('ic_primary_slot',SLOT,obj,hot,receiver,word,store=store)
++        on_hit(checked)
++        g.at(cold)
++    directory=g.load_field('feedback.slots',feedback)
++    slot=g.address(directory,g.cast('zext',feedback_index,I64),
++                   C['JS_ASM_IC_SLOT_SIZE'],0,FEEDBACK_SLOT)
+@@ -46 +61,0 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-    wanted=C['JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD']
+@@ -126 +141,2 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-    if len(i.args)!=3 or i.result.type!=SLOT or i.args[0].type!=OBJECT or i.args[1].type!=IC_HANDLER:
++    compact=i.op=='ic_primary_slot'
++    if len(i.args)!=(4 if compact else 3) or i.result.type!=SLOT or i.args[0].type!=OBJECT or i.args[1].type!=(IC_PRIMARY if compact else IC_HANDLER):
+@@ -128 +144,5 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-    obj,handler,receiver=i.args
++    obj,handler,receiver=i.args[:3]
++    if compact:
++        word=i.args[3];d=None if word.constant else definitions[word.id][2]
++        if not d or d.op!='field' or d.attrs.get('field')!='primary.field' or d.args!=(handler,):
++            fail(b,'compact index requires its exact primary field word')
+@@ -134 +154 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-                          C_kind='JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD')
++                          C_kind='JS_ASM_IC_STORE_FIELD' if store else 'JS_ASM_IC_LOAD_FIELD',compact=compact)
+@@ -149 +169 @@ def verify_special(program,b,t,fail,definitions):
+-def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None):
++def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None,compact=False):
+@@ -169 +189 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            if origin and origin[0]=='vector':
++            if origin and origin[0] in ('vector','cold'):
+@@ -172 +192 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-                if (d.attrs['scale']!=C['JS_ASM_IC_SLOT_SIZE'] or d.attrs['offset']!=C['JS_ASM_FEEDBACK_SLOTS'] or
++                if (d.result.type!=(IC_PRIMARY if origin[0]=='vector' else FEEDBACK_SLOT) or d.attrs['scale']!=C['JS_ASM_IC_PRIMARY_SIZE' if origin[0]=='vector' else 'JS_ASM_IC_SLOT_SIZE'] or d.attrs['offset']!=(C['JS_ASM_FEEDBACK_PRIMARY'] if origin[0]=='vector' else 0) or
+@@ -176 +196,7 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            return origin if origin and origin[0]=='site' else None
++            if origin and origin[0]=='site' and d.result.type==IC_HANDLER:
++                if d.args[0].type==FEEDBACK_SLOT and d.args[1]==c(0) and d.attrs==dict(scale=1,offset=C['JS_ASM_IC_PRIMARY']):return origin
++                if d.args[0].type==IC_HANDLER and d.attrs==dict(scale=C['JS_ASM_IC_HANDLER_SIZE'],offset=0):return origin
++            return None
++        if d.op=='field' and d.attrs['field']=='feedback.slots':
++            origin=metadata(d.args[0])
++            return ('cold',origin[1]) if origin and origin[0]=='vector' else None
+@@ -225 +251 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
++            if predicate=='eq' and field(a,'primary.shape' if compact else 'handler.shape',handler) and field(z,'shape.identity'):
+@@ -230 +256,3 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            if predicate=='eq' and expected is not None and field(a,'handler.guard',handler):
++            packed=definition(a)
++            packed_guard=bool(compact and packed and packed.op=='trunc' and packed.result.type==I32 and field(packed.args[0],'primary.field',handler))
++            if predicate=='eq' and expected is not None and (packed_guard or field(a,'handler.guard',handler)):
+diff --git a/tools/asmgen/heap_ir.py b/tools/asmgen/heap_ir.py
+index adffd93..b56163c 100644
+--- a/tools/asmgen/heap_ir.py
++++ b/tools/asmgen/heap_ir.py
+@@ -107 +107 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-        if origin.op=='ic_property_slot':
++        if origin.op in ('ic_property_slot','ic_primary_slot'):
+diff --git a/tools/asmgen/ir.py b/tools/asmgen/ir.py
+index a942488..d46632a 100644
+--- a/tools/asmgen/ir.py
++++ b/tools/asmgen/ir.py
+@@ -62,0 +63 @@ IC_HANDLER = Pointer('ic_handler')
++IC_PRIMARY = Pointer('ic_primary')
+@@ -190,0 +192,3 @@ FIELDS = {
++    'feedback.slots': Field(FEEDBACK, FEEDBACK_SLOT, 'JS_ASM_FEEDBACK_SLOTS'),
++    'primary.shape': Field(IC_PRIMARY, I64, 'JS_ASM_PRIMARY_SHAPE'),
++    'primary.field': Field(IC_PRIMARY, I64, 'JS_ASM_PRIMARY_FIELD'),
+@@ -656 +660 @@ def check_types(program,b,i,fail,definitions,dom):
+-    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache','ic_property_slot'):
++    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache','ic_property_slot','ic_primary_slot'):
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 207fcae..5991180 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -173,0 +174,29 @@ class TypedSemantics(unittest.TestCase):
++    def test_compact_primary_requires_layout_class_kind_bounds_and_exact_word(self):
++        from ir import verify,IC_PRIMARY
++        for name in ('get_field','get_field2','get_length','put_field'):
++            for mutation in ('bounds','shape','class','kind','stride','offset','word','receiver'):
++                with self.subTest(opcode=name,mutation=mutation):
++                    p=describe(next(o for o in operations() if o.name==name),CONTRACT['constants'],ATOMS.index('length')+1)
++                    d={i.result:i for b in p.blocks for i in b.instructions}
++                    slot=next(i for b in p.blocks for i in b.instructions if i.op=='ic_primary_slot')
++                    if mutation=='word':slot.args=(*slot.args[:3],c(0,I64))
++                    elif mutation=='receiver':slot.args=(c(0,OBJECT),*slot.args[1:])
++                    elif mutation in ('stride','offset'):
++                        address=d[slot.args[1]]
++                        address.attrs['scale' if mutation=='stride' else 'offset']+=8
++                    else:
++                        for b in p.blocks:
++                            t=b.terminator;q=d.get(t.args[0]) if t.op=='branch' else None
++                            if not q or q.op!='compare':continue
++                            if mutation=='bounds' and q.attrs['predicate']=='ult' and d.get(q.args[1]) and d[q.args[1]].attrs.get('field')=='feedback.count':
++                                t.args=(c(True,I1),*t.args[1:]);break
++                            if mutation=='shape' and any((v:=d.get(a)) and v.attrs.get('field')=='primary.shape' for a in q.args):
++                                t.args=(c(True,I1),*t.args[1:]);break
++                            trunc=d.get(q.args[0]);tag=d.get(q.args[1])
++                            if mutation in ('class','kind') and trunc and trunc.op=='trunc' and trunc.args==(slot.args[3],) and tag and tag.op=='or':
++                                if mutation=='kind':tag.args=(tag.args[0],c(7<<16,I32))
++                                else:d[tag.args[0]].args=(c(0,I16),)
++                                break
++                        else:self.fail('compact guard not found')
++                    with self.assertRaises(CompileError):verify(p)
++
+diff --git a/tools/ic-bytecode-inventory.c b/tools/ic-bytecode-inventory.c
+index ca48aa6..230dded 100644
+--- a/tools/ic-bytecode-inventory.c
++++ b/tools/ic-bytecode-inventory.c
+@@ -49 +49 @@ static void inventory_value(JSValueConst value, ICInventory *inventory)
+-        inventory->feedback_bytes += sizeof(JSFeedbackVector) + sites * sizeof(JSICFeedbackSlot);
++        inventory->feedback_bytes += sizeof(JSFeedbackVector) + sites * (sizeof(JSICFeedbackSlot) + sizeof(JSICPrimary));
+diff --git a/tests/test_ic_primary.c b/tests/test_ic_primary.c
+new file mode 100644
+index 0000000..dd41b7c
+--- /dev/null
++++ b/tests/test_ic_primary.c
+@@ -0,0 +1,81 @@
++/* Compact primary publication and actual hit proof, independent of lookup. */
++#define CONFIG_IC_TEST 1
++#include "../quickjs.c"
++static unsigned checks;
++#define CHECK(c) do { checks++;if(!(c)){fprintf(stderr,"compact primary %d: %s\n",__LINE__,#c);abort();} } while(0)
++static JSValue eval(JSContext *ctx,const char *s)
++{
++    JSValue v=JS_Eval(ctx,s,strlen(s),"compact-primary.js",JS_EVAL_TYPE_GLOBAL);
++    CHECK(!JS_IsException(v));return v;
++}
++static JSFunctionBytecode *code(JSValue fn)
++{ CHECK(JS_IsObject(fn));return JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode; }
++static __maybe_unused void result(JSContext *ctx,JSValue v,int expected)
++{ int n;CHECK(!JS_IsException(v));CHECK(!JS_ToInt32(ctx,&n,v)&&n==expected);JS_FreeValue(ctx,v); }
++static void publication(JSContext *ctx)
++{
++    JSValue fn=eval(ctx,"(function(o){o.x;o.y=1;return o.length;})");
++    JSFeedbackVector *f=js_ic_feedback_prepare(ctx->rt,code(fn));CHECK(f&&f->slot_count==3);
++    CHECK(f->allocation_size==sizeof(*f)+f->slot_count*(sizeof(JSICPrimary)+sizeof(JSICFeedbackSlot)));
++    for(unsigned i=0;i<f->slot_count;i++) {
++        JSICFeedbackSlot *slot=&f->slots[i];CHECK(slot->primary==&f->primary[i]);
++        CHECK(!slot->primary->shape_id&&!slot->primary->field);
++        JSICHandler h={.shape_id=100+i,.key=slot->atom,.class_id=JS_CLASS_OBJECT,
++                       .kind=slot->kind==JS_IC_STORE_NAMED?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD,
++                       .property_index=3,.fast_guard=0xdeadbeef};
++        js_ic_feedback_record(ctx->rt,slot,&h);
++        CHECK(slot->primary->shape_id==h.shape_id);
++        CHECK(slot->primary->field==((UINT64_C(3)<<32)|((uint32_t)h.kind<<16)|h.class_id));
++        h.property_index=UINT32_MAX;js_ic_feedback_record(ctx->rt,slot,&h);
++        CHECK((uint32_t)(slot->primary->field>>32)==UINT32_MAX);
++        slot->monomorphic.property_index=7;
++        js_ic_feedback_record(ctx->rt,slot,&slot->monomorphic);
++        CHECK((uint32_t)(slot->primary->field>>32)==7);
++        h.shape_id+=100;js_ic_feedback_record(ctx->rt,slot,&h);
++        CHECK(slot->state==JS_IC_POLYMORPHIC&&slot->count==2);
++        CHECK(slot->primary->shape_id==slot->polymorphic[0].shape_id);
++        h=slot->polymorphic[0];h.kind=JS_IC_FALLBACK;
++        js_ic_feedback_record(ctx->rt,slot,&h);
++        CHECK(!slot->primary->shape_id&&!slot->primary->field);
++        h.kind=slot->kind==JS_IC_STORE_NAMED?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD;
++        js_ic_feedback_record(ctx->rt,slot,&h);CHECK(slot->primary->shape_id==h.shape_id);
++        for(unsigned j=0;j<3;j++) {h.shape_id+=1000;js_ic_feedback_record(ctx->rt,slot,&h);}
++        CHECK(slot->state==JS_IC_MEGAMORPHIC);
++        CHECK(!slot->primary->shape_id&&!slot->primary->field);
++    }
++    JS_FreeValue(ctx,fn);
++    fn=eval(ctx,"(function(o,k){return o[k];})");f=js_ic_feedback_prepare(ctx->rt,code(fn));CHECK(f&&f->slot_count==1);
++    JSICHandler h={.shape_id=123,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_FIELD};
++    js_ic_feedback_record(ctx->rt,f->slots,&h);
++    CHECK(!f->primary[0].shape_id&&!f->primary[0].field);
++    JS_FreeValue(ctx,fn);
++}
++static void real_hits(JSContext *ctx)
++{
++#ifdef CONFIG_ASM_AARCH64
++    for(int store=0;store<2;store++) {
++        JSValue fn=eval(ctx,store?"(function(o,v){o.x=v;return v;})":"(function(o){return o.x;})");
++        JSValue args[]={JS_NewObject(ctx),JS_NewInt32(ctx,77)};CHECK(!JS_IsException(args[0]));
++        CHECK(JS_SetPropertyStr(ctx,args[0],"x",JS_NewInt32(ctx,31))==1);
++        for(int i=0;i<2;i++)result(ctx,JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args),store?77:31);
++        JSFeedbackVector *f=js_ic_feedback(code(fn));CHECK(f&&f->slot_count==1);
++        JSICFeedbackSlot *slot=f->slots;CHECK(slot->primary->shape_id==JS_VALUE_GET_OBJ(args[0])->shape->ic_shape_id);
++        uint64_t saved=slot->monomorphic.shape_id,misses=js_ic_test_named_misses[store];
++        /* The old cold primary can no longer match. A successful operation
++         * without a new cold record must have used the compact primary. */
++        slot->monomorphic.shape_id=0;
++        result(ctx,JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args),store?77:31);
++        CHECK(js_ic_test_named_misses[store]==misses);CHECK(slot->monomorphic.shape_id==0);
++        slot->monomorphic.shape_id=saved;
++        JS_FreeValue(ctx,args[0]);JS_FreeValue(ctx,fn);
++    }
++#else
++    (void)ctx;
++#endif
++}
++int main(void)
++{
++    JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
++    publication(ctx);js_ic_mega_free(rt);real_hits(ctx);JS_FreeContext(ctx);JS_FreeRuntime(rt);
++    printf("compact primary: %u checks passed\n",checks);return 0;
++}
