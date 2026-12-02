@@ -1,0 +1,1144 @@
+{
+  "binaries": {
+    "plain-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/plain/qjs",
+      "sha256": "b8e8d2592f515526397623233e39e61709d1e0bfc7544c533bc341b0bf9fd6c2"
+    },
+    "plain-current": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/qjs",
+      "sha256": "61015c5e97c154c34f25909bb0d53cf15baba96747f407a85812d6ae661977d1"
+    },
+    "tos-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-prefix/tos/qjs",
+      "sha256": "d7c54189ce236246444561f267f48026c504753aeebfab3261dbe1f78392b3ca"
+    },
+    "tos-current": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/qjs",
+      "sha256": "dbcb79fe0f2cb15a75eb856e162e1c5cf96e12dd1bd9b08e05f136e14eb839b8"
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 149.6210000514984,
+      "ns_per_iteration": 18.7026250064373,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 162.34999990463257,
+      "ns_per_iteration": 20.29374998807907,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 158.52699995040894,
+      "ns_per_iteration": 19.815874993801117,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 179.3619999885559,
+      "ns_per_iteration": 22.42024999856949,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 168.30800008773804,
+      "ns_per_iteration": 21.038500010967255,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 187.231999874115,
+      "ns_per_iteration": 23.403999984264374,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 153.92199993133545,
+      "ns_per_iteration": 19.24024999141693,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 179.96900010108948,
+      "ns_per_iteration": 22.496125012636185,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 134.99200010299683,
+      "ns_per_iteration": 16.874000012874603,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 157.6210000514984,
+      "ns_per_iteration": 19.7026250064373,
+      "checksum": 9000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 167.0699999332428,
+      "ns_per_iteration": 20.88374999165535,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 159.36299991607666,
+      "ns_per_iteration": 19.920374989509583,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 157.5220000743866,
+      "ns_per_iteration": 19.690250009298325,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 168.54999995231628,
+      "ns_per_iteration": 21.068749994039536,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 156.0590000152588,
+      "ns_per_iteration": 19.50737500190735,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 167.41100001335144,
+      "ns_per_iteration": 20.92637500166893,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 154.84699988365173,
+      "ns_per_iteration": 19.355874985456467,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 182.40100002288818,
+      "ns_per_iteration": 22.800125002861023,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 135.62599992752075,
+      "ns_per_iteration": 16.953249990940094,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "plain-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 150.00600004196167,
+      "ns_per_iteration": 18.75075000524521,
+      "checksum": 9000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 136.54500007629395,
+      "ns_per_iteration": 17.068125009536743,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 140.08400011062622,
+      "ns_per_iteration": 17.510500013828278,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 139.86300015449524,
+      "ns_per_iteration": 17.482875019311905,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 166.28400015830994,
+      "ns_per_iteration": 20.785500019788742,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 147.51200008392334,
+      "ns_per_iteration": 18.439000010490417,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 169.11699986457825,
+      "ns_per_iteration": 21.13962498307228,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 143.8710000514984,
+      "ns_per_iteration": 17.9838750064373,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 186.2720000743866,
+      "ns_per_iteration": 23.284000009298325,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 123.83500003814697,
+      "ns_per_iteration": 15.479375004768372,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 132.82400012016296,
+      "ns_per_iteration": 16.60300001502037,
+      "checksum": 9000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 142.30599999427795,
+      "ns_per_iteration": 17.788249999284744,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 140.90899991989136,
+      "ns_per_iteration": 17.61362498998642,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 143.52499985694885,
+      "ns_per_iteration": 17.940624982118607,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 155.51900005340576,
+      "ns_per_iteration": 19.43987500667572,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 142.20600008964539,
+      "ns_per_iteration": 17.775750011205673,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 154.71999979019165,
+      "ns_per_iteration": 19.339999973773956,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 143.6050000190735,
+      "ns_per_iteration": 17.950625002384186,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 179.3349997997284,
+      "ns_per_iteration": 22.41687497496605,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 123.62199997901917,
+      "ns_per_iteration": 15.452749997377396,
+      "checksum": 8000000
+    },
+    {
+      "round": 1,
+      "variant": "tos-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 131.1819999217987,
+      "ns_per_iteration": 16.39774999022484,
+      "checksum": 9000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 135.51699995994568,
+      "ns_per_iteration": 16.93962499499321,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 140.9760000705719,
+      "ns_per_iteration": 17.622000008821487,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 140.3069999217987,
+      "ns_per_iteration": 17.53837499022484,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 158.01799988746643,
+      "ns_per_iteration": 19.752249985933304,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 145.6309998035431,
+      "ns_per_iteration": 18.203874975442886,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 158.27999997138977,
+      "ns_per_iteration": 19.78499999642372,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 144.12199997901917,
+      "ns_per_iteration": 18.015249997377396,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 180.71000003814697,
+      "ns_per_iteration": 22.58875000476837,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 125.20299983024597,
+      "ns_per_iteration": 15.650374978780746,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 133.00800013542175,
+      "ns_per_iteration": 16.62600001692772,
+      "checksum": 9000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 136.04999995231628,
+      "ns_per_iteration": 17.006249994039536,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 139.68700003623962,
+      "ns_per_iteration": 17.460875004529953,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 140.12700009346008,
+      "ns_per_iteration": 17.51587501168251,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 159.3270001411438,
+      "ns_per_iteration": 19.915875017642975,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 142.62000012397766,
+      "ns_per_iteration": 17.827500015497208,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 163.8019998073578,
+      "ns_per_iteration": 20.475249975919724,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 146.15900015830994,
+      "ns_per_iteration": 18.269875019788742,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 183.34899997711182,
+      "ns_per_iteration": 22.918624997138977,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 121.03999996185303,
+      "ns_per_iteration": 15.129999995231628,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 132.55999994277954,
+      "ns_per_iteration": 16.569999992847443,
+      "checksum": 9000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 154.70500016212463,
+      "ns_per_iteration": 19.33812502026558,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 161.03999996185303,
+      "ns_per_iteration": 20.12999999523163,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 156.8840000629425,
+      "ns_per_iteration": 19.610500007867813,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 170.8140001296997,
+      "ns_per_iteration": 21.351750016212463,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 159.7170000076294,
+      "ns_per_iteration": 19.964625000953674,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 168.989000082016,
+      "ns_per_iteration": 21.123625010252,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 157.9430000782013,
+      "ns_per_iteration": 19.74287500977516,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 189.12800002098083,
+      "ns_per_iteration": 23.641000002622604,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 136.9630000591278,
+      "ns_per_iteration": 17.120375007390976,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 152.92999982833862,
+      "ns_per_iteration": 19.116249978542328,
+      "checksum": 9000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 150.60400009155273,
+      "ns_per_iteration": 18.825500011444092,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 156.4689998626709,
+      "ns_per_iteration": 19.558624982833862,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 154.8349997997284,
+      "ns_per_iteration": 19.35437497496605,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 171.8159999847412,
+      "ns_per_iteration": 21.47699999809265,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 156.0829999446869,
+      "ns_per_iteration": 19.51037499308586,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 172.02300000190735,
+      "ns_per_iteration": 21.50287500023842,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 153.65699982643127,
+      "ns_per_iteration": 19.20712497830391,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 186.33799982070923,
+      "ns_per_iteration": 23.292249977588654,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 133.25600004196167,
+      "ns_per_iteration": 16.65700000524521,
+      "checksum": 8000000
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 147.84999990463257,
+      "ns_per_iteration": 18.48124998807907,
+      "checksum": 9000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 133.91400003433228,
+      "ns_per_iteration": 16.739250004291534,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 139.1840000152588,
+      "ns_per_iteration": 17.39800000190735,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 137.77600002288818,
+      "ns_per_iteration": 17.222000002861023,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 158.53900003433228,
+      "ns_per_iteration": 19.817375004291534,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 143.4960000514984,
+      "ns_per_iteration": 17.9370000064373,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 164.65899991989136,
+      "ns_per_iteration": 20.58237498998642,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 141.2829999923706,
+      "ns_per_iteration": 17.660374999046326,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 179.91499996185303,
+      "ns_per_iteration": 22.48937499523163,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 122.6470000743866,
+      "ns_per_iteration": 15.330875009298325,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 130.13199996948242,
+      "ns_per_iteration": 16.266499996185303,
+      "checksum": 9000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 137.40200018882751,
+      "ns_per_iteration": 17.17525002360344,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 143.30999994277954,
+      "ns_per_iteration": 17.913749992847443,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 139.4229998588562,
+      "ns_per_iteration": 17.427874982357025,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 157.74699997901917,
+      "ns_per_iteration": 19.718374997377396,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 145.9539999961853,
+      "ns_per_iteration": 18.244249999523163,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 161.03999996185303,
+      "ns_per_iteration": 20.12999999523163,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 144.30299997329712,
+      "ns_per_iteration": 18.03787499666214,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 179.82500004768372,
+      "ns_per_iteration": 22.478125005960464,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 124.19099998474121,
+      "ns_per_iteration": 15.523874998092651,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "tos-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 131.71000003814697,
+      "ns_per_iteration": 16.46375000476837,
+      "checksum": 9000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 150.62599992752075,
+      "ns_per_iteration": 18.828249990940094,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 157.90699982643127,
+      "ns_per_iteration": 19.73837497830391,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 155.74000000953674,
+      "ns_per_iteration": 19.467500001192093,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 172.16899991035461,
+      "ns_per_iteration": 21.521124988794327,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 158.72000002861023,
+      "ns_per_iteration": 19.84000000357628,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 176.75,
+      "ns_per_iteration": 22.09375,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 156.31799983978271,
+      "ns_per_iteration": 19.53974997997284,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 189.72300004959106,
+      "ns_per_iteration": 23.715375006198883,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 136.07200002670288,
+      "ns_per_iteration": 17.00900000333786,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 149.80200004577637,
+      "ns_per_iteration": 18.725250005722046,
+      "checksum": 9000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "mono",
+      "iterations": 8000000,
+      "ms": 153.6399998664856,
+      "ns_per_iteration": 19.2049999833107,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "poly",
+      "iterations": 8000000,
+      "ms": 161.7300000190735,
+      "ns_per_iteration": 20.216250002384186,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "mega",
+      "iterations": 8000000,
+      "ms": 158.29999995231628,
+      "ns_per_iteration": 19.787499994039536,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "keyed",
+      "iterations": 8000000,
+      "ms": 171.42899990081787,
+      "ns_per_iteration": 21.428624987602234,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "prototype",
+      "iterations": 8000000,
+      "ms": 158.44200015068054,
+      "ns_per_iteration": 19.805250018835068,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "builtin_method",
+      "iterations": 8000000,
+      "ms": 170.50699996948242,
+      "ns_per_iteration": 21.313374996185303,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "store",
+      "iterations": 8000000,
+      "ms": 156.85800004005432,
+      "ns_per_iteration": 19.60725000500679,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "keyed_store",
+      "iterations": 8000000,
+      "ms": 188.68799996376038,
+      "ns_per_iteration": 23.585999995470047,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "empty_call",
+      "iterations": 8000000,
+      "ms": 137.16499996185303,
+      "ns_per_iteration": 17.14562499523163,
+      "checksum": 8000000
+    },
+    {
+      "round": 3,
+      "variant": "plain-current",
+      "kind": "constant",
+      "iterations": 8000000,
+      "ms": 152.45300006866455,
+      "ns_per_iteration": 19.05662500858307,
+      "checksum": 9000000
+    }
+  ],
+  "elapsed_changes_percent": {
+    "mono": {
+      "plain": 5.372198012241425,
+      "tos": 2.126058645116724
+    },
+    "poly": {
+      "plain": 1.1447366109088586,
+      "tos": 1.4866362128056032
+    },
+    "mega": {
+      "plain": 0.7726654067265804,
+      "tos": 1.30892181501423
+    },
+    "keyed": {
+      "plain": -2.3821651412535005,
+      "tos": -2.6374987699828156
+    },
+    "prototype": {
+      "plain": -1.7936837825377472,
+      "tos": 0.04146851377380134
+    },
+    "builtin_method": {
+      "plain": -5.372026111328876,
+      "tos": -4.733961311485901
+    },
+    "store": {
+      "plain": 1.2393322209934832,
+      "tos": 0.1756469463687793
+    },
+    "keyed_store": {
+      "plain": 0.7633822084950781,
+      "tos": -1.7495371225481615
+    },
+    "empty_call": {
+      "plain": 1.3464753518991346,
+      "tos": 1.497915608581235
+    },
+    "constant": {
+      "plain": 0.06021343418853853,
+      "tos": 0.09964456585165316
+    }
+  }
+}

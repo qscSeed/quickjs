@@ -287,7 +287,8 @@ def programs(op,C):
     fallback,miss=p.block('original_lookup'),p.block('invalidated_record')
     supported=p.binary('and',p.compare('uge',kind,c(C['JS_ASM_IC_LOAD_PROTO_FIELD'],I8)),
                        p.compare('ule',kind,c(C['JS_ASM_IC_TYPED_ARRAY_LENGTH'],I8)))
-    p.guard(supported,fallback)
+    pending=p.block('pending_initialization')
+    p.guard(supported,pending)
     cell=p.load(handler,C['JS_ASM_IC_VALIDITY'],P)
     weak,own,dispatch=[p.block(n) for n in ('weak_cell','own_descriptor','special_kind')]
     p.branch(p.compare('ne',cell,c(0,P)),weak,own)
@@ -324,6 +325,14 @@ def programs(op,C):
                   c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),slot)
     p.at(data)
     value=p.value(slot);p.retain(value);p.jump_native(result_role,*value)
+    p.at(pending)
+    # Only a watched prototype AUTOINIT fallback carries a cell here. A
+    # genuine unsupported/OOM fallback remains unobserved and takes its usual
+    # lookup. Never dereference a weak holder on this refresh-only path.
+    p.guard(p.compare('eq',kind,c(C['JS_ASM_IC_FALLBACK'],I8)),fallback)
+    watched=p.load(handler,C['JS_ASM_IC_VALIDITY'],P)
+    p.guard(p.compare('ne',watched,c(0,P)),fallback)
+    p.branch(p.compare('eq',p.load(watched,C['JS_ASM_IC_CELL_VALID'],I32),c(0,I32)),miss,fallback)
     p.at(fallback);p.end('native_ic_fallback',atom)
     p.at(miss);p.end('native_ic_miss',atom)
     return [p.build()]

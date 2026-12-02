@@ -450,8 +450,16 @@ static __maybe_unused void js_ic_record(JSRuntime *rt, JSFunctionBytecode *b,
             JS_IC_TYPED_ARRAY_LENGTH : JS_IC_LOAD_GETTER;
         handler.property_index = property - get_shape_prop(holder->shape);
     }
-    if (!store && handler.kind != JS_IC_FALLBACK &&
-        (depth || handler.kind == JS_IC_TYPED_ARRAY_LENGTH)) {
+    /* A prototype AUTOINIT is about to change its descriptor during the
+     * actual lookup. Observe that transition even though this first record
+     * must fall back. Otherwise the unchanged receiver layout keeps a stale
+     * FALLBACK forever after the method becomes an ordinary data property.
+     * Own AUTOINIT already changes the receiver's guarded layout. */
+    BOOL pending_autoinit = !store && depth && property &&
+        (property->flags & JS_PROP_TMASK) == JS_PROP_AUTOINIT;
+    if (!store && ((handler.kind != JS_IC_FALLBACK &&
+                   (depth || handler.kind == JS_IC_TYPED_ARRAY_LENGTH)) ||
+                  pending_autoinit)) {
         handler.validity = js_ic_cell_new(rt, object, holder, depth,
                                          handler.kind == JS_IC_TYPED_ARRAY_LENGTH);
         if (!handler.validity)

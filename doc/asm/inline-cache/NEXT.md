@@ -198,3 +198,22 @@ prototype-method hit. Next repair that specific refresh hole with weak
 invalidation and the existing cold path, preserving unsupported/OOM/VARREF
 fallback behavior. Then consider the 16.934 million Typescript prototype-method
 completions. Production runtime remains a6d435a and overall acceptance is open.
+
+
+Prototype delayed-initialization recovery is implemented and checked:
+[AUTOINIT refresh checkpoint](AUTOINIT-REFRESH.md). An invalid watched fallback
+refreshes once through the existing cold path; real unsupported/OOM/VARREF
+fallbacks remain safe. Both native fixtures pass 2278 checks, C 1397, plus full
+exact upstream test262 parity, ASan and standard-profile checks. Fixed RegExp
+method original-lookup exits fall 254639 → 0, with six refreshes and 254818
+prototype completions. Scored RegExp improves +1.61/+1.26% vs parent; cached
+whole total improves +0.85%, throughput +0.41%.
+
+Retain all ordinary samples: first-candidate Box2D/CodeLoad low values make its
+whole total −1.03% vs parent. Isolated parent Box2D also has a low sample; 16
+unscored combined initial-layout/probe diagnostics find no large miss explosion.
+The actual low scored processes remain unexplained, not discarded. Keep 68a1166
+accepted and the full goal active; original cached Gameboy/Typescript/CodeLoad
+still have material deficits. Next specialize the hot prototype-data completion
+from exact handler kind, preserving class/validity/owner guards and shared ABIs;
+measure a coherent batch. Investigate cold CodeLoad work separately.
