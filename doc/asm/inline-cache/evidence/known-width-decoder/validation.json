@@ -1,0 +1,20 @@
+{
+  "decision": "retain staged decoder optimization; entire IC objective still active",
+  "base": "27a80ce",
+  "parent_runtime": "db57c0d",
+  "original_accepted": "68a1166",
+  "generator_tests": 200,
+  "decode_fixture_checks_per_native_mode": 258,
+  "pgo_use_decode_checks_per_native_mode": 258,
+  "asan_runs": 4,
+  "calibration_cases": 16,
+  "fixed_counter_inventory_processes": 12,
+  "full_score_processes": 18,
+  "score_rounds": 3,
+  "non_pgo_non_lto": true,
+  "source_unchanged_during_scoring": true,
+  "ac_no_sleep_wake_no_overlapping_builds_profiles_tests": true,
+  "c_core_objects_identical_to_parent": true,
+  "source_patch_exactly_reproduced": true,
+  "limitations": "Small overall throughput change; fewer instructions do not imply proportional cycle savings. Original-relative material component deficits remain open."
+}

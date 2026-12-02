@@ -1,0 +1,1 @@
+const a={x:1},b={p:0,x:1};function read(o){return o.x;}let s=0;for(let i=0;i<1002;i++)s+=read(i&1?b:a);if(s!==1002)throw Error(s);

@@ -1,0 +1,434 @@
+[
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "Richards",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "returncode": 0,
+    "seconds": 0.4483841669280082,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 91937
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 318497
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 110693
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 32
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "Richards",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "returncode": 0,
+    "seconds": 0.38639799994416535,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 317418
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 91581
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 88044
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 31
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 356
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 1079
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 22649
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "DeltaBlue",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "returncode": 0,
+    "seconds": 0.06986329215578735,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 232114
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 405790
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 54002
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 36508
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "DeltaBlue",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "returncode": 0,
+    "seconds": 0.06710262503474951,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 317496
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 226288
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 48766
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 36507
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 5826
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 88294
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 5236
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "Splay",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "returncode": 0,
+    "seconds": 0.31820329115726054,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 88379
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 1342305
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 496323
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 36
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "Splay",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "returncode": 0,
+    "seconds": 0.37615329190157354,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 1316266
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 62817
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 495998
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 35
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 25562
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 26039
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 325
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "EarleyBoyer",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "EarleyBoyer"
+    ],
+    "returncode": 0,
+    "seconds": 0.27864370797760785,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 682
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 3645975
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 1075216
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 20549
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "EarleyBoyer",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "EarleyBoyer"
+    ],
+    "returncode": 0,
+    "seconds": 0.3105797921307385,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 3644889
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 325
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 1074878
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 20548
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 357
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 1086
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 338
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "Gameboy",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "returncode": 0,
+    "seconds": 0.6837024581618607,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 5665459
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 30023594
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 7228779
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 2130086
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "Gameboy",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "returncode": 0,
+    "seconds": 0.6402307918760926,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 30014329
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 5593305
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 7074993
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 2130085
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 72154
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 9265
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 153786
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "plain",
+    "suite": "Typescript",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/plain/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "returncode": 0,
+    "seconds": 1.9135413328185678,
+    "binary_sha256": "9c7585923a325a54f29c918859081e6a2530da9406536aa88b87fa452f0d5408",
+    "counts": {
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 25847528
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 107164378
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 27223360
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 1291486
+      }
+    }
+  },
+  {
+    "scope": "UNSCORED fixed 2 body runs per selected benchmark, no warmup, all 21 bytecodes loaded",
+    "round": 1,
+    "mode": "tos",
+    "suite": "Typescript",
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/tos/fixed-octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "returncode": 0,
+    "seconds": 1.5343724999111146,
+    "binary_sha256": "50b4b75f725b0aa94e5aeada9e854cc63f527416e9d8148d94fc1e6c5cc78c52",
+    "counts": {
+      "qjs_bc_cached_get_field": {
+        "b7_guard_ok": 107158700
+      },
+      "qjs_bc_cached_get_field2": {
+        "b7_guard_ok": 25814647
+      },
+      "qjs_bc_cached_put_field": {
+        "b6_guard_ok": 21762630
+      },
+      "qjs_asm_handler_get_length": {
+        "b7_guard_ok": 739
+      },
+      "qjs_bc_cached_get_length": {
+        "b7_guard_ok": 1290747
+      },
+      "qjs_asm_handler_get_field2": {
+        "b7_guard_ok": 32881
+      },
+      "qjs_asm_handler_get_field": {
+        "b7_guard_ok": 5678
+      },
+      "qjs_asm_handler_put_field": {
+        "b6_guard_ok": 5460730
+      }
+    }
+  }
+]

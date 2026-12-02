@@ -1,0 +1,2047 @@
+{
+  "metadata": {
+    "started": "2026-12-02T15:06:46+0800",
+    "rounds": 3,
+    "pgo": false,
+    "lto": false,
+    "reference": {
+      "baseline": "accepted 68a1166",
+      "parent": "db57c0d",
+      "current": "27a80ce plus known-width feedback-index decoder"
+    },
+    "binaries": {
+      "plain-baseline": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+        "sha256": "4e4266f7c1e0870cffda5db94c337a7689e0ddf9bdd5824588faa150e861793e"
+      },
+      "plain-parent": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+        "sha256": "3a81e9aa3e16ab2f234a3e5db5eed6ae0eca02fd0668144268241e6c0dcfdb2a"
+      },
+      "plain-current": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/plain/octane",
+        "sha256": "70ba340713fbc8c908ec33a8d10f5c88ad0c1fa06da283b3e5d5afaed58eb441"
+      },
+      "tos-baseline": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+        "sha256": "892deebfb46fa8ab1fadd53aea03670f84196d434a7edd672f45b7a328fbb019"
+      },
+      "tos-parent": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+        "sha256": "a41345368751da108ff901ed5c3f9a0f12413cdb876954cc0a329cc5847315da"
+      },
+      "tos-current": {
+        "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/tos/octane",
+        "sha256": "06acd5d6664c0355af0081efa1b6d3e95bac49599906bba43f62df95ff3e2464"
+      }
+    },
+    "bytecode_manifest": {
+      "base.js.qbc": {
+        "old_sha256": "3fc9b67addc47ed2901e805f8297b0f98e5bb5d376d1d164a033c2afc7ef472f",
+        "new_sha256": "8b9f95eaa674bc0cd4ebb2379456ccbb03a8a46e6ab6eb27553fd9c168da38f1",
+        "source_sha256": "216612c2e7096a02b3e52b57e9cf9351bbaf180d60938d5c60b85fd756232733",
+        "old_bytes": 16394,
+        "new_bytes": 17143
+      },
+      "box2d.js.qbc": {
+        "old_sha256": "a0d5733fc3a66fc9abb24e99dbe18076c04fe889175d5151774b6ac7fd66eb61",
+        "new_sha256": "df2a33ed599d95ad626527e25ad3f68199b7efe5e3317a10a1e9dbd45ef03ef9",
+        "source_sha256": "83b10c280f004e7b156a9e04d09ce4109892ea92788f7c6c963f7fadf29c7bd4",
+        "old_bytes": 690366,
+        "new_bytes": 759158
+      },
+      "code-load.js.qbc": {
+        "old_sha256": "dc3cb6574627b144a8aa95fbb098bd28b3bf8441c513c6d8163a740b07beedae",
+        "new_sha256": "8f4f47c2fdf6a555a7658c101849c4ddd32d22c8c437e5fee88bdc669459e5c9",
+        "source_sha256": "32fd38d49bb8794b40e947c70c0c51276bfc2588833a8451a25b1b2bfccad96c",
+        "old_bytes": 109011,
+        "new_bytes": 109083
+      },
+      "crypto.js.qbc": {
+        "old_sha256": "518de9e1333309937868a6ca52a61eb46afb80c4460c74a8943f9c9aed514f6c",
+        "new_sha256": "d01041a883d52b8713a59bfe6b32204fe683e8726917bc4919e83c23f89055d0",
+        "source_sha256": "b01b6b3fe534327fdef05131162927bc5508f100a3208e185d0c5a4efb200a39",
+        "old_bytes": 70607,
+        "new_bytes": 75633
+      },
+      "deltablue.js.qbc": {
+        "old_sha256": "8729a821c69ae3fcd1c3002fef22d5b24c3a3198f17e32473d9c516af6afc389",
+        "new_sha256": "9361965c24a638c7a427805d7c710a79fc55692fe6710c7873bc97160a88d5b1",
+        "source_sha256": "6c4784e82f3e8f5c18306d289653d08b17b38838f1bac16b38611d7318fa5a36",
+        "old_bytes": 23939,
+        "new_bytes": 25918
+      },
+      "earley-boyer.js.qbc": {
+        "old_sha256": "206728f3d9ec9226284cc47210eb15d6d611fdfc87748290688a2e0c263a2e1f",
+        "new_sha256": "45601362000e3bde570091ad5269ecd3b1f3aef1edf0f813e5a05dce51955ef7",
+        "source_sha256": "8dd28a505f7e705642f86816232b012fd3c770ec8afc9f719ce89ce772dab347",
+        "old_bytes": 323233,
+        "new_bytes": 328128
+      },
+      "gbemu-part1.js.qbc": {
+        "old_sha256": "3afb86f0d1178b6dc32a5ff2ce88985f215db0a5dd2c8df6408f30f8b31cd0de",
+        "new_sha256": "69979edc4e2563cac78dcb6fbbc4cbda161a3229f94de236a310a75fe69a3211",
+        "source_sha256": "67ae8c639b7acc5ebbcf0995c8b68821251a629f72c604e74cae8526c8e85965",
+        "old_bytes": 73850,
+        "new_bytes": 76974
+      },
+      "gbemu-part2.js.qbc": {
+        "old_sha256": "914e96235a2f924d5ba596546e3b01acd29a03f62df10654d785049de9c3ca48",
+        "new_sha256": "bfd93663bde952ddd0c10a6f74ada8a60cd274b98d81890b6dbaee0c03b0d31b",
+        "source_sha256": "acd923e085cf70fce8a15b1420d1fa489bd8315e4a8c066775aeaa7104e609d3",
+        "old_bytes": 660355,
+        "new_bytes": 700424
+      },
+      "mandreel.js.qbc": {
+        "old_sha256": "bcd363b8fbc7fafa94fb365d6683a245bd73290ce23866024f3c3122845af70d",
+        "new_sha256": "354b3da1f48a4038c4bb54351932d3a7de6a171c09826e74755644c20f4fb0e0",
+        "source_sha256": "fc4a9516e8899bb33df63a69db30797959a138d33233e9fb1ccc57cb91dcd164",
+        "old_bytes": 8582432,
+        "new_bytes": 8745580
+      },
+      "navier-stokes.js.qbc": {
+        "old_sha256": "e526a11f598b170d4da3f1207eb6f2de7449f47222d60be2b8dca75386422a69",
+        "new_sha256": "7c03b08f88ce983a0a566c9c70ca2ac12c512899de8ee027e137e2b96ee65722",
+        "source_sha256": "27926de809451c60b0c49a4185c08f97081310d0db166a30c1d202fb656556a2",
+        "old_bytes": 29605,
+        "new_bytes": 30161
+      },
+      "pdfjs.js.qbc": {
+        "old_sha256": "27b06c8e7616ae8aba4ac14d5f8673e34cb3a709f18bb463ddb6e7694a1812ad",
+        "new_sha256": "369e90f042f0c4733e305628cd5d460b7e4b7b8c9acddb83fd8391d0315a10c7",
+        "source_sha256": "ced89e66a178a4b63a69ea33fc6f47d405bf9bd379817be25f060a4b2dcce351",
+        "old_bytes": 3827196,
+        "new_bytes": 3862167
+      },
+      "raytrace.js.qbc": {
+        "old_sha256": "dd292960127e453e7462cb82502598d5110e473c4bcf75b3ba0b0fc3996b90dd",
+        "new_sha256": "f2523f697f8c2c69f2fcae671c81f369a87269c1422b0b9d249f04594c9e9e5d",
+        "source_sha256": "64b8ff90969966dd69659100e28754976dfc3e9a4f8ee55b9232f974c66ed08c",
+        "old_bytes": 37604,
+        "new_bytes": 40851
+      },
+      "regexp.js.qbc": {
+        "old_sha256": "c739a1bf8e9dbfdf6aa94248cf79435c53d5d78b487f482ed6b5b3ff58ac8f06",
+        "new_sha256": "fb3c4f45cd82d53fbd31370cb5365f173c826fec5573d8cacf1921004e4cfb3a",
+        "source_sha256": "a292d6047900c5296ea9e2628453832cc3bfe397e49fddade8aff7b5876c8263",
+        "old_bytes": 322043,
+        "new_bytes": 328974
+      },
+      "richards.js.qbc": {
+        "old_sha256": "2e7978efabc2e092cdbbf80cdcf7895982a02644a960850505370895755026a6",
+        "new_sha256": "a6ccad775a0223d042f2fc3551e3f148fe6d603d8632f9230715b1a154e107ba",
+        "source_sha256": "1246a64a24b931158bf01c24640343259fa74b0226e73bad630bd1f686aa0fa7",
+        "old_bytes": 13246,
+        "new_bytes": 14294
+      },
+      "run.js.qbc": {
+        "old_sha256": "9adba4fbda528ce8d9e7f8d7cd456191fc5868f8d812899f3070dea44cd8d4ef",
+        "new_sha256": "d356d9c0dc75e9f6385ce172b2d81716a910e19b1b7bdd0589a272ae1ef141d9",
+        "source_sha256": "b4b10b05e3ccefd6f49d57763ec67ef746c3e7c093ed0fdd602c7f126af5c12f",
+        "old_bytes": 1635,
+        "new_bytes": 1659
+      },
+      "splay.js.qbc": {
+        "old_sha256": "e7ccd94268d39aa7ed360e6699830e136af0ddd783975e496e8bc28e6a9a0c42",
+        "new_sha256": "900643082de5a45bfb365212ecdf0fcb177473e0aac7bf7f78bef239dd683cfd",
+        "source_sha256": "f9a6a60d8f205908f5542ad1180abc1902dcdab3dcb4278017c5ce179ee123f7",
+        "old_bytes": 10757,
+        "new_bytes": 11371
+      },
+      "typescript-compiler.js.qbc": {
+        "old_sha256": "5b97012de8768fce979ae4e84280de77ce57c26a4a78cba9e2144e2478ea2fb1",
+        "new_sha256": "609a02c289f643906833618db3c2c264455ab4a42e41bb0f21bd01c5c7278b2b",
+        "source_sha256": "9e99fe0ddfe48a2462eca622ade1e1ddd13bf49f8e461a6c53463bbbc1d5363a",
+        "old_bytes": 3921417,
+        "new_bytes": 4046404
+      },
+      "typescript-input.js.qbc": {
+        "old_sha256": "9ba5c1767f888763b620bc1eea0158c7c46edd5c299be5940f767a292c357773",
+        "new_sha256": "443ad0af4ea7d92099c6682ef7209d6df80c670015a5269277cd0a229d973126",
+        "source_sha256": "e23d2fe7b3df9dc069c720ab3fb112006c235d0eb416556ecde7c3a2766a0396",
+        "old_bytes": 1243675,
+        "new_bytes": 1243675
+      },
+      "typescript.js.qbc": {
+        "old_sha256": "076b91a3928e3aea8d2e8d2123f64bfe7c1fb49cb4f88b6350c20b849dea154c",
+        "new_sha256": "a86442b377cf3625acef5b8afb9adb50ef921db7ea14d56885cd6e0e02fe5876",
+        "source_sha256": "fbc5ec16d9c60b1bdcca7e7b9f66fba2fe46c0e04da64088203052e47922ff21",
+        "old_bytes": 4333,
+        "new_bytes": 4470
+      },
+      "zlib-data.js.qbc": {
+        "old_sha256": "0798a9744ece26be9ff63f53af8661c9ad3d0ad555f3c284cf5795151defbd7a",
+        "new_sha256": "eccf5450562ebc6250bd67e5530a7c0692800db9871d88af6d8f31dabce60c12",
+        "source_sha256": "b8d093321289574f36116e933e2b3b211bb98df9fe3e761ffb1be550d0e82aed",
+        "old_bytes": 375191,
+        "new_bytes": 375191
+      },
+      "zlib.js.qbc": {
+        "old_sha256": "7a9910de1881bc9cc72b3cf5b8bba08c0129074ca5caada41dafcca678e0ed89",
+        "new_sha256": "5ee303a81b386cb90b4bb17ec4bc8b9ae56164bcd78417729ab5d647ef585454",
+        "source_sha256": "d8c4bca32e84b38f573d3ee50a38b194afc9fb4e2f79754d952524bff01a898c",
+        "old_bytes": 4941,
+        "new_bytes": 4941
+      }
+    },
+    "state_start": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  18.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        "  735     1   5.2 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN",
+        " 1288     1  30.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        "11384 87255   7.6 /opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python",
+        "11393 11384   8.5 /opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python"
+      ]
+    },
+    "environment_requirement": "caffeinate -d -i -s; uninterrupted AC power; no sleep/wake events; no overlapping builds/tests/profiles",
+    "finished": "2026-12-02T15:23:59+0800",
+    "state_end": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+      "cpu_processes": [
+        "  602     1  13.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+        " 1288     1   9.9 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+        " 1294     1   5.2 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+      ]
+    }
+  },
+  "samples": [
+    {
+      "wall_started": "2026-12-02T15:06:58+0800",
+      "wall_finished": "2026-12-02T15:07:55+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  16.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1   9.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.5 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  822     1   7.1 /usr/libexec/wifip2pd",
+          " 1288     1   7.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 1,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.453866499941796,
+      "scores": {
+        "Richards": 2033.0,
+        "DeltaBlue": 2037.0,
+        "Crypto": 3275.0,
+        "RayTrace": 4413.0,
+        "EarleyBoyer": 5936.0,
+        "RegExp": 1680.0,
+        "Splay": 10423.0,
+        "SplayLatency": 23743.0,
+        "NavierStokes": 7595.0,
+        "PdfJS": 13552.0,
+        "Mandreel": 3278.0,
+        "MandreelLatency": 29325.0,
+        "Gameboy": 24274.0,
+        "CodeLoad": 44567.0,
+        "Box2D": 10438.0,
+        "zlib": 6521.0,
+        "Typescript": 34667.0,
+        "Score (version 9)": 8241.0
+      },
+      "rusage": {
+        "maximum resident set size": 701792256,
+        "page reclaims": 43783,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 9275,
+        "instructions retired": 1129375438246,
+        "cycles elapsed": 246029579042
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:07:55+0800",
+      "wall_finished": "2026-12-02T15:08:53+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  15.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   9.8 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  16.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1   9.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 1,
+      "variant": "plain-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.54456845787354,
+      "scores": {
+        "Richards": 2506.0,
+        "DeltaBlue": 2464.0,
+        "Crypto": 3160.0,
+        "RayTrace": 4776.0,
+        "EarleyBoyer": 5882.0,
+        "RegExp": 1709.0,
+        "Splay": 10080.0,
+        "SplayLatency": 26805.0,
+        "NavierStokes": 7610.0,
+        "PdfJS": 13461.0,
+        "Mandreel": 3254.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 23920.0,
+        "CodeLoad": 42002.0,
+        "Box2D": 11251.0,
+        "zlib": 6511.0,
+        "Typescript": 33983.0,
+        "Score (version 9)": 8484.0
+      },
+      "rusage": {
+        "maximum resident set size": 703971328,
+        "page reclaims": 43945,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7412,
+        "instructions retired": 1167595577716,
+        "cycles elapsed": 246297030578
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:08:53+0800",
+      "wall_finished": "2026-12-02T15:09:50+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  598     1  13.5 /usr/libexec/corebrightnessd",
+          "  602     1  41.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1103     1   6.6 /System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter",
+          " 1288     1  10.8 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          "74134     1   7.9 /usr/libexec/PerfPowerServices"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  15.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   9.8 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "round": 1,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.41058329096995,
+      "scores": {
+        "Richards": 2528.0,
+        "DeltaBlue": 2507.0,
+        "Crypto": 3179.0,
+        "RayTrace": 4680.0,
+        "EarleyBoyer": 5945.0,
+        "RegExp": 1702.0,
+        "Splay": 10146.0,
+        "SplayLatency": 28269.0,
+        "NavierStokes": 7663.0,
+        "PdfJS": 13385.0,
+        "Mandreel": 3238.0,
+        "MandreelLatency": 28816.0,
+        "Gameboy": 23942.0,
+        "CodeLoad": 42426.0,
+        "Box2D": 11251.0,
+        "zlib": 6544.0,
+        "Typescript": 34138.0,
+        "Score (version 9)": 8529.0
+      },
+      "rusage": {
+        "maximum resident set size": 701956096,
+        "page reclaims": 43811,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8465,
+        "instructions retired": 1168252795072,
+        "cycles elapsed": 245673923241
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:09:50+0800",
+      "wall_finished": "2026-12-02T15:10:46+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  598     1  13.5 /usr/libexec/corebrightnessd",
+          "  602     1  41.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1103     1   6.6 /System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter",
+          " 1288     1  10.8 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          "74134     1   7.9 /usr/libexec/PerfPowerServices"
+        ]
+      },
+      "round": 1,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 55.96222070790827,
+      "scores": {
+        "Richards": 2432.0,
+        "DeltaBlue": 2343.0,
+        "Crypto": 3511.0,
+        "RayTrace": 5022.0,
+        "EarleyBoyer": 6319.0,
+        "RegExp": 1719.0,
+        "Splay": 11050.0,
+        "SplayLatency": 27121.0,
+        "NavierStokes": 7296.0,
+        "PdfJS": 13924.0,
+        "Mandreel": 3532.0,
+        "MandreelLatency": 31956.0,
+        "Gameboy": 27725.0,
+        "CodeLoad": 43054.0,
+        "Box2D": 12015.0,
+        "zlib": 7063.0,
+        "Typescript": 38050.0,
+        "Score (version 9)": 8925.0
+      },
+      "rusage": {
+        "maximum resident set size": 696745984,
+        "page reclaims": 43842,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7287,
+        "instructions retired": 1174811993914,
+        "cycles elapsed": 239603459937
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:10:46+0800",
+      "wall_finished": "2026-12-02T15:11:43+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  17.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 1,
+      "variant": "tos-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.30729195801541,
+      "scores": {
+        "Richards": 2811.0,
+        "DeltaBlue": 2755.0,
+        "Crypto": 3463.0,
+        "RayTrace": 4904.0,
+        "EarleyBoyer": 6208.0,
+        "RegExp": 1727.0,
+        "Splay": 10423.0,
+        "SplayLatency": 27675.0,
+        "NavierStokes": 7129.0,
+        "PdfJS": 13897.0,
+        "Mandreel": 3579.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 26676.0,
+        "CodeLoad": 42398.0,
+        "Box2D": 11940.0,
+        "zlib": 6973.0,
+        "Typescript": 35998.0,
+        "Score (version 9)": 8969.0
+      },
+      "rusage": {
+        "maximum resident set size": 705675264,
+        "page reclaims": 44037,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7774,
+        "instructions retired": 1211761375851,
+        "cycles elapsed": 241049759489
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:11:43+0800",
+      "wall_finished": "2026-12-02T15:12:39+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  15.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.7 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   8.2 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          "11729 42909  34.7 /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.ASQi0w/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  17.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 1,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.39525087503716,
+      "scores": {
+        "Richards": 2817.0,
+        "DeltaBlue": 2777.0,
+        "Crypto": 3326.0,
+        "RayTrace": 4972.0,
+        "EarleyBoyer": 6183.0,
+        "RegExp": 1714.0,
+        "Splay": 10504.0,
+        "SplayLatency": 26834.0,
+        "NavierStokes": 7200.0,
+        "PdfJS": 13762.0,
+        "Mandreel": 3544.0,
+        "MandreelLatency": 31956.0,
+        "Gameboy": 26360.0,
+        "CodeLoad": 42320.0,
+        "Box2D": 12061.0,
+        "zlib": 6978.0,
+        "Typescript": 36233.0,
+        "Score (version 9)": 8935.0
+      },
+      "rusage": {
+        "maximum resident set size": 707788800,
+        "page reclaims": 44177,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8062,
+        "instructions retired": 1207081961938,
+        "cycles elapsed": 241388251040
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:12:39+0800",
+      "wall_finished": "2026-12-02T15:13:35+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1   7.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1294     1  10.6 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          " 1328     1  11.1 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  16.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  11.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   5.1 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          "11729 42909  59.5 /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.ASQi0w/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"
+        ]
+      },
+      "round": 2,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 55.89883958385326,
+      "scores": {
+        "Richards": 2825.0,
+        "DeltaBlue": 2784.0,
+        "Crypto": 3338.0,
+        "RayTrace": 5032.0,
+        "EarleyBoyer": 6116.0,
+        "RegExp": 1719.0,
+        "Splay": 10496.0,
+        "SplayLatency": 29107.0,
+        "NavierStokes": 7200.0,
+        "PdfJS": 13802.0,
+        "Mandreel": 3570.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 26900.0,
+        "CodeLoad": 42345.0,
+        "Box2D": 12015.0,
+        "zlib": 7117.0,
+        "Typescript": 36389.0,
+        "Score (version 9)": 9015.0
+      },
+      "rusage": {
+        "maximum resident set size": 701661184,
+        "page reclaims": 43790,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7972,
+        "instructions retired": 1206735457735,
+        "cycles elapsed": 239435961084
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:13:35+0800",
+      "wall_finished": "2026-12-02T15:14:31+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  735     1   5.2 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN",
+          " 1288     1  11.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   5.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1   7.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1294     1  10.6 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          " 1328     1  11.1 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "round": 2,
+      "variant": "tos-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.184562667040154,
+      "scores": {
+        "Richards": 2814.0,
+        "DeltaBlue": 2761.0,
+        "Crypto": 3444.0,
+        "RayTrace": 5022.0,
+        "EarleyBoyer": 6175.0,
+        "RegExp": 1714.0,
+        "Splay": 10447.0,
+        "SplayLatency": 30743.0,
+        "NavierStokes": 7136.0,
+        "PdfJS": 13802.0,
+        "Mandreel": 3559.0,
+        "MandreelLatency": 31956.0,
+        "Gameboy": 26433.0,
+        "CodeLoad": 43155.0,
+        "Box2D": 11380.0,
+        "zlib": 7062.0,
+        "Typescript": 36019.0,
+        "Score (version 9)": 9007.0
+      },
+      "rusage": {
+        "maximum resident set size": 707477504,
+        "page reclaims": 44148,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8649,
+        "instructions retired": 1213614065380,
+        "cycles elapsed": 240421303640
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:14:31+0800",
+      "wall_finished": "2026-12-02T15:15:26+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  16.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1130     1   6.3 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager",
+          " 1288     1  11.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1  11.0 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  735     1   5.2 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN",
+          " 1288     1  11.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   5.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "round": 2,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 54.66245699999854,
+      "scores": {
+        "Richards": 2426.0,
+        "DeltaBlue": 2358.0,
+        "Crypto": 3630.0,
+        "RayTrace": 5017.0,
+        "EarleyBoyer": 6324.0,
+        "RegExp": 1650.0,
+        "Splay": 11018.0,
+        "SplayLatency": 31255.0,
+        "NavierStokes": 7275.0,
+        "PdfJS": 13883.0,
+        "Mandreel": 3561.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 28130.0,
+        "CodeLoad": 44263.0,
+        "Box2D": 12015.0,
+        "zlib": 7147.0,
+        "Typescript": 38417.0,
+        "Score (version 9)": 9034.0
+      },
+      "rusage": {
+        "maximum resident set size": 695304192,
+        "page reclaims": 43385,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8019,
+        "instructions retired": 1154685638955,
+        "cycles elapsed": 233919791138
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:15:26+0800",
+      "wall_finished": "2026-12-02T15:16:23+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.5 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   6.3 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  16.1 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1130     1   6.3 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager",
+          " 1288     1  11.4 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1  11.0 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "round": 2,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.306905625155196,
+      "scores": {
+        "Richards": 2514.0,
+        "DeltaBlue": 2479.0,
+        "Crypto": 3142.0,
+        "RayTrace": 4698.0,
+        "EarleyBoyer": 6006.0,
+        "RegExp": 1685.0,
+        "Splay": 10415.0,
+        "SplayLatency": 28755.0,
+        "NavierStokes": 7663.0,
+        "PdfJS": 13423.0,
+        "Mandreel": 3272.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 23964.0,
+        "CodeLoad": 42286.0,
+        "Box2D": 11285.0,
+        "zlib": 6554.0,
+        "Typescript": 34248.0,
+        "Score (version 9)": 8551.0
+      },
+      "rusage": {
+        "maximum resident set size": 704462848,
+        "page reclaims": 43964,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7425,
+        "instructions retired": 1167340769731,
+        "cycles elapsed": 245620296294
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:16:23+0800",
+      "wall_finished": "2026-12-02T15:17:20+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  26.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1130     1   7.8 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager",
+          " 1288     1  12.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1  18.4 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.9 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 2,
+      "variant": "plain-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.23450525011867,
+      "scores": {
+        "Richards": 2515.0,
+        "DeltaBlue": 2497.0,
+        "Crypto": 3161.0,
+        "RayTrace": 4767.0,
+        "EarleyBoyer": 5840.0,
+        "RegExp": 1719.0,
+        "Splay": 10129.0,
+        "SplayLatency": 27094.0,
+        "NavierStokes": 7663.0,
+        "PdfJS": 13500.0,
+        "Mandreel": 3245.0,
+        "MandreelLatency": 28816.0,
+        "Gameboy": 24052.0,
+        "CodeLoad": 42120.0,
+        "Box2D": 11218.0,
+        "zlib": 6568.0,
+        "Typescript": 34461.0,
+        "Score (version 9)": 8514.0
+      },
+      "rusage": {
+        "maximum resident set size": 706002944,
+        "page reclaims": 44069,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7277,
+        "instructions retired": 1168745039908,
+        "cycles elapsed": 245141652670
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:17:20+0800",
+      "wall_finished": "2026-12-02T15:18:18+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  22.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1   7.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1   9.9 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  26.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1130     1   7.8 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager",
+          " 1288     1  12.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1  18.4 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "round": 2,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.359587375074625,
+      "scores": {
+        "Richards": 2030.0,
+        "DeltaBlue": 1999.0,
+        "Crypto": 3283.0,
+        "RayTrace": 4598.0,
+        "EarleyBoyer": 6075.0,
+        "RegExp": 1687.0,
+        "Splay": 10512.0,
+        "SplayLatency": 25277.0,
+        "NavierStokes": 7726.0,
+        "PdfJS": 13136.0,
+        "Mandreel": 3238.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 24274.0,
+        "CodeLoad": 44643.0,
+        "Box2D": 10458.0,
+        "zlib": 6531.0,
+        "Typescript": 34933.0,
+        "Score (version 9)": 8288.0
+      },
+      "rusage": {
+        "maximum resident set size": 699105280,
+        "page reclaims": 43618,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 9507,
+        "instructions retired": 1132467447113,
+        "cycles elapsed": 245684890039
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:18:18+0800",
+      "wall_finished": "2026-12-02T15:19:13+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  11.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   6.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          "33821     1   5.5 /usr/sbin/bluetoothd"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  17.3 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1   6.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1328     1   7.1 /System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex/Contents/MacOS/SCIM_Extension"
+        ]
+      },
+      "round": 3,
+      "variant": "tos-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 55.74861970799975,
+      "scores": {
+        "Richards": 2443.0,
+        "DeltaBlue": 2338.0,
+        "Crypto": 3496.0,
+        "RayTrace": 5170.0,
+        "EarleyBoyer": 6342.0,
+        "RegExp": 1694.0,
+        "Splay": 10985.0,
+        "SplayLatency": 26402.0,
+        "NavierStokes": 7250.0,
+        "PdfJS": 14007.0,
+        "Mandreel": 3602.0,
+        "MandreelLatency": 32583.0,
+        "Gameboy": 27966.0,
+        "CodeLoad": 44374.0,
+        "Box2D": 11307.0,
+        "zlib": 7113.0,
+        "Typescript": 38118.0,
+        "Score (version 9)": 8929.0
+      },
+      "rusage": {
+        "maximum resident set size": 690798592,
+        "page reclaims": 43846,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7858,
+        "instructions retired": 1176595898950,
+        "cycles elapsed": 238728620803
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:19:13+0800",
+      "wall_finished": "2026-12-02T15:20:10+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.7 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  996     1  10.3 /usr/libexec/rapportd",
+          " 1032     1   7.0 /usr/libexec/sharingd",
+          " 1288     1  10.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  11.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   6.0 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668",
+          "33821     1   5.5 /usr/sbin/bluetoothd"
+        ]
+      },
+      "round": 3,
+      "variant": "tos-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.264137791935354,
+      "scores": {
+        "Richards": 2810.0,
+        "DeltaBlue": 2765.0,
+        "Crypto": 3493.0,
+        "RayTrace": 4933.0,
+        "EarleyBoyer": 6215.0,
+        "RegExp": 1726.0,
+        "Splay": 10553.0,
+        "SplayLatency": 25847.0,
+        "NavierStokes": 7171.0,
+        "PdfJS": 13762.0,
+        "Mandreel": 3559.0,
+        "MandreelLatency": 32163.0,
+        "Gameboy": 26850.0,
+        "CodeLoad": 42022.0,
+        "Box2D": 11992.0,
+        "zlib": 7036.0,
+        "Typescript": 36019.0,
+        "Score (version 9)": 8950.0
+      },
+      "rusage": {
+        "maximum resident set size": 717094912,
+        "page reclaims": 44742,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8494,
+        "instructions retired": 1213835126755,
+        "cycles elapsed": 240798413614
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:20:10+0800",
+      "wall_finished": "2026-12-02T15:21:06+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.6 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  996     1   6.4 /usr/libexec/rapportd",
+          " 1288     1  11.1 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 3,
+      "variant": "tos-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/tos/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 56.35076445899904,
+      "scores": {
+        "Richards": 2835.0,
+        "DeltaBlue": 2768.0,
+        "Crypto": 3433.0,
+        "RayTrace": 4879.0,
+        "EarleyBoyer": 6238.0,
+        "RegExp": 1721.0,
+        "Splay": 10390.0,
+        "SplayLatency": 28728.0,
+        "NavierStokes": 7185.0,
+        "PdfJS": 13911.0,
+        "Mandreel": 3576.0,
+        "MandreelLatency": 32371.0,
+        "Gameboy": 26726.0,
+        "CodeLoad": 42479.0,
+        "Box2D": 12096.0,
+        "zlib": 6959.0,
+        "Typescript": 36110.0,
+        "Score (version 9)": 9004.0
+      },
+      "rusage": {
+        "maximum resident set size": 701382656,
+        "page reclaims": 43775,
+        "page faults": 3,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7336,
+        "instructions retired": 1209718271284,
+        "cycles elapsed": 241301964937
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:21:06+0800",
+      "wall_finished": "2026-12-02T15:22:04+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  822     1   5.1 /usr/libexec/wifip2pd",
+          " 1288     1   9.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 3,
+      "variant": "plain-baseline",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.64541020919569,
+      "scores": {
+        "Richards": 2017.0,
+        "DeltaBlue": 1995.0,
+        "Crypto": 3246.0,
+        "RayTrace": 4561.0,
+        "EarleyBoyer": 5974.0,
+        "RegExp": 1694.0,
+        "Splay": 10520.0,
+        "SplayLatency": 29350.0,
+        "NavierStokes": 7734.0,
+        "PdfJS": 13398.0,
+        "Mandreel": 3286.0,
+        "MandreelLatency": 29325.0,
+        "Gameboy": 24319.0,
+        "CodeLoad": 43998.0,
+        "Box2D": 10478.0,
+        "zlib": 6448.0,
+        "Typescript": 34658.0,
+        "Score (version 9)": 8349.0
+      },
+      "rusage": {
+        "maximum resident set size": 693583872,
+        "page reclaims": 43283,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 7457,
+        "instructions retired": 1129350199746,
+        "cycles elapsed": 246949717816
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:22:04+0800",
+      "wall_finished": "2026-12-02T15:23:02+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  10.3 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   5.2 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  14.4 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          "  822     1   5.1 /usr/libexec/wifip2pd",
+          " 1288     1   9.5 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 3,
+      "variant": "plain-parent",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.83238870813511,
+      "scores": {
+        "Richards": 2517.0,
+        "DeltaBlue": 2486.0,
+        "Crypto": 3116.0,
+        "RayTrace": 4758.0,
+        "EarleyBoyer": 5844.0,
+        "RegExp": 1684.0,
+        "Splay": 10129.0,
+        "SplayLatency": 26133.0,
+        "NavierStokes": 7580.0,
+        "PdfJS": 13211.0,
+        "Mandreel": 3242.0,
+        "MandreelLatency": 28651.0,
+        "Gameboy": 23899.0,
+        "CodeLoad": 42117.0,
+        "Box2D": 11218.0,
+        "zlib": 6448.0,
+        "Typescript": 33857.0,
+        "Score (version 9)": 8435.0
+      },
+      "rusage": {
+        "maximum resident set size": 706412544,
+        "page reclaims": 44093,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8126,
+        "instructions retired": 1165962294516,
+        "cycles elapsed": 247636562341
+      }
+    },
+    {
+      "wall_started": "2026-12-02T15:23:02+0800",
+      "wall_finished": "2026-12-02T15:23:59+0800",
+      "state_after": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.8 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1   9.9 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui",
+          " 1294     1   5.2 /Applications/web3\u52a0\u901f\u5668.app/Contents/MacOS/web3\u52a0\u901f\u5668"
+        ]
+      },
+      "state_before": {
+        "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+        "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n",
+        "cpu_processes": [
+          "  602     1  13.2 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+          " 1288     1  11.2 /Users/wangyimin/Applications/WezTerm.app/Contents/MacOS/wezterm-gui"
+        ]
+      },
+      "round": 3,
+      "variant": "plain-current",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder/plain/octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode"
+      ],
+      "returncode": 0,
+      "valid": true,
+      "elapsed_seconds": 57.66828470793553,
+      "scores": {
+        "Richards": 2535.0,
+        "DeltaBlue": 2499.0,
+        "Crypto": 3142.0,
+        "RayTrace": 4607.0,
+        "EarleyBoyer": 5884.0,
+        "RegExp": 1712.0,
+        "Splay": 10170.0,
+        "SplayLatency": 26571.0,
+        "NavierStokes": 7640.0,
+        "PdfJS": 13500.0,
+        "Mandreel": 3260.0,
+        "MandreelLatency": 28984.0,
+        "Gameboy": 23964.0,
+        "CodeLoad": 42252.0,
+        "Box2D": 11262.0,
+        "zlib": 6472.0,
+        "Typescript": 34092.0,
+        "Score (version 9)": 8485.0
+      },
+      "rusage": {
+        "maximum resident set size": 709132288,
+        "page reclaims": 44259,
+        "page faults": 2,
+        "voluntary context switches": 0,
+        "involuntary context switches": 8424,
+        "instructions retired": 1166529391380,
+        "cycles elapsed": 246879650911
+      }
+    }
+  ],
+  "summary": {
+    "plain-baseline": {
+      "scores": [
+        8241.0,
+        8288.0,
+        8349.0
+      ],
+      "geometric_mean": 8292.548862298852,
+      "median": 8288.0,
+      "cv_percent": 0.6529989152923354,
+      "median_elapsed_seconds": 57.453866499941796,
+      "median_max_rss_bytes": 699105280
+    },
+    "plain-parent": {
+      "scores": [
+        8484.0,
+        8514.0,
+        8435.0
+      ],
+      "geometric_mean": 8477.604090360648,
+      "median": 8484.0,
+      "cv_percent": 0.4704004671635331,
+      "median_elapsed_seconds": 57.54456845787354,
+      "median_max_rss_bytes": 706002944
+    },
+    "plain-current": {
+      "scores": [
+        8529.0,
+        8551.0,
+        8485.0
+      ],
+      "geometric_mean": 8521.622455253879,
+      "median": 8529.0,
+      "cv_percent": 0.39435425499326615,
+      "median_elapsed_seconds": 57.41058329096995,
+      "median_max_rss_bytes": 704462848
+    },
+    "tos-baseline": {
+      "scores": [
+        8925.0,
+        9034.0,
+        8929.0
+      ],
+      "geometric_mean": 8962.524956581987,
+      "median": 8929.0,
+      "cv_percent": 0.6896256148389575,
+      "median_elapsed_seconds": 55.74861970799975,
+      "median_max_rss_bytes": 695304192
+    },
+    "tos-parent": {
+      "scores": [
+        8969.0,
+        9007.0,
+        8950.0
+      ],
+      "geometric_mean": 8975.302070977716,
+      "median": 8969.0,
+      "cv_percent": 0.3233638052594554,
+      "median_elapsed_seconds": 56.264137791935354,
+      "median_max_rss_bytes": 707477504
+    },
+    "tos-current": {
+      "scores": [
+        8935.0,
+        9015.0,
+        9004.0
+      ],
+      "geometric_mean": 8984.596785023448,
+      "median": 9004.0,
+      "cv_percent": 0.4826312660869045,
+      "median_elapsed_seconds": 56.35076445899904,
+      "median_max_rss_bytes": 701661184
+    }
+  },
+  "contrasts": {
+    "plain": {
+      "baseline-to-current": {
+        "total": {
+          "change_percent": 2.76240269136645,
+          "paired_changes_percent": [
+            3.4947215143793287,
+            3.1732625482625565,
+            1.6289375973170372
+          ]
+        },
+        "throughput": {
+          "change_percent": 2.7307101192286742,
+          "paired_changes_percent": [
+            2.8840524668566125,
+            2.711992816026809,
+            2.5962891309331493
+          ]
+        },
+        "Box2D": {
+          "change_percent": 7.726188865988726,
+          "paired_changes_percent": [
+            7.788848438398155,
+            7.90782176324345,
+            7.482343958770765
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -4.6855486766420595,
+          "paired_changes_percent": [
+            -4.804002961832743,
+            -5.2796631050780585,
+            -3.9683621982817385
+          ]
+        },
+        "Crypto": {
+          "change_percent": -3.478500048555422,
+          "paired_changes_percent": [
+            -2.9312977099236637,
+            -4.294852269265914,
+            -3.203943314849045
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 24.11286414091669,
+          "paired_changes_percent": [
+            23.073146784486998,
+            24.012006003001506,
+            25.263157894736832
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -0.8327767896291749,
+          "paired_changes_percent": [
+            0.15161725067385223,
+            -1.1358024691358048,
+            -1.5065282892534282
+          ]
+        },
+        "Gameboy": {
+          "change_percent": -1.3682178996059613,
+          "paired_changes_percent": [
+            -1.3677185465930664,
+            -1.277086594710386,
+            -1.4597639705580034
+          ]
+        },
+        "Mandreel": {
+          "change_percent": -0.3253325038020227,
+          "paired_changes_percent": [
+            -1.220256253813301,
+            1.050030883261277,
+            -0.7912355447352359
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": -0.9688113914998353,
+          "paired_changes_percent": [
+            -1.7357203751065642,
+            0.0,
+            -1.1628303495311187
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": -0.3826953916081455,
+          "paired_changes_percent": [
+            0.8953258722844026,
+            -0.8154284235050491,
+            -1.2154124644427222
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.5614999753643435,
+          "paired_changes_percent": [
+            -1.2322904368358922,
+            2.1848355663824703,
+            0.761307657859378
+          ]
+        },
+        "RayTrace": {
+          "change_percent": 3.0555464279341527,
+          "paired_changes_percent": [
+            6.05030591434399,
+            2.174858634188781,
+            1.0085507564130625
+          ]
+        },
+        "RegExp": {
+          "change_percent": 0.7492488762905758,
+          "paired_changes_percent": [
+            1.3095238095238049,
+            -0.11855364552459946,
+            1.0625737898465104
+          ]
+        },
+        "Richards": {
+          "change_percent": 24.621697894259032,
+          "paired_changes_percent": [
+            24.348253812100353,
+            23.84236453201971,
+            25.681705503222616
+          ]
+        },
+        "Splay": {
+          "change_percent": -2.3076811023881483,
+          "paired_changes_percent": [
+            -2.6575841888132,
+            -0.9227549467275442,
+            -3.3269961977186346
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 7.033771864652993,
+          "paired_changes_percent": [
+            19.062460514678015,
+            13.759544249713173,
+            -9.468483816013629
+          ]
+        },
+        "Typescript": {
+          "change_percent": -1.706822270439734,
+          "paired_changes_percent": [
+            -1.5259468658955222,
+            -1.9608965734405848,
+            -1.6331005828380207
+          ]
+        },
+        "zlib": {
+          "change_percent": 0.35902678927599574,
+          "paired_changes_percent": [
+            0.3527066400858869,
+            0.35216659010870455,
+            0.3722084367245637
+          ]
+        }
+      },
+      "parent-to-current": {
+        "total": {
+          "change_percent": 0.5192311934367533,
+          "paired_changes_percent": [
+            0.5304101838755404,
+            0.4345783415550919,
+            0.5927682276229973
+          ]
+        },
+        "throughput": {
+          "change_percent": 0.26949571199441635,
+          "paired_changes_percent": [
+            0.2785565572136717,
+            0.054072559717921465,
+            0.47630315145910096
+          ]
+        },
+        "Box2D": {
+          "change_percent": 0.3295208946710648,
+          "paired_changes_percent": [
+            0.0,
+            0.5972544125512513,
+            0.3922267783918798
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": 0.5742341293041964,
+          "paired_changes_percent": [
+            1.0094757392505205,
+            0.3941120607787285,
+            0.3205356506873702
+          ]
+        },
+        "Crypto": {
+          "change_percent": 0.2762198778853753,
+          "paired_changes_percent": [
+            0.6012658227848133,
+            -0.6010756089845026,
+            0.834403080872903
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 0.5106887263265802,
+          "paired_changes_percent": [
+            1.745129870129869,
+            -0.7208650380456594,
+            0.5229283990345834
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": 1.528333757718059,
+          "paired_changes_percent": [
+            1.0710642638558365,
+            2.842465753424661,
+            0.684462696783017
+          ]
+        },
+        "Gameboy": {
+          "change_percent": -0.0010017298206488334,
+          "paired_changes_percent": [
+            0.0919732441471588,
+            -0.36587393979710114,
+            0.27197790702540026
+          ]
+        },
+        "Mandreel": {
+          "change_percent": 0.2968961030040296,
+          "paired_changes_percent": [
+            -0.49170251997541214,
+            0.8320493066255708,
+            0.5552128315854388
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": 0.38592969906390273,
+          "paired_changes_percent": [
+            -0.5796301407673177,
+            0.5830094392004437,
+            1.1622630972740966
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": 0.49538243612343713,
+          "paired_changes_percent": [
+            0.6964520367936933,
+            0.0,
+            0.79155672823219
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.3425152113446739,
+          "paired_changes_percent": [
+            -0.5645940123319204,
+            -0.5703703703703655,
+            2.1875709635909457
+          ]
+        },
+        "RayTrace": {
+          "change_percent": -2.2130148544940553,
+          "paired_changes_percent": [
+            -2.010050251256279,
+            -1.4474512271869133,
+            -3.173602353930227
+          ]
+        },
+        "RegExp": {
+          "change_percent": -0.2527192817617041,
+          "paired_changes_percent": [
+            -0.40959625511994835,
+            -1.9778941244909864,
+            1.6627078384798155
+          ]
+        },
+        "Richards": {
+          "change_percent": 0.5169598941358267,
+          "paired_changes_percent": [
+            0.8778930566640142,
+            -0.03976143141153354,
+            0.7151370679380209
+          ]
+        },
+        "Splay": {
+          "change_percent": 1.2885771128401613,
+          "paired_changes_percent": [
+            0.6547619047619024,
+            2.8235758712607417,
+            0.4047783591667464
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 4.4041680175941345,
+          "paired_changes_percent": [
+            5.46166759932849,
+            6.130508599689977,
+            1.6760417862472732
+          ]
+        },
+        "Typescript": {
+          "change_percent": 0.1757420048164926,
+          "paired_changes_percent": [
+            0.4561104081452383,
+            -0.6180900147993329,
+            0.6940957556782923
+          ]
+        },
+        "zlib": {
+          "change_percent": 0.221474818092271,
+          "paired_changes_percent": [
+            0.5068345876209523,
+            -0.21315468940317217,
+            0.3722084367245637
+          ]
+        }
+      }
+    },
+    "tos": {
+      "baseline-to-current": {
+        "total": {
+          "change_percent": 0.24626797189846172,
+          "paired_changes_percent": [
+            0.11204481792717047,
+            -0.21031658180208357,
+            0.839959681935265
+          ]
+        },
+        "throughput": {
+          "change_percent": 0.2909011165521669,
+          "paired_changes_percent": [
+            0.20661885096759924,
+            0.2356946000974247,
+            0.43053765199148053
+          ]
+        },
+        "Box2D": {
+          "change_percent": 2.404248802205977,
+          "paired_changes_percent": [
+            0.38285476487722736,
+            0.0,
+            6.977978243565941
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -3.4438998519874753,
+          "paired_changes_percent": [
+            -1.704835787615555,
+            -4.333190249192331,
+            -4.270518772254017
+          ]
+        },
+        "Crypto": {
+          "change_percent": -5.0726914959091545,
+          "paired_changes_percent": [
+            -5.269154087154659,
+            -8.044077134986228,
+            -1.8020594965675096
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 18.326912717347366,
+          "paired_changes_percent": [
+            18.523260776781903,
+            18.06615776081424,
+            18.391787852865704
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -2.3628232209496725,
+          "paired_changes_percent": [
+            -2.15223927836683,
+            -3.289057558507269,
+            -1.6398612425102543
+          ]
+        },
+        "Gameboy": {
+          "change_percent": -4.576940596680101,
+          "paired_changes_percent": [
+            -4.9233543733092855,
+            -4.372555990046212,
+            -4.433955517414001
+          ]
+        },
+        "Mandreel": {
+          "change_percent": -0.04427179532960901,
+          "paired_changes_percent": [
+            0.3397508493771184,
+            0.2527379949452291,
+            -0.7218212104386446
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": -0.21735409990513155,
+          "paired_changes_percent": [
+            0.0,
+            0.0,
+            -0.6506460424147598
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": -1.08124417880473,
+          "paired_changes_percent": [
+            -1.3157894736842146,
+            -1.0309278350515427,
+            -0.8965517241379284
+          ]
+        },
+        "PdfJS": {
+          "change_percent": -0.8110818565227995,
+          "paired_changes_percent": [
+            -1.1634587762137327,
+            -0.5834473816898389,
+            -0.6853715999143306
+          ]
+        },
+        "RayTrace": {
+          "change_percent": -2.1418338954022786,
+          "paired_changes_percent": [
+            -0.9956192751891635,
+            0.298983456248747,
+            -5.628626692456484
+          ]
+        },
+        "RegExp": {
+          "change_percent": 1.8117992656667914,
+          "paired_changes_percent": [
+            -0.2908667830133771,
+            4.181818181818175,
+            1.5938606847697656
+          ]
+        },
+        "Richards": {
+          "change_percent": 16.10747381518671,
+          "paired_changes_percent": [
+            15.830592105263165,
+            16.44682605111294,
+            16.045845272206293
+          ]
+        },
+        "Splay": {
+          "change_percent": -5.032211424709643,
+          "paired_changes_percent": [
+            -4.941176470588237,
+            -4.737701942276273,
+            -5.416477014110155
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 0.086478316923988,
+          "paired_changes_percent": [
+            -1.0582205670882305,
+            -6.87250039993601,
+            8.80993864101205
+          ]
+        },
+        "Typescript": {
+          "change_percent": -5.10764396370007,
+          "paired_changes_percent": [
+            -4.77529566360052,
+            -5.278912981232264,
+            -5.267852458156252
+          ]
+        },
+        "zlib": {
+          "change_percent": -1.2653350413540765,
+          "paired_changes_percent": [
+            -1.2034546226815768,
+            -0.4197565412060955,
+            -2.165049908618022
+          ]
+        }
+      },
+      "parent-to-current": {
+        "total": {
+          "change_percent": 0.10355878801873164,
+          "paired_changes_percent": [
+            -0.3790835098673173,
+            0.08881980681691992,
+            0.6033519553072519
+          ]
+        },
+        "throughput": {
+          "change_percent": 0.062119907575941546,
+          "paired_changes_percent": [
+            -0.17643290173766646,
+            0.4260552330152434,
+            -0.06224021885570252
+          ]
+        },
+        "Box2D": {
+          "change_percent": 2.4637439634578318,
+          "paired_changes_percent": [
+            1.0134003350083853,
+            5.579964850615116,
+            0.867244829886582
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -0.33187452708653975,
+          "paired_changes_percent": [
+            -0.18397094202556863,
+            -1.8769551616266922,
+            1.0875255818380891
+          ]
+        },
+        "Crypto": {
+          "change_percent": -2.921575334649651,
+          "paired_changes_percent": [
+            -3.956107421311006,
+            -3.0778164924506357,
+            -1.717721156598917
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 0.5794717471098609,
+          "paired_changes_percent": [
+            0.7985480943738743,
+            0.8330315103223462,
+            0.10849909584087492
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -0.330847939004264,
+          "paired_changes_percent": [
+            -0.40270618556701443,
+            -0.955465587044535,
+            0.370072405470645
+          ]
+        },
+        "Gameboy": {
+          "change_percent": 0.03225637869581632,
+          "paired_changes_percent": [
+            -1.1845853951117147,
+            1.7667309802141373,
+            -0.4618249534450669
+          ]
+        },
+        "Mandreel": {
+          "change_percent": -0.06585027566147206,
+          "paired_changes_percent": [
+            -0.9779267951941839,
+            0.30907558302895044,
+            0.4776622646810891
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": 0.21510557817385756,
+          "paired_changes_percent": [
+            -0.6435966794142378,
+            0.6477656778069774,
+            0.6467058421167238
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": 0.6953762324382717,
+          "paired_changes_percent": [
+            0.9959321082900763,
+            0.8968609865470878,
+            0.1952307906847084
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.03356911893437342,
+          "paired_changes_percent": [
+            -0.971432683312945,
+            0.0,
+            1.0826914692631862
+          ]
+        },
+        "RayTrace": {
+          "change_percent": 0.15856532405438273,
+          "paired_changes_percent": [
+            1.3866231647634564,
+            0.19912385503784158,
+            -1.0946685586863958
+          ]
+        },
+        "RegExp": {
+          "change_percent": -0.25115568155368306,
+          "paired_changes_percent": [
+            -0.7527504342790925,
+            0.29171528588098905,
+            -0.28968713789108147
+          ]
+        },
+        "Richards": {
+          "change_percent": 0.497602506526551,
+          "paired_changes_percent": [
+            0.2134471718249653,
+            0.39090262970860046,
+            0.8896797153024938
+          ]
+        },
+        "Splay": {
+          "change_percent": -0.1048038419765418,
+          "paired_changes_percent": [
+            0.7771275064760719,
+            0.4690341724897129,
+            -1.5445844783473883
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 0.6734021395027545,
+          "paired_changes_percent": [
+            -3.0388437217705455,
+            -5.321536609959987,
+            11.146361279839056
+          ]
+        },
+        "Typescript": {
+          "change_percent": 0.6437343492857073,
+          "paired_changes_percent": [
+            0.6528140452247255,
+            1.02723562564202,
+            0.2526444376579118
+          ]
+        },
+        "zlib": {
+          "change_percent": -0.08427299288237267,
+          "paired_changes_percent": [
+            0.07170514842966824,
+            0.7788161993769416,
+            -1.094371802160321
+          ]
+        }
+      }
+    }
+  }
+}

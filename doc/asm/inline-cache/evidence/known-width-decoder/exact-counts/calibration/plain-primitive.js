@@ -1,0 +1,1 @@
+function read(o){return o.length;}let s=0;for(let i=0;i<1001;i++)s+=read("x");if(s!==1001)throw Error(s);

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/build.py", line 44, in <module>
+    text=re.sub(r'^(define[^\n]* @([\w]+)\([^\n]*\{\n)(.*?)^}\n',function,text,flags=re.M|re.S)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/re/__init__.py", line 210, in sub
+    return _compile(pattern, flags).sub(repl, string, count)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/build.py", line 32, in function
+    counter_count=sum(pick(b) for b in blocks)
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/build.py", line 32, in <genexpr>
+    counter_count=sum(pick(b) for b in blocks)
+                      ~~~~^^^
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-decoder-counts/build.py", line 31, in pick
+    def pick(b):return b.group(1)==blocks[name]
+                                   ~~~~~~^^^^^^
+TypeError: list indices must be integers or slices, not str

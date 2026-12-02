@@ -1,0 +1,1 @@
+const a={m:function(){return 1;}};function read(o){return o.m();}let s=0;for(let i=0;i<1001;i++)s+=read(a);if(s!==1001)throw Error(s);

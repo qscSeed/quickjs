@@ -1,0 +1,1 @@
+const a={x:1};function read(o){return o.x;}if(read(a)!==1)throw Error();

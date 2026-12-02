@@ -248,3 +248,28 @@ results. Retain only the independent named OOM test correction to drain the
 actual one-site vector size. Next evaluate the verified local known-width
 decoder experiment without dropping feedback bounds/class/key/lifetime guards;
 overall performance acceptance and original-relative deficits remain open.
+
+The [known-width feedback decoder](KNOWN-WIDTH-DECODER.md) is retained as the
+next compiler stage. LDR-W's actual zero extension is expressed through a
+complete-register asm result with the full unsigned-word range, then truncated
+to the existing typed i32 operand. Scalar atoms keep their original GPR32
+lowering. Each ordinary/cached named load/store kernel loses one move; the
+other 996 cached-build functions have identical normalized sequences/local
+targets. Layout, C core and all runtime bounds/class/key/owner guards remain.
+
+All 200 generator tests, 258 directed decoder checks per native mode, four
+ASan runs, both standard handler PGO pipelines/profile-use boundary fixtures,
+bytecode identity and full exact upstream test262 parity pass. Sixteen calibrated
+event cases and twelve fixed-work inventories measure about 45.05m/161.53m
+eligible moves in Gameboy/Typescript, rather than inferring all handler edges
+from asm-unreachable profiles. Full three-round totals versus parent are
++0.519/+0.104%, throughput +0.269/+0.062%; cached aggregate throughput is
+essentially flat. Fixed-work Gameboy instructions fall about 0.78% in both
+ABIs while cycles are flat; cached Typescript instructions/cycles fall about
+0.63/0.13%. Do not claim proportional time savings from fewer moves.
+
+The original accepted baseline stays 68a1166. Current cached original-relative
+Gameboy/Typescript/Splay deficits remain approximately 4.58/5.11/5.03%; complete
+IC performance acceptance is still open. Preserve all source/score/count/audit
+evidence, and continue diagnosing those costs without dropping guards or tuning
+code positions by hand.

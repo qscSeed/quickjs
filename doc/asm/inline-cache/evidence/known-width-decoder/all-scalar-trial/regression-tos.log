@@ -1,0 +1,37 @@
+BEGIN tos test_ic_decode
+IC decode: 258 checks passed
+BEGIN tos test_ic_autoinit
+autoinit IC: 2278 checks
+BEGIN tos test_ic_own_class
+own class IC: 215 checks
+BEGIN tos test_ic_keyed
+keyed IC: 2966 checks passed
+BEGIN tos test_ic_cpool
+cpool feedback: 1531 checks passed
+BEGIN tos test_ic_feedback
+IC feedback: 205 checks passed
+BEGIN tos test_ic_bytecode
+feedback bytecode: 53488 checks passed
+BEGIN tos test_ic_transitions
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+BEGIN tos test_ic_initial
+initial layouts: 2763 checks passed, 4 weak prototypes finalized
+BEGIN tos test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+BEGIN tos test_ic_megamorphic
+mega: shared hits
+mega: key collisions
+mega: class collisions
+mega: eviction
+mega: weak lifetimes
+mega: optional OOM
+mega: memory/shutdown
+megamorphic IC: 606 checks passed; shared primary/victim hits, namespaces and weak lifecycle
+BEGIN tos test_ic_prototypes
+prototype IC: 582 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+BEGIN tos test_asm_getters
+getter frames: 235 checks passed
+BEGIN tos test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm-tos)
+BEGIN tos test_asm_raw
+raw bytecode: 27092 checks passed (AArch64 backend)
