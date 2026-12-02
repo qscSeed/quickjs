@@ -1,0 +1,1746 @@
+{
+  "accepted_commit": "5ac716cc2aa7367e46e75aa86f313f3261533d87",
+  "pre_sparse_commit": "d4e4fe63f309845c6eb892398402d91e15cc03be",
+  "decision": "Both candidates rejected; production instructions restored identically; retain alternating receiver representation tests and diagnostics only",
+  "bytecode_version": 7,
+  "native_abi": 11,
+  "coordination_file": "/Users/wangyimin/workspace/meituan/PERF_STATUS.json",
+  "files": [
+    {
+      "path": "shared/asan-results.json",
+      "original_path": "shared/asan-results.json",
+      "bytes": 625,
+      "sha256": "5c70e7e0f1a4de6e32e7d1aceacfbb3c9b2fc53311ae3500667508f33e0eea92",
+      "original_bytes": 625,
+      "original_sha256": "5c70e7e0f1a4de6e32e7d1aceacfbb3c9b2fc53311ae3500667508f33e0eea92"
+    },
+    {
+      "path": "shared/asan.py",
+      "original_path": "shared/asan.py",
+      "bytes": 1236,
+      "sha256": "b17513750c366939291a8679ee9559f0498415b3e37c57dc1385d439e6ce4070",
+      "original_bytes": 1236,
+      "original_sha256": "b17513750c366939291a8679ee9559f0498415b3e37c57dc1385d439e6ce4070"
+    },
+    {
+      "path": "shared/build.json",
+      "original_path": "shared/build.json",
+      "bytes": 417,
+      "sha256": "590be247f926fc08df70d4a3bf169c19270ee95edffb5ac9c4cc8b5a3e9ba66d",
+      "original_bytes": 417,
+      "original_sha256": "590be247f926fc08df70d4a3bf169c19270ee95edffb5ac9c4cc8b5a3e9ba66d"
+    },
+    {
+      "path": "shared/build.log",
+      "original_path": "shared/build.log",
+      "bytes": 6238,
+      "sha256": "5fbe78bf03f461a16112372ab9ff02342886bfc772e3583b2a4d315e9f0196ab",
+      "original_bytes": 6238,
+      "original_sha256": "5fbe78bf03f461a16112372ab9ff02342886bfc772e3583b2a4d315e9f0196ab"
+    },
+    {
+      "path": "shared/build.py",
+      "original_path": "shared/build.py",
+      "bytes": 1541,
+      "sha256": "99091bf6e42da4d60dd98b9e70b3ca3ab0af49574ca069a6881d83a9c2948698",
+      "original_bytes": 1541,
+      "original_sha256": "99091bf6e42da4d60dd98b9e70b3ca3ab0af49574ca069a6881d83a9c2948698"
+    },
+    {
+      "path": "shared/compiler.log",
+      "original_path": "shared/compiler.log",
+      "bytes": 308,
+      "sha256": "4663b16b2dd4ac37e6bc182d86b6339e89a9281319f8c9039ccfd4035f4412fc",
+      "original_bytes": 308,
+      "original_sha256": "4663b16b2dd4ac37e6bc182d86b6339e89a9281319f8c9039ccfd4035f4412fc"
+    },
+    {
+      "path": "shared/current/handlers.s.gz",
+      "original_path": "shared/current/handlers.s",
+      "bytes": 178218,
+      "sha256": "301f1bbe88f0b00837e3b13be932e5d94053fe54176a4f014b053c3f83913b04",
+      "original_bytes": 1289049,
+      "original_sha256": "a23deb4198023a19757df3646c0a110dd4957e94320cb73ee6911847e1681b0d"
+    },
+    {
+      "path": "shared/current/qjs_bc_cached_get_array_el.s.gz",
+      "original_path": "shared/current/qjs_bc_cached_get_array_el.s",
+      "bytes": 1659,
+      "sha256": "092dd1aac7fa2ec7abdef253d65a7de042fbe74773b70a39d5f9e4c2494e6521",
+      "original_bytes": 9430,
+      "original_sha256": "8c68e2afe3cd64cbb8fe3527c4322fc534e03bb8257fa6ca5e978823b778a7ad"
+    },
+    {
+      "path": "shared/current/qjs_bc_cached_get_array_el2.s.gz",
+      "original_path": "shared/current/qjs_bc_cached_get_array_el2.s",
+      "bytes": 1425,
+      "sha256": "00d526de9adb358a031998435a0c53aae6199510015f5d57e1cd172fb75f1465",
+      "original_bytes": 8361,
+      "original_sha256": "724ccd77baeba6b4fe3b3d8d2de0b15a4268c8e0b376fbd8a13bb4dec47491c1"
+    },
+    {
+      "path": "shared/current/qjs_bc_cached_get_array_el3.s.gz",
+      "original_path": "shared/current/qjs_bc_cached_get_array_el3.s",
+      "bytes": 1610,
+      "sha256": "f0e32e61e069d9c34ab87e79d8058a9b42c0af50f1fa8cf1721b945ac2ef2e2c",
+      "original_bytes": 9638,
+      "original_sha256": "c39e0b89372663f3cb68abec28b599f72dc00c13cf5e4d860dd6724e04cb1dbd"
+    },
+    {
+      "path": "shared/current/qjs_bc_cached_put_array_el.s.gz",
+      "original_path": "shared/current/qjs_bc_cached_put_array_el.s",
+      "bytes": 3121,
+      "sha256": "8bae13e8b099c0711e59c5c40d697a74575f955c864fa06ea208d31abc9168e5",
+      "original_bytes": 19668,
+      "original_sha256": "839bc2f3869c333ac7801900cbac5229de1fde0104907efde70a8c5a9f2d9d86"
+    },
+    {
+      "path": "shared/dense-path.json",
+      "original_path": "shared/dense-path.json",
+      "bytes": 14348,
+      "sha256": "c16b7b8004e1c9f27f09d66780748b7c1399b5f35fd938f1b41cfac8743f8549",
+      "original_bytes": 14348,
+      "original_sha256": "c16b7b8004e1c9f27f09d66780748b7c1399b5f35fd938f1b41cfac8743f8549"
+    },
+    {
+      "path": "shared/dense-work.c",
+      "original_path": "shared/dense-work.c",
+      "bytes": 2047,
+      "sha256": "74ed16f972dfc14c43167855ec7b06d1fa38b39afcaa76e37e678cb1aa917d11",
+      "original_bytes": 2047,
+      "original_sha256": "74ed16f972dfc14c43167855ec7b06d1fa38b39afcaa76e37e678cb1aa917d11"
+    },
+    {
+      "path": "shared/generate-tos.log",
+      "original_path": "shared/generate-tos.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original_bytes": 0,
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "shared/measure-preliminary.py",
+      "original_path": "shared/measure-preliminary.py",
+      "bytes": 5106,
+      "sha256": "60300055431bc4409a8e000f70f9cd6b2e9ea6ed58d84a9b9218bf54608a53fb",
+      "original_bytes": 5106,
+      "original_sha256": "60300055431bc4409a8e000f70f9cd6b2e9ea6ed58d84a9b9218bf54608a53fb"
+    },
+    {
+      "path": "shared/micro/1-current-read.log",
+      "original_path": "shared/micro/1-current-read.log",
+      "bytes": 107,
+      "sha256": "8f249aa40bb763d76f63131170bf5e815fb5488fd79c84be5f5e9ba4dd76fb57",
+      "original_bytes": 107,
+      "original_sha256": "8f249aa40bb763d76f63131170bf5e815fb5488fd79c84be5f5e9ba4dd76fb57"
+    },
+    {
+      "path": "shared/micro/1-current-write.log",
+      "original_path": "shared/micro/1-current-write.log",
+      "bytes": 106,
+      "sha256": "8c236b0679f1fe5a4836a9aa33b046ee7052ca18603a65c54492b937a454a2a7",
+      "original_bytes": 106,
+      "original_sha256": "8c236b0679f1fe5a4836a9aa33b046ee7052ca18603a65c54492b937a454a2a7"
+    },
+    {
+      "path": "shared/micro/1-parent-read.log",
+      "original_path": "shared/micro/1-parent-read.log",
+      "bytes": 107,
+      "sha256": "b082e4caff78cf0a1c48182c4f2a838032bc98e32b8950b917e1c8749932266f",
+      "original_bytes": 107,
+      "original_sha256": "b082e4caff78cf0a1c48182c4f2a838032bc98e32b8950b917e1c8749932266f"
+    },
+    {
+      "path": "shared/micro/1-parent-write.log",
+      "original_path": "shared/micro/1-parent-write.log",
+      "bytes": 106,
+      "sha256": "bac9af2b924e99f5468529673095ecd0b1a9e0952d94c15b598dac850ba8140f",
+      "original_bytes": 106,
+      "original_sha256": "bac9af2b924e99f5468529673095ecd0b1a9e0952d94c15b598dac850ba8140f"
+    },
+    {
+      "path": "shared/micro/1-pre_sparse-read.log",
+      "original_path": "shared/micro/1-pre_sparse-read.log",
+      "bytes": 108,
+      "sha256": "fd3d920619b3790d113ab91a05a5bf13587a1ae33b69d5325a226f71b17c0bc7",
+      "original_bytes": 108,
+      "original_sha256": "fd3d920619b3790d113ab91a05a5bf13587a1ae33b69d5325a226f71b17c0bc7"
+    },
+    {
+      "path": "shared/micro/1-pre_sparse-write.log",
+      "original_path": "shared/micro/1-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "1c38812619acf0ba82be5e5f1fb66c60f58f001fb4fe4556730704a4641130a5",
+      "original_bytes": 106,
+      "original_sha256": "1c38812619acf0ba82be5e5f1fb66c60f58f001fb4fe4556730704a4641130a5"
+    },
+    {
+      "path": "shared/micro/2-current-read.log",
+      "original_path": "shared/micro/2-current-read.log",
+      "bytes": 107,
+      "sha256": "37083e925cf42a164c6b73d39665f523e36f7f8ad1f3e727d502f1f3810ab339",
+      "original_bytes": 107,
+      "original_sha256": "37083e925cf42a164c6b73d39665f523e36f7f8ad1f3e727d502f1f3810ab339"
+    },
+    {
+      "path": "shared/micro/2-current-write.log",
+      "original_path": "shared/micro/2-current-write.log",
+      "bytes": 106,
+      "sha256": "b3a40ab5eb48389ef82c571a9d85816aa80691afb4091f88422f24776c5c9015",
+      "original_bytes": 106,
+      "original_sha256": "b3a40ab5eb48389ef82c571a9d85816aa80691afb4091f88422f24776c5c9015"
+    },
+    {
+      "path": "shared/micro/2-parent-read.log",
+      "original_path": "shared/micro/2-parent-read.log",
+      "bytes": 107,
+      "sha256": "325cb79b08893f3b20e599b7665c2e277066a0249a1f355dc74f50e1d681721c",
+      "original_bytes": 107,
+      "original_sha256": "325cb79b08893f3b20e599b7665c2e277066a0249a1f355dc74f50e1d681721c"
+    },
+    {
+      "path": "shared/micro/2-parent-write.log",
+      "original_path": "shared/micro/2-parent-write.log",
+      "bytes": 106,
+      "sha256": "e8f1e7ce5baf20898bedbd2e62fbe4c37f68cb3d32f5eee768291ab3a2096272",
+      "original_bytes": 106,
+      "original_sha256": "e8f1e7ce5baf20898bedbd2e62fbe4c37f68cb3d32f5eee768291ab3a2096272"
+    },
+    {
+      "path": "shared/micro/2-pre_sparse-read.log",
+      "original_path": "shared/micro/2-pre_sparse-read.log",
+      "bytes": 107,
+      "sha256": "4ac523b3ffc1ab51df16cbb27bb9ee038be24c9a9954cfa47ba6704c94c7d04a",
+      "original_bytes": 107,
+      "original_sha256": "4ac523b3ffc1ab51df16cbb27bb9ee038be24c9a9954cfa47ba6704c94c7d04a"
+    },
+    {
+      "path": "shared/micro/2-pre_sparse-write.log",
+      "original_path": "shared/micro/2-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "5bd774d196135c0584b5a27dccaacdcaa9e1b9a35a3b88abc739f2ced2819e89",
+      "original_bytes": 106,
+      "original_sha256": "5bd774d196135c0584b5a27dccaacdcaa9e1b9a35a3b88abc739f2ced2819e89"
+    },
+    {
+      "path": "shared/micro/3-current-read.log",
+      "original_path": "shared/micro/3-current-read.log",
+      "bytes": 107,
+      "sha256": "afaa3fdefb6b0043545159e08aa7b9bf9cb883c6e28bca7a48f9e3f1c9e2f02d",
+      "original_bytes": 107,
+      "original_sha256": "afaa3fdefb6b0043545159e08aa7b9bf9cb883c6e28bca7a48f9e3f1c9e2f02d"
+    },
+    {
+      "path": "shared/micro/3-current-write.log",
+      "original_path": "shared/micro/3-current-write.log",
+      "bytes": 106,
+      "sha256": "8290f09f1d9c4930b8cfff3cc32fed1a6eef0c6d07fa2f173d8496cee10e40b8",
+      "original_bytes": 106,
+      "original_sha256": "8290f09f1d9c4930b8cfff3cc32fed1a6eef0c6d07fa2f173d8496cee10e40b8"
+    },
+    {
+      "path": "shared/micro/3-parent-read.log",
+      "original_path": "shared/micro/3-parent-read.log",
+      "bytes": 107,
+      "sha256": "0e1e0abe2132e12cc11a0f044468be26bcfe23b223a44fe4ccc4e05ea28e42f9",
+      "original_bytes": 107,
+      "original_sha256": "0e1e0abe2132e12cc11a0f044468be26bcfe23b223a44fe4ccc4e05ea28e42f9"
+    },
+    {
+      "path": "shared/micro/3-parent-write.log",
+      "original_path": "shared/micro/3-parent-write.log",
+      "bytes": 105,
+      "sha256": "37977085c184ae4c77e31d407c719b8ee69525b9bddb167daef167c06782c410",
+      "original_bytes": 105,
+      "original_sha256": "37977085c184ae4c77e31d407c719b8ee69525b9bddb167daef167c06782c410"
+    },
+    {
+      "path": "shared/micro/3-pre_sparse-read.log",
+      "original_path": "shared/micro/3-pre_sparse-read.log",
+      "bytes": 107,
+      "sha256": "b8b8ff7f9da4794c0daddb964c1ee7fcfbaa4d3c37d37d2ff77cf90827fc17c2",
+      "original_bytes": 107,
+      "original_sha256": "b8b8ff7f9da4794c0daddb964c1ee7fcfbaa4d3c37d37d2ff77cf90827fc17c2"
+    },
+    {
+      "path": "shared/micro/3-pre_sparse-write.log",
+      "original_path": "shared/micro/3-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "596d6c1bc9f60f03c5b5930b8320655856c31d32b101b52b85e1b71c199f7a01",
+      "original_bytes": 106,
+      "original_sha256": "596d6c1bc9f60f03c5b5930b8320655856c31d32b101b52b85e1b71c199f7a01"
+    },
+    {
+      "path": "shared/micro-runs.json",
+      "original_path": "shared/micro-runs.json",
+      "bytes": 3336,
+      "sha256": "932be4caa509727bb007ed1cd656ca069b250bd62a788f7ae848ccb0c9f0c07a",
+      "original_bytes": 3336,
+      "original_sha256": "932be4caa509727bb007ed1cd656ca069b250bd62a788f7ae848ccb0c9f0c07a"
+    },
+    {
+      "path": "shared/parent/handlers.s.gz",
+      "original_path": "shared/parent/handlers.s",
+      "bytes": 175027,
+      "sha256": "7fb34dbfaba980e946e9833171cec2984f7fdaa06f786cb43647fa19e2286ef9",
+      "original_bytes": 1270752,
+      "original_sha256": "a7e75655f43ebe13453ce65d579d4a1a739f33871d89da60a24b9c074233c723"
+    },
+    {
+      "path": "shared/parent/qjs_bc_cached_get_array_el.s.gz",
+      "original_path": "shared/parent/qjs_bc_cached_get_array_el.s",
+      "bytes": 1253,
+      "sha256": "19222f29906c806f062ad0f0240423bf3af101087ff9c6f61455937bb14d827e",
+      "original_bytes": 6946,
+      "original_sha256": "6f6d994d8d3c953bbcd7c67a38706d2cccbe1aa8ae9ab3dd1cf54d65c114a3e2"
+    },
+    {
+      "path": "shared/parent/qjs_bc_cached_get_array_el2.s.gz",
+      "original_path": "shared/parent/qjs_bc_cached_get_array_el2.s",
+      "bytes": 1138,
+      "sha256": "9d1a6d71bb106ea62bdab72ca37d1c6204cace100381e3df95e30da7be37db80",
+      "original_bytes": 6731,
+      "original_sha256": "d1e30ef0b62add7a7cfa0c8a5377e047398a1c869b27fefee61096ea25ecd237"
+    },
+    {
+      "path": "shared/parent/qjs_bc_cached_get_array_el3.s.gz",
+      "original_path": "shared/parent/qjs_bc_cached_get_array_el3.s",
+      "bytes": 1291,
+      "sha256": "965194c6dae3209ae1e4def1c676faeee111466f6ffc311a531652a0cbbccdf4",
+      "original_bytes": 7897,
+      "original_sha256": "f78bec08c1960439c2bbf389e77829b78cf2383aa95dc374b83dbe727f70592c"
+    },
+    {
+      "path": "shared/parent/qjs_bc_cached_put_array_el.s.gz",
+      "original_path": "shared/parent/qjs_bc_cached_put_array_el.s",
+      "bytes": 2482,
+      "sha256": "fcefcd85bca50d90a9bf61448d17ebd0b6ef39efa568ac93738531550dd4269a",
+      "original_bytes": 16139,
+      "original_sha256": "dd4a7b34e9eccf210fe422dcc55344290f23eb4c1e47cf64debc23161879904d"
+    },
+    {
+      "path": "shared/phase/1-current-Crypto.log",
+      "original_path": "shared/phase/1-current-Crypto.log",
+      "bytes": 480,
+      "sha256": "0558b549b9e0c27e72171f92ddc2e9123bb668d109cbe34ee4259040f411c7a4",
+      "original_bytes": 480,
+      "original_sha256": "0558b549b9e0c27e72171f92ddc2e9123bb668d109cbe34ee4259040f411c7a4"
+    },
+    {
+      "path": "shared/phase/1-current-Gameboy.log",
+      "original_path": "shared/phase/1-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "789a7cd52eaca53f0b5bb740ebab792da524c439d3990d6b75ccf0be633ad580",
+      "original_bytes": 484,
+      "original_sha256": "789a7cd52eaca53f0b5bb740ebab792da524c439d3990d6b75ccf0be633ad580"
+    },
+    {
+      "path": "shared/phase/1-current-NavierStokes.log",
+      "original_path": "shared/phase/1-current-NavierStokes.log",
+      "bytes": 492,
+      "sha256": "ff7667a821b132e3de16013a5eaccb0681102cae9fcb06f3227b2c07d3f91984",
+      "original_bytes": 492,
+      "original_sha256": "ff7667a821b132e3de16013a5eaccb0681102cae9fcb06f3227b2c07d3f91984"
+    },
+    {
+      "path": "shared/phase/1-current-Splay.log",
+      "original_path": "shared/phase/1-current-Splay.log",
+      "bytes": 500,
+      "sha256": "0d32bdb7185ac98a77a20696dc20323fc034f0625c5b36a2f39676933979a4d7",
+      "original_bytes": 500,
+      "original_sha256": "0d32bdb7185ac98a77a20696dc20323fc034f0625c5b36a2f39676933979a4d7"
+    },
+    {
+      "path": "shared/phase/1-current-Typescript.log",
+      "original_path": "shared/phase/1-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "2b32eb3936f17006e1167008ae4ce17902fc7fd39c31408880b492b0ee90d77e",
+      "original_bytes": 494,
+      "original_sha256": "2b32eb3936f17006e1167008ae4ce17902fc7fd39c31408880b492b0ee90d77e"
+    },
+    {
+      "path": "shared/phase/1-parent-Crypto.log",
+      "original_path": "shared/phase/1-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "0e70e0f0f77ae198612562cef5d650295448c05c16616697c9e1cf5105db5446",
+      "original_bytes": 479,
+      "original_sha256": "0e70e0f0f77ae198612562cef5d650295448c05c16616697c9e1cf5105db5446"
+    },
+    {
+      "path": "shared/phase/1-parent-Gameboy.log",
+      "original_path": "shared/phase/1-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "a46eab1549a6b7715ea942a87847ce6bc3c85af2b76321dc862055b3c3c0196a",
+      "original_bytes": 484,
+      "original_sha256": "a46eab1549a6b7715ea942a87847ce6bc3c85af2b76321dc862055b3c3c0196a"
+    },
+    {
+      "path": "shared/phase/1-parent-NavierStokes.log",
+      "original_path": "shared/phase/1-parent-NavierStokes.log",
+      "bytes": 491,
+      "sha256": "76c81131e515dabed1deb1596737a3391561aa175e8faa1d939bcc5450a91711",
+      "original_bytes": 491,
+      "original_sha256": "76c81131e515dabed1deb1596737a3391561aa175e8faa1d939bcc5450a91711"
+    },
+    {
+      "path": "shared/phase/1-parent-Splay.log",
+      "original_path": "shared/phase/1-parent-Splay.log",
+      "bytes": 500,
+      "sha256": "a42f9a1255e6170d121ac351e71fe42b3298d5560b21690ae4f3163337bad808",
+      "original_bytes": 500,
+      "original_sha256": "a42f9a1255e6170d121ac351e71fe42b3298d5560b21690ae4f3163337bad808"
+    },
+    {
+      "path": "shared/phase/1-parent-Typescript.log",
+      "original_path": "shared/phase/1-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "cb42a6d4df7ffb318ec05112c64913336c116c653af309ac9876d8eec454b923",
+      "original_bytes": 494,
+      "original_sha256": "cb42a6d4df7ffb318ec05112c64913336c116c653af309ac9876d8eec454b923"
+    },
+    {
+      "path": "shared/phase/1-pre_sparse-Crypto.log",
+      "original_path": "shared/phase/1-pre_sparse-Crypto.log",
+      "bytes": 480,
+      "sha256": "0ba73b417f25c643e247d20be9ee8b307cfff7733ce7c0b413fee7578380812b",
+      "original_bytes": 480,
+      "original_sha256": "0ba73b417f25c643e247d20be9ee8b307cfff7733ce7c0b413fee7578380812b"
+    },
+    {
+      "path": "shared/phase/1-pre_sparse-Gameboy.log",
+      "original_path": "shared/phase/1-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "f8774b19bcd9ac316930f7b4476f20478e5d6d5fb642104a9f0d55fd9b89066b",
+      "original_bytes": 484,
+      "original_sha256": "f8774b19bcd9ac316930f7b4476f20478e5d6d5fb642104a9f0d55fd9b89066b"
+    },
+    {
+      "path": "shared/phase/1-pre_sparse-NavierStokes.log",
+      "original_path": "shared/phase/1-pre_sparse-NavierStokes.log",
+      "bytes": 491,
+      "sha256": "9b07a18274447a5e940c308d62157180abd1ea9983b669ff57e118713e2890f1",
+      "original_bytes": 491,
+      "original_sha256": "9b07a18274447a5e940c308d62157180abd1ea9983b669ff57e118713e2890f1"
+    },
+    {
+      "path": "shared/phase/1-pre_sparse-Splay.log",
+      "original_path": "shared/phase/1-pre_sparse-Splay.log",
+      "bytes": 501,
+      "sha256": "a4fbd8b203a4040cf26720fbf00865902028596059a4d1b82ac0ab20df4d4aef",
+      "original_bytes": 501,
+      "original_sha256": "a4fbd8b203a4040cf26720fbf00865902028596059a4d1b82ac0ab20df4d4aef"
+    },
+    {
+      "path": "shared/phase/1-pre_sparse-Typescript.log",
+      "original_path": "shared/phase/1-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "065ac74316003af987717990f59aa537b6add28a4de9dd2107cc3989e8d73326",
+      "original_bytes": 494,
+      "original_sha256": "065ac74316003af987717990f59aa537b6add28a4de9dd2107cc3989e8d73326"
+    },
+    {
+      "path": "shared/phase/2-current-Crypto.log",
+      "original_path": "shared/phase/2-current-Crypto.log",
+      "bytes": 479,
+      "sha256": "748e6dc89a2f3a488cb6d28beaaf4773912d6e400f89adffc2c3de46168ce54c",
+      "original_bytes": 479,
+      "original_sha256": "748e6dc89a2f3a488cb6d28beaaf4773912d6e400f89adffc2c3de46168ce54c"
+    },
+    {
+      "path": "shared/phase/2-current-Gameboy.log",
+      "original_path": "shared/phase/2-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "284834fcfb4a4efcd221109a940610cf9bb3ddbd57d3ee6f3122f0c6670dbb08",
+      "original_bytes": 484,
+      "original_sha256": "284834fcfb4a4efcd221109a940610cf9bb3ddbd57d3ee6f3122f0c6670dbb08"
+    },
+    {
+      "path": "shared/phase/2-current-NavierStokes.log",
+      "original_path": "shared/phase/2-current-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "ac774618d549b2522e5b5db443c509df9ed61bbcce2a8f7be68bb6d451bb00fc",
+      "original_bytes": 490,
+      "original_sha256": "ac774618d549b2522e5b5db443c509df9ed61bbcce2a8f7be68bb6d451bb00fc"
+    },
+    {
+      "path": "shared/phase/2-current-Splay.log",
+      "original_path": "shared/phase/2-current-Splay.log",
+      "bytes": 500,
+      "sha256": "d98ac8e653daf0cf4225842b36ded591a0bf8b74aad2fefe01879fa53f3b22c0",
+      "original_bytes": 500,
+      "original_sha256": "d98ac8e653daf0cf4225842b36ded591a0bf8b74aad2fefe01879fa53f3b22c0"
+    },
+    {
+      "path": "shared/phase/2-current-Typescript.log",
+      "original_path": "shared/phase/2-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "1c6f135b8995e8e7c6a3e1b5683a19e46d080f3c5654f6543d32ce0c977e98c6",
+      "original_bytes": 494,
+      "original_sha256": "1c6f135b8995e8e7c6a3e1b5683a19e46d080f3c5654f6543d32ce0c977e98c6"
+    },
+    {
+      "path": "shared/phase/2-parent-Crypto.log",
+      "original_path": "shared/phase/2-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "41521dd1406239672ed90ec77bf7c7957b2affe266c66fd55c75cc187df2bfaf",
+      "original_bytes": 479,
+      "original_sha256": "41521dd1406239672ed90ec77bf7c7957b2affe266c66fd55c75cc187df2bfaf"
+    },
+    {
+      "path": "shared/phase/2-parent-Gameboy.log",
+      "original_path": "shared/phase/2-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "a4992cb6cbc545b61a6fe9c4ef355186f465b6ed74b31b5b55b5b6bcac17512a",
+      "original_bytes": 484,
+      "original_sha256": "a4992cb6cbc545b61a6fe9c4ef355186f465b6ed74b31b5b55b5b6bcac17512a"
+    },
+    {
+      "path": "shared/phase/2-parent-NavierStokes.log",
+      "original_path": "shared/phase/2-parent-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "26c79052f555d44194b22fdfa367096a16e47e7ce8dc03ff500fce60e400de07",
+      "original_bytes": 490,
+      "original_sha256": "26c79052f555d44194b22fdfa367096a16e47e7ce8dc03ff500fce60e400de07"
+    },
+    {
+      "path": "shared/phase/2-parent-Splay.log",
+      "original_path": "shared/phase/2-parent-Splay.log",
+      "bytes": 501,
+      "sha256": "65ab1288c672351004a4c73bb97ecbb8dd959c5e6d3bcf31af59083e3c128980",
+      "original_bytes": 501,
+      "original_sha256": "65ab1288c672351004a4c73bb97ecbb8dd959c5e6d3bcf31af59083e3c128980"
+    },
+    {
+      "path": "shared/phase/2-parent-Typescript.log",
+      "original_path": "shared/phase/2-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "61d86fe12a46d4eeb60d0e842a47a339421d5d3792b892ec7bc77bac56d96b50",
+      "original_bytes": 494,
+      "original_sha256": "61d86fe12a46d4eeb60d0e842a47a339421d5d3792b892ec7bc77bac56d96b50"
+    },
+    {
+      "path": "shared/phase/2-pre_sparse-Crypto.log",
+      "original_path": "shared/phase/2-pre_sparse-Crypto.log",
+      "bytes": 480,
+      "sha256": "f73dd9a2cea8d56d53ab63b5a8df3f7acfce26059ff6cfe63dcb599f3da8543e",
+      "original_bytes": 480,
+      "original_sha256": "f73dd9a2cea8d56d53ab63b5a8df3f7acfce26059ff6cfe63dcb599f3da8543e"
+    },
+    {
+      "path": "shared/phase/2-pre_sparse-Gameboy.log",
+      "original_path": "shared/phase/2-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "765bf5b451d6a8aef27d34df30460ab72debab2dc24e7756017093b9ec9b9df7",
+      "original_bytes": 484,
+      "original_sha256": "765bf5b451d6a8aef27d34df30460ab72debab2dc24e7756017093b9ec9b9df7"
+    },
+    {
+      "path": "shared/phase/2-pre_sparse-NavierStokes.log",
+      "original_path": "shared/phase/2-pre_sparse-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "318970aada53dd57c95125523a35df87c5b7b817b1c980f6408cfee13dfd87e8",
+      "original_bytes": 490,
+      "original_sha256": "318970aada53dd57c95125523a35df87c5b7b817b1c980f6408cfee13dfd87e8"
+    },
+    {
+      "path": "shared/phase/2-pre_sparse-Splay.log",
+      "original_path": "shared/phase/2-pre_sparse-Splay.log",
+      "bytes": 500,
+      "sha256": "d51fbea4c701756fdef6066f27c67e037f2acded6107eda340166997f9ae604f",
+      "original_bytes": 500,
+      "original_sha256": "d51fbea4c701756fdef6066f27c67e037f2acded6107eda340166997f9ae604f"
+    },
+    {
+      "path": "shared/phase/2-pre_sparse-Typescript.log",
+      "original_path": "shared/phase/2-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "194448de082918c03356485ef87330a3ce48aa9a053d744fe767c43552e2bf70",
+      "original_bytes": 494,
+      "original_sha256": "194448de082918c03356485ef87330a3ce48aa9a053d744fe767c43552e2bf70"
+    },
+    {
+      "path": "shared/phase/3-current-Crypto.log",
+      "original_path": "shared/phase/3-current-Crypto.log",
+      "bytes": 479,
+      "sha256": "68b96875d469fb7f417e88cb50991093eb9762b1e7d95617be2321e6f286cb97",
+      "original_bytes": 479,
+      "original_sha256": "68b96875d469fb7f417e88cb50991093eb9762b1e7d95617be2321e6f286cb97"
+    },
+    {
+      "path": "shared/phase/3-current-Gameboy.log",
+      "original_path": "shared/phase/3-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "5c9c9d706568294cd85f13d257bc726100d0896e7600a6f475451e6b59c855fb",
+      "original_bytes": 484,
+      "original_sha256": "5c9c9d706568294cd85f13d257bc726100d0896e7600a6f475451e6b59c855fb"
+    },
+    {
+      "path": "shared/phase/3-current-NavierStokes.log",
+      "original_path": "shared/phase/3-current-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "c535afc638741899784c8b64e321b87fe4b9edc9284c64346611848449fd4ef1",
+      "original_bytes": 490,
+      "original_sha256": "c535afc638741899784c8b64e321b87fe4b9edc9284c64346611848449fd4ef1"
+    },
+    {
+      "path": "shared/phase/3-current-Splay.log",
+      "original_path": "shared/phase/3-current-Splay.log",
+      "bytes": 500,
+      "sha256": "02c84dba75f762bfd5898817a9fecd99712198a2e8fdb4647c0bc6418c87bf06",
+      "original_bytes": 500,
+      "original_sha256": "02c84dba75f762bfd5898817a9fecd99712198a2e8fdb4647c0bc6418c87bf06"
+    },
+    {
+      "path": "shared/phase/3-current-Typescript.log",
+      "original_path": "shared/phase/3-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "e6307ffea7ba17d313ab75ac5007d0ac025cfa84624d5ab97e4b9ca91f7e9bba",
+      "original_bytes": 494,
+      "original_sha256": "e6307ffea7ba17d313ab75ac5007d0ac025cfa84624d5ab97e4b9ca91f7e9bba"
+    },
+    {
+      "path": "shared/phase/3-parent-Crypto.log",
+      "original_path": "shared/phase/3-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "a07298341e9fc561a827a7dd6c4f97fcd09a5c03262c868539a253be22ba9803",
+      "original_bytes": 479,
+      "original_sha256": "a07298341e9fc561a827a7dd6c4f97fcd09a5c03262c868539a253be22ba9803"
+    },
+    {
+      "path": "shared/phase/3-parent-Gameboy.log",
+      "original_path": "shared/phase/3-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "7a52874b4542e78074e0475933f275fc96e46b738d99747c32bde9ea836ef002",
+      "original_bytes": 484,
+      "original_sha256": "7a52874b4542e78074e0475933f275fc96e46b738d99747c32bde9ea836ef002"
+    },
+    {
+      "path": "shared/phase/3-parent-NavierStokes.log",
+      "original_path": "shared/phase/3-parent-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "4972a55c6c030145ec839a3fba3f55aa4cfc4d4efabb6d268cf2231928ec96c7",
+      "original_bytes": 490,
+      "original_sha256": "4972a55c6c030145ec839a3fba3f55aa4cfc4d4efabb6d268cf2231928ec96c7"
+    },
+    {
+      "path": "shared/phase/3-parent-Splay.log",
+      "original_path": "shared/phase/3-parent-Splay.log",
+      "bytes": 500,
+      "sha256": "c812e646e4ca9908dc16fde121a37bb5238841d26160003a0f0c3be4f31bf91d",
+      "original_bytes": 500,
+      "original_sha256": "c812e646e4ca9908dc16fde121a37bb5238841d26160003a0f0c3be4f31bf91d"
+    },
+    {
+      "path": "shared/phase/3-parent-Typescript.log",
+      "original_path": "shared/phase/3-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "2c35d2aa7c806b846d99671448b41d7c3e4e52845564dd8b7b2a83bbe276d72f",
+      "original_bytes": 494,
+      "original_sha256": "2c35d2aa7c806b846d99671448b41d7c3e4e52845564dd8b7b2a83bbe276d72f"
+    },
+    {
+      "path": "shared/phase/3-pre_sparse-Crypto.log",
+      "original_path": "shared/phase/3-pre_sparse-Crypto.log",
+      "bytes": 479,
+      "sha256": "f0812ec4767bc58e7b0144469f6274b88ba88db1ee78fad5559bf17511bbd7ee",
+      "original_bytes": 479,
+      "original_sha256": "f0812ec4767bc58e7b0144469f6274b88ba88db1ee78fad5559bf17511bbd7ee"
+    },
+    {
+      "path": "shared/phase/3-pre_sparse-Gameboy.log",
+      "original_path": "shared/phase/3-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "e2e81d0c4bb34936381bc01439b48d504503a67c3b11964f979da7c499164443",
+      "original_bytes": 484,
+      "original_sha256": "e2e81d0c4bb34936381bc01439b48d504503a67c3b11964f979da7c499164443"
+    },
+    {
+      "path": "shared/phase/3-pre_sparse-NavierStokes.log",
+      "original_path": "shared/phase/3-pre_sparse-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "d952d57b021aac07acf4828212406fabd3b0b6109d83c7c4a6862a8aa4d14a57",
+      "original_bytes": 490,
+      "original_sha256": "d952d57b021aac07acf4828212406fabd3b0b6109d83c7c4a6862a8aa4d14a57"
+    },
+    {
+      "path": "shared/phase/3-pre_sparse-Splay.log",
+      "original_path": "shared/phase/3-pre_sparse-Splay.log",
+      "bytes": 500,
+      "sha256": "c9172849661a8139d05cbf8a8caff41a23f3a21425e663616ea30d8c83a0570e",
+      "original_bytes": 500,
+      "original_sha256": "c9172849661a8139d05cbf8a8caff41a23f3a21425e663616ea30d8c83a0570e"
+    },
+    {
+      "path": "shared/phase/3-pre_sparse-Typescript.log",
+      "original_path": "shared/phase/3-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "9ccf00df54a3d6a38e8523b2b60ce8c5de122f492be4621a75cfc15a55a5cb40",
+      "original_bytes": 494,
+      "original_sha256": "9ccf00df54a3d6a38e8523b2b60ce8c5de122f492be4621a75cfc15a55a5cb40"
+    },
+    {
+      "path": "shared/phase-runs.json",
+      "original_path": "shared/phase-runs.json",
+      "bytes": 23188,
+      "sha256": "dd6daea7cf4f07f4c545c5a6f0fbb47d8a4a9ccf6e6565a46fa5697e449c3f4b",
+      "original_bytes": 23188,
+      "original_sha256": "dd6daea7cf4f07f4c545c5a6f0fbb47d8a4a9ccf6e6565a46fa5697e449c3f4b"
+    },
+    {
+      "path": "shared/plain/errors.txt",
+      "original_path": "shared/plain/errors.txt",
+      "bytes": 4485,
+      "sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "original_bytes": 4485,
+      "original_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "path": "shared/plain/gen/manifest.json.gz",
+      "original_path": "shared/plain/gen/manifest.json",
+      "bytes": 45809,
+      "sha256": "5900d5e3faa1457d5db6bd42e16d0b6486c251d9236bef32e388bae5b3013b1f",
+      "original_bytes": 1733839,
+      "original_sha256": "83e5de87d5f19589f17d865399ee9085a1b72055345f0eaa01c0be5cd7b67454"
+    },
+    {
+      "path": "shared/plain/live-errors.txt",
+      "original_path": "shared/plain/live-errors.txt",
+      "bytes": 4485,
+      "sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d",
+      "original_bytes": 4485,
+      "original_sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d"
+    },
+    {
+      "path": "shared/plain/test262.conf",
+      "original_path": "shared/plain/test262.conf",
+      "bytes": 13452,
+      "sha256": "2533af086f71fc1625c585c17101dd9307d4c0af3afb9123a8ed9e759ff2e5aa",
+      "original_bytes": 13452,
+      "original_sha256": "2533af086f71fc1625c585c17101dd9307d4c0af3afb9123a8ed9e759ff2e5aa"
+    },
+    {
+      "path": "shared/plain/test262.log",
+      "original_path": "shared/plain/test262.log",
+      "bytes": 88,
+      "sha256": "31c92165359ab0f60e5d76037400bd305e5b57e19387a2eff46039f9b420c791",
+      "original_bytes": 88,
+      "original_sha256": "31c92165359ab0f60e5d76037400bd305e5b57e19387a2eff46039f9b420c791"
+    },
+    {
+      "path": "shared/preliminary-metadata.json.gz",
+      "original_path": "shared/preliminary-metadata.json",
+      "bytes": 22193,
+      "sha256": "9fdf03937a97ac126b8c6e1a3019358bfbd8879a3c55381e344dd5806dd685e0",
+      "original_bytes": 147570,
+      "original_sha256": "8daa192def64f28e964fe445a2e854e9ab46cfbbce8d05634e2e238956adbfbf"
+    },
+    {
+      "path": "shared/preliminary-results.json.gz",
+      "original_path": "shared/preliminary-results.json",
+      "bytes": 45296,
+      "sha256": "d4f2c951a2619b6af411a9c1efb1f48e5774cb5681f31fa73c7d277e8ea507ca",
+      "original_bytes": 337612,
+      "original_sha256": "c5a605173fbddb1917fb2ad7d4c29dc395a5a2882da60f16d57774991a016b60"
+    },
+    {
+      "path": "shared/preliminary.log",
+      "original_path": "shared/preliminary.log",
+      "bytes": 18156,
+      "sha256": "ed5a6eb542d4486fc6f11c7863b72635f9934f571204236e949e27488a9b38fd",
+      "original_bytes": 18156,
+      "original_sha256": "ed5a6eb542d4486fc6f11c7863b72635f9934f571204236e949e27488a9b38fd"
+    },
+    {
+      "path": "shared/prepare-validation.py",
+      "original_path": "shared/prepare-validation.py",
+      "bytes": 1629,
+      "sha256": "f7a6c7522b183386e613c1e26485d39f6d4b409d6da9ff33c7368f182f7acae3",
+      "original_bytes": 1629,
+      "original_sha256": "f7a6c7522b183386e613c1e26485d39f6d4b409d6da9ff33c7368f182f7acae3"
+    },
+    {
+      "path": "shared/shared-completion.patch.gz",
+      "original_path": "shared/shared-completion.patch",
+      "bytes": 2816,
+      "sha256": "1482696b552e48805177c56fafa3b1bda732acbd814e958e0e48879d1a4f9f29",
+      "original_bytes": 9785,
+      "original_sha256": "3db9ea1d4819f315b25452387bf7861b6a0311e4cd02258ee62ea8fbf6ef9af8"
+    },
+    {
+      "path": "shared/status-run.py",
+      "original_path": "shared/status-run.py",
+      "bytes": 1941,
+      "sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743",
+      "original_bytes": 1941,
+      "original_sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743"
+    },
+    {
+      "path": "shared/test262-results.json",
+      "original_path": "shared/test262-results.json",
+      "bytes": 1303,
+      "sha256": "b1e1be9ecdc291d1067efa21760f218f0b8d4094c5f9003e92cb4dcf406cd9a3",
+      "original_bytes": 1303,
+      "original_sha256": "b1e1be9ecdc291d1067efa21760f218f0b8d4094c5f9003e92cb4dcf406cd9a3"
+    },
+    {
+      "path": "shared/tos/errors.txt",
+      "original_path": "shared/tos/errors.txt",
+      "bytes": 4485,
+      "sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "original_bytes": 4485,
+      "original_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "path": "shared/tos/gen/manifest.json.gz",
+      "original_path": "shared/tos/gen/manifest.json",
+      "bytes": 56687,
+      "sha256": "5834f01fd65014bf204884ab368c1d794ee8d919899e811dc12234936d7533b9",
+      "original_bytes": 2337898,
+      "original_sha256": "ff0e8e8c4318eca03b8468c5ca0e2c446c2b582a185aa87ca4401e360c9fe72d"
+    },
+    {
+      "path": "shared/tos/get-read-merged.s.gz",
+      "original_path": "shared/tos/get-read-merged.s",
+      "bytes": 699,
+      "sha256": "eb1020868677faa5153c9f0c35c28ee37412a2478dd8d6dfee352992f6beb2c9",
+      "original_bytes": 2406,
+      "original_sha256": "4b40b5a7fa8141f7d611ca7ff0fa4cba538e3e6afb55117044bd5a1287ecb2b7"
+    },
+    {
+      "path": "shared/tos/handlers-read-merged.s.gz",
+      "original_path": "shared/tos/handlers-read-merged.s",
+      "bytes": 177762,
+      "sha256": "bc5ea1ec72d16c4532f697ef4738507ce19b38520f4a665105ae6cb489873417",
+      "original_bytes": 1285605,
+      "original_sha256": "a6f645171932ba1f28526cc815dca1747e79a5521d9dd6433aa1e5bdccb3abff"
+    },
+    {
+      "path": "shared/tos/handlers.s.gz",
+      "original_path": "shared/tos/handlers.s",
+      "bytes": 177259,
+      "sha256": "f68f4ebc593377d398dcbe0d5f7a662b7230578625c181533ca690324334ca37",
+      "original_bytes": 1283127,
+      "original_sha256": "91501aec520e02719f63b48f0616b4774d2b2b66992ea435e81bc4613372b63c"
+    },
+    {
+      "path": "shared/tos/live-errors.txt",
+      "original_path": "shared/tos/live-errors.txt",
+      "bytes": 4485,
+      "sha256": "4540fc58ff65470805ded4c53b4abef982a54296ab554181e4cf5f0ab86bc8c5",
+      "original_bytes": 4485,
+      "original_sha256": "4540fc58ff65470805ded4c53b4abef982a54296ab554181e4cf5f0ab86bc8c5"
+    },
+    {
+      "path": "shared/tos/test262.conf",
+      "original_path": "shared/tos/test262.conf",
+      "bytes": 13450,
+      "sha256": "269a2070e614e3754c260e1acf7725789addbb4043013e5e5d7385dd6948c5ab",
+      "original_bytes": 13450,
+      "original_sha256": "269a2070e614e3754c260e1acf7725789addbb4043013e5e5d7385dd6948c5ab"
+    },
+    {
+      "path": "shared/tos/test262.log",
+      "original_path": "shared/tos/test262.log",
+      "bytes": 88,
+      "sha256": "8ae3d020e5d5e386e9f542a9a2f5357947366448355eb54b5e88c55821bf721f",
+      "original_bytes": 88,
+      "original_sha256": "8ae3d020e5d5e386e9f542a9a2f5357947366448355eb54b5e88c55821bf721f"
+    },
+    {
+      "path": "shared/trace-dense.py",
+      "original_path": "shared/trace-dense.py",
+      "bytes": 2061,
+      "sha256": "a8ec662be7bc15434e33fbdeed91ef18e9edbcbbc66f5a7b9b56deaddfca1742",
+      "original_bytes": 2061,
+      "original_sha256": "a8ec662be7bc15434e33fbdeed91ef18e9edbcbbc66f5a7b9b56deaddfca1742"
+    },
+    {
+      "path": "shared/validate.log",
+      "original_path": "shared/validate.log",
+      "bytes": 1355,
+      "sha256": "fd938786f8ad3dd67ee87a0d17211859417126971fa25cb7f73da8d5b2fe1de4",
+      "original_bytes": 1355,
+      "original_sha256": "fd938786f8ad3dd67ee87a0d17211859417126971fa25cb7f73da8d5b2fe1de4"
+    },
+    {
+      "path": "shared/validate.py",
+      "original_path": "shared/validate.py",
+      "bytes": 1385,
+      "sha256": "3dc241bb4864db156ddb8462aee4dfc23c3f8990645e4ffa98a988764ab90e18",
+      "original_bytes": 1385,
+      "original_sha256": "3dc241bb4864db156ddb8462aee4dfc23c3f8990645e4ffa98a988764ab90e18"
+    },
+    {
+      "path": "outlined/asan-results.json",
+      "original_path": "outlined/asan-results.json",
+      "bytes": 625,
+      "sha256": "5c70e7e0f1a4de6e32e7d1aceacfbb3c9b2fc53311ae3500667508f33e0eea92",
+      "original_bytes": 625,
+      "original_sha256": "5c70e7e0f1a4de6e32e7d1aceacfbb3c9b2fc53311ae3500667508f33e0eea92"
+    },
+    {
+      "path": "outlined/asan.py",
+      "original_path": "outlined/asan.py",
+      "bytes": 1244,
+      "sha256": "d8a49ef375f2f7a214fd467674b1a2fe4a1cc1554fa4f197a52907eff7988e00",
+      "original_bytes": 1244,
+      "original_sha256": "d8a49ef375f2f7a214fd467674b1a2fe4a1cc1554fa4f197a52907eff7988e00"
+    },
+    {
+      "path": "outlined/build.json",
+      "original_path": "outlined/build.json",
+      "bytes": 417,
+      "sha256": "da6bcbb6425d27bc6fb3fac62a4c0eec993c75fffe3bcd5b0df7a365588be473",
+      "original_bytes": 417,
+      "original_sha256": "da6bcbb6425d27bc6fb3fac62a4c0eec993c75fffe3bcd5b0df7a365588be473"
+    },
+    {
+      "path": "outlined/build.log",
+      "original_path": "outlined/build.log",
+      "bytes": 6542,
+      "sha256": "aba131f5195b4af95c2b6244d7f1b4c057642caba993d956cba3cb7da2ae87dc",
+      "original_bytes": 6542,
+      "original_sha256": "aba131f5195b4af95c2b6244d7f1b4c057642caba993d956cba3cb7da2ae87dc"
+    },
+    {
+      "path": "outlined/build.py",
+      "original_path": "outlined/build.py",
+      "bytes": 1549,
+      "sha256": "669259c287d13f03307e22f13b10a5174d1f832d98258dcdb1a67d3ee6bf4a07",
+      "original_bytes": 1549,
+      "original_sha256": "669259c287d13f03307e22f13b10a5174d1f832d98258dcdb1a67d3ee6bf4a07"
+    },
+    {
+      "path": "outlined/compiler.log",
+      "original_path": "outlined/compiler.log",
+      "bytes": 309,
+      "sha256": "3bb40d3f59fe8908eeb9a502adfb1068915bcf7b58be03941e7159aff238db02",
+      "original_bytes": 309,
+      "original_sha256": "3bb40d3f59fe8908eeb9a502adfb1068915bcf7b58be03941e7159aff238db02"
+    },
+    {
+      "path": "outlined/current/handlers.s.gz",
+      "original_path": "outlined/current/handlers.s",
+      "bytes": 178218,
+      "sha256": "301f1bbe88f0b00837e3b13be932e5d94053fe54176a4f014b053c3f83913b04",
+      "original_bytes": 1289049,
+      "original_sha256": "a23deb4198023a19757df3646c0a110dd4957e94320cb73ee6911847e1681b0d"
+    },
+    {
+      "path": "outlined/dense-path.json",
+      "original_path": "outlined/dense-path.json",
+      "bytes": 14368,
+      "sha256": "f2217f57e7a1c51bc6735f42b055a2b5c110bb97dcd1ed9ff9cc06b5b0978337",
+      "original_bytes": 14368,
+      "original_sha256": "f2217f57e7a1c51bc6735f42b055a2b5c110bb97dcd1ed9ff9cc06b5b0978337"
+    },
+    {
+      "path": "outlined/dense-work.c",
+      "original_path": "outlined/dense-work.c",
+      "bytes": 2047,
+      "sha256": "74ed16f972dfc14c43167855ec7b06d1fa38b39afcaa76e37e678cb1aa917d11",
+      "original_bytes": 2047,
+      "original_sha256": "74ed16f972dfc14c43167855ec7b06d1fa38b39afcaa76e37e678cb1aa917d11"
+    },
+    {
+      "path": "outlined/measure-preliminary.py",
+      "original_path": "outlined/measure-preliminary.py",
+      "bytes": 5114,
+      "sha256": "289520f2dba788384fe48da37037dacd551df280cb375222149de0011f64891b",
+      "original_bytes": 5114,
+      "original_sha256": "289520f2dba788384fe48da37037dacd551df280cb375222149de0011f64891b"
+    },
+    {
+      "path": "outlined/micro/1-current-read.log",
+      "original_path": "outlined/micro/1-current-read.log",
+      "bytes": 107,
+      "sha256": "b0094fc969569890718d69fbaba21a2230adc7f9dcbc3a707328bc8a9a382881",
+      "original_bytes": 107,
+      "original_sha256": "b0094fc969569890718d69fbaba21a2230adc7f9dcbc3a707328bc8a9a382881"
+    },
+    {
+      "path": "outlined/micro/1-current-write.log",
+      "original_path": "outlined/micro/1-current-write.log",
+      "bytes": 106,
+      "sha256": "90981830046a2fc307b60f652020905fe944eeecca2de7ef6ce54bb67198d82b",
+      "original_bytes": 106,
+      "original_sha256": "90981830046a2fc307b60f652020905fe944eeecca2de7ef6ce54bb67198d82b"
+    },
+    {
+      "path": "outlined/micro/1-parent-read.log",
+      "original_path": "outlined/micro/1-parent-read.log",
+      "bytes": 107,
+      "sha256": "824d1bad8fbca83ea0c082b8cb25f6c9bd9c44a6c7fd61a57e82f22c46309a5d",
+      "original_bytes": 107,
+      "original_sha256": "824d1bad8fbca83ea0c082b8cb25f6c9bd9c44a6c7fd61a57e82f22c46309a5d"
+    },
+    {
+      "path": "outlined/micro/1-parent-write.log",
+      "original_path": "outlined/micro/1-parent-write.log",
+      "bytes": 106,
+      "sha256": "20e472258bbce14d8883472546c10c19a6ee33ddaae89a84b205c34d64453e3d",
+      "original_bytes": 106,
+      "original_sha256": "20e472258bbce14d8883472546c10c19a6ee33ddaae89a84b205c34d64453e3d"
+    },
+    {
+      "path": "outlined/micro/1-pre_sparse-read.log",
+      "original_path": "outlined/micro/1-pre_sparse-read.log",
+      "bytes": 107,
+      "sha256": "8c659d5dee889ee4af1cb868df15b4fb06867fe3c4b67299a99b7a171cef0822",
+      "original_bytes": 107,
+      "original_sha256": "8c659d5dee889ee4af1cb868df15b4fb06867fe3c4b67299a99b7a171cef0822"
+    },
+    {
+      "path": "outlined/micro/1-pre_sparse-write.log",
+      "original_path": "outlined/micro/1-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "6f2134f0855fd0cadbe4d630b2d1571e9e07f2c1f6b811906aecc58a175ac355",
+      "original_bytes": 106,
+      "original_sha256": "6f2134f0855fd0cadbe4d630b2d1571e9e07f2c1f6b811906aecc58a175ac355"
+    },
+    {
+      "path": "outlined/micro/2-current-read.log",
+      "original_path": "outlined/micro/2-current-read.log",
+      "bytes": 107,
+      "sha256": "011b8be64433b7c2508c4ebda9c4612b3ae57e54e89ef3f8a4207a63fbeb12ba",
+      "original_bytes": 107,
+      "original_sha256": "011b8be64433b7c2508c4ebda9c4612b3ae57e54e89ef3f8a4207a63fbeb12ba"
+    },
+    {
+      "path": "outlined/micro/2-current-write.log",
+      "original_path": "outlined/micro/2-current-write.log",
+      "bytes": 106,
+      "sha256": "217d884e595bbf3f4c4b05e9fef6fe780faba1316e70ebe51c71046140d8760a",
+      "original_bytes": 106,
+      "original_sha256": "217d884e595bbf3f4c4b05e9fef6fe780faba1316e70ebe51c71046140d8760a"
+    },
+    {
+      "path": "outlined/micro/2-parent-read.log",
+      "original_path": "outlined/micro/2-parent-read.log",
+      "bytes": 107,
+      "sha256": "041713f740cd847fd2a7123a54f65ff20e65616d4bee630e59ceb9bda5bfa2e2",
+      "original_bytes": 107,
+      "original_sha256": "041713f740cd847fd2a7123a54f65ff20e65616d4bee630e59ceb9bda5bfa2e2"
+    },
+    {
+      "path": "outlined/micro/2-parent-write.log",
+      "original_path": "outlined/micro/2-parent-write.log",
+      "bytes": 106,
+      "sha256": "cf32aa660576d07f129a0d8e227c42588cd9023ea594e4d726ddd8a5ede0a8f5",
+      "original_bytes": 106,
+      "original_sha256": "cf32aa660576d07f129a0d8e227c42588cd9023ea594e4d726ddd8a5ede0a8f5"
+    },
+    {
+      "path": "outlined/micro/2-pre_sparse-read.log",
+      "original_path": "outlined/micro/2-pre_sparse-read.log",
+      "bytes": 107,
+      "sha256": "bd71a3d17eb727fd074dd1410a5d490f8e5693d389eb13fac59eb9db5a0c69cc",
+      "original_bytes": 107,
+      "original_sha256": "bd71a3d17eb727fd074dd1410a5d490f8e5693d389eb13fac59eb9db5a0c69cc"
+    },
+    {
+      "path": "outlined/micro/2-pre_sparse-write.log",
+      "original_path": "outlined/micro/2-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "6df9dfc619b104f3baf8b60e75a74905889a998f97f2dab22527291f4c0258df",
+      "original_bytes": 106,
+      "original_sha256": "6df9dfc619b104f3baf8b60e75a74905889a998f97f2dab22527291f4c0258df"
+    },
+    {
+      "path": "outlined/micro/3-current-read.log",
+      "original_path": "outlined/micro/3-current-read.log",
+      "bytes": 107,
+      "sha256": "ab35c543a042715c3518a4a453abfefee503596017db98d3aa4bfebd3ba9349d",
+      "original_bytes": 107,
+      "original_sha256": "ab35c543a042715c3518a4a453abfefee503596017db98d3aa4bfebd3ba9349d"
+    },
+    {
+      "path": "outlined/micro/3-current-write.log",
+      "original_path": "outlined/micro/3-current-write.log",
+      "bytes": 106,
+      "sha256": "2025b2bb27d95f36f5d4786af8d5003fca4880b7ad957dc25e6259640bca2d33",
+      "original_bytes": 106,
+      "original_sha256": "2025b2bb27d95f36f5d4786af8d5003fca4880b7ad957dc25e6259640bca2d33"
+    },
+    {
+      "path": "outlined/micro/3-parent-read.log",
+      "original_path": "outlined/micro/3-parent-read.log",
+      "bytes": 107,
+      "sha256": "735691fcfd933853e1457bed4a0251cd93af295a6303ada15e4cb821257ff050",
+      "original_bytes": 107,
+      "original_sha256": "735691fcfd933853e1457bed4a0251cd93af295a6303ada15e4cb821257ff050"
+    },
+    {
+      "path": "outlined/micro/3-parent-write.log",
+      "original_path": "outlined/micro/3-parent-write.log",
+      "bytes": 106,
+      "sha256": "5a596c0521f29944bdf9b6b4a1cac50ee4b78e499e200175a9c6736ac8f672cc",
+      "original_bytes": 106,
+      "original_sha256": "5a596c0521f29944bdf9b6b4a1cac50ee4b78e499e200175a9c6736ac8f672cc"
+    },
+    {
+      "path": "outlined/micro/3-pre_sparse-read.log",
+      "original_path": "outlined/micro/3-pre_sparse-read.log",
+      "bytes": 107,
+      "sha256": "5a3ede84d0ebfa192af7c617d3c55ff797e6c37e7a72a1e8e3b18c5aad5db239",
+      "original_bytes": 107,
+      "original_sha256": "5a3ede84d0ebfa192af7c617d3c55ff797e6c37e7a72a1e8e3b18c5aad5db239"
+    },
+    {
+      "path": "outlined/micro/3-pre_sparse-write.log",
+      "original_path": "outlined/micro/3-pre_sparse-write.log",
+      "bytes": 106,
+      "sha256": "f8785fce15c2d906bd0bcf900111b7071bb2eb64603ca03af9a7bf46de6dd964",
+      "original_bytes": 106,
+      "original_sha256": "f8785fce15c2d906bd0bcf900111b7071bb2eb64603ca03af9a7bf46de6dd964"
+    },
+    {
+      "path": "outlined/micro-runs.json",
+      "original_path": "outlined/micro-runs.json",
+      "bytes": 3336,
+      "sha256": "dfe4f4722332a0ba7fba1d321408d7e93d5ff7df5105acf130e40ab9a5b27a00",
+      "original_bytes": 3336,
+      "original_sha256": "dfe4f4722332a0ba7fba1d321408d7e93d5ff7df5105acf130e40ab9a5b27a00"
+    },
+    {
+      "path": "outlined/parent/handlers.s.gz",
+      "original_path": "outlined/parent/handlers.s",
+      "bytes": 175027,
+      "sha256": "7fb34dbfaba980e946e9833171cec2984f7fdaa06f786cb43647fa19e2286ef9",
+      "original_bytes": 1270752,
+      "original_sha256": "a7e75655f43ebe13453ce65d579d4a1a739f33871d89da60a24b9c074233c723"
+    },
+    {
+      "path": "outlined/phase/1-current-Crypto.log",
+      "original_path": "outlined/phase/1-current-Crypto.log",
+      "bytes": 479,
+      "sha256": "09e0c59955294dd3d2dfda0aa355b4c7b2fedbd74cbf62d4f4926008c26ca08b",
+      "original_bytes": 479,
+      "original_sha256": "09e0c59955294dd3d2dfda0aa355b4c7b2fedbd74cbf62d4f4926008c26ca08b"
+    },
+    {
+      "path": "outlined/phase/1-current-Gameboy.log",
+      "original_path": "outlined/phase/1-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "31e32a87693c2ea00ef324c455491a2c0c696457a3ffe8786537a164468e72cc",
+      "original_bytes": 484,
+      "original_sha256": "31e32a87693c2ea00ef324c455491a2c0c696457a3ffe8786537a164468e72cc"
+    },
+    {
+      "path": "outlined/phase/1-current-NavierStokes.log",
+      "original_path": "outlined/phase/1-current-NavierStokes.log",
+      "bytes": 492,
+      "sha256": "988abeb56632a1bef624ccb8464deb971787e9cf210dbfff44c078b8316ef45a",
+      "original_bytes": 492,
+      "original_sha256": "988abeb56632a1bef624ccb8464deb971787e9cf210dbfff44c078b8316ef45a"
+    },
+    {
+      "path": "outlined/phase/1-current-Splay.log",
+      "original_path": "outlined/phase/1-current-Splay.log",
+      "bytes": 501,
+      "sha256": "bd9869c8c5752221a9750eeaa602203a0ce0de09707195bdc04c282bb1d189b1",
+      "original_bytes": 501,
+      "original_sha256": "bd9869c8c5752221a9750eeaa602203a0ce0de09707195bdc04c282bb1d189b1"
+    },
+    {
+      "path": "outlined/phase/1-current-Typescript.log",
+      "original_path": "outlined/phase/1-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "2e56b2531040ca09fdaad82fe6e4ae428ab8cfd2bbbe54f3d4b2dc0cf6c95ee3",
+      "original_bytes": 494,
+      "original_sha256": "2e56b2531040ca09fdaad82fe6e4ae428ab8cfd2bbbe54f3d4b2dc0cf6c95ee3"
+    },
+    {
+      "path": "outlined/phase/1-parent-Crypto.log",
+      "original_path": "outlined/phase/1-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "16c3bb04ceed6d1a6a9e5b8c7b243c4c7bd0228c0665e9c6ea2bfc533aa8b989",
+      "original_bytes": 479,
+      "original_sha256": "16c3bb04ceed6d1a6a9e5b8c7b243c4c7bd0228c0665e9c6ea2bfc533aa8b989"
+    },
+    {
+      "path": "outlined/phase/1-parent-Gameboy.log",
+      "original_path": "outlined/phase/1-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "d45fe94cfa45b206e0edc7fed4ebc8c58854bdca36fa4aba89152408d288f0f5",
+      "original_bytes": 484,
+      "original_sha256": "d45fe94cfa45b206e0edc7fed4ebc8c58854bdca36fa4aba89152408d288f0f5"
+    },
+    {
+      "path": "outlined/phase/1-parent-NavierStokes.log",
+      "original_path": "outlined/phase/1-parent-NavierStokes.log",
+      "bytes": 492,
+      "sha256": "fd6cb32556e6b6f92fa06a4360aa78763e50b9d497194bca2577760f0a818704",
+      "original_bytes": 492,
+      "original_sha256": "fd6cb32556e6b6f92fa06a4360aa78763e50b9d497194bca2577760f0a818704"
+    },
+    {
+      "path": "outlined/phase/1-parent-Splay.log",
+      "original_path": "outlined/phase/1-parent-Splay.log",
+      "bytes": 500,
+      "sha256": "2991d4f3a28351a65af37f8fd49e7126285b49348c996effbe7bfaa7bbc1e354",
+      "original_bytes": 500,
+      "original_sha256": "2991d4f3a28351a65af37f8fd49e7126285b49348c996effbe7bfaa7bbc1e354"
+    },
+    {
+      "path": "outlined/phase/1-parent-Typescript.log",
+      "original_path": "outlined/phase/1-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "21d80ba3213f0fdd0a09425e1b1d186943a11998490db662bc0c521a4e05fbc6",
+      "original_bytes": 494,
+      "original_sha256": "21d80ba3213f0fdd0a09425e1b1d186943a11998490db662bc0c521a4e05fbc6"
+    },
+    {
+      "path": "outlined/phase/1-pre_sparse-Crypto.log",
+      "original_path": "outlined/phase/1-pre_sparse-Crypto.log",
+      "bytes": 479,
+      "sha256": "483da3d0627f5aca50f079ed22fae8ec09cde9f89f93013344ab4bc0ccb0c423",
+      "original_bytes": 479,
+      "original_sha256": "483da3d0627f5aca50f079ed22fae8ec09cde9f89f93013344ab4bc0ccb0c423"
+    },
+    {
+      "path": "outlined/phase/1-pre_sparse-Gameboy.log",
+      "original_path": "outlined/phase/1-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "1d182bb561523c56dfe2d544aee22a8c2afa10a8607413917401dbaf9b4f57c5",
+      "original_bytes": 484,
+      "original_sha256": "1d182bb561523c56dfe2d544aee22a8c2afa10a8607413917401dbaf9b4f57c5"
+    },
+    {
+      "path": "outlined/phase/1-pre_sparse-NavierStokes.log",
+      "original_path": "outlined/phase/1-pre_sparse-NavierStokes.log",
+      "bytes": 491,
+      "sha256": "be9a81c41c0a97cbce13d3950d579a88877fbd203e0ee92dae77d4dc2ae305bc",
+      "original_bytes": 491,
+      "original_sha256": "be9a81c41c0a97cbce13d3950d579a88877fbd203e0ee92dae77d4dc2ae305bc"
+    },
+    {
+      "path": "outlined/phase/1-pre_sparse-Splay.log",
+      "original_path": "outlined/phase/1-pre_sparse-Splay.log",
+      "bytes": 500,
+      "sha256": "d8229c272d5b2bf7fb5b0e9e05b2bd8c394aa29818d27c464e2758c1f3ee3c4e",
+      "original_bytes": 500,
+      "original_sha256": "d8229c272d5b2bf7fb5b0e9e05b2bd8c394aa29818d27c464e2758c1f3ee3c4e"
+    },
+    {
+      "path": "outlined/phase/1-pre_sparse-Typescript.log",
+      "original_path": "outlined/phase/1-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "4148c3bd351043cce62c6e52662f74714a00ec6d15b256ae78ffd015afe81bc8",
+      "original_bytes": 494,
+      "original_sha256": "4148c3bd351043cce62c6e52662f74714a00ec6d15b256ae78ffd015afe81bc8"
+    },
+    {
+      "path": "outlined/phase/2-current-Crypto.log",
+      "original_path": "outlined/phase/2-current-Crypto.log",
+      "bytes": 479,
+      "sha256": "dc982d8267a4ae2577178b601bc7799cd92653656e0ed4dbb38bf78568b179d0",
+      "original_bytes": 479,
+      "original_sha256": "dc982d8267a4ae2577178b601bc7799cd92653656e0ed4dbb38bf78568b179d0"
+    },
+    {
+      "path": "outlined/phase/2-current-Gameboy.log",
+      "original_path": "outlined/phase/2-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "1baf606bf688d922828651a71841c04e0c8a1c89e19b94f3cffdcb6c5ce1e8b7",
+      "original_bytes": 484,
+      "original_sha256": "1baf606bf688d922828651a71841c04e0c8a1c89e19b94f3cffdcb6c5ce1e8b7"
+    },
+    {
+      "path": "outlined/phase/2-current-NavierStokes.log",
+      "original_path": "outlined/phase/2-current-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "4f7f02e39d4c77c0dc6088443b4c07e10370f0ab835352f034ba1ff43917128b",
+      "original_bytes": 490,
+      "original_sha256": "4f7f02e39d4c77c0dc6088443b4c07e10370f0ab835352f034ba1ff43917128b"
+    },
+    {
+      "path": "outlined/phase/2-current-Splay.log",
+      "original_path": "outlined/phase/2-current-Splay.log",
+      "bytes": 501,
+      "sha256": "58cd9dda07f2bc03eaa97187933626fb192f27c561ca230a9106337a0030cab4",
+      "original_bytes": 501,
+      "original_sha256": "58cd9dda07f2bc03eaa97187933626fb192f27c561ca230a9106337a0030cab4"
+    },
+    {
+      "path": "outlined/phase/2-current-Typescript.log",
+      "original_path": "outlined/phase/2-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "1bee56ad44595e228a34647515920e580ee0ae348c4339925b77792bba4f3f97",
+      "original_bytes": 494,
+      "original_sha256": "1bee56ad44595e228a34647515920e580ee0ae348c4339925b77792bba4f3f97"
+    },
+    {
+      "path": "outlined/phase/2-parent-Crypto.log",
+      "original_path": "outlined/phase/2-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "32818f5baf078f8c2a034eb11d6dbc917b7f6ab5a1f40262f341b89bff2847bb",
+      "original_bytes": 479,
+      "original_sha256": "32818f5baf078f8c2a034eb11d6dbc917b7f6ab5a1f40262f341b89bff2847bb"
+    },
+    {
+      "path": "outlined/phase/2-parent-Gameboy.log",
+      "original_path": "outlined/phase/2-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "44e01d5be0ba9d0a3d65f0632ffde4aa85b18ff1a144f7f20ba7204747d071b3",
+      "original_bytes": 484,
+      "original_sha256": "44e01d5be0ba9d0a3d65f0632ffde4aa85b18ff1a144f7f20ba7204747d071b3"
+    },
+    {
+      "path": "outlined/phase/2-parent-NavierStokes.log",
+      "original_path": "outlined/phase/2-parent-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "ad89f7ed7a74d35683ba05336042af281d0c9585ac4a0c96d65f25bb4959c252",
+      "original_bytes": 490,
+      "original_sha256": "ad89f7ed7a74d35683ba05336042af281d0c9585ac4a0c96d65f25bb4959c252"
+    },
+    {
+      "path": "outlined/phase/2-parent-Splay.log",
+      "original_path": "outlined/phase/2-parent-Splay.log",
+      "bytes": 501,
+      "sha256": "bbf346b8486da5083c514259b21915f60e99a007e5c755535a3874c4b350c6a9",
+      "original_bytes": 501,
+      "original_sha256": "bbf346b8486da5083c514259b21915f60e99a007e5c755535a3874c4b350c6a9"
+    },
+    {
+      "path": "outlined/phase/2-parent-Typescript.log",
+      "original_path": "outlined/phase/2-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "de72db41870ffe7a03dfd32feb14285758ef450ddf1da15738a3d95ff59d07c3",
+      "original_bytes": 494,
+      "original_sha256": "de72db41870ffe7a03dfd32feb14285758ef450ddf1da15738a3d95ff59d07c3"
+    },
+    {
+      "path": "outlined/phase/2-pre_sparse-Crypto.log",
+      "original_path": "outlined/phase/2-pre_sparse-Crypto.log",
+      "bytes": 480,
+      "sha256": "42b3d805c692dbcd86a161d49ecfecb3040181eaefd69856f59701d46aed669a",
+      "original_bytes": 480,
+      "original_sha256": "42b3d805c692dbcd86a161d49ecfecb3040181eaefd69856f59701d46aed669a"
+    },
+    {
+      "path": "outlined/phase/2-pre_sparse-Gameboy.log",
+      "original_path": "outlined/phase/2-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "d70b181ec69fb180879cf4b45bcfb5c492d123039df83820b2ea01745e0c50d7",
+      "original_bytes": 484,
+      "original_sha256": "d70b181ec69fb180879cf4b45bcfb5c492d123039df83820b2ea01745e0c50d7"
+    },
+    {
+      "path": "outlined/phase/2-pre_sparse-NavierStokes.log",
+      "original_path": "outlined/phase/2-pre_sparse-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "37f5b0b7c0402383d0908c18d05df61226d24ea4e2b2f0a48ae7e4cb0ebf9e9a",
+      "original_bytes": 490,
+      "original_sha256": "37f5b0b7c0402383d0908c18d05df61226d24ea4e2b2f0a48ae7e4cb0ebf9e9a"
+    },
+    {
+      "path": "outlined/phase/2-pre_sparse-Splay.log",
+      "original_path": "outlined/phase/2-pre_sparse-Splay.log",
+      "bytes": 500,
+      "sha256": "72f1e94009839d477087cc66c9607f63e583eede48e2d4f4a992b92a7756ba0b",
+      "original_bytes": 500,
+      "original_sha256": "72f1e94009839d477087cc66c9607f63e583eede48e2d4f4a992b92a7756ba0b"
+    },
+    {
+      "path": "outlined/phase/2-pre_sparse-Typescript.log",
+      "original_path": "outlined/phase/2-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "9f711d68fb2f1a57664ca2450f56e680cd02dfa361840938d5b9506c00c496d8",
+      "original_bytes": 494,
+      "original_sha256": "9f711d68fb2f1a57664ca2450f56e680cd02dfa361840938d5b9506c00c496d8"
+    },
+    {
+      "path": "outlined/phase/3-current-Crypto.log",
+      "original_path": "outlined/phase/3-current-Crypto.log",
+      "bytes": 479,
+      "sha256": "383ec2fa82270e17714b8e093165074280ab10614410e1c6d3431741707b1852",
+      "original_bytes": 479,
+      "original_sha256": "383ec2fa82270e17714b8e093165074280ab10614410e1c6d3431741707b1852"
+    },
+    {
+      "path": "outlined/phase/3-current-Gameboy.log",
+      "original_path": "outlined/phase/3-current-Gameboy.log",
+      "bytes": 484,
+      "sha256": "caaff62cbd38e06ce5347468e5c0d08d0a5fdd34b28f05c468e985c0a47e1179",
+      "original_bytes": 484,
+      "original_sha256": "caaff62cbd38e06ce5347468e5c0d08d0a5fdd34b28f05c468e985c0a47e1179"
+    },
+    {
+      "path": "outlined/phase/3-current-NavierStokes.log",
+      "original_path": "outlined/phase/3-current-NavierStokes.log",
+      "bytes": 491,
+      "sha256": "b2da4a6076986f5d189400b461f829641ac30e039806f5e6af0e4cb5d8ded0aa",
+      "original_bytes": 491,
+      "original_sha256": "b2da4a6076986f5d189400b461f829641ac30e039806f5e6af0e4cb5d8ded0aa"
+    },
+    {
+      "path": "outlined/phase/3-current-Splay.log",
+      "original_path": "outlined/phase/3-current-Splay.log",
+      "bytes": 501,
+      "sha256": "7f5c81a6ac781a6dd0931624eef1a16f8c8e5cd248d105b5858ce40ebe4853c3",
+      "original_bytes": 501,
+      "original_sha256": "7f5c81a6ac781a6dd0931624eef1a16f8c8e5cd248d105b5858ce40ebe4853c3"
+    },
+    {
+      "path": "outlined/phase/3-current-Typescript.log",
+      "original_path": "outlined/phase/3-current-Typescript.log",
+      "bytes": 494,
+      "sha256": "46e662a8ebaa86862fa39a54e3cbc456b0184122f555c7561eeca8c198bc4105",
+      "original_bytes": 494,
+      "original_sha256": "46e662a8ebaa86862fa39a54e3cbc456b0184122f555c7561eeca8c198bc4105"
+    },
+    {
+      "path": "outlined/phase/3-parent-Crypto.log",
+      "original_path": "outlined/phase/3-parent-Crypto.log",
+      "bytes": 479,
+      "sha256": "8d334f767f95af482db04b0d08d90e98c45e188f4ff7066234f608855a7af6d7",
+      "original_bytes": 479,
+      "original_sha256": "8d334f767f95af482db04b0d08d90e98c45e188f4ff7066234f608855a7af6d7"
+    },
+    {
+      "path": "outlined/phase/3-parent-Gameboy.log",
+      "original_path": "outlined/phase/3-parent-Gameboy.log",
+      "bytes": 484,
+      "sha256": "ef01ec815485e18afe3ce0a5316249847e517d57319c863605a123d0e557e43a",
+      "original_bytes": 484,
+      "original_sha256": "ef01ec815485e18afe3ce0a5316249847e517d57319c863605a123d0e557e43a"
+    },
+    {
+      "path": "outlined/phase/3-parent-NavierStokes.log",
+      "original_path": "outlined/phase/3-parent-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "4cd7c6ad689c3d2345a3d59b283383e41897ff398251488e54b187f1acbb96a3",
+      "original_bytes": 490,
+      "original_sha256": "4cd7c6ad689c3d2345a3d59b283383e41897ff398251488e54b187f1acbb96a3"
+    },
+    {
+      "path": "outlined/phase/3-parent-Splay.log",
+      "original_path": "outlined/phase/3-parent-Splay.log",
+      "bytes": 500,
+      "sha256": "17ba2408f1762ed1ad92d90ce0fc64d91bae88976b08d89223e3d1c7b0495d82",
+      "original_bytes": 500,
+      "original_sha256": "17ba2408f1762ed1ad92d90ce0fc64d91bae88976b08d89223e3d1c7b0495d82"
+    },
+    {
+      "path": "outlined/phase/3-parent-Typescript.log",
+      "original_path": "outlined/phase/3-parent-Typescript.log",
+      "bytes": 494,
+      "sha256": "15c0fdfb0b78fc631216eab8bd9bc81e03f460f38fb57527a90d9bdf3fc7d0f2",
+      "original_bytes": 494,
+      "original_sha256": "15c0fdfb0b78fc631216eab8bd9bc81e03f460f38fb57527a90d9bdf3fc7d0f2"
+    },
+    {
+      "path": "outlined/phase/3-pre_sparse-Crypto.log",
+      "original_path": "outlined/phase/3-pre_sparse-Crypto.log",
+      "bytes": 480,
+      "sha256": "13006633e33b991ab7bfb929e20381d97503691ec264e8a26771d33a3de33c4d",
+      "original_bytes": 480,
+      "original_sha256": "13006633e33b991ab7bfb929e20381d97503691ec264e8a26771d33a3de33c4d"
+    },
+    {
+      "path": "outlined/phase/3-pre_sparse-Gameboy.log",
+      "original_path": "outlined/phase/3-pre_sparse-Gameboy.log",
+      "bytes": 484,
+      "sha256": "e01fbb33270e7d467660ae052fd75543865686375f4e3b202cce1e2dd9dd78f3",
+      "original_bytes": 484,
+      "original_sha256": "e01fbb33270e7d467660ae052fd75543865686375f4e3b202cce1e2dd9dd78f3"
+    },
+    {
+      "path": "outlined/phase/3-pre_sparse-NavierStokes.log",
+      "original_path": "outlined/phase/3-pre_sparse-NavierStokes.log",
+      "bytes": 490,
+      "sha256": "5be478f30a7b7929c5fbfd460e402bc41c44008ae5fb7668c1269b6c3e8adac3",
+      "original_bytes": 490,
+      "original_sha256": "5be478f30a7b7929c5fbfd460e402bc41c44008ae5fb7668c1269b6c3e8adac3"
+    },
+    {
+      "path": "outlined/phase/3-pre_sparse-Splay.log",
+      "original_path": "outlined/phase/3-pre_sparse-Splay.log",
+      "bytes": 501,
+      "sha256": "d2bd9ca808b5bd8622d566bcbbdbd53c8780296cbd92969390d85808edc1a71c",
+      "original_bytes": 501,
+      "original_sha256": "d2bd9ca808b5bd8622d566bcbbdbd53c8780296cbd92969390d85808edc1a71c"
+    },
+    {
+      "path": "outlined/phase/3-pre_sparse-Typescript.log",
+      "original_path": "outlined/phase/3-pre_sparse-Typescript.log",
+      "bytes": 494,
+      "sha256": "d416fd7d8e0579743041b41923a362653e45dd632b16b9b78a51b862e72f636e",
+      "original_bytes": 494,
+      "original_sha256": "d416fd7d8e0579743041b41923a362653e45dd632b16b9b78a51b862e72f636e"
+    },
+    {
+      "path": "outlined/phase-runs.json",
+      "original_path": "outlined/phase-runs.json",
+      "bytes": 23189,
+      "sha256": "046ba7b4ca4a8f61cb0796a7aa784b20cffb9f5e8010ed2f100c7b8b7255a424",
+      "original_bytes": 23189,
+      "original_sha256": "046ba7b4ca4a8f61cb0796a7aa784b20cffb9f5e8010ed2f100c7b8b7255a424"
+    },
+    {
+      "path": "outlined/plain/errors.txt",
+      "original_path": "outlined/plain/errors.txt",
+      "bytes": 4485,
+      "sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "original_bytes": 4485,
+      "original_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "path": "outlined/plain/gen/manifest.json.gz",
+      "original_path": "outlined/plain/gen/manifest.json",
+      "bytes": 46088,
+      "sha256": "e517c6408e22f865c323a7ec8c3126274b18fe5df35cef16ec0debaf20831432",
+      "original_bytes": 1745656,
+      "original_sha256": "2da2c0e86c97572df2edd76034d593a558908014a343a242fb3fc67f476cbce2"
+    },
+    {
+      "path": "outlined/plain/live-errors.txt",
+      "original_path": "outlined/plain/live-errors.txt",
+      "bytes": 4485,
+      "sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d",
+      "original_bytes": 4485,
+      "original_sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d"
+    },
+    {
+      "path": "outlined/plain/test262.conf",
+      "original_path": "outlined/plain/test262.conf",
+      "bytes": 13460,
+      "sha256": "6abca4ca7efc293f12b935286ea903120f77998769670628ce9a2a449b9b9bcc",
+      "original_bytes": 13460,
+      "original_sha256": "6abca4ca7efc293f12b935286ea903120f77998769670628ce9a2a449b9b9bcc"
+    },
+    {
+      "path": "outlined/plain/test262.log",
+      "original_path": "outlined/plain/test262.log",
+      "bytes": 88,
+      "sha256": "2834ac177258a4a655b273339d0445e9d4d908d53ea9fce19e8fa389ee8c8b5f",
+      "original_bytes": 88,
+      "original_sha256": "2834ac177258a4a655b273339d0445e9d4d908d53ea9fce19e8fa389ee8c8b5f"
+    },
+    {
+      "path": "outlined/preliminary-metadata.json.gz",
+      "original_path": "outlined/preliminary-metadata.json",
+      "bytes": 22317,
+      "sha256": "cf5e8fb3f11f5f3de53dfa927cdafb972fcee3b8a57b1b4e4db5c96ef001fe1d",
+      "original_bytes": 148713,
+      "original_sha256": "67cd54bca7ce257f9b3bea3f454c149998db9779beb6a737327e5963cc6899e5"
+    },
+    {
+      "path": "outlined/preliminary-results.json.gz",
+      "original_path": "outlined/preliminary-results.json",
+      "bytes": 45464,
+      "sha256": "fa02c2465a34105392a5504d982820542e200bf3a737609e2dd9bbba485ecb9b",
+      "original_bytes": 339342,
+      "original_sha256": "4b7ebccf37e6f1479cf66ca0f882bda2093d9c33d37dcd7d6db7742303378d7e"
+    },
+    {
+      "path": "outlined/preliminary.log",
+      "original_path": "outlined/preliminary.log",
+      "bytes": 18158,
+      "sha256": "a3c666aa8d51212ca6dbe4096d18043bbd0d768ce156673ca09bcdbe517a3435",
+      "original_bytes": 18158,
+      "original_sha256": "a3c666aa8d51212ca6dbe4096d18043bbd0d768ce156673ca09bcdbe517a3435"
+    },
+    {
+      "path": "outlined/prepare-validation.py",
+      "original_path": "outlined/prepare-validation.py",
+      "bytes": 1645,
+      "sha256": "059967eac0572ef6d81af8dd1601b98f596dacb7a62411b3a218fd157850c443",
+      "original_bytes": 1645,
+      "original_sha256": "059967eac0572ef6d81af8dd1601b98f596dacb7a62411b3a218fd157850c443"
+    },
+    {
+      "path": "outlined/source/candidate.patch.gz",
+      "original_path": "outlined/source/candidate.patch",
+      "bytes": 5483,
+      "sha256": "cad111ac5b307a948677aef971be0389e78e9f0b87420ea8effdb652f3273007",
+      "original_bytes": 21146,
+      "original_sha256": "8fb2ed02c5ec45d87f080a144856c00c3a839277f02f51659ba479e4155bcf2f"
+    },
+    {
+      "path": "outlined/source/tools/asmgen/elements_ir.py",
+      "original_path": "outlined/source/tools/asmgen/elements_ir.py",
+      "bytes": 2476,
+      "sha256": "c09b075da9abbd1f45688cc99f28326d7a82ef0d5559eaddb875fb363462d2b1",
+      "original_bytes": 2476,
+      "original_sha256": "c09b075da9abbd1f45688cc99f28326d7a82ef0d5559eaddb875fb363462d2b1"
+    },
+    {
+      "path": "outlined/source/tools/asmgen/test_elements.py",
+      "original_path": "outlined/source/tools/asmgen/test_elements.py",
+      "bytes": 1656,
+      "sha256": "e5a7ec88abf9ba9f0919d4bfa9ab7ec84dbdd641715f4e3722cb407612bc8cdb",
+      "original_bytes": 1656,
+      "original_sha256": "e5a7ec88abf9ba9f0919d4bfa9ab7ec84dbdd641715f4e3722cb407612bc8cdb"
+    },
+    {
+      "path": "outlined/status-run.py",
+      "original_path": "outlined/status-run.py",
+      "bytes": 1941,
+      "sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743",
+      "original_bytes": 1941,
+      "original_sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743"
+    },
+    {
+      "path": "outlined/test262-results.json",
+      "original_path": "outlined/test262-results.json",
+      "bytes": 1334,
+      "sha256": "b1716d248dd579845eb6f8ea368e77a0722a5d7ded45f124752a7e1ae716e5f4",
+      "original_bytes": 1334,
+      "original_sha256": "b1716d248dd579845eb6f8ea368e77a0722a5d7ded45f124752a7e1ae716e5f4"
+    },
+    {
+      "path": "outlined/tos/errors.txt",
+      "original_path": "outlined/tos/errors.txt",
+      "bytes": 4485,
+      "sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "original_bytes": 4485,
+      "original_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "path": "outlined/tos/gen/manifest.json.gz",
+      "original_path": "outlined/tos/gen/manifest.json",
+      "bytes": 57128,
+      "sha256": "4f1635aa76e9014298c30b780e3d81b4710e08f3b532300645201306111d1df6",
+      "original_bytes": 2361508,
+      "original_sha256": "ce6648c65ca24bb72871953faad083e45093bf2b8bbfec13466d609f95f8bd97"
+    },
+    {
+      "path": "outlined/tos/handlers.s.gz",
+      "original_path": "outlined/tos/handlers.s",
+      "bytes": 179177,
+      "sha256": "269ae1f064a8a0f9827fd4cfa793988d3049bdf92dedda5dde95ccf524ab71d7",
+      "original_bytes": 1297970,
+      "original_sha256": "9be3da511e0b944993795cf12d0f4254afb502044185f0d938736cf73376a42a"
+    },
+    {
+      "path": "outlined/tos/live-errors.txt",
+      "original_path": "outlined/tos/live-errors.txt",
+      "bytes": 4485,
+      "sha256": "963be2073aa2f8b748b029dc93119e58b473f7430b209bd4376f71d1a484da7f",
+      "original_bytes": 4485,
+      "original_sha256": "963be2073aa2f8b748b029dc93119e58b473f7430b209bd4376f71d1a484da7f"
+    },
+    {
+      "path": "outlined/tos/test262.conf",
+      "original_path": "outlined/tos/test262.conf",
+      "bytes": 13458,
+      "sha256": "4b549a188d6921d6e65b41a22268d6c1965a54223c40b99c4b8840cf597b7e01",
+      "original_bytes": 13458,
+      "original_sha256": "4b549a188d6921d6e65b41a22268d6c1965a54223c40b99c4b8840cf597b7e01"
+    },
+    {
+      "path": "outlined/tos/test262.log",
+      "original_path": "outlined/tos/test262.log",
+      "bytes": 88,
+      "sha256": "0438b09bd390319056fe5f85a4fa1d21b59ba4d1281c0d4670ad048ca52b811a",
+      "original_bytes": 88,
+      "original_sha256": "0438b09bd390319056fe5f85a4fa1d21b59ba4d1281c0d4670ad048ca52b811a"
+    },
+    {
+      "path": "outlined/trace-dense.py",
+      "original_path": "outlined/trace-dense.py",
+      "bytes": 2069,
+      "sha256": "6da952e87316f0736909aaa868b7e455f5552a5d2d0f95c2b854eab1ba11c47e",
+      "original_bytes": 2069,
+      "original_sha256": "6da952e87316f0736909aaa868b7e455f5552a5d2d0f95c2b854eab1ba11c47e"
+    },
+    {
+      "path": "outlined/validate-all.log",
+      "original_path": "outlined/validate-all.log",
+      "bytes": 61,
+      "sha256": "a34ae4daceec879c48f861ce0e61204be9759ed044fe5d15f36664174cec44f3",
+      "original_bytes": 61,
+      "original_sha256": "a34ae4daceec879c48f861ce0e61204be9759ed044fe5d15f36664174cec44f3"
+    },
+    {
+      "path": "outlined/validate-all.py",
+      "original_path": "outlined/validate-all.py",
+      "bytes": 533,
+      "sha256": "78489863893f412d1bebf5e74e632ed7dbe1f95192396e48bdda6f0afbc687c7",
+      "original_bytes": 533,
+      "original_sha256": "78489863893f412d1bebf5e74e632ed7dbe1f95192396e48bdda6f0afbc687c7"
+    },
+    {
+      "path": "outlined/validate.log",
+      "original_path": "outlined/validate.log",
+      "bytes": 1386,
+      "sha256": "08a97635c344fae2fd64dd540ddafb344ca7d696e1fb5547c1dcd38951ad1c90",
+      "original_bytes": 1386,
+      "original_sha256": "08a97635c344fae2fd64dd540ddafb344ca7d696e1fb5547c1dcd38951ad1c90"
+    },
+    {
+      "path": "outlined/validate.py",
+      "original_path": "outlined/validate.py",
+      "bytes": 1393,
+      "sha256": "5cc23ce7cbf969015845ee9a647b036cfb697503434396dfac85206802458c8e",
+      "original_bytes": 1393,
+      "original_sha256": "5cc23ce7cbf969015845ee9a647b036cfb697503434396dfac85206802458c8e"
+    },
+    {
+      "path": "retained/archive.py",
+      "original_path": "retained/archive.py",
+      "bytes": 2128,
+      "sha256": "072432ed32a87d166723eec3bc25f64712ec45ef1fb753556a9d6fed7a9f7130",
+      "original_bytes": 2128,
+      "original_sha256": "072432ed32a87d166723eec3bc25f64712ec45ef1fb753556a9d6fed7a9f7130"
+    },
+    {
+      "path": "retained/compiler.log",
+      "original_path": "retained/compiler.log",
+      "bytes": 306,
+      "sha256": "143081373d9a9b99f93ffe0c1bb81fdeedab04788fe24864c1ba6a8402068973",
+      "original_bytes": 306,
+      "original_sha256": "143081373d9a9b99f93ffe0c1bb81fdeedab04788fe24864c1ba6a8402068973"
+    },
+    {
+      "path": "retained/plain/gen/manifest.json.gz",
+      "original_path": "retained/plain/gen/manifest.json",
+      "bytes": 45886,
+      "sha256": "cc177c8ffe6304ec2da8512ca9fca6b74c0cb41dd7c80f482d195cbcfb9da5b7",
+      "original_bytes": 1736510,
+      "original_sha256": "170a63c46ad6a0f061a20fae2b28fd81105456d24199a01a0d21459eceb2f7f2"
+    },
+    {
+      "path": "retained/results.json",
+      "original_path": "retained/results.json",
+      "bytes": 2641,
+      "sha256": "62feb5b24c886fced121b310a9e142cb2872d6cc4c111abeeea2b9762ab3e657",
+      "original_bytes": 2641,
+      "original_sha256": "62feb5b24c886fced121b310a9e142cb2872d6cc4c111abeeea2b9762ab3e657"
+    },
+    {
+      "path": "retained/status-run.py",
+      "original_path": "retained/status-run.py",
+      "bytes": 1941,
+      "sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743",
+      "original_bytes": 1941,
+      "original_sha256": "676a918c7c36add41219af01aa1e691d385789bd2e0869640a45eb6c47441743"
+    },
+    {
+      "path": "retained/tos/gen/manifest.json.gz",
+      "original_path": "retained/tos/gen/manifest.json",
+      "bytes": 56791,
+      "sha256": "bc69d6eaa86e02f8a768d124c37f857ca14b954cfbd0a7cefbe49719f5ea45ba",
+      "original_bytes": 2342967,
+      "original_sha256": "9192912186e44ef969e2b183ccba5dc002ba27a5b224cf82f68ccb8832756c43"
+    },
+    {
+      "path": "retained/validate.log",
+      "original_path": "retained/validate.log",
+      "bytes": 462,
+      "sha256": "f0d78f8d2b2dab94d43f11ef12f8bc441be3a2fe6262eed9c8619e6b102091b0",
+      "original_bytes": 462,
+      "original_sha256": "f0d78f8d2b2dab94d43f11ef12f8bc441be3a2fe6262eed9c8619e6b102091b0"
+    },
+    {
+      "path": "retained/validate.py",
+      "original_path": "retained/validate.py",
+      "bytes": 2838,
+      "sha256": "5bd5342ba6b163406c17c932c1e54367f150ac3d240238d30790b734359c706e",
+      "original_bytes": 2838,
+      "original_sha256": "5bd5342ba6b163406c17c932c1e54367f150ac3d240238d30790b734359c706e"
+    }
+  ]
+}

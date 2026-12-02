@@ -94,6 +94,20 @@ static void data(JSContext *ctx)
           1);
     CHECK(number(ctx, call(ctx, method, a, JS_NewInt32(ctx, 71), JS_UNDEFINED)) == 81);
     no_calls(r, w);
+    /* One bytecode site alternates between both proven slot representations. */
+    JSValue dense = JS_NewArray(ctx);
+    for (unsigned i = 0; i < 16; i++)
+        CHECK(JS_SetPropertyUint32(ctx, dense, i, JS_NewInt32(ctx, i)) == 1);
+    CHECK(JS_VALUE_GET_OBJ(dense)->fast_array);
+    for (unsigned i = 0; i < 16; i++) {
+        JSValue target = i & 1 ? dense : a;
+        JSValue result = call(ctx, put, target, JS_NewInt32(ctx, 7), JS_NewInt32(ctx, 300 + i));
+        CHECK(!JS_IsException(result));
+        JS_FreeValue(ctx, result);
+        CHECK(number(ctx, call(ctx, get, target, JS_NewInt32(ctx, 7), JS_UNDEFINED)) == 300 + (int)i);
+    }
+    no_calls(r, w);
+    JS_FreeValue(ctx, dense);
     int seen[3] = {0};
     JSValue functions[] = {get, compound, method};
     for (unsigned i = 0; i < 3; i++) {

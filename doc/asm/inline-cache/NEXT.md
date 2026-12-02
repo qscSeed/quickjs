@@ -9,11 +9,15 @@ three non-PGO/non-LTO rounds: versus parent +1.04% ordinary / +2.51% cached;
 versus original `68a1166` +3.17% / +1.38%.
 
 The broader performance goal remains open. Cached Typescript, Splay throughput
-and CodeLoad still trail the original. Isolated NavierStokes is -0.73% versus
-this stage's parent (all three pairs negative); inspect generated typed/dense
-paths before blaming GC or dismissing it as noise. DeltaBlue's full-cohort
--2.78% does not recur in isolation (+1.61%). Preserve both sets of samples.
-Do not hand-adjust layout or move useful named IC paths out of the hot loop.
+and CodeLoad still trail the original. The [dense completion investigation](ELEMENT-COMPLETION-EXPERIMENTS.md)
+confirms approximately one extra executed instruction per dense read/write after
+sparse integration. Common-completion and separate-region candidates preserve
+correctness but fail to establish a worthwhile tradeoff; production instructions
+are restored byte for byte. Isolated NavierStokes -0.73% remains unresolved.
+Do not hand-adjust layout or treat instruction count as proportional speedup.
+Prioritize larger feedback allocation/learning/lifetime costs in cold functions,
+using the local V8 lazy-feedback policy as a reference and actual work counts
+before another performance change.
 
 Preceding diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
 Those numeric C calls do not probe keyed ICs. Splitting learning into private

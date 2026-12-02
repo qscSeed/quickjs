@@ -1,0 +1,536 @@
+{
+  "scope": "White-box trace of a specified dense immediate-value read, not a CPU model.\nInputs: integer key tag, Array receiver, in-bounds key, non-refcounted value,\nreceiver refcount above one. Conditional decisions are explicit and archived.\n",
+  "variants": {
+    "parent": {
+      "symbol": "qjs_bc_cached_get_array_el",
+      "instructions": 28,
+      "branches": 7,
+      "unconditional_branches": 0,
+      "trace": [
+        {
+          "address": "0x46c4",
+          "opcode": "ldr",
+          "operands": "w8, [x20], #0x4",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46c8",
+          "opcode": "cbnz",
+          "operands": "x1, 0x4780 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__366+0x58>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x46cc",
+          "opcode": "ldur",
+          "operands": "x8, [x21, #-0x18]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46d0",
+          "opcode": "cmn",
+          "operands": "x8, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46d4",
+          "opcode": "b.ne",
+          "operands": "0x4780 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__366+0x58>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x46d8",
+          "opcode": "ldur",
+          "operands": "x4, [x21, #-0x20]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46dc",
+          "opcode": "ldrh",
+          "operands": "w8, [x4, #0x12]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46e0",
+          "opcode": "cmp",
+          "operands": "w8, #0x2",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46e4",
+          "opcode": "b.ne",
+          "operands": "0x4730 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__366+0x8>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x46e8",
+          "opcode": "ldr",
+          "operands": "w8, [x4, #0x38]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46ec",
+          "opcode": "cmp",
+          "operands": "w8, w0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46f0",
+          "opcode": "b.ls",
+          "operands": "0x4848 <_qjs_bc_exit_qjs_bc_cached_get_array_el_3__368+0x8c>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x46f4",
+          "opcode": "ldr",
+          "operands": "x8, [x4, #0x30]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46f8",
+          "opcode": "ubfiz",
+          "operands": "x9, x0, #4, #32",
+          "branch_taken": null
+        },
+        {
+          "address": "0x46fc",
+          "opcode": "add",
+          "operands": "x9, x8, x9",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4700",
+          "opcode": "ldp",
+          "operands": "x8, x1, [x9]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4704",
+          "opcode": "tbnz",
+          "operands": "x1, #0x3f, 0x478c <_qjs_bc_exit_qjs_bc_cached_get_array_el_1__367+0x8>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x4708",
+          "opcode": "mov",
+          "operands": "x5, #-0x1               ; =-1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x470c",
+          "opcode": "ldur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4710",
+          "opcode": "sub",
+          "operands": "w9, w9, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4714",
+          "opcode": "stur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4718",
+          "opcode": "cmp",
+          "operands": "w9, #0x0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x471c",
+          "opcode": "b.gt",
+          "operands": "0x47b8 <_qjs_bc_exit_qjs_bc_cached_get_array_el_1__367+0x34>",
+          "branch_taken": true
+        },
+        {
+          "address": "0x47b8",
+          "opcode": "mov",
+          "operands": "x0, x8",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47bc",
+          "opcode": "sub",
+          "operands": "x21, x21, #0x10",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47c0",
+          "opcode": "ldrb",
+          "operands": "w9, [x20], #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47c4",
+          "opcode": "ldr",
+          "operands": "x9, [x23, w9, uxtw #3]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47c8",
+          "opcode": "br",
+          "operands": "x9"
+        }
+      ]
+    },
+    "current": {
+      "symbol": "qjs_bc_cached_get_array_el",
+      "instructions": 29,
+      "branches": 8,
+      "unconditional_branches": 1,
+      "trace": [
+        {
+          "address": "0x4780",
+          "opcode": "ldr",
+          "operands": "w8, [x20], #0x4",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4784",
+          "opcode": "cbnz",
+          "operands": "x1, 0x48f4 <_qjs_bc_exit_qjs_bc_cached_get_array_el_5__369+0x84>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x4788",
+          "opcode": "ldur",
+          "operands": "x8, [x21, #-0x18]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x478c",
+          "opcode": "cmn",
+          "operands": "x8, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4790",
+          "opcode": "b.ne",
+          "operands": "0x48f4 <_qjs_bc_exit_qjs_bc_cached_get_array_el_5__369+0x84>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x4794",
+          "opcode": "ldur",
+          "operands": "x4, [x21, #-0x20]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4798",
+          "opcode": "ldrh",
+          "operands": "w8, [x4, #0x12]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x479c",
+          "opcode": "cmp",
+          "operands": "w8, #0x2",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47a0",
+          "opcode": "b.ne",
+          "operands": "0x4884 <_qjs_bc_exit_qjs_bc_cached_get_array_el_5__369+0x14>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x47a4",
+          "opcode": "ldr",
+          "operands": "w8, [x4, #0x38]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47a8",
+          "opcode": "cmp",
+          "operands": "w8, w0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47ac",
+          "opcode": "b.hi",
+          "operands": "0x48d8 <_qjs_bc_exit_qjs_bc_cached_get_array_el_5__369+0x68>",
+          "branch_taken": true
+        },
+        {
+          "address": "0x48d8",
+          "opcode": "ldr",
+          "operands": "x8, [x4, #0x30]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48dc",
+          "opcode": "ubfiz",
+          "operands": "x9, x0, #4, #32",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48e0",
+          "opcode": "add",
+          "operands": "x9, x8, x9",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48e4",
+          "opcode": "ldp",
+          "operands": "x8, x1, [x9]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48e8",
+          "opcode": "tbnz",
+          "operands": "x1, #0x3f, 0x497c <_qjs_bc_exit_qjs_bc_cached_get_array_el_1__370+0x84>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x48ec",
+          "opcode": "mov",
+          "operands": "x5, #-0x1               ; =-1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48f0",
+          "opcode": "b",
+          "operands": "0x4994 <_qjs_bc_exit_qjs_bc_cached_get_array_el_1__370+0x9c>",
+          "branch_taken": true
+        },
+        {
+          "address": "0x4994",
+          "opcode": "ldur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4998",
+          "opcode": "sub",
+          "operands": "w9, w9, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x499c",
+          "opcode": "stur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49a0",
+          "opcode": "cmp",
+          "operands": "w9, #0x0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49a4",
+          "opcode": "b.le",
+          "operands": "0x4a18 <_qjs_bc_exit_qjs_bc_cached_get_array_el_0__372+0x2c>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x49a8",
+          "opcode": "mov",
+          "operands": "x0, x8",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49ac",
+          "opcode": "sub",
+          "operands": "x21, x21, #0x10",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49b0",
+          "opcode": "ldrb",
+          "operands": "w9, [x20], #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49b4",
+          "opcode": "ldr",
+          "operands": "x9, [x23, w9, uxtw #3]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x49b8",
+          "opcode": "br",
+          "operands": "x9"
+        }
+      ]
+    },
+    "tos": {
+      "symbol": "qjs_bc_cached_get_array_el",
+      "instructions": 28,
+      "branches": 7,
+      "unconditional_branches": 0,
+      "trace": [
+        {
+          "address": "0x47c4",
+          "opcode": "ldr",
+          "operands": "w8, [x20], #0x4",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47c8",
+          "opcode": "cbnz",
+          "operands": "x1, 0x4880 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__370+0x58>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x47cc",
+          "opcode": "ldur",
+          "operands": "x8, [x21, #-0x18]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47d0",
+          "opcode": "cmn",
+          "operands": "x8, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47d4",
+          "opcode": "b.ne",
+          "operands": "0x4880 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__370+0x58>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x47d8",
+          "opcode": "ldur",
+          "operands": "x4, [x21, #-0x20]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47dc",
+          "opcode": "ldrh",
+          "operands": "w8, [x4, #0x12]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47e0",
+          "opcode": "cmp",
+          "operands": "w8, #0x2",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47e4",
+          "opcode": "b.ne",
+          "operands": "0x4830 <_qjs_bc_exit_qjs_bc_cached_get_array_el_2__370+0x8>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x47e8",
+          "opcode": "ldr",
+          "operands": "w8, [x4, #0x38]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47ec",
+          "opcode": "cmp",
+          "operands": "w8, w0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47f0",
+          "opcode": "b.ls",
+          "operands": "0x488c <_qjs_bc_exit_qjs_bc_cached_get_array_el_1__371+0x8>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x47f4",
+          "opcode": "ldr",
+          "operands": "x8, [x4, #0x30]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47f8",
+          "opcode": "ubfiz",
+          "operands": "x9, x0, #4, #32",
+          "branch_taken": null
+        },
+        {
+          "address": "0x47fc",
+          "opcode": "add",
+          "operands": "x9, x8, x9",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4800",
+          "opcode": "ldp",
+          "operands": "x8, x1, [x9]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4804",
+          "opcode": "tbnz",
+          "operands": "x1, #0x3f, 0x4898 <_qjs_bc_exit_qjs_bc_cached_get_array_el_4__372+0x8>",
+          "branch_taken": false
+        },
+        {
+          "address": "0x4808",
+          "opcode": "mov",
+          "operands": "x5, #-0x1               ; =-1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x480c",
+          "opcode": "ldur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4810",
+          "opcode": "sub",
+          "operands": "w9, w9, #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4814",
+          "opcode": "stur",
+          "operands": "w9, [x4, #-0x4]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x4818",
+          "opcode": "cmp",
+          "operands": "w9, #0x0",
+          "branch_taken": null
+        },
+        {
+          "address": "0x481c",
+          "opcode": "b.gt",
+          "operands": "0x48c4 <_qjs_bc_exit_qjs_bc_cached_get_array_el_4__372+0x34>",
+          "branch_taken": true
+        },
+        {
+          "address": "0x48c4",
+          "opcode": "mov",
+          "operands": "x0, x8",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48c8",
+          "opcode": "sub",
+          "operands": "x21, x21, #0x10",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48cc",
+          "opcode": "ldrb",
+          "operands": "w9, [x20], #0x1",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48d0",
+          "opcode": "ldr",
+          "operands": "x9, [x23, w9, uxtw #3]",
+          "branch_taken": null
+        },
+        {
+          "address": "0x48d4",
+          "opcode": "br",
+          "operands": "x9"
+        }
+      ]
+    }
+  }
+}

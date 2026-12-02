@@ -7,6 +7,10 @@ Octane improves +1.04% ordinary / +2.51% cached versus parent `d4e4fe6`, or
 +3.17% / +1.38% versus original `68a1166`, with exact test262 parity in both
 native modes. The objective remains active: historical cached Typescript/Splay/
 CodeLoad deficits and isolated NavierStokes -0.73% versus parent remain open.
+The [dense completion investigation](ELEMENT-COMPLETION-EXPERIMENTS.md) records
+two rejected candidates and real retired-instruction deltas. Neither candidate
+advances production; the accepted instructions are restored exactly and stronger
+alternating-representation checks are retained.
 The prior [numeric-service fix](CACHED-NUMERIC-SERVICES.md) and milestones below
 retain their original evidence; neither is a completion claim.
 
