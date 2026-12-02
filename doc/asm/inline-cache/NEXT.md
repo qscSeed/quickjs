@@ -1,6 +1,15 @@
 # Next integration after explicit feedback vectors
 
-Latest checkpoint: [compiler-owned feedback metadata](COMPILE-METADATA.md)
+Latest diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
+Crypto's approximately 4.7 million integer-array C calls do not probe keyed ICs;
+the shared service's learning code forces unnecessary 64/128-byte frames.
+Private no_inline learning helpers restore stack-free tail-call wrappers,
+with exact test262 parity and measured fixed-work savings. Overall score
+recovery is not established. The next uncovered applicable path is ordinary
+own numeric descriptors on non-fast arrays (about 3 million reads in Crypto,
+0.706 million in Typescript), preserving generic prototype/error semantics.
+
+Preceding checkpoint: [compiler-owned feedback metadata](COMPILE-METADATA.md)
 removes both lazy bytecode scans and advances serialized bytecode to version 7.
 Its targeted performance gate follows the accepted cold-primary publication
 stage; older measurements below are historical. The full IC performance goal

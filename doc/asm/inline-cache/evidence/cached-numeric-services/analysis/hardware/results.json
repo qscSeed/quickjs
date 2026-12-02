@@ -1,0 +1,2099 @@
+{
+  "scope": "UNSCORED cached ABI fixed two original bodies; original21 workloads/checks; process counters INCLUDE setup/teardown; no hot diagnostic counters",
+  "manifest": {
+    "baseline": {
+      "binary_sha256": "00c1bad3081adbbdcda9e54ee907f4fd8566ddaa37502d8835560fae25a3a486",
+      "library_sha256": "f32e5faa45169c80b85272581038e746abceb32ad7f5c82e3843ee7f96d3444a",
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/tos/libquickjs.a",
+      "bytecodes": "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    },
+    "parent": {
+      "binary_sha256": "95d8f1817ede5deefdab826d6c88dae0f5b851d77ebef353fa5d8e88128f4929",
+      "library_sha256": "0501d6707c36f57e636ea731e941b86ab5367404a6e997529e4d221bd62478f1",
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/tos/libquickjs.a",
+      "bytecodes": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    },
+    "current": {
+      "binary_sha256": "43433a35793b1c22168618d94fc349285a38dc108531f40412bdd9d68dd88d20",
+      "library_sha256": "b17f9184574bc1960c124713778699a2081ebd03edb6253d925ac8dd58f18418",
+      "library": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/tos/libquickjs.a",
+      "bytecodes": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    }
+  },
+  "summary": {
+    "Typescript": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            22022382457,
+            22014114909,
+            22012004110
+          ],
+          "after": [
+            23491142255,
+            23496641503,
+            23466228504
+          ],
+          "change_percent": 6.670099939811136,
+          "pairs": [
+            6.6693955609382405,
+            6.734436520061493,
+            6.606506098821541
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            6286841261,
+            6253302593,
+            6222069288
+          ],
+          "after": [
+            6544411756,
+            6531340958,
+            6519650414
+          ],
+          "change_percent": 4.441595989290503,
+          "pairs": [
+            4.096977867054186,
+            4.446264367747665,
+            4.782671362627222
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            23491142255,
+            23496641503,
+            23466228504
+          ],
+          "after": [
+            23476439548,
+            23386185591,
+            23466676549
+          ],
+          "change_percent": -0.1771426987873692,
+          "pairs": [
+            -0.0625883017539075,
+            -0.4700923405836388,
+            0.0019093183206919662
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            6544411756,
+            6531340958,
+            6519650414
+          ],
+          "after": [
+            6533330760,
+            6502740719,
+            6591027686
+          ],
+          "change_percent": 0.16030676414287015,
+          "pairs": [
+            -0.16931996966481622,
+            -0.4378922978285016,
+            1.094802136119566
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            22022382457,
+            22014114909,
+            22012004110
+          ],
+          "after": [
+            23476439548,
+            23386185591,
+            23466676549
+          ],
+          "change_percent": 6.481141645978572,
+          "pairs": [
+            6.60263299776549,
+            6.2326861092155905,
+            6.608541556373537
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            6286841261,
+            6253302593,
+            6222069288
+          ],
+          "after": [
+            6533330760,
+            6502740719,
+            6591027686
+          ],
+          "change_percent": 4.609022932240103,
+          "pairs": [
+            3.9207208957076967,
+            3.9889022207117097,
+            5.929834286988411
+          ]
+        }
+      }
+    },
+    "Splay": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            1931589796,
+            1930777255,
+            1929070132
+          ],
+          "after": [
+            2004618090,
+            2008954357,
+            2006966363
+          ],
+          "change_percent": 3.9558431280567685,
+          "pairs": [
+            3.7807351307834303,
+            4.048996423463658,
+            4.038019650391855
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            730438621,
+            733440233,
+            728595116
+          ],
+          "after": [
+            738296909,
+            743142527,
+            735255273
+          ],
+          "change_percent": 1.1041230470262953,
+          "pairs": [
+            1.0758313941891195,
+            1.3228472564580374,
+            0.914109476407754
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            2004618090,
+            2008954357,
+            2006966363
+          ],
+          "after": [
+            2003347954,
+            2004143560,
+            2004917783
+          ],
+          "change_percent": -0.13499581917415515,
+          "pairs": [
+            -0.06336049775944597,
+            -0.2394677103159326,
+            -0.1020734596138273
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            738296909,
+            743142527,
+            735255273
+          ],
+          "after": [
+            736749868,
+            730832970,
+            738330791
+          ],
+          "change_percent": -0.48635776127963215,
+          "pairs": [
+            -0.20954184978173584,
+            -1.6564194017657075,
+            0.4182925458597886
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            1931589796,
+            1930777255,
+            1929070132
+          ],
+          "after": [
+            2003347954,
+            2004143560,
+            2004917783
+          ],
+          "change_percent": 3.8155070860466322,
+          "pairs": [
+            3.7149791404261556,
+            3.799832674121695,
+            3.9318244444209727
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            730438621,
+            733440233,
+            728595116
+          ],
+          "after": [
+            736749868,
+            730832970,
+            738330791
+          ],
+          "change_percent": 0.6123952976133662,
+          "pairs": [
+            0.8640352274034591,
+            -0.35548404391936295,
+            1.3362256740683476
+          ]
+        }
+      }
+    },
+    "CodeLoad": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            376408762,
+            376332075,
+            376243520
+          ],
+          "after": [
+            414934387,
+            414595007,
+            414565230
+          ],
+          "change_percent": 10.195906162217682,
+          "pairs": [
+            10.235050001306822,
+            10.1673321361194,
+            10.185347511101316
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            168076438,
+            169913974,
+            168621456
+          ],
+          "after": [
+            162411527,
+            161635487,
+            165324865
+          ],
+          "change_percent": -3.406554397956474,
+          "pairs": [
+            -3.370437324474951,
+            -4.872163722096223,
+            -1.955024632215252
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            414934387,
+            414595007,
+            414565230
+          ],
+          "after": [
+            414723184,
+            414426206,
+            414372219
+          ],
+          "change_percent": -0.04605757359800178,
+          "pairs": [
+            -0.050900336683834535,
+            -0.04071467266849593,
+            -0.046557450078488216
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            162411527,
+            161635487,
+            165324865
+          ],
+          "after": [
+            162059565,
+            161655642,
+            160993522
+          ],
+          "change_percent": -0.948574176960082,
+          "pairs": [
+            -0.216709987586039,
+            0.01246941520953726,
+            -2.619898101837248
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            376408762,
+            376332075,
+            376243520
+          ],
+          "after": [
+            414723184,
+            414426206,
+            414372219
+          ],
+          "change_percent": 10.145152601635044,
+          "pairs": [
+            10.178939989712577,
+            10.122477867452574,
+            10.134048022940046
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            168076438,
+            169913974,
+            168621456
+          ],
+          "after": [
+            162059565,
+            161655642,
+            160993522
+          ],
+          "change_percent": -4.3228148795734445,
+          "pairs": [
+            -3.5798432377535327,
+            -4.8603018372108675,
+            -4.523703080822649
+          ]
+        }
+      }
+    },
+    "Gameboy": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            5410463365,
+            5410415186,
+            5410511270
+          ],
+          "after": [
+            5504740875,
+            5505261779,
+            5504430401
+          ],
+          "change_percent": 1.7438013965239696,
+          "pairs": [
+            1.7425034352857027,
+            1.7530372390907267,
+            1.7358642522520729
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            1049248795,
+            1047260229,
+            1063196810
+          ],
+          "after": [
+            1054668920,
+            1063583268,
+            1045989911
+          ],
+          "change_percent": 0.14350673001573,
+          "pairs": [
+            0.5165719537471469,
+            1.5586421166386089,
+            -1.6184114585520604
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            5504740875,
+            5505261779,
+            5504430401
+          ],
+          "after": [
+            5505398838,
+            5504776892,
+            5504789240
+          ],
+          "change_percent": 0.0032209649195813483,
+          "pairs": [
+            0.011952660714475982,
+            -0.008807701058821671,
+            0.006519094145240878
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            1054668920,
+            1063583268,
+            1045989911
+          ],
+          "after": [
+            1058279198,
+            1038322768,
+            1041807843
+          ],
+          "change_percent": -0.8175025608677444,
+          "pairs": [
+            0.3423138704039985,
+            -2.3750373628480204,
+            -0.3998191527489814
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            5410463365,
+            5410415186,
+            5410511270
+          ],
+          "after": [
+            5505398838,
+            5504776892,
+            5504789240
+          ],
+          "change_percent": 1.7470785286747947,
+          "pairs": [
+            1.7546643715237398,
+            1.744075135752432,
+            1.74249650902214
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            1049248795,
+            1047260229,
+            1063196810
+          ],
+          "after": [
+            1058279198,
+            1038322768,
+            1041807843
+          ],
+          "change_percent": -0.6751690020449175,
+          "pairs": [
+            0.8606541215994357,
+            -0.8534135788326624,
+            -2.0117598923194646
+          ]
+        }
+      }
+    },
+    "Richards": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            269445203,
+            269323087,
+            269415380
+          ],
+          "after": [
+            303800353,
+            304029872,
+            303497311
+          ],
+          "change_percent": 12.762401899597165,
+          "pairs": [
+            12.75032905299116,
+            12.88667280128124,
+            12.65032864864657
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            129110757,
+            129525794,
+            130715917
+          ],
+          "after": [
+            124703603,
+            122993005,
+            119435586
+          ],
+          "change_percent": -5.720920989146583,
+          "pairs": [
+            -3.41346770974319,
+            -5.0436201147703414,
+            -8.629653724572805
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            303800353,
+            304029872,
+            303497311
+          ],
+          "after": [
+            303806148,
+            303906686,
+            303820377
+          ],
+          "change_percent": 0.02259343857697882,
+          "pairs": [
+            0.0019075027210435636,
+            -0.04051772912629925,
+            0.10644773060279888
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            124703603,
+            122993005,
+            119435586
+          ],
+          "after": [
+            125031476,
+            122623763,
+            121671800
+          ],
+          "change_percent": 0.6074768142338538,
+          "pairs": [
+            0.2629218339425199,
+            -0.30021382110307915,
+            1.8723180208618961
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            269445203,
+            269323087,
+            269415380
+          ],
+          "after": [
+            303806148,
+            303906686,
+            303820377
+          ],
+          "change_percent": 12.787878803608276,
+          "pairs": [
+            12.752479768585822,
+            12.84093368497592,
+            12.770242367009633
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            129110757,
+            129525794,
+            130715917
+          ],
+          "after": [
+            125031476,
+            122623763,
+            121671800
+          ],
+          "change_percent": -5.14819744348245,
+          "pairs": [
+            -3.159520627704171,
+            -5.32869229120495,
+            -6.918910265534073
+          ]
+        }
+      }
+    },
+    "DeltaBlue": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            321309811,
+            321498716,
+            321311881
+          ],
+          "after": [
+            357769422,
+            357842922,
+            357776010
+          ],
+          "change_percent": 11.333437320419826,
+          "pairs": [
+            11.347182610617512,
+            11.304619331667865,
+            11.348515618692613
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            141500833,
+            145865905,
+            143857139
+          ],
+          "after": [
+            134374452,
+            133433653,
+            132482672
+          ],
+          "change_percent": -7.167726893340021,
+          "pairs": [
+            -5.036282012558891,
+            -8.523069184673416,
+            -7.906779655891805
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            357769422,
+            357842922,
+            357776010
+          ],
+          "after": [
+            357927078,
+            358140822,
+            357934896
+          ],
+          "change_percent": 0.057239822676491414,
+          "pairs": [
+            0.04406637076994624,
+            0.08324881720029875,
+            0.04440934986109646
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            134374452,
+            133433653,
+            132482672
+          ],
+          "after": [
+            134163334,
+            133173294,
+            133455417
+          ],
+          "change_percent": 0.12641731832889747,
+          "pairs": [
+            -0.15711171049092032,
+            -0.19512244036368198,
+            0.734243192196482
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            321309811,
+            321498716,
+            321311881
+          ],
+          "after": [
+            357927078,
+            358140822,
+            357934896
+          ],
+          "change_percent": 11.397164382521673,
+          "pairs": [
+            11.3962492729486,
+            11.397279110750791,
+            11.397964770558854
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            141500833,
+            145865905,
+            143857139
+          ],
+          "after": [
+            134163334,
+            133173294,
+            133455417
+          ],
+          "change_percent": -7.050370823134822,
+          "pairs": [
+            -5.185481134234737,
+            -8.70156120445007,
+            -7.23059145504068
+          ]
+        }
+      }
+    },
+    "Crypto": {
+      "baseline-to-parent": {
+        "instructions retired": {
+          "before": [
+            2035571036,
+            2035685343,
+            2035433714
+          ],
+          "after": [
+            2172690950,
+            2172410834,
+            2173597485
+          ],
+          "change_percent": 6.74684650774795,
+          "pairs": [
+            6.736189087728794,
+            6.716435399515475,
+            6.787927803774219
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            453176022,
+            441218642,
+            421438432
+          ],
+          "after": [
+            432896740,
+            425516104,
+            423424919
+          ],
+          "change_percent": -2.54429403861145,
+          "pairs": [
+            -4.474923874061454,
+            -3.558901756467492,
+            0.47135876777368857
+          ]
+        }
+      },
+      "parent-to-current": {
+        "instructions retired": {
+          "before": [
+            2172690950,
+            2172410834,
+            2173597485
+          ],
+          "after": [
+            2173157226,
+            2172672814,
+            2172644494
+          ],
+          "change_percent": -0.0034454141126794013,
+          "pairs": [
+            0.02146076044546863,
+            0.012059413251841455,
+            -0.043843950251898356
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            432896740,
+            425516104,
+            423424919
+          ],
+          "after": [
+            426045749,
+            423889197,
+            417835759
+          ],
+          "change_percent": -1.0963118750502043,
+          "pairs": [
+            -1.582592421462914,
+            -0.3823373509736827,
+            -1.319988444043374
+          ]
+        }
+      },
+      "baseline-to-current": {
+        "instructions retired": {
+          "before": [
+            2035571036,
+            2035685343,
+            2035433714
+          ],
+          "after": [
+            2173157226,
+            2172672814,
+            2172644494
+          ],
+          "change_percent": 6.7431686368335075,
+          "pairs": [
+            6.759095485577538,
+            6.729304775467937,
+            6.741107757832876
+          ]
+        },
+        "cycles elapsed": {
+          "before": [
+            453176022,
+            441218642,
+            421438432
+          ],
+          "after": [
+            426045749,
+            423889197,
+            417835759
+          ],
+          "change_percent": -3.612712515980143,
+          "pairs": [
+            -5.986696489427235,
+            -3.927632096741729,
+            -0.8548515575342641
+          ]
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 152944640,
+        "involuntary context switches": 274,
+        "instructions retired": 22022382457,
+        "cycles elapsed": 6286841261
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 157138944,
+        "involuntary context switches": 263,
+        "instructions retired": 23491142255,
+        "cycles elapsed": 6544411756
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 157319168,
+        "involuntary context switches": 303,
+        "instructions retired": 23476439548,
+        "cycles elapsed": 6533330760
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 191250432,
+        "involuntary context switches": 32,
+        "instructions retired": 1931589796,
+        "cycles elapsed": 730438621
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192888832,
+        "involuntary context switches": 33,
+        "instructions retired": 2004618090,
+        "cycles elapsed": 738296909
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192708608,
+        "involuntary context switches": 28,
+        "instructions retired": 2003347954,
+        "cycles elapsed": 736749868
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 44646400,
+        "involuntary context switches": 10,
+        "instructions retired": 376408762,
+        "cycles elapsed": 168076438
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46563328,
+        "involuntary context switches": 18,
+        "instructions retired": 414934387,
+        "cycles elapsed": 162411527
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46170112,
+        "involuntary context switches": 16,
+        "instructions retired": 414723184,
+        "cycles elapsed": 162059565
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 54755328,
+        "involuntary context switches": 41,
+        "instructions retired": 5410463365,
+        "cycles elapsed": 1049248795
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56786944,
+        "involuntary context switches": 45,
+        "instructions retired": 5504740875,
+        "cycles elapsed": 1054668920
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56623104,
+        "involuntary context switches": 48,
+        "instructions retired": 5505398838,
+        "cycles elapsed": 1058279198
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 43122688,
+        "involuntary context switches": 12,
+        "instructions retired": 269445203,
+        "cycles elapsed": 129110757
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44744704,
+        "involuntary context switches": 11,
+        "instructions retired": 303800353,
+        "cycles elapsed": 124703603
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44515328,
+        "involuntary context switches": 7,
+        "instructions retired": 303806148,
+        "cycles elapsed": 125031476
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 43515904,
+        "involuntary context switches": 11,
+        "instructions retired": 321309811,
+        "cycles elapsed": 141500833
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 45072384,
+        "involuntary context switches": 9,
+        "instructions retired": 357769422,
+        "cycles elapsed": 134374452
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 45219840,
+        "involuntary context switches": 10,
+        "instructions retired": 357927078,
+        "cycles elapsed": 134163334
+      }
+    },
+    {
+      "round": 1,
+      "variant": "baseline",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 42991616,
+        "involuntary context switches": 25,
+        "instructions retired": 2035571036,
+        "cycles elapsed": 453176022
+      }
+    },
+    {
+      "round": 1,
+      "variant": "parent",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44761088,
+        "involuntary context switches": 20,
+        "instructions retired": 2172690950,
+        "cycles elapsed": 432896740
+      }
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44941312,
+        "involuntary context switches": 80,
+        "instructions retired": 2173157226,
+        "cycles elapsed": 426045749
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 156975104,
+        "involuntary context switches": 198,
+        "instructions retired": 23386185591,
+        "cycles elapsed": 6502740719
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 157138944,
+        "involuntary context switches": 231,
+        "instructions retired": 23496641503,
+        "cycles elapsed": 6531340958
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 153452544,
+        "involuntary context switches": 252,
+        "instructions retired": 22014114909,
+        "cycles elapsed": 6253302593
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192724992,
+        "involuntary context switches": 38,
+        "instructions retired": 2004143560,
+        "cycles elapsed": 730832970
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192856064,
+        "involuntary context switches": 30,
+        "instructions retired": 2008954357,
+        "cycles elapsed": 743142527
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 191250432,
+        "involuntary context switches": 26,
+        "instructions retired": 1930777255,
+        "cycles elapsed": 733440233
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46153728,
+        "involuntary context switches": 8,
+        "instructions retired": 414426206,
+        "cycles elapsed": 161655642
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46546944,
+        "involuntary context switches": 8,
+        "instructions retired": 414595007,
+        "cycles elapsed": 161635487
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 44646400,
+        "involuntary context switches": 17,
+        "instructions retired": 376332075,
+        "cycles elapsed": 169913974
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56623104,
+        "involuntary context switches": 85,
+        "instructions retired": 5504776892,
+        "cycles elapsed": 1038322768
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56819712,
+        "involuntary context switches": 51,
+        "instructions retired": 5505261779,
+        "cycles elapsed": 1063583268
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 54771712,
+        "involuntary context switches": 34,
+        "instructions retired": 5410415186,
+        "cycles elapsed": 1047260229
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44548096,
+        "involuntary context switches": 15,
+        "instructions retired": 303906686,
+        "cycles elapsed": 122623763
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44711936,
+        "involuntary context switches": 15,
+        "instructions retired": 304029872,
+        "cycles elapsed": 122993005
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 42975232,
+        "involuntary context switches": 10,
+        "instructions retired": 269323087,
+        "cycles elapsed": 129525794
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 45219840,
+        "involuntary context switches": 9,
+        "instructions retired": 358140822,
+        "cycles elapsed": 133173294
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 45105152,
+        "involuntary context switches": 9,
+        "instructions retired": 357842922,
+        "cycles elapsed": 133433653
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 43368448,
+        "involuntary context switches": 14,
+        "instructions retired": 321498716,
+        "cycles elapsed": 145865905
+      }
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44580864,
+        "involuntary context switches": 17,
+        "instructions retired": 2172672814,
+        "cycles elapsed": 423889197
+      }
+    },
+    {
+      "round": 2,
+      "variant": "parent",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44433408,
+        "involuntary context switches": 22,
+        "instructions retired": 2172410834,
+        "cycles elapsed": 425516104
+      }
+    },
+    {
+      "round": 2,
+      "variant": "baseline",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 43335680,
+        "involuntary context switches": 28,
+        "instructions retired": 2035685343,
+        "cycles elapsed": 441218642
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 157188096,
+        "involuntary context switches": 233,
+        "instructions retired": 23466228504,
+        "cycles elapsed": 6519650414
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 157302784,
+        "involuntary context switches": 812,
+        "instructions retired": 23466676549,
+        "cycles elapsed": 6591027686
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "usage": {
+        "maximum resident set size": 152977408,
+        "involuntary context switches": 228,
+        "instructions retired": 22012004110,
+        "cycles elapsed": 6222069288
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192888832,
+        "involuntary context switches": 34,
+        "instructions retired": 2006966363,
+        "cycles elapsed": 735255273
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 192724992,
+        "involuntary context switches": 112,
+        "instructions retired": 2004917783,
+        "cycles elapsed": 738330791
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "usage": {
+        "maximum resident set size": 191578112,
+        "involuntary context switches": 33,
+        "instructions retired": 1929070132,
+        "cycles elapsed": 728595116
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46514176,
+        "involuntary context switches": 12,
+        "instructions retired": 414565230,
+        "cycles elapsed": 165324865
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 46153728,
+        "involuntary context switches": 9,
+        "instructions retired": 414372219,
+        "cycles elapsed": 160993522
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "CodeLoad",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "usage": {
+        "maximum resident set size": 44646400,
+        "involuntary context switches": 11,
+        "instructions retired": 376243520,
+        "cycles elapsed": 168621456
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56819712,
+        "involuntary context switches": 42,
+        "instructions retired": 5504430401,
+        "cycles elapsed": 1045989911
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 56950784,
+        "involuntary context switches": 38,
+        "instructions retired": 5504789240,
+        "cycles elapsed": 1041807843
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "usage": {
+        "maximum resident set size": 54788096,
+        "involuntary context switches": 43,
+        "instructions retired": 5410511270,
+        "cycles elapsed": 1063196810
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44384256,
+        "involuntary context switches": 9,
+        "instructions retired": 303497311,
+        "cycles elapsed": 119435586
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 44531712,
+        "involuntary context switches": 16,
+        "instructions retired": 303820377,
+        "cycles elapsed": 121671800
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "Richards",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Richards"
+      ],
+      "usage": {
+        "maximum resident set size": 42975232,
+        "involuntary context switches": 7,
+        "instructions retired": 269415380,
+        "cycles elapsed": 130715917
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 45072384,
+        "involuntary context switches": 10,
+        "instructions retired": 357776010,
+        "cycles elapsed": 132482672
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 44875776,
+        "involuntary context switches": 23,
+        "instructions retired": 357934896,
+        "cycles elapsed": 133455417
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "DeltaBlue",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "DeltaBlue"
+      ],
+      "usage": {
+        "maximum resident set size": 43499520,
+        "involuntary context switches": 19,
+        "instructions retired": 321311881,
+        "cycles elapsed": 143857139
+      }
+    },
+    {
+      "round": 3,
+      "variant": "parent",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44417024,
+        "involuntary context switches": 26,
+        "instructions retired": 2173597485,
+        "cycles elapsed": 423424919
+      }
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/current",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 44564480,
+        "involuntary context switches": 27,
+        "instructions retired": 2172644494,
+        "cycles elapsed": 417835759
+      }
+    },
+    {
+      "round": 3,
+      "variant": "baseline",
+      "suite": "Crypto",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/hardware/baseline",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "Crypto"
+      ],
+      "usage": {
+        "maximum resident set size": 42975232,
+        "involuntary context switches": 15,
+        "instructions retired": 2035433714,
+        "cycles elapsed": 421438432
+      }
+    }
+  ]
+}

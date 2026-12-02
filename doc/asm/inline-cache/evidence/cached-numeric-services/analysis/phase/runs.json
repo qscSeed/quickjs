@@ -1,0 +1,2396 @@
+[
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153468928,
+      "involuntary context switches": 259,
+      "instructions retired": 22027908500,
+      "cycles elapsed": 6313727502
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 159852530,
+        "cycles": 90938896,
+        "user_ns": 386302,
+        "system_ns": 101809,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 21502708863,
+        "cycles": 5940346208,
+        "user_ns": 31851992,
+        "system_ns": 583988,
+        "footprint_end": 87949864
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 156991488,
+      "involuntary context switches": 859,
+      "instructions retired": 23492422445,
+      "cycles elapsed": 6611730331
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198688915,
+        "cycles": 81541150,
+        "user_ns": 346802,
+        "system_ns": 86959,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 22928571821,
+        "cycles": 6234927575,
+        "user_ns": 34170291,
+        "system_ns": 563916,
+        "footprint_end": 91374120
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157335552,
+      "involuntary context switches": 312,
+      "instructions retired": 23423727996,
+      "cycles elapsed": 6604787514
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199033682,
+        "cycles": 79379472,
+        "user_ns": 335997,
+        "system_ns": 85867,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 22860398471,
+        "cycles": 6225297538,
+        "user_ns": 33821124,
+        "system_ns": 581731,
+        "footprint_end": 91636240
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191594496,
+      "involuntary context switches": 32,
+      "instructions retired": 1945606365,
+      "cycles elapsed": 748823570
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163481220,
+        "cycles": 85498364,
+        "user_ns": 360087,
+        "system_ns": 94283,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 1721946226,
+        "cycles": 626365119,
+        "user_ns": 3018186,
+        "system_ns": 374497,
+        "footprint_end": 59392528
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192708608,
+      "involuntary context switches": 25,
+      "instructions retired": 2022986878,
+      "cycles elapsed": 757280776
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198737995,
+        "cycles": 81144313,
+        "user_ns": 344011,
+        "system_ns": 89079,
+        "footprint_end": 43237832
+      },
+      {
+        "phase": "suite",
+        "instructions": 1767688697,
+        "cycles": 641565770,
+        "user_ns": 3135972,
+        "system_ns": 342306,
+        "footprint_end": 60211752
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192905216,
+      "involuntary context switches": 22,
+      "instructions retired": 2023892493,
+      "cycles elapsed": 759392425
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199551239,
+        "cycles": 80723850,
+        "user_ns": 340047,
+        "system_ns": 91545,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 1767898634,
+        "cycles": 643949105,
+        "user_ns": 3136532,
+        "system_ns": 373895,
+        "footprint_end": 60391976
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 45154304,
+      "involuntary context switches": 26,
+      "instructions retired": 380698553,
+      "cycles elapsed": 170755309
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163174880,
+        "cycles": 84681235,
+        "user_ns": 371561,
+        "system_ns": 85519,
+        "footprint_end": 42025392
+      },
+      {
+        "phase": "suite",
+        "instructions": 154549845,
+        "cycles": 47207179,
+        "user_ns": 248920,
+        "system_ns": 5964,
+        "footprint_end": 43663792
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46153728,
+      "involuntary context switches": 12,
+      "instructions retired": 419416272,
+      "cycles elapsed": 167202891
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199002069,
+        "cycles": 81368512,
+        "user_ns": 343626,
+        "system_ns": 88941,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 160888516,
+        "cycles": 49045877,
+        "user_ns": 263850,
+        "system_ns": 7250,
+        "footprint_end": 44630472
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46678016,
+      "involuntary context switches": 12,
+      "instructions retired": 419205760,
+      "cycles elapsed": 164493631
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198931493,
+        "cycles": 79713329,
+        "user_ns": 338038,
+        "system_ns": 88738,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 160497085,
+        "cycles": 48029926,
+        "user_ns": 261019,
+        "system_ns": 6144,
+        "footprint_end": 45138376
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 55115776,
+      "involuntary context switches": 49,
+      "instructions retired": 5416431769,
+      "cycles elapsed": 1060345564
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162989347,
+        "cycles": 82898657,
+        "user_ns": 361753,
+        "system_ns": 81116,
+        "footprint_end": 42025392
+      },
+      {
+        "phase": "suite",
+        "instructions": 5193088484,
+        "cycles": 940679845,
+        "user_ns": 5187623,
+        "system_ns": 53658,
+        "footprint_end": 53690824
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56934400,
+      "involuntary context switches": 50,
+      "instructions retired": 5511143833,
+      "cycles elapsed": 1053726004
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199300672,
+        "cycles": 81106590,
+        "user_ns": 349589,
+        "system_ns": 90947,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 5254462705,
+        "cycles": 937180783,
+        "user_ns": 5172877,
+        "system_ns": 56309,
+        "footprint_end": 55443912
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56967168,
+      "involuntary context switches": 42,
+      "instructions retired": 5510377131,
+      "cycles elapsed": 1049523803
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199727268,
+        "cycles": 81321461,
+        "user_ns": 348685,
+        "system_ns": 91157,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 5253561082,
+        "cycles": 932403956,
+        "user_ns": 5175935,
+        "system_ns": 22288,
+        "footprint_end": 55460296
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43286528,
+      "involuntary context switches": 9,
+      "instructions retired": 273800722,
+      "cycles elapsed": 132754003
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163660944,
+        "cycles": 84083156,
+        "user_ns": 371315,
+        "system_ns": 82404,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 49844173,
+        "cycles": 12544534,
+        "user_ns": 70124,
+        "system_ns": 473,
+        "footprint_end": 42025416
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44531712,
+      "involuntary context switches": 14,
+      "instructions retired": 307238865,
+      "cycles elapsed": 125997712
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198668223,
+        "cycles": 81876898,
+        "user_ns": 357387,
+        "system_ns": 86092,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 52013670,
+        "cycles": 11067462,
+        "user_ns": 59404,
+        "system_ns": 528,
+        "footprint_end": 43254216
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44892160,
+      "involuntary context switches": 22,
+      "instructions retired": 308496651,
+      "cycles elapsed": 128882272
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199740307,
+        "cycles": 82768693,
+        "user_ns": 368554,
+        "system_ns": 95817,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 52070179,
+        "cycles": 11520991,
+        "user_ns": 65438,
+        "system_ns": 913,
+        "footprint_end": 43598280
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43843584,
+      "involuntary context switches": 13,
+      "instructions retired": 326024539,
+      "cycles elapsed": 146750623
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 164231173,
+        "cycles": 85956510,
+        "user_ns": 367519,
+        "system_ns": 90746,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 100372829,
+        "cycles": 24490834,
+        "user_ns": 131543,
+        "system_ns": 3031,
+        "footprint_end": 42582472
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 44843008,
+      "involuntary context switches": 11,
+      "instructions retired": 361253941,
+      "cycles elapsed": 135550569
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198296040,
+        "cycles": 79759748,
+        "user_ns": 342988,
+        "system_ns": 84608,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 104748019,
+        "cycles": 20524021,
+        "user_ns": 111794,
+        "system_ns": 1035,
+        "footprint_end": 43532744
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45072384,
+      "involuntary context switches": 10,
+      "instructions retired": 362148346,
+      "cycles elapsed": 137367521
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199588951,
+        "cycles": 81908058,
+        "user_ns": 345153,
+        "system_ns": 97879,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 104755534,
+        "cycles": 20857891,
+        "user_ns": 113396,
+        "system_ns": 1849,
+        "footprint_end": 43745736
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43335680,
+      "involuntary context switches": 26,
+      "instructions retired": 2041039610,
+      "cycles elapsed": 426585660
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163332458,
+        "cycles": 84996771,
+        "user_ns": 363716,
+        "system_ns": 89899,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 1817049035,
+        "cycles": 303930386,
+        "user_ns": 1667078,
+        "system_ns": 40156,
+        "footprint_end": 42074568
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44908544,
+      "involuntary context switches": 23,
+      "instructions retired": 2177356353,
+      "cycles elapsed": 418436243
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199243683,
+        "cycles": 81145138,
+        "user_ns": 349389,
+        "system_ns": 92500,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 1920972683,
+        "cycles": 301948480,
+        "user_ns": 1669527,
+        "system_ns": 11351,
+        "footprint_end": 43614664
+      }
+    ]
+  },
+  {
+    "round": 1,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44941312,
+      "involuntary context switches": 22,
+      "instructions retired": 2177777987,
+      "cycles elapsed": 419015578
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199363793,
+        "cycles": 78364783,
+        "user_ns": 339760,
+        "system_ns": 83481,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 1921318482,
+        "cycles": 305645100,
+        "user_ns": 1688160,
+        "system_ns": 14956,
+        "footprint_end": 43631048
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157335552,
+      "involuntary context switches": 228,
+      "instructions retired": 23417788117,
+      "cycles elapsed": 6573908515
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199190463,
+        "cycles": 81779479,
+        "user_ns": 344561,
+        "system_ns": 93900,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 22853796081,
+        "cycles": 6192129100,
+        "user_ns": 33658336,
+        "system_ns": 565290,
+        "footprint_end": 91652648
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 156975104,
+      "involuntary context switches": 356,
+      "instructions retired": 23478660715,
+      "cycles elapsed": 6570849779
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199280120,
+        "cycles": 82596990,
+        "user_ns": 359389,
+        "system_ns": 94764,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 22915037296,
+        "cycles": 6189891298,
+        "user_ns": 33865241,
+        "system_ns": 527259,
+        "footprint_end": 91357736
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153485312,
+      "involuntary context switches": 229,
+      "instructions retired": 22031548416,
+      "cycles elapsed": 6320586789
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162548229,
+        "cycles": 83641659,
+        "user_ns": 368616,
+        "system_ns": 80938,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 21502737857,
+        "cycles": 5953939260,
+        "user_ns": 32438843,
+        "system_ns": 521670,
+        "footprint_end": 87966248
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 193052672,
+      "involuntary context switches": 29,
+      "instructions retired": 2019746146,
+      "cycles elapsed": 752915288
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198489484,
+        "cycles": 79348133,
+        "user_ns": 347183,
+        "system_ns": 84095,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 1764688030,
+        "cycles": 638112595,
+        "user_ns": 3147075,
+        "system_ns": 337103,
+        "footprint_end": 60539432
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 192724992,
+      "involuntary context switches": 32,
+      "instructions retired": 2024704585,
+      "cycles elapsed": 754731572
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198457969,
+        "cycles": 79175986,
+        "user_ns": 348296,
+        "system_ns": 82002,
+        "footprint_end": 43270600
+      },
+      {
+        "phase": "suite",
+        "instructions": 1769210891,
+        "cycles": 640356395,
+        "user_ns": 3149902,
+        "system_ns": 350195,
+        "footprint_end": 60228136
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191561728,
+      "involuntary context switches": 33,
+      "instructions retired": 1940904100,
+      "cycles elapsed": 749339335
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162859442,
+        "cycles": 82367894,
+        "user_ns": 367556,
+        "system_ns": 78605,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 1717817559,
+        "cycles": 629871774,
+        "user_ns": 3082834,
+        "system_ns": 348132,
+        "footprint_end": 59359760
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46678016,
+      "involuntary context switches": 23,
+      "instructions retired": 419181421,
+      "cycles elapsed": 164499184
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199730901,
+        "cycles": 80288890,
+        "user_ns": 344365,
+        "system_ns": 88575,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 160081456,
+        "cycles": 47707343,
+        "user_ns": 266806,
+        "system_ns": 2709,
+        "footprint_end": 45138376
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46153728,
+      "involuntary context switches": 20,
+      "instructions retired": 418425830,
+      "cycles elapsed": 162960823
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198908250,
+        "cycles": 78800644,
+        "user_ns": 357138,
+        "system_ns": 86718,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 160133426,
+        "cycles": 47987634,
+        "user_ns": 267728,
+        "system_ns": 2990,
+        "footprint_end": 44630472
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 45268992,
+      "involuntary context switches": 19,
+      "instructions retired": 379980927,
+      "cycles elapsed": 170526271
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162906848,
+        "cycles": 83463102,
+        "user_ns": 382347,
+        "system_ns": 88425,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 154156841,
+        "cycles": 48330710,
+        "user_ns": 268176,
+        "system_ns": 4650,
+        "footprint_end": 43794888
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56803328,
+      "involuntary context switches": 31,
+      "instructions retired": 5510712798,
+      "cycles elapsed": 1047960671
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198454414,
+        "cycles": 80104642,
+        "user_ns": 361185,
+        "system_ns": 87136,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 5254986202,
+        "cycles": 932930930,
+        "user_ns": 5155648,
+        "system_ns": 58148,
+        "footprint_end": 55296456
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56623104,
+      "involuntary context switches": 64,
+      "instructions retired": 5509903397,
+      "cycles elapsed": 1054839611
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198336403,
+        "cycles": 81556296,
+        "user_ns": 352470,
+        "system_ns": 93282,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 5254566010,
+        "cycles": 938336044,
+        "user_ns": 5191480,
+        "system_ns": 51431,
+        "footprint_end": 55132616
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 55099392,
+      "involuntary context switches": 58,
+      "instructions retired": 5415775795,
+      "cycles elapsed": 1071957960
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162706403,
+        "cycles": 83346154,
+        "user_ns": 368885,
+        "system_ns": 80990,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 5192614779,
+        "cycles": 951551745,
+        "user_ns": 5256485,
+        "system_ns": 52187,
+        "footprint_end": 53674440
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44892160,
+      "involuntary context switches": 10,
+      "instructions retired": 306509176,
+      "cycles elapsed": 125674067
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 197934810,
+        "cycles": 80814138,
+        "user_ns": 346545,
+        "system_ns": 88118,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 52003831,
+        "cycles": 11263862,
+        "user_ns": 61876,
+        "system_ns": 846,
+        "footprint_end": 43598280
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44531712,
+      "involuntary context switches": 12,
+      "instructions retired": 307132942,
+      "cycles elapsed": 126636660
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198516826,
+        "cycles": 81238870,
+        "user_ns": 356434,
+        "system_ns": 88479,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 51984740,
+        "cycles": 10997631,
+        "user_ns": 60012,
+        "system_ns": 423,
+        "footprint_end": 43254216
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43302912,
+      "involuntary context switches": 8,
+      "instructions retired": 273169268,
+      "cycles elapsed": 132781109
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163023024,
+        "cycles": 84315245,
+        "user_ns": 372710,
+        "system_ns": 86946,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 49842284,
+        "cycles": 12574532,
+        "user_ns": 67067,
+        "system_ns": 361,
+        "footprint_end": 42041800
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45072384,
+      "involuntary context switches": 11,
+      "instructions retired": 361949009,
+      "cycles elapsed": 136310867
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199161212,
+        "cycles": 81381638,
+        "user_ns": 350636,
+        "system_ns": 91817,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 104709620,
+        "cycles": 20461622,
+        "user_ns": 112708,
+        "system_ns": 1383,
+        "footprint_end": 43745736
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 44875776,
+      "involuntary context switches": 11,
+      "instructions retired": 361870020,
+      "cycles elapsed": 134728571
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199063152,
+        "cycles": 79759556,
+        "user_ns": 352921,
+        "system_ns": 88709,
+        "footprint_end": 43286984
+      },
+      {
+        "phase": "suite",
+        "instructions": 104744812,
+        "cycles": 20868350,
+        "user_ns": 111911,
+        "system_ns": 1886,
+        "footprint_end": 43565512
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43728896,
+      "involuntary context switches": 12,
+      "instructions retired": 324892932,
+      "cycles elapsed": 144844548
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163099253,
+        "cycles": 84338915,
+        "user_ns": 379601,
+        "system_ns": 87730,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 100395182,
+        "cycles": 24774268,
+        "user_ns": 134902,
+        "system_ns": 2833,
+        "footprint_end": 42467784
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44777472,
+      "involuntary context switches": 22,
+      "instructions retired": 2175535972,
+      "cycles elapsed": 425050304
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198482827,
+        "cycles": 79798769,
+        "user_ns": 344384,
+        "system_ns": 90668,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 1920508959,
+        "cycles": 310965921,
+        "user_ns": 1725516,
+        "system_ns": 11533,
+        "footprint_end": 43467208
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44597248,
+      "involuntary context switches": 30,
+      "instructions retired": 2176531585,
+      "cycles elapsed": 428574016
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198769173,
+        "cycles": 81970179,
+        "user_ns": 352739,
+        "system_ns": 90950,
+        "footprint_end": 43286984
+      },
+      {
+        "phase": "suite",
+        "instructions": 1920800586,
+        "cycles": 311241851,
+        "user_ns": 1725366,
+        "system_ns": 14818,
+        "footprint_end": 43303368
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43335680,
+      "involuntary context switches": 64,
+      "instructions retired": 2039298004,
+      "cycles elapsed": 422970913
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162304284,
+        "cycles": 84011445,
+        "user_ns": 365168,
+        "system_ns": 85211,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 1816248758,
+        "cycles": 301569063,
+        "user_ns": 1693686,
+        "system_ns": 7785,
+        "footprint_end": 42074568
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 156991488,
+      "involuntary context switches": 283,
+      "instructions retired": 23483710437,
+      "cycles elapsed": 6561700431
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198496781,
+        "cycles": 81941372,
+        "user_ns": 375281,
+        "system_ns": 89574,
+        "footprint_end": 43286984
+      },
+      {
+        "phase": "suite",
+        "instructions": 22920852128,
+        "cycles": 6188466319,
+        "user_ns": 33830033,
+        "system_ns": 571326,
+        "footprint_end": 91357712
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 157335552,
+      "involuntary context switches": 255,
+      "instructions retired": 23426282017,
+      "cycles elapsed": 6570049262
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199465385,
+        "cycles": 81447703,
+        "user_ns": 355337,
+        "system_ns": 94952,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 22861809961,
+        "cycles": 6197985303,
+        "user_ns": 33939405,
+        "system_ns": 522082,
+        "footprint_end": 91669032
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Typescript",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Typescript"
+    ],
+    "usage": {
+      "maximum resident set size": 153616384,
+      "involuntary context switches": 200,
+      "instructions retired": 22029803745,
+      "cycles elapsed": 6285712002
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163288601,
+        "cycles": 84896087,
+        "user_ns": 372889,
+        "system_ns": 91336,
+        "footprint_end": 42140080
+      },
+      {
+        "phase": "suite",
+        "instructions": 21501004715,
+        "cycles": 5922406035,
+        "user_ns": 32376985,
+        "system_ns": 517422,
+        "footprint_end": 88097320
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 193052672,
+      "involuntary context switches": 31,
+      "instructions retired": 2025116954,
+      "cycles elapsed": 764116090
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199109320,
+        "cycles": 81276155,
+        "user_ns": 354221,
+        "system_ns": 93530,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1769575138,
+        "cycles": 648477840,
+        "user_ns": 3156848,
+        "system_ns": 388622,
+        "footprint_end": 60539408
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 193069056,
+      "involuntary context switches": 28,
+      "instructions retired": 2024758057,
+      "cycles elapsed": 756589043
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199189630,
+        "cycles": 80512410,
+        "user_ns": 351997,
+        "system_ns": 94251,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1769015103,
+        "cycles": 641167122,
+        "user_ns": 3153708,
+        "system_ns": 359052,
+        "footprint_end": 60555816
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Splay",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Splay"
+    ],
+    "usage": {
+      "maximum resident set size": 191594496,
+      "involuntary context switches": 62,
+      "instructions retired": 1945618416,
+      "cycles elapsed": 737594912
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162838872,
+        "cycles": 82652056,
+        "user_ns": 377881,
+        "system_ns": 83170,
+        "footprint_end": 42025392
+      },
+      {
+        "phase": "suite",
+        "instructions": 1722528958,
+        "cycles": 617534103,
+        "user_ns": 3132081,
+        "system_ns": 345802,
+        "footprint_end": 59392528
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46170112,
+      "involuntary context switches": 19,
+      "instructions retired": 417804511,
+      "cycles elapsed": 165448818
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198312122,
+        "cycles": 79664074,
+        "user_ns": 365343,
+        "system_ns": 83680,
+        "footprint_end": 43286984
+      },
+      {
+        "phase": "suite",
+        "instructions": 160098763,
+        "cycles": 48934251,
+        "user_ns": 272174,
+        "system_ns": 2831,
+        "footprint_end": 44646856
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 46530560,
+      "involuntary context switches": 10,
+      "instructions retired": 417895056,
+      "cycles elapsed": 165605224
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198275287,
+        "cycles": 80844927,
+        "user_ns": 351139,
+        "system_ns": 92951,
+        "footprint_end": 43434440
+      },
+      {
+        "phase": "suite",
+        "instructions": 160211794,
+        "cycles": 48935985,
+        "user_ns": 265185,
+        "system_ns": 4865,
+        "footprint_end": 44990920
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "CodeLoad",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "CodeLoad"
+    ],
+    "usage": {
+      "maximum resident set size": 45285376,
+      "involuntary context switches": 9,
+      "instructions retired": 379873973,
+      "cycles elapsed": 170839705
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162702434,
+        "cycles": 84259218,
+        "user_ns": 377906,
+        "system_ns": 89502,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 154259851,
+        "cycles": 48568347,
+        "user_ns": 261256,
+        "system_ns": 6335,
+        "footprint_end": 43811272
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56934400,
+      "involuntary context switches": 50,
+      "instructions retired": 5510247442,
+      "cycles elapsed": 1039462838
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198602470,
+        "cycles": 78573897,
+        "user_ns": 352449,
+        "system_ns": 82392,
+        "footprint_end": 43581896
+      },
+      {
+        "phase": "suite",
+        "instructions": 5254140173,
+        "cycles": 925879354,
+        "user_ns": 5123409,
+        "system_ns": 51829,
+        "footprint_end": 55443912
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 56803328,
+      "involuntary context switches": 40,
+      "instructions retired": 5510554133,
+      "cycles elapsed": 1054816675
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198761582,
+        "cycles": 80457152,
+        "user_ns": 354188,
+        "system_ns": 89649,
+        "footprint_end": 43450824
+      },
+      {
+        "phase": "suite",
+        "instructions": 5254630035,
+        "cycles": 939923689,
+        "user_ns": 5194083,
+        "system_ns": 60405,
+        "footprint_end": 55296456
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Gameboy",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Gameboy"
+    ],
+    "usage": {
+      "maximum resident set size": 55099392,
+      "involuntary context switches": 49,
+      "instructions retired": 5416251303,
+      "cycles elapsed": 1060657858
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162795421,
+        "cycles": 83142072,
+        "user_ns": 373425,
+        "system_ns": 83682,
+        "footprint_end": 42025416
+      },
+      {
+        "phase": "suite",
+        "instructions": 5193073827,
+        "cycles": 940697908,
+        "user_ns": 5209020,
+        "system_ns": 49507,
+        "footprint_end": 53674440
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44531712,
+      "involuntary context switches": 11,
+      "instructions retired": 307685621,
+      "cycles elapsed": 128186310
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198936125,
+        "cycles": 82772838,
+        "user_ns": 355414,
+        "system_ns": 95837,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 52045448,
+        "cycles": 11350032,
+        "user_ns": 61656,
+        "system_ns": 1404,
+        "footprint_end": 43254216
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 44908544,
+      "involuntary context switches": 11,
+      "instructions retired": 308052137,
+      "cycles elapsed": 125879500
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 199145216,
+        "cycles": 80528881,
+        "user_ns": 351571,
+        "system_ns": 86728,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 51989190,
+        "cycles": 11260145,
+        "user_ns": 62748,
+        "system_ns": 451,
+        "footprint_end": 43614664
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Richards",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Richards"
+    ],
+    "usage": {
+      "maximum resident set size": 43302912,
+      "involuntary context switches": 14,
+      "instructions retired": 273441701,
+      "cycles elapsed": 133143439
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162725716,
+        "cycles": 83769182,
+        "user_ns": 379393,
+        "system_ns": 86416,
+        "footprint_end": 42041800
+      },
+      {
+        "phase": "suite",
+        "instructions": 49999554,
+        "cycles": 12919884,
+        "user_ns": 71324,
+        "system_ns": 1274,
+        "footprint_end": 42041800
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 44859392,
+      "involuntary context switches": 12,
+      "instructions retired": 361005903,
+      "cycles elapsed": 136324008
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198277073,
+        "cycles": 81612539,
+        "user_ns": 350166,
+        "system_ns": 91868,
+        "footprint_end": 43270600
+      },
+      {
+        "phase": "suite",
+        "instructions": 104733065,
+        "cycles": 20679261,
+        "user_ns": 113325,
+        "system_ns": 1727,
+        "footprint_end": 43549128
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 45236224,
+      "involuntary context switches": 8,
+      "instructions retired": 361476721,
+      "cycles elapsed": 135492699
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198644951,
+        "cycles": 80468365,
+        "user_ns": 356078,
+        "system_ns": 91010,
+        "footprint_end": 43598280
+      },
+      {
+        "phase": "suite",
+        "instructions": 104788860,
+        "cycles": 20861090,
+        "user_ns": 114323,
+        "system_ns": 1966,
+        "footprint_end": 43909576
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "DeltaBlue",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "DeltaBlue"
+    ],
+    "usage": {
+      "maximum resident set size": 43728896,
+      "involuntary context switches": 24,
+      "instructions retired": 325095988,
+      "cycles elapsed": 146307450
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 162377215,
+        "cycles": 84451633,
+        "user_ns": 371556,
+        "system_ns": 90095,
+        "footprint_end": 42025392
+      },
+      {
+        "phase": "suite",
+        "instructions": 100524142,
+        "cycles": 24548944,
+        "user_ns": 134697,
+        "system_ns": 1795,
+        "footprint_end": 42451376
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "parent",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/parent",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44564480,
+      "involuntary context switches": 20,
+      "instructions retired": 2176850353,
+      "cycles elapsed": 419945514
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198859447,
+        "cycles": 79823734,
+        "user_ns": 361309,
+        "system_ns": 83169,
+        "footprint_end": 43254216
+      },
+      {
+        "phase": "suite",
+        "instructions": 1920975682,
+        "cycles": 304842588,
+        "user_ns": 1696197,
+        "system_ns": 10217,
+        "footprint_end": 43270600
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "current",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/current",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 44957696,
+      "involuntary context switches": 28,
+      "instructions retired": 2177297497,
+      "cycles elapsed": 418840923
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 198931814,
+        "cycles": 78716524,
+        "user_ns": 353657,
+        "system_ns": 83710,
+        "footprint_end": 43614664
+      },
+      {
+        "phase": "suite",
+        "instructions": 1921246911,
+        "cycles": 304871445,
+        "user_ns": 1694876,
+        "system_ns": 11293,
+        "footprint_end": 43647432
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "suite": "Crypto",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-cache-cause/phase/baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "Crypto"
+    ],
+    "usage": {
+      "maximum resident set size": 43450368,
+      "involuntary context switches": 25,
+      "instructions retired": 2040370949,
+      "cycles elapsed": 431106088
+    },
+    "phases": [
+      {
+        "phase": "setup",
+        "instructions": 163536665,
+        "cycles": 85485696,
+        "user_ns": 372483,
+        "system_ns": 91711,
+        "footprint_end": 42156488
+      },
+      {
+        "phase": "suite",
+        "instructions": 1816270696,
+        "cycles": 308322447,
+        "user_ns": 1713599,
+        "system_ns": 11573,
+        "footprint_end": 42189256
+      }
+    ]
+  }
+]

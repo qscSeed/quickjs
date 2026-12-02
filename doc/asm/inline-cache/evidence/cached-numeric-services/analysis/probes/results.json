@@ -1,0 +1,1414 @@
+[
+  {
+    "name": "Crypto",
+    "groups": {
+      "get_field": {
+        "entries": 1086099,
+        "primitive": 0,
+        "named_miss": 246,
+        "named_own": 1085852,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 174227,
+        "primitive": 6880,
+        "named_miss": 133,
+        "named_own": 13960,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 893,
+        "primitive": 56,
+        "named_miss": 16,
+        "named_own": 821,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 21447,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 20841,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 4770888,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 93220,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 1734863,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 18757,
+        "b1_property_service": 63,
+        "b9_ic_direct_slot": 17654,
+        "b10_ic_other_handler": 256,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 692,
+        "b48_ic_other_handler": 92
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 1494799
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 636,
+        "b2_ic_primitive": 56,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 15,
+        "b10_ic_direct_slot": 565,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 1726799,
+        "b1_property_service": 1719279
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 93216
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 8064,
+        "b1_property_service": 8036
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 170648,
+        "b2_ic_primitive": 6368,
+        "b3_ic_original_lookup": 6368,
+        "b4_ic_record_miss": 106,
+        "b10_ic_direct_slot": 10963,
+        "b11_ic_other_handler": 149164,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 4047
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 2690,
+        "b1_property_service": 19,
+        "b9_ic_direct_slot": 2495,
+        "b10_ic_other_handler": 177,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 4
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 3579,
+        "b2_ic_primitive": 512,
+        "b3_ic_original_lookup": 512,
+        "b4_ic_record_miss": 27,
+        "b10_ic_direct_slot": 2997,
+        "b11_ic_other_handler": 43,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 1086079,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 238,
+        "b10_ic_direct_slot": 865059,
+        "b11_ic_other_handler": 1,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 220781,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 3276089
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 20,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 8,
+        "b10_ic_direct_slot": 12,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 257,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 1,
+        "b10_ic_direct_slot": 256,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": [
+      {
+        "phase": "setup",
+        "named_miss": 5385,
+        "named_get_object": 177,
+        "named_get_primitive": 1,
+        "named_set": 4272,
+        "keyed_get": 126,
+        "keyed_set": 1059,
+        "length": 0,
+        "getter": 0,
+        "transition": 5160,
+        "feedback_allocations": 418,
+        "gc_calls": 9,
+        "gc_ns": 4275000,
+        "gc_bytes_before": 66225536,
+        "gc_bytes_after": 66225536,
+        "add_property": 55752,
+        "resize_properties": 2396
+      },
+      {
+        "phase": "suite",
+        "named_miss": 395,
+        "named_get_object": 2,
+        "named_get_primitive": 3,
+        "named_set": 82,
+        "keyed_get": 2997441,
+        "keyed_set": 1727315,
+        "length": 0,
+        "getter": 0,
+        "transition": 524,
+        "feedback_allocations": 64,
+        "gc_calls": 0,
+        "gc_ns": 0,
+        "gc_bytes_before": 0,
+        "gc_bytes_after": 0,
+        "add_property": 6001,
+        "resize_properties": 1203
+      }
+    ]
+  },
+  {
+    "name": "Typescript",
+    "groups": {
+      "get_field": {
+        "entries": 107158691,
+        "primitive": 0,
+        "named_miss": 61447,
+        "named_own": 106958536,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 31533772,
+        "primitive": 5686620,
+        "named_miss": 17177,
+        "named_own": 8890673,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 4505177,
+        "primitive": 3213708,
+        "named_miss": 2370,
+        "named_own": 1289099,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 27214096,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 20805000,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 4448151,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 772321,
+        "keyed_probe": 772321,
+        "keyed_slow": 145879,
+        "keyed_own": 296061,
+        "keyed_special": 330381
+      },
+      "get_array_el2": {
+        "entries": 582610,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 563741,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 112279,
+        "keyed_probe": 112279,
+        "keyed_slow": 45432,
+        "keyed_own": 2668,
+        "keyed_special": 64179
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 582610
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 21753679,
+        "b1_property_service": 127342,
+        "b9_ic_direct_slot": 14698576,
+        "b10_ic_other_handler": 1054780,
+        "b25_ic_direct_slot": 875332,
+        "b26_ic_other_handler": 3495740,
+        "b35_ic_direct_slot": 232191,
+        "b36_ic_other_handler": 900713,
+        "b47_ic_direct_slot": 51587,
+        "b48_ic_other_handler": 351944
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 2
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 112279
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 4504439,
+        "b2_ic_primitive": 3213708,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 2368,
+        "b10_ic_direct_slot": 1282453,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 5910,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 325478,
+        "b1_property_service": 203346
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 238263,
+        "b1_property_service": 3542
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 703114
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 31501237,
+        "b2_ic_primitive": 5686620,
+        "b3_ic_original_lookup": 5686620,
+        "b4_ic_record_miss": 16742,
+        "b10_ic_direct_slot": 8700226,
+        "b11_ic_other_handler": 15456170,
+        "b21_ic_direct_slot": 132523,
+        "b22_ic_other_handler": 774781,
+        "b26_ic_direct_slot": 50564,
+        "b27_ic_other_handler": 248615,
+        "b33_ic_direct_slot": 7360,
+        "b34_ic_other_handler": 427636
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 5460417,
+        "b1_property_service": 6300,
+        "b9_ic_direct_slot": 4590650,
+        "b10_ic_other_handler": 443790,
+        "b25_ic_direct_slot": 202270,
+        "b26_ic_other_handler": 47445,
+        "b35_ic_direct_slot": 96185,
+        "b36_ic_other_handler": 6493,
+        "b47_ic_direct_slot": 58209,
+        "b48_ic_other_handler": 9077
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 105911
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 772321,
+        "b1_keyed_slow": 145879,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 9,
+        "b21_ic_direct_slot": 210431,
+        "b22_ic_other_handler": 280410,
+        "b26_ic_direct_slot": 85630,
+        "b27_ic_other_handler": 49962,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 112279,
+        "b1_keyed_slow": 45432,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 46561,
+        "b26_ic_direct_slot": 2399,
+        "b27_ic_other_handler": 15253,
+        "b36_ic_direct_slot": 269,
+        "b37_ic_other_handler": 2365,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 32535,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 435,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 10136,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 6296,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 7052,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 8616
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 175712
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 107154084,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 61419,
+        "b10_ic_direct_slot": 93938235,
+        "b11_ic_other_handler": 2666,
+        "b21_ic_direct_slot": 8912954,
+        "b22_ic_other_handler": 88009,
+        "b26_ic_direct_slot": 2790204,
+        "b27_ic_other_handler": 37937,
+        "b33_ic_direct_slot": 1312564,
+        "b34_ic_other_handler": 10096
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 4448149
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 960008
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 772321
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 4607,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 28,
+        "b10_ic_direct_slot": 4540,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 39,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 738,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 2,
+        "b10_ic_direct_slot": 736,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": [
+      {
+        "phase": "setup",
+        "named_miss": 5385,
+        "named_get_object": 177,
+        "named_get_primitive": 1,
+        "named_set": 4272,
+        "keyed_get": 126,
+        "keyed_set": 1059,
+        "length": 0,
+        "getter": 0,
+        "transition": 5160,
+        "feedback_allocations": 418,
+        "gc_calls": 9,
+        "gc_ns": 2176000,
+        "gc_bytes_before": 66225536,
+        "gc_bytes_after": 66225536,
+        "add_property": 55752,
+        "resize_properties": 2396
+      },
+      {
+        "phase": "suite",
+        "named_miss": 81067,
+        "named_get_object": 8,
+        "named_get_primitive": 8362,
+        "named_set": 133642,
+        "keyed_get": 1077874,
+        "keyed_set": 252320,
+        "length": 0,
+        "getter": 0,
+        "transition": 6339633,
+        "feedback_allocations": 667,
+        "gc_calls": 6,
+        "gc_ns": 124574000,
+        "gc_bytes_before": 505247872,
+        "gc_bytes_after": 411373568,
+        "add_property": 7114972,
+        "resize_properties": 2421511
+      }
+    ]
+  },
+  {
+    "name": "Splay",
+    "groups": {
+      "get_field": {
+        "entries": 1336274,
+        "primitive": 0,
+        "named_miss": 151,
+        "named_own": 1336122,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 87776,
+        "primitive": 3,
+        "named_miss": 62,
+        "named_own": 8561,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 14,
+        "primitive": 0,
+        "named_miss": 10,
+        "named_own": 4,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 487004,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 387133,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 16009,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 487000,
+        "b1_property_service": 51,
+        "b9_ic_direct_slot": 178832,
+        "b10_ic_other_handler": 74059,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 208301,
+        "b48_ic_other_handler": 25757
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 2
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 14,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 10,
+        "b10_ic_direct_slot": 4,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 62556,
+        "b2_ic_primitive": 3,
+        "b3_ic_original_lookup": 3,
+        "b4_ic_record_miss": 36,
+        "b10_ic_direct_slot": 1,
+        "b11_ic_other_handler": 60540,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 1976
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 4,
+        "b1_property_service": 4,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 25220,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 26,
+        "b10_ic_direct_slot": 8560,
+        "b11_ic_other_handler": 16634,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 1311306,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 138,
+        "b10_ic_direct_slot": 701773,
+        "b11_ic_other_handler": 1,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 609394,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 16007
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 24968,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 13,
+        "b10_ic_direct_slot": 24955,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": [
+      {
+        "phase": "setup",
+        "named_miss": 5385,
+        "named_get_object": 177,
+        "named_get_primitive": 1,
+        "named_set": 4272,
+        "keyed_get": 126,
+        "keyed_set": 1059,
+        "length": 0,
+        "getter": 0,
+        "transition": 5160,
+        "feedback_allocations": 418,
+        "gc_calls": 9,
+        "gc_ns": 1882000,
+        "gc_bytes_before": 66225536,
+        "gc_bytes_after": 66225536,
+        "add_property": 55752,
+        "resize_properties": 2396
+      },
+      {
+        "phase": "suite",
+        "named_miss": 223,
+        "named_get_object": 1,
+        "named_get_primitive": 3,
+        "named_set": 55,
+        "keyed_get": 0,
+        "keyed_set": 0,
+        "length": 0,
+        "getter": 0,
+        "transition": 99816,
+        "feedback_allocations": 33,
+        "gc_calls": 4,
+        "gc_ns": 58724000,
+        "gc_bytes_before": 335093760,
+        "gc_bytes_after": 335049216,
+        "add_property": 1128033,
+        "resize_properties": 24966
+      }
+    ]
+  },
+  {
+    "name": "CodeLoad",
+    "groups": {
+      "get_field": {
+        "entries": 1063,
+        "primitive": 0,
+        "named_miss": 556,
+        "named_own": 438,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 1054,
+        "primitive": 112,
+        "named_miss": 293,
+        "named_own": 173,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 196,
+        "primitive": 0,
+        "named_miss": 46,
+        "named_own": 150,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 828,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 1501,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 1144,
+        "keyed_probe": 1144,
+        "keyed_slow": 951,
+        "keyed_own": 174,
+        "keyed_special": 19
+      },
+      "get_array_el2": {
+        "entries": 8,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 8,
+        "keyed_probe": 8,
+        "keyed_slow": 2,
+        "keyed_own": 0,
+        "keyed_special": 6
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 710,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 710,
+        "keyed_probe": 710,
+        "keyed_slow": 685,
+        "keyed_own": 5,
+        "keyed_special": 20
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 8
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 8,
+        "b1_keyed_slow": 2,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 6,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 8
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 805,
+        "b1_property_service": 245,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 562,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 16
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 225
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 710
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 194,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 44,
+        "b10_ic_direct_slot": 134,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 14,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 2,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 624,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 86,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 984
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 998,
+        "b2_ic_primitive": 92,
+        "b3_ic_original_lookup": 92,
+        "b4_ic_record_miss": 264,
+        "b10_ic_direct_slot": 153,
+        "b11_ic_other_handler": 473,
+        "b21_ic_direct_slot": 16,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 23,
+        "b1_property_service": 23,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 672
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 1144,
+        "b1_keyed_slow": 951,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 147,
+        "b22_ic_other_handler": 17,
+        "b26_ic_direct_slot": 27,
+        "b27_ic_other_handler": 2,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 8
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 710,
+        "b1_keyed_slow": 685,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 4,
+        "b27_ic_other_handler": 16,
+        "b36_ic_direct_slot": 1,
+        "b37_ic_other_handler": 4,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 56,
+        "b2_ic_primitive": 20,
+        "b3_ic_original_lookup": 20,
+        "b4_ic_record_miss": 29,
+        "b10_ic_direct_slot": 4,
+        "b11_ic_other_handler": 3,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 855
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 1021,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 515,
+        "b10_ic_direct_slot": 437,
+        "b11_ic_other_handler": 61,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 8
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 1276
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 1302
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 1144
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 42,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 41,
+        "b10_ic_direct_slot": 1,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 2,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 2,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": [
+      {
+        "phase": "setup",
+        "named_miss": 5385,
+        "named_get_object": 177,
+        "named_get_primitive": 1,
+        "named_set": 4272,
+        "keyed_get": 126,
+        "keyed_set": 1059,
+        "length": 0,
+        "getter": 0,
+        "transition": 5160,
+        "feedback_allocations": 418,
+        "gc_calls": 9,
+        "gc_ns": 1844000,
+        "gc_bytes_before": 66225536,
+        "gc_bytes_after": 66225536,
+        "add_property": 55752,
+        "resize_properties": 2396
+      },
+      {
+        "phase": "suite",
+        "named_miss": 901,
+        "named_get_object": 13,
+        "named_get_primitive": 16,
+        "named_set": 268,
+        "keyed_get": 959,
+        "keyed_set": 685,
+        "length": 0,
+        "getter": 64,
+        "transition": 580,
+        "feedback_allocations": 129,
+        "gc_calls": 0,
+        "gc_ns": 0,
+        "gc_bytes_before": 0,
+        "gc_bytes_after": 0,
+        "add_property": 7328,
+        "resize_properties": 718
+      }
+    ]
+  }
+]

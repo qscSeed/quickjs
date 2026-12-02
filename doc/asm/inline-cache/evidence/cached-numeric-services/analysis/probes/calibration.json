@@ -1,0 +1,1258 @@
+[
+  {
+    "name": "keyed-own",
+    "groups": {
+      "get_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 1000,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 1000,
+        "keyed_probe": 1000,
+        "keyed_slow": 0,
+        "keyed_own": 1000,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 1000,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 1000,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 1000
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 1000
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": []
+  },
+  {
+    "name": "keyed-primitive",
+    "groups": {
+      "get_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 1000,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 1000,
+        "keyed_probe": 1000,
+        "keyed_slow": 1000,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 1000,
+        "b1_keyed_slow": 1000,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 1000
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 1000
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": []
+  },
+  {
+    "name": "named-own",
+    "groups": {
+      "get_field": {
+        "entries": 1000,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 1000,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 1000,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 1000,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": []
+  },
+  {
+    "name": "named-primitive",
+    "groups": {
+      "get_field": {
+        "entries": 1000,
+        "primitive": 1000,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_field2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_length": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_field": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el2": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "get_array_el3": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      },
+      "put_array_el": {
+        "entries": 0,
+        "primitive": 0,
+        "named_miss": 0,
+        "named_own": 0,
+        "keyed_hash": 0,
+        "keyed_probe": 0,
+        "keyed_slow": 0,
+        "keyed_own": 0,
+        "keyed_special": 0
+      }
+    },
+    "counts": {
+      "qjs_bc_resume_keyed_lookup_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el2": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_cached_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_put_array_el": {
+        "b0_entry": 0,
+        "b1_property_service": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_lookup_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el3": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_put_field": {
+        "b0_entry": 0,
+        "b1_property_service": 0,
+        "b9_ic_direct_slot": 0,
+        "b10_ic_other_handler": 0,
+        "b25_ic_direct_slot": 0,
+        "b26_ic_other_handler": 0,
+        "b35_ic_direct_slot": 0,
+        "b36_ic_other_handler": 0,
+        "b47_ic_direct_slot": 0,
+        "b48_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_lookup_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_get_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b34_ic_direct_slot": 0,
+        "b35_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_array_el3": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_array_el2": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_probe_put_array_el": {
+        "b0_entry": 0,
+        "b1_keyed_slow": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b36_ic_direct_slot": 0,
+        "b37_ic_other_handler": 0,
+        "b49_ic_direct_slot": 0,
+        "b50_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_field2": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_resume_keyed_compare_put_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_cached_get_field": {
+        "b0_entry": 1000,
+        "b2_ic_primitive": 1000,
+        "b3_ic_original_lookup": 1000,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_bc_cached_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_compare_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_bc_resume_keyed_hash_get_array_el": {
+        "b0_entry": 0
+      },
+      "qjs_asm_handler_get_field": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      },
+      "qjs_asm_handler_get_length": {
+        "b0_entry": 0,
+        "b2_ic_primitive": 0,
+        "b3_ic_original_lookup": 0,
+        "b4_ic_record_miss": 0,
+        "b10_ic_direct_slot": 0,
+        "b11_ic_other_handler": 0,
+        "b21_ic_direct_slot": 0,
+        "b22_ic_other_handler": 0,
+        "b26_ic_direct_slot": 0,
+        "b27_ic_other_handler": 0,
+        "b33_ic_direct_slot": 0,
+        "b34_ic_other_handler": 0
+      }
+    },
+    "c_phases": []
+  }
+]

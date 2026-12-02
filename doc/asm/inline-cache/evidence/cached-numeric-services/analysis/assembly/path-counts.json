@@ -1,0 +1,341 @@
+{
+  "baseline": {
+    "js_asm_rt_get_key": {
+      "condition": "receiver object, key JS_TAG_INT, class JS_CLASS_ARRAY; stop at tail branch relocation",
+      "instructions": 5,
+      "path": [
+        {
+          "address": "0x1a620",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "address": "0x1a624",
+          "op": "ldp",
+          "args": "x10, x9, [x0, #0x38]"
+        },
+        {
+          "address": "0x1a628",
+          "op": "str",
+          "args": "x8, [x9, #0x30]"
+        },
+        {
+          "address": "0x1a62c",
+          "op": "ldr",
+          "args": "x0, [x10, #0x48]"
+        },
+        {
+          "address": "0x1a630",
+          "op": "b",
+          "args": "0x1a630 <_js_asm_rt_get_key+0x10>"
+        }
+      ]
+    },
+    "js_asm_rt_set_key": {
+      "condition": "receiver object, key JS_TAG_INT, class JS_CLASS_ARRAY; stop at tail branch relocation",
+      "instructions": 6,
+      "path": [
+        {
+          "address": "0x1a634",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "address": "0x1a638",
+          "op": "ldp",
+          "args": "x10, x9, [x0, #0x38]"
+        },
+        {
+          "address": "0x1a63c",
+          "op": "str",
+          "args": "x8, [x9, #0x30]"
+        },
+        {
+          "address": "0x1a640",
+          "op": "ldr",
+          "args": "x0, [x10, #0x48]"
+        },
+        {
+          "address": "0x1a644",
+          "op": "mov",
+          "args": "w7, #0x8000"
+        },
+        {
+          "address": "0x1a648",
+          "op": "b",
+          "args": "0x1a648 <_js_asm_rt_set_key+0x14>"
+        }
+      ]
+    }
+  },
+  "parent": {
+    "js_asm_rt_get_key": {
+      "condition": "receiver object, key JS_TAG_INT, class JS_CLASS_ARRAY; stop at tail branch relocation",
+      "instructions": 22,
+      "path": [
+        {
+          "address": "0x1b824",
+          "op": "stp",
+          "args": "x24, x23, [sp, #-0x40]!"
+        },
+        {
+          "address": "0x1b828",
+          "op": "stp",
+          "args": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "address": "0x1b82c",
+          "op": "stp",
+          "args": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "address": "0x1b830",
+          "op": "stp",
+          "args": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "address": "0x1b834",
+          "op": "add",
+          "args": "x29, sp, #0x30"
+        },
+        {
+          "address": "0x1b838",
+          "op": "ldp",
+          "args": "x8, x9, [x0, #0x38]"
+        },
+        {
+          "address": "0x1b83c",
+          "op": "ldr",
+          "args": "x19, [x8, #0x48]"
+        },
+        {
+          "address": "0x1b840",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "address": "0x1b844",
+          "op": "str",
+          "args": "x8, [x9, #0x30]"
+        },
+        {
+          "address": "0x1b848",
+          "op": "cmn",
+          "args": "w2, #0x1"
+        },
+        {
+          "address": "0x1b84c",
+          "op": "b.ne",
+          "args": "0x1b948 <_js_asm_rt_get_key+0x124>"
+        },
+        {
+          "address": "0x1b850",
+          "op": "mov",
+          "args": "x21, x0"
+        },
+        {
+          "address": "0x1b854",
+          "op": "cbnz",
+          "args": "w4, 0x1b864 <_js_asm_rt_get_key+0x40>"
+        },
+        {
+          "address": "0x1b858",
+          "op": "ldrh",
+          "args": "w8, [x1, #0x12]"
+        },
+        {
+          "address": "0x1b85c",
+          "op": "cmp",
+          "args": "w8, #0x1"
+        },
+        {
+          "address": "0x1b860",
+          "op": "b.ne",
+          "args": "0x1b948 <_js_asm_rt_get_key+0x124>"
+        },
+        {
+          "address": "0x1b948",
+          "op": "mov",
+          "args": "x0, x19"
+        },
+        {
+          "address": "0x1b94c",
+          "op": "ldp",
+          "args": "x29, x30, [sp, #0x30]"
+        },
+        {
+          "address": "0x1b950",
+          "op": "ldp",
+          "args": "x20, x19, [sp, #0x20]"
+        },
+        {
+          "address": "0x1b954",
+          "op": "ldp",
+          "args": "x22, x21, [sp, #0x10]"
+        },
+        {
+          "address": "0x1b958",
+          "op": "ldp",
+          "args": "x24, x23, [sp], #0x40"
+        },
+        {
+          "address": "0x1b95c",
+          "op": "b",
+          "args": "0x1b95c <_js_asm_rt_get_key+0x138>"
+        }
+      ]
+    },
+    "js_asm_rt_set_key": {
+      "condition": "receiver object, key JS_TAG_INT, class JS_CLASS_ARRAY; stop at tail branch relocation",
+      "instructions": 27,
+      "path": [
+        {
+          "address": "0x1b988",
+          "op": "sub",
+          "args": "sp, sp, #0x80"
+        },
+        {
+          "address": "0x1b98c",
+          "op": "stp",
+          "args": "x26, x25, [sp, #0x30]"
+        },
+        {
+          "address": "0x1b990",
+          "op": "stp",
+          "args": "x24, x23, [sp, #0x40]"
+        },
+        {
+          "address": "0x1b994",
+          "op": "stp",
+          "args": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "address": "0x1b998",
+          "op": "stp",
+          "args": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "address": "0x1b99c",
+          "op": "stp",
+          "args": "x29, x30, [sp, #0x70]"
+        },
+        {
+          "address": "0x1b9a0",
+          "op": "add",
+          "args": "x29, sp, #0x70"
+        },
+        {
+          "address": "0x1b9a4",
+          "op": "ldp",
+          "args": "x8, x9, [x0, #0x38]"
+        },
+        {
+          "address": "0x1b9a8",
+          "op": "ldr",
+          "args": "x19, [x8, #0x48]"
+        },
+        {
+          "address": "0x1b9ac",
+          "op": "ldr",
+          "args": "x8, [x0]"
+        },
+        {
+          "address": "0x1b9b0",
+          "op": "str",
+          "args": "x8, [x9, #0x30]"
+        },
+        {
+          "address": "0x1b9b4",
+          "op": "cmn",
+          "args": "w2, #0x1"
+        },
+        {
+          "address": "0x1b9b8",
+          "op": "b.ne",
+          "args": "0x1bb04 <_js_asm_rt_set_key+0x17c>"
+        },
+        {
+          "address": "0x1b9bc",
+          "op": "mov",
+          "args": "x20, x0"
+        },
+        {
+          "address": "0x1b9c0",
+          "op": "cbnz",
+          "args": "w4, 0x1b9d0 <_js_asm_rt_set_key+0x48>"
+        },
+        {
+          "address": "0x1b9c4",
+          "op": "ldrh",
+          "args": "w8, [x1, #0x12]"
+        },
+        {
+          "address": "0x1b9c8",
+          "op": "cmp",
+          "args": "w8, #0x1"
+        },
+        {
+          "address": "0x1b9cc",
+          "op": "b.ne",
+          "args": "0x1bb04 <_js_asm_rt_set_key+0x17c>"
+        },
+        {
+          "address": "0x1bb04",
+          "op": "mov",
+          "args": "x0, x19"
+        },
+        {
+          "address": "0x1bb08",
+          "op": "mov",
+          "args": "w7, #0x8000"
+        },
+        {
+          "address": "0x1bb0c",
+          "op": "ldp",
+          "args": "x29, x30, [sp, #0x70]"
+        },
+        {
+          "address": "0x1bb10",
+          "op": "ldp",
+          "args": "x20, x19, [sp, #0x60]"
+        },
+        {
+          "address": "0x1bb14",
+          "op": "ldp",
+          "args": "x22, x21, [sp, #0x50]"
+        },
+        {
+          "address": "0x1bb18",
+          "op": "ldp",
+          "args": "x24, x23, [sp, #0x40]"
+        },
+        {
+          "address": "0x1bb1c",
+          "op": "ldp",
+          "args": "x26, x25, [sp, #0x30]"
+        },
+        {
+          "address": "0x1bb20",
+          "op": "add",
+          "args": "sp, sp, #0x80"
+        },
+        {
+          "address": "0x1bb24",
+          "op": "b",
+          "args": "0x1bb24 <_js_asm_rt_set_key+0x19c>"
+        }
+      ]
+    }
+  },
+  "accounting": {
+    "scope": "Predicted added wrapper instructions using separate explicit input counts; comparison is not same-process attribution",
+    "crypto_c_calls": 4724818,
+    "per_call_delta": {
+      "js_asm_rt_get_key": 17,
+      "js_asm_rt_set_key": 21
+    },
+    "predicted_added_instructions": 87231070,
+    "mean_phase_extra_instructions": 104393487.33333325,
+    "prediction_fraction": 0.8355987737191607
+  }
+}

@@ -1,5 +1,12 @@
 # V8-style inline caches for the generated interpreter
 
+Current diagnosis and retained C-service fix:
+[cached numeric services](CACHED-NUMERIC-SERVICES.md). The overall goal remains
+active: named-read ICs have measured benefits, but integer accesses to non-fast
+arrays still bypass keyed IC execution and ordinary own descriptors fall to C.
+Repair this applicable coverage gap and retain full performance acceptance;
+the historical milestones below are not a completion claim.
+
 Objective: migrate V8's inline-cache architecture into this QuickJS interpreter, preserve JavaScript semantics and ownership, and validate an actual performance benefit. This is an active implementation plan, not a completion report. The accepted baseline is `68a1166` in `../quickjs-llvm-builtins`; implementation lives on `perf/v8-inline-cache` in `quickjs-llvm-ic`. Baseline binaries and the pinned test262 corpus remain frozen in that worktree.
 
 ## Reference implementation

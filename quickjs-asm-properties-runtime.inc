@@ -100,6 +100,22 @@ int js_asm_rt_set(JSAsmState *s, JSValue obj, uint32_t atom, JSValue val, JSValu
     return JS_SetPropertyInternal(s->b->realm, obj, atom, val, receiver, JS_PROP_THROW_STRICT);
 }
 
+/* Keep conversion/learning owners in their own C frame. Integer array and
+ * TypedArray services must not save these registers before their tail call. */
+static no_inline JSValue js_asm_ic_get_key(JSAsmState *s, JSValue obj, JSValue key,
+                                         JSContext *ctx)
+{
+    JSAtom atom = JS_ValueToAtom(ctx, key);
+    JS_FreeValue(ctx, key);
+    if (atom == JS_ATOM_NULL)
+        return JS_EXCEPTION;
+    js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+                       obj, atom, FALSE);
+    JSValue result = JS_GetProperty(ctx, obj, atom);
+    JS_FreeAtom(ctx, atom);
+    return result;
+}
+
 JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
 {
     JSContext *ctx = s->b->realm;
@@ -108,18 +124,28 @@ JSValue js_asm_rt_get_key(JSAsmState *s, JSValue obj, JSValue key)
      * All other object cases already normalize the key in their slow path.
      * Do it once, then classify without invoking user code a second time. */
     if (JS_IsObject(obj) && (JS_VALUE_GET_TAG(key) != JS_TAG_INT ||
-                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT)) {
-        JSAtom atom = JS_ValueToAtom(ctx, key);
-        JS_FreeValue(ctx, key);
-        if (atom == JS_ATOM_NULL)
-            return JS_EXCEPTION;
-        js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
-                           obj, atom, FALSE);
-        JSValue result = JS_GetProperty(ctx, obj, atom);
-        JS_FreeAtom(ctx, atom);
-        return result;
-    }
+                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT))
+        return js_asm_ic_get_key(s, obj, key, ctx);
     return JS_GetPropertyValue(ctx, obj, key);
+}
+
+static no_inline int js_asm_ic_set_key(JSAsmState *s, JSValue obj, JSValue key,
+                                     JSValue val, JSContext *ctx)
+{
+    JSAtom atom = JS_ValueToAtom(ctx, key);
+    JS_FreeValue(ctx, key);
+    if (atom == JS_ATOM_NULL) {
+        JS_FreeValue(ctx, val);
+        return -1;
+    }
+    js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
+                       obj, atom, TRUE);
+    JSICStoreObservation observation = js_ic_store_begin(ctx,
+        s->pc - s->b->byte_code_buf - 5, obj, atom, TRUE);
+    int result = JS_SetPropertyInternal(ctx, obj, atom, val, obj, JS_PROP_THROW_STRICT);
+    js_ic_store_end(ctx, s->b, &observation, obj, atom, result);
+    JS_FreeAtom(ctx, atom);
+    return result;
 }
 
 #ifdef CONFIG_ASM_TYPED_STORE_TEST
@@ -133,22 +159,8 @@ int js_asm_rt_set_key(JSAsmState *s, JSValue obj, JSValue key, JSValue val)
     JSContext *ctx = s->b->realm;
     s->sf->cur_pc = s->pc;
     if (JS_IsObject(obj) && (JS_VALUE_GET_TAG(key) != JS_TAG_INT ||
-                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT)) {
-        JSAtom atom = JS_ValueToAtom(ctx, key);
-        JS_FreeValue(ctx, key);
-        if (atom == JS_ATOM_NULL) {
-            JS_FreeValue(ctx, val);
-            return -1;
-        }
-        js_ic_keyed_record(ctx->rt, s->b, s->pc - s->b->byte_code_buf - 5,
-                           obj, atom, TRUE);
-        JSICStoreObservation observation = js_ic_store_begin(ctx,
-            s->pc - s->b->byte_code_buf - 5, obj, atom, TRUE);
-        int result = JS_SetPropertyInternal(ctx, obj, atom, val, obj, JS_PROP_THROW_STRICT);
-        js_ic_store_end(ctx, s->b, &observation, obj, atom, result);
-        JS_FreeAtom(ctx, atom);
-        return result;
-    }
+                            JS_VALUE_GET_OBJ(obj)->class_id == JS_CLASS_OBJECT))
+        return js_asm_ic_set_key(s, obj, key, val, ctx);
     return JS_SetPropertyValue(ctx, obj, key, val, JS_PROP_THROW_STRICT);
 }
 

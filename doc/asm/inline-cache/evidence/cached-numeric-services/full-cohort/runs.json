@@ -1,0 +1,956 @@
+[
+  {
+    "wall_started": "2026-12-02T19:24:33+0800",
+    "wall_finished": "2026-12-02T19:25:30+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.60782979102805,
+    "scores": {
+      "Richards": 2010.0,
+      "DeltaBlue": 1986.0,
+      "Crypto": 3264.0,
+      "RayTrace": 4543.0,
+      "EarleyBoyer": 5897.0,
+      "RegExp": 1697.0,
+      "Splay": 10431.0,
+      "SplayLatency": 23058.0,
+      "NavierStokes": 7803.0,
+      "PdfJS": 13398.0,
+      "Mandreel": 3218.0,
+      "MandreelLatency": 29153.0,
+      "Gameboy": 24140.0,
+      "CodeLoad": 44622.0,
+      "Box2D": 10458.0,
+      "zlib": 6497.0,
+      "Typescript": 34573.0,
+      "Score (version 9)": 8215.0
+    },
+    "rusage": {
+      "maximum resident set size": 655917056,
+      "page reclaims": 43663,
+      "page faults": 2,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12330,
+      "instructions retired": 1129580347986,
+      "cycles elapsed": 246076746261
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:25:30+0800",
+    "wall_finished": "2026-12-02T19:26:28+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.65920383296907,
+    "scores": {
+      "Richards": 2506.0,
+      "DeltaBlue": 2568.0,
+      "Crypto": 3151.0,
+      "RayTrace": 4630.0,
+      "EarleyBoyer": 5835.0,
+      "RegExp": 1694.0,
+      "Splay": 10072.0,
+      "SplayLatency": 27826.0,
+      "NavierStokes": 7686.0,
+      "PdfJS": 13223.0,
+      "Mandreel": 3259.0,
+      "MandreelLatency": 28651.0,
+      "Gameboy": 25205.0,
+      "CodeLoad": 42217.0,
+      "Box2D": 11196.0,
+      "zlib": 6461.0,
+      "Typescript": 33911.0,
+      "Score (version 9)": 8510.0
+    },
+    "rusage": {
+      "maximum resident set size": 704970752,
+      "page reclaims": 43988,
+      "page faults": 11,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12503,
+      "instructions retired": 1163628554976,
+      "cycles elapsed": 246303513952
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:26:28+0800",
+    "wall_finished": "2026-12-02T19:27:25+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.055652499897406,
+    "scores": {
+      "Richards": 2497.0,
+      "DeltaBlue": 2572.0,
+      "Crypto": 3117.0,
+      "RayTrace": 4850.0,
+      "EarleyBoyer": 5944.0,
+      "RegExp": 1690.0,
+      "Splay": 10072.0,
+      "SplayLatency": 26306.0,
+      "NavierStokes": 7709.0,
+      "PdfJS": 13449.0,
+      "Mandreel": 3279.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 25229.0,
+      "CodeLoad": 41474.0,
+      "Box2D": 11174.0,
+      "zlib": 6593.0,
+      "Typescript": 34129.0,
+      "Score (version 9)": 8527.0
+    },
+    "rusage": {
+      "maximum resident set size": 705118208,
+      "page reclaims": 44010,
+      "page faults": 11,
+      "voluntary context switches": 0,
+      "involuntary context switches": 10313,
+      "instructions retired": 1163378683680,
+      "cycles elapsed": 243820992140
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:27:25+0800",
+    "wall_finished": "2026-12-02T19:28:21+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 55.6457284160424,
+    "scores": {
+      "Richards": 2422.0,
+      "DeltaBlue": 2345.0,
+      "Crypto": 3583.0,
+      "RayTrace": 5065.0,
+      "EarleyBoyer": 6229.0,
+      "RegExp": 1700.0,
+      "Splay": 10920.0,
+      "SplayLatency": 24152.0,
+      "NavierStokes": 7282.0,
+      "PdfJS": 13911.0,
+      "Mandreel": 3570.0,
+      "MandreelLatency": 32371.0,
+      "Gameboy": 28212.0,
+      "CodeLoad": 44262.0,
+      "Box2D": 11992.0,
+      "zlib": 7132.0,
+      "Typescript": 37858.0,
+      "Score (version 9)": 8894.0
+    },
+    "rusage": {
+      "maximum resident set size": 699285504,
+      "page reclaims": 43628,
+      "page faults": 3,
+      "voluntary context switches": 37,
+      "involuntary context switches": 11571,
+      "instructions retired": 1175032224930,
+      "cycles elapsed": 237629916576
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:28:21+0800",
+    "wall_finished": "2026-12-02T19:29:18+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.13378637493588,
+    "scores": {
+      "Richards": 2821.0,
+      "DeltaBlue": 2748.0,
+      "Crypto": 3302.0,
+      "RayTrace": 4948.0,
+      "EarleyBoyer": 6169.0,
+      "RegExp": 1700.0,
+      "Splay": 10480.0,
+      "SplayLatency": 28692.0,
+      "NavierStokes": 7123.0,
+      "PdfJS": 13789.0,
+      "Mandreel": 3420.0,
+      "MandreelLatency": 31353.0,
+      "Gameboy": 27939.0,
+      "CodeLoad": 41787.0,
+      "Box2D": 11992.0,
+      "zlib": 6767.0,
+      "Typescript": 36141.0,
+      "Score (version 9)": 8923.0
+    },
+    "rusage": {
+      "maximum resident set size": 701071360,
+      "page reclaims": 43749,
+      "page faults": 12,
+      "voluntary context switches": 37,
+      "involuntary context switches": 10431,
+      "instructions retired": 1202309080960,
+      "cycles elapsed": 244109064712
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:29:18+0800",
+    "wall_finished": "2026-12-02T19:30:14+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 1,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.48755762493238,
+    "scores": {
+      "Richards": 2764.0,
+      "DeltaBlue": 2695.0,
+      "Crypto": 3447.0,
+      "RayTrace": 4909.0,
+      "EarleyBoyer": 6135.0,
+      "RegExp": 1709.0,
+      "Splay": 10309.0,
+      "SplayLatency": 22479.0,
+      "NavierStokes": 7025.0,
+      "PdfJS": 13789.0,
+      "Mandreel": 3512.0,
+      "MandreelLatency": 31753.0,
+      "Gameboy": 27993.0,
+      "CodeLoad": 42391.0,
+      "Box2D": 11992.0,
+      "zlib": 6972.0,
+      "Typescript": 36213.0,
+      "Score (version 9)": 8822.0
+    },
+    "rusage": {
+      "maximum resident set size": 671678464,
+      "page reclaims": 44280,
+      "page faults": 12,
+      "voluntary context switches": 0,
+      "involuntary context switches": 11211,
+      "instructions retired": 1208307289741,
+      "cycles elapsed": 241180139957
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:30:14+0800",
+    "wall_finished": "2026-12-02T19:31:10+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.20658449991606,
+    "scores": {
+      "Richards": 2817.0,
+      "DeltaBlue": 2737.0,
+      "Crypto": 3470.0,
+      "RayTrace": 5075.0,
+      "EarleyBoyer": 6134.0,
+      "RegExp": 1684.0,
+      "Splay": 10504.0,
+      "SplayLatency": 29726.0,
+      "NavierStokes": 7192.0,
+      "PdfJS": 13235.0,
+      "Mandreel": 3561.0,
+      "MandreelLatency": 31956.0,
+      "Gameboy": 27832.0,
+      "CodeLoad": 42069.0,
+      "Box2D": 12015.0,
+      "zlib": 7058.0,
+      "Typescript": 36295.0,
+      "Score (version 9)": 9013.0
+    },
+    "rusage": {
+      "maximum resident set size": 701235200,
+      "page reclaims": 43760,
+      "page faults": 12,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12624,
+      "instructions retired": 1210179404196,
+      "cycles elapsed": 239869773288
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:31:10+0800",
+    "wall_finished": "2026-12-02T19:32:07+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.704710500082,
+    "scores": {
+      "Richards": 2761.0,
+      "DeltaBlue": 2774.0,
+      "Crypto": 3363.0,
+      "RayTrace": 4909.0,
+      "EarleyBoyer": 6067.0,
+      "RegExp": 1707.0,
+      "Splay": 10431.0,
+      "SplayLatency": 29023.0,
+      "NavierStokes": 7136.0,
+      "PdfJS": 13911.0,
+      "Mandreel": 3455.0,
+      "MandreelLatency": 31353.0,
+      "Gameboy": 28048.0,
+      "CodeLoad": 41868.0,
+      "Box2D": 11980.0,
+      "zlib": 6917.0,
+      "Typescript": 36182.0,
+      "Score (version 9)": 8944.0
+    },
+    "rusage": {
+      "maximum resident set size": 701530112,
+      "page reclaims": 43779,
+      "page faults": 12,
+      "voluntary context switches": 37,
+      "involuntary context switches": 11020,
+      "instructions retired": 1205578399095,
+      "cycles elapsed": 242128627544
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:32:07+0800",
+    "wall_finished": "2026-12-02T19:33:03+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 55.89153999998234,
+    "scores": {
+      "Richards": 2426.0,
+      "DeltaBlue": 2329.0,
+      "Crypto": 3524.0,
+      "RayTrace": 5129.0,
+      "EarleyBoyer": 6264.0,
+      "RegExp": 1695.0,
+      "Splay": 10952.0,
+      "SplayLatency": 30551.0,
+      "NavierStokes": 7221.0,
+      "PdfJS": 13911.0,
+      "Mandreel": 3510.0,
+      "MandreelLatency": 32163.0,
+      "Gameboy": 27672.0,
+      "CodeLoad": 43567.0,
+      "Box2D": 11980.0,
+      "zlib": 7072.0,
+      "Typescript": 38198.0,
+      "Score (version 9)": 8980.0
+    },
+    "rusage": {
+      "maximum resident set size": 689438720,
+      "page reclaims": 43019,
+      "page faults": 12,
+      "voluntary context switches": 37,
+      "involuntary context switches": 11058,
+      "instructions retired": 1174727115584,
+      "cycles elapsed": 238624386547
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:33:03+0800",
+    "wall_finished": "2026-12-02T19:34:00+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.427131792064756,
+    "scores": {
+      "Richards": 2492.0,
+      "DeltaBlue": 2572.0,
+      "Crypto": 3034.0,
+      "RayTrace": 4634.0,
+      "EarleyBoyer": 5914.0,
+      "RegExp": 1684.0,
+      "Splay": 10170.0,
+      "SplayLatency": 28531.0,
+      "NavierStokes": 7420.0,
+      "PdfJS": 13310.0,
+      "Mandreel": 3259.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 25060.0,
+      "CodeLoad": 42216.0,
+      "Box2D": 11174.0,
+      "zlib": 6513.0,
+      "Typescript": 34120.0,
+      "Score (version 9)": 8503.0
+    },
+    "rusage": {
+      "maximum resident set size": 703266816,
+      "page reclaims": 43885,
+      "page faults": 11,
+      "voluntary context switches": 37,
+      "involuntary context switches": 10767,
+      "instructions retired": 1157296311753,
+      "cycles elapsed": 245100873464
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:34:00+0800",
+    "wall_finished": "2026-12-02T19:34:58+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.709820457967,
+    "scores": {
+      "Richards": 2522.0,
+      "DeltaBlue": 2539.0,
+      "Crypto": 3146.0,
+      "RayTrace": 4703.0,
+      "EarleyBoyer": 5848.0,
+      "RegExp": 1653.0,
+      "Splay": 10080.0,
+      "SplayLatency": 25289.0,
+      "NavierStokes": 7671.0,
+      "PdfJS": 13410.0,
+      "Mandreel": 3248.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 25302.0,
+      "CodeLoad": 42826.0,
+      "Box2D": 10570.0,
+      "zlib": 6486.0,
+      "Typescript": 33741.0,
+      "Score (version 9)": 8443.0
+    },
+    "rusage": {
+      "maximum resident set size": 715063296,
+      "page reclaims": 44602,
+      "page faults": 11,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12269,
+      "instructions retired": 1165606839805,
+      "cycles elapsed": 246330775532
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:34:58+0800",
+    "wall_finished": "2026-12-02T19:35:56+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 2,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.60059287515469,
+    "scores": {
+      "Richards": 2005.0,
+      "DeltaBlue": 1990.0,
+      "Crypto": 3258.0,
+      "RayTrace": 4556.0,
+      "EarleyBoyer": 5899.0,
+      "RegExp": 1695.0,
+      "Splay": 10415.0,
+      "SplayLatency": 30171.0,
+      "NavierStokes": 7709.0,
+      "PdfJS": 13487.0,
+      "Mandreel": 3283.0,
+      "MandreelLatency": 29325.0,
+      "Gameboy": 24251.0,
+      "CodeLoad": 43310.0,
+      "Box2D": 10378.0,
+      "zlib": 6469.0,
+      "Typescript": 34564.0,
+      "Score (version 9)": 8337.0
+    },
+    "rusage": {
+      "maximum resident set size": 690814976,
+      "page reclaims": 43103,
+      "page faults": 11,
+      "voluntary context switches": 37,
+      "involuntary context switches": 10816,
+      "instructions retired": 1127865635319,
+      "cycles elapsed": 245877787872
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:35:56+0800",
+    "wall_finished": "2026-12-02T19:36:52+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "tos-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.387846041005105,
+    "scores": {
+      "Richards": 2333.0,
+      "DeltaBlue": 2332.0,
+      "Crypto": 3480.0,
+      "RayTrace": 5101.0,
+      "EarleyBoyer": 6286.0,
+      "RegExp": 1692.0,
+      "Splay": 10936.0,
+      "SplayLatency": 25041.0,
+      "NavierStokes": 7221.0,
+      "PdfJS": 13979.0,
+      "Mandreel": 3537.0,
+      "MandreelLatency": 32371.0,
+      "Gameboy": 27966.0,
+      "CodeLoad": 44073.0,
+      "Box2D": 11857.0,
+      "zlib": 6939.0,
+      "Typescript": 37701.0,
+      "Score (version 9)": 8846.0
+    },
+    "rusage": {
+      "maximum resident set size": 682541056,
+      "page reclaims": 43578,
+      "page faults": 3,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12725,
+      "instructions retired": 1173144710689,
+      "cycles elapsed": 240526839737
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:36:52+0800",
+    "wall_finished": "2026-12-02T19:37:49+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "tos-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.13837891607545,
+    "scores": {
+      "Richards": 2814.0,
+      "DeltaBlue": 2751.0,
+      "Crypto": 3375.0,
+      "RayTrace": 4899.0,
+      "EarleyBoyer": 6125.0,
+      "RegExp": 1661.0,
+      "Splay": 10284.0,
+      "SplayLatency": 28956.0,
+      "NavierStokes": 7136.0,
+      "PdfJS": 13669.0,
+      "Mandreel": 3459.0,
+      "MandreelLatency": 31552.0,
+      "Gameboy": 28212.0,
+      "CodeLoad": 41626.0,
+      "Box2D": 12003.0,
+      "zlib": 6785.0,
+      "Typescript": 36029.0,
+      "Score (version 9)": 8916.0
+    },
+    "rusage": {
+      "maximum resident set size": 698908672,
+      "page reclaims": 43624,
+      "page faults": 5,
+      "voluntary context switches": 37,
+      "involuntary context switches": 10608,
+      "instructions retired": 1203906967651,
+      "cycles elapsed": 244022288224
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:37:49+0800",
+    "wall_finished": "2026-12-02T19:38:46+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "tos-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 56.647755708079785,
+    "scores": {
+      "Richards": 2804.0,
+      "DeltaBlue": 2766.0,
+      "Crypto": 3403.0,
+      "RayTrace": 5096.0,
+      "EarleyBoyer": 6183.0,
+      "RegExp": 1694.0,
+      "Splay": 10455.0,
+      "SplayLatency": 24235.0,
+      "NavierStokes": 7192.0,
+      "PdfJS": 13802.0,
+      "Mandreel": 3507.0,
+      "MandreelLatency": 31753.0,
+      "Gameboy": 27939.0,
+      "CodeLoad": 42329.0,
+      "Box2D": 11380.0,
+      "zlib": 6913.0,
+      "Typescript": 36347.0,
+      "Score (version 9)": 8882.0
+    },
+    "rusage": {
+      "maximum resident set size": 708444160,
+      "page reclaims": 44211,
+      "page faults": 12,
+      "voluntary context switches": 19,
+      "involuntary context switches": 11088,
+      "instructions retired": 1207765829287,
+      "cycles elapsed": 241803854616
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:38:46+0800",
+    "wall_finished": "2026-12-02T19:39:44+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "plain-baseline",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.680736042093486,
+    "scores": {
+      "Richards": 2009.0,
+      "DeltaBlue": 1975.0,
+      "Crypto": 3266.0,
+      "RayTrace": 4620.0,
+      "EarleyBoyer": 5937.0,
+      "RegExp": 1699.0,
+      "Splay": 10463.0,
+      "SplayLatency": 22716.0,
+      "NavierStokes": 7726.0,
+      "PdfJS": 13487.0,
+      "Mandreel": 3273.0,
+      "MandreelLatency": 29325.0,
+      "Gameboy": 24162.0,
+      "CodeLoad": 43836.0,
+      "Box2D": 10448.0,
+      "zlib": 6475.0,
+      "Typescript": 34331.0,
+      "Score (version 9)": 8214.0
+    },
+    "rusage": {
+      "maximum resident set size": 696320000,
+      "page reclaims": 43439,
+      "page faults": 11,
+      "voluntary context switches": 37,
+      "involuntary context switches": 12066,
+      "instructions retired": 1129786464556,
+      "cycles elapsed": 246236351660
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:39:44+0800",
+    "wall_finished": "2026-12-02T19:40:41+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "plain-parent",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.379700125195086,
+    "scores": {
+      "Richards": 2511.0,
+      "DeltaBlue": 2562.0,
+      "Crypto": 3142.0,
+      "RayTrace": 4694.0,
+      "EarleyBoyer": 5895.0,
+      "RegExp": 1633.0,
+      "Splay": 10072.0,
+      "SplayLatency": 24162.0,
+      "NavierStokes": 7531.0,
+      "PdfJS": 13436.0,
+      "Mandreel": 3276.0,
+      "MandreelLatency": 28816.0,
+      "Gameboy": 24989.0,
+      "CodeLoad": 42969.0,
+      "Box2D": 10518.0,
+      "zlib": 6562.0,
+      "Typescript": 33866.0,
+      "Score (version 9)": 8416.0
+    },
+    "rusage": {
+      "maximum resident set size": 714866688,
+      "page reclaims": 44605,
+      "page faults": 11,
+      "voluntary context switches": 0,
+      "involuntary context switches": 10490,
+      "instructions retired": 1165396282288,
+      "cycles elapsed": 245216760508
+    }
+  },
+  {
+    "wall_started": "2026-12-02T19:40:41+0800",
+    "wall_finished": "2026-12-02T19:41:38+0800",
+    "state_after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "state_before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "round": 3,
+    "variant": "plain-current",
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-transition/.obj-ic-noalloc/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-metadata/.obj-ic-metadata/plain/bytecode"
+    ],
+    "returncode": 0,
+    "valid": true,
+    "elapsed_seconds": 57.44841341697611,
+    "scores": {
+      "Richards": 2522.0,
+      "DeltaBlue": 2556.0,
+      "Crypto": 3156.0,
+      "RayTrace": 4860.0,
+      "EarleyBoyer": 5950.0,
+      "RegExp": 1704.0,
+      "Splay": 10089.0,
+      "SplayLatency": 28100.0,
+      "NavierStokes": 7640.0,
+      "PdfJS": 13373.0,
+      "Mandreel": 3270.0,
+      "MandreelLatency": 28984.0,
+      "Gameboy": 25302.0,
+      "CodeLoad": 42100.0,
+      "Box2D": 11131.0,
+      "zlib": 6506.0,
+      "Typescript": 33938.0,
+      "Score (version 9)": 8566.0
+    },
+    "rusage": {
+      "maximum resident set size": 704217088,
+      "page reclaims": 43944,
+      "page faults": 11,
+      "voluntary context switches": 0,
+      "involuntary context switches": 12946,
+      "instructions retired": 1166925656713,
+      "cycles elapsed": 245084413353
+    }
+  }
+]
