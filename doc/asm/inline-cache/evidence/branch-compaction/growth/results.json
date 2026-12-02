@@ -1,0 +1,820 @@
+{
+  "scope": "Directed cold-compilation scaling diagnostic, distinct from scored Octane",
+  "source_sha256": "c21776573640557530de093937964ab8aa760048d8f5283dc0d3b24f3d57aae1",
+  "summary": {
+    "plain": {
+      "32": {
+        "parent_ns": 21349.911966240958,
+        "candidate_ns": 20613.84823510134,
+        "elapsed_change_percent": -3.4476195138578913
+      },
+      "256": {
+        "parent_ns": 225816.23845815397,
+        "candidate_ns": 140692.39859883548,
+        "elapsed_change_percent": -37.696066695882415
+      },
+      "2048": {
+        "parent_ns": 7037817.656141378,
+        "candidate_ns": 1144677.486974651,
+        "elapsed_change_percent": -83.73533468893199
+      },
+      "8192": {
+        "parent_ns": 103020307.87549023,
+        "candidate_ns": 4791331.602576586,
+        "elapsed_change_percent": -95.34913872673786
+      }
+    },
+    "tos": {
+      "32": {
+        "parent_ns": 23904.146518505444,
+        "candidate_ns": 22740.32509737747,
+        "elapsed_change_percent": -4.868701002259057
+      },
+      "256": {
+        "parent_ns": 219327.88081743388,
+        "candidate_ns": 139646.80789064316,
+        "elapsed_change_percent": -36.32965979054722
+      },
+      "2048": {
+        "parent_ns": 7105620.311549381,
+        "candidate_ns": 1144863.1452168445,
+        "elapsed_change_percent": -83.88792118042109
+      },
+      "8192": {
+        "parent_ns": 102595828.96389398,
+        "candidate_ns": 4771141.098997572,
+        "elapsed_change_percent": -95.34957595529868
+      }
+    }
+  },
+  "samples": [
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 11221000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 1,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-32-plain-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 11166000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 1,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-32-plain-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 16744000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 1,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-32-tos-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 15093000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 1,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-32-tos-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 48113000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 1,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-256-plain-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 28021000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 1,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-256-plain-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 44019000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 1,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-256-tos-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 27743000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 1,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-256-tos-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 223009000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 1,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-2048-plain-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36658000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 1,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-2048-plain-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 230540000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 1,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-2048-tos-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36585000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 1,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-2048-tos-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 416010000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 1,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-8192-plain-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19385000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 1,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-8192-plain-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 397947000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 1,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-8192-tos-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19151000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 1,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/1-8192-tos-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 9799000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 2,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-32-tos-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 10091000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 2,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-32-tos-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 9907000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 2,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-32-plain-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 10392000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 2,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-32-plain-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 27858000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 2,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-256-tos-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 44341000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 2,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-256-tos-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 28499000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 2,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-256-plain-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 43987000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 2,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-256-plain-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36717000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 2,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-2048-tos-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 230049000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 2,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-2048-tos-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36802000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 2,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-2048-plain-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 228950000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 2,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-2048-plain-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19001000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 2,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-8192-tos-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 418202000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 2,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-8192-tos-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19003000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 2,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-8192-plain-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 405884000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 2,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/2-8192-plain-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 10105000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 3,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-32-tos-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 9939000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 3,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-32-tos-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 10432000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 3,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-32-plain-parent.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 32,
+      "iterations": 500,
+      "nanoseconds": 9898000,
+      "wire_bytes": 1492,
+      "wire_fnv1a64": "586adcca0f0bca28",
+      "round": 3,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "32",
+        "500",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-32-plain-candidate.qbc"
+      ],
+      "wire_sha256": "afeb4833f92c293ed522be050ef8800751a4df62a53c8c99089aa920ad804886"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 43244000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 3,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-256-tos-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 28189000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 3,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-256-tos-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 43528000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 3,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-256-plain-parent.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 256,
+      "iterations": 200,
+      "nanoseconds": 27899000,
+      "wire_bytes": 11408,
+      "wire_fnv1a64": "3e4a1749cb7e1192",
+      "round": 3,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "256",
+        "200",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-256-plain-candidate.qbc"
+      ],
+      "wire_sha256": "6bb7cc85c950a21bc8c888334cb458c589b627f5b903a7518961d756e566a9d1"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 221661000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 3,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-2048-tos-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36605000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 3,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-2048-tos-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 223718000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 3,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-2048-plain-parent.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 2048,
+      "iterations": 32,
+      "nanoseconds": 36430000,
+      "wire_bytes": 93099,
+      "wire_fnv1a64": "2e65d2eea029a710",
+      "round": 3,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "2048",
+        "32",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-2048-plain-candidate.qbc"
+      ],
+      "wire_sha256": "3865de553fae06759038dddcde2e16ed8acb32646725bd3afc4b433cbfb38cdd"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 415296000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 3,
+      "variant": "tos-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-8192-tos-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19102000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 3,
+      "variant": "tos-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/tos-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-8192-tos-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 414422000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 3,
+      "variant": "plain-parent",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-parent",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-8192-plain-parent.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    },
+    {
+      "branches": 8192,
+      "iterations": 4,
+      "nanoseconds": 19110000,
+      "wire_bytes": 375723,
+      "wire_fnv1a64": "71f9b25f6909f8f9",
+      "round": 3,
+      "variant": "plain-candidate",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/plain-candidate",
+        "8192",
+        "4",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/growth/3-8192-plain-candidate.qbc"
+      ],
+      "wire_sha256": "08ad6b5898edf7f82cb2d448a381f69a1bd7fe7a12bf6e12fa17f836b9e729db"
+    }
+  ]
+}

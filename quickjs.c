@@ -19780,6 +19780,7 @@ typedef struct JumpSlot {
     int size;
     int pos;
     int label;
+    int removed; /* cumulative bytes removed through this jump */
 } JumpSlot;
 
 typedef struct LabelSlot {
@@ -32969,6 +32970,7 @@ static int find_jump_target(JSFunctionDef *s, int label0, int *pop, int *pline)
 }
 
 #include "quickjs-bytecode-writer.inc"
+#include "quickjs-bytecode-shrink.inc"
 
 static void push_short_int(JSBytecodeWriter *writer, int val)
 {
@@ -33830,79 +33832,8 @@ static __exception int resolve_labels(JSContext *ctx, JSFunctionDef *s)
     assert(dbuf_error(&bc_out) || !writer.remaining);
 #if SHORT_OPCODES
     if (OPTIMIZE) {
-        /* more jump optimizations */
-        int patch_offsets = 0;
-        for (i = 0, jp = s->jump_slots; i < s->jump_count; i++, jp++) {
-            LabelSlot *ls;
-            JumpSlot *jp1;
-            int j, pos, diff, delta;
-
-            delta = 3;
-            switch (op = jp->op) {
-            case OP_goto16:
-                delta = 1;
-                /* fall thru */
-            case OP_if_false:
-            case OP_if_true:
-            case OP_goto:
-                pos = jp->pos;
-                diff = s->label_slots[jp->label].addr - pos;
-                if (diff >= -128 && diff <= 127 + delta) {
-                    //put_u8(bc_out.buf + pos, diff);
-                    jp->size = 1;
-                    if (op == OP_goto16) {
-                        bc_out.buf[pos - 1] = jp->op = OP_goto8;
-                    } else {
-                        bc_out.buf[pos - 1] = jp->op = OP_if_false8 + (op - OP_if_false);
-                    }
-                    goto shrink;
-                } else
-                if (diff == (int16_t)diff && op == OP_goto) {
-                    //put_u16(bc_out.buf + pos, diff);
-                    jp->size = 2;
-                    delta = 2;
-                    bc_out.buf[pos - 1] = jp->op = OP_goto16;
-                shrink:
-                    /* XXX: should reduce complexity, using 2 finger copy scheme */
-                    memmove(bc_out.buf + pos + jp->size, bc_out.buf + pos + jp->size + delta,
-                            bc_out.size - pos - jp->size - delta);
-                    bc_out.size -= delta;
-                    patch_offsets++;
-                    for (j = 0, ls = s->label_slots; j < s->label_count; j++, ls++) {
-                        if (ls->addr > pos)
-                            ls->addr -= delta;
-                    }
-                    for (j = i + 1, jp1 = jp + 1; j < s->jump_count; j++, jp1++) {
-                        if (jp1->pos > pos)
-                            jp1->pos -= delta;
-                    }
-                    for (j = 0; j < s->line_number_count; j++) {
-                        if (s->line_number_slots[j].pc > pos)
-                            s->line_number_slots[j].pc -= delta;
-                    }
-                    continue;
-                }
-                break;
-            }
-        }
-        if (patch_offsets) {
-            JumpSlot *jp1;
-            int j;
-            for (j = 0, jp1 = s->jump_slots; j < s->jump_count; j++, jp1++) {
-                int diff1 = s->label_slots[jp1->label].addr - jp1->pos;
-                switch (jp1->size) {
-                case 1:
-                    put_u8(bc_out.buf + jp1->pos, diff1);
-                    break;
-                case 2:
-                    put_u16(bc_out.buf + jp1->pos, diff1);
-                    break;
-                case 4:
-                    put_u32(bc_out.buf + jp1->pos, diff1);
-                    break;
-                }
-            }
-        }
+        /* more jump optimizations: choose widths before compacting once */
+        js_bc_shrink(s, &bc_out);
     }
     js_free(ctx, s->jump_slots);
     s->jump_slots = NULL;

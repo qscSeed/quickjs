@@ -1,0 +1,37 @@
+{
+  "started": "2026-12-02T10:16:28.988300+08:00",
+  "scope": "Isolated original RegExp, 3 serial rotating rounds; non-PGO/non-LTO; not full-suite acceptance",
+  "binaries": {
+    "plain-original": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "sha256": "4e4266f7c1e0870cffda5db94c337a7689e0ddf9bdd5824588faa150e861793e"
+    },
+    "plain-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/octane",
+      "sha256": "dc390e99fdc28025de25266bf31e767e0f8a692b2072d22187f37a5396a62966"
+    },
+    "plain-candidate": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+      "sha256": "3a81e9aa3e16ab2f234a3e5db5eed6ae0eca02fd0668144268241e6c0dcfdb2a"
+    },
+    "tos-original": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "sha256": "892deebfb46fa8ab1fadd53aea03670f84196d434a7edd672f45b7a328fbb019"
+    },
+    "tos-parent": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/octane",
+      "sha256": "afd23724ffdfda031088867ca68fc068d8f0b90146deb1ce03ef8e1866362841"
+    },
+    "tos-candidate": {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+      "sha256": "a41345368751da108ff901ed5c3f9a0f12413cdb876954cc0a329cc5847315da"
+    }
+  },
+  "parent": "ad4e45b",
+  "candidate": "22e0cce plus byte-identical branch compaction",
+  "assertions_start": "2026-12-02 10:16:28 +0800 \nAssertion status system-wide:\n   BackgroundTask                 0\n   ApplePushServiceTask           0\n   UserIsActive                   1\n   PreventUserIdleDisplaySleep    1\n   SoftwareUpdateTask             0\n   PreventSystemSleep             1\n   PreventSystemSleepSecurityIndicator 0\n   ExternalMedia                  0\n   InternalPreventDisplaySleep    1\n   PreventUserIdleSystemSleep     1\n   NetworkClientActive            0\nListed by owning process:\n   pid 602(WindowServer): [0x0010742a0009a614] 00:04:06 UserIsActive named: \"com.apple.iohideventsystem.queue.tickle serviceID:1002cc1eb service:AppleMultitouchDevice product:Apple Internal Keyboard / Trackpad eventType:11\"  \n\tTimeout will fire in 354 secs Action=TimeoutActionRelease\n   pid 87972(UURemote): [0x000410b800018aae] 336:10:07 PreventUserIdleSystemSleep named: \"UURemote Disable Idle System Sleep\"  \n   pid 545(powerd): [0x0010742b0001a618] 01:01:18 PreventUserIdleSystemSleep named: \"Powerd - Prevent sleep while display is on\"  \n   pid 545(powerd): [0x0000009a001085a4] 00:00:09 InternalPreventDisplaySleep named: \"com.apple.powermanagement.delayDisplayOff\"  \n\tTimeout will fire in 291 secs Action=TimeoutActionTurnOff\n   pid 1622(Caffeine): [0x001082820005814b] 00:00:07 PreventUserIdleDisplaySleep named: \"\"  \n\tTimeout will fire in 1 secs Action=<unknown action>\n   pid 80098(caffeinate): [0x001082890001814c] 00:00:00 PreventUserIdleSystemSleep named: \"caffeinate command-line tool\"  \n\tDetails: caffeinate asserting on behalf of 'python3' (pid 80088)\n\tLocalized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.\n   pid 80098(caffeinate): [0x001082890005814d] 00:00:00 PreventUserIdleDisplaySleep named: \"caffeinate command-line tool\"  \n\tDetails: caffeinate asserting on behalf of 'python3' (pid 80088)\n\tLocalized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.\n   pid 80098(caffeinate): [0x001082890007814e] 00:00:00 PreventSystemSleep named: \"caffeinate command-line tool\"  \n\tDetails: caffeinate asserting on behalf of 'python3' (pid 80088)\n\tLocalized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.\nKernel Assertions: 0x100=MAGICWAKE\n   id=562  level=255 0x100=MAGICWAKE creat=2026/11/11 09:27  mod=2026/12/2 09:22 description=en0 owner=IOSkywalkNetworkBSDClient\n",
+  "power_start": {
+    "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+    "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+  }
+}

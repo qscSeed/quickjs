@@ -1,0 +1,21 @@
+RUN clang -O2 -g -I. -c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.c -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.o
+/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.c:10:10: error: '../quickjs.h' file not found, did you mean 'quickjs.h'?
+   10 | #include "../quickjs.h"
+      |          ^~~~~~~~~~~~~~
+      |          "quickjs.h"
+/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.c:11:10: error: '../quickjs-libc.h' file not found, did you mean 'quickjs-libc.h'?
+   11 | #include "../quickjs-libc.h"
+      |          ^~~~~~~~~~~~~~~~~~~
+      |          "quickjs-libc.h"
+2 errors generated.
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnose.py", line 12, in <module>
+    run(['clang','-O2','-g','-I.','-c',O/'fixed-driver.c','-o',O/'fixed-driver.o'])
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnose.py", line 5, in run
+    print('RUN',' '.join(map(str,a)),flush=True);return subprocess.run(list(map(str,a)),check=True,**kw)
+                                                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['clang', '-O2', '-g', '-I.', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.c', '-o', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/diagnostic/fixed-driver.o']' returned non-zero exit status 1.

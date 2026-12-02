@@ -235,3 +235,33 @@ bytecode identity and standard-profile checks. The accepted original remains
 68a1166; Gameboy/Typescript/CodeLoad deficits and the complete goal remain open.
 Investigate cold CodeLoad work and remaining method-completion costs using
 measured evidence; avoid manual code-position tuning or weakening guards.
+
+
+Final bytecode branch compaction is now retained:
+[compiler checkpoint](BRANCH-COMPACTION.md). Fixed-work phase clocks identify
+late shrinking at about 320 ns/function versus original 95 ns. A prefix sum
+plus one compaction preserves the old width decisions and exact bytecode while
+reducing the measured phase about 27%. Mixed-stream and boundary oracle tests
+pass 306612 checks in all three modes; parser/debug/ROM/serialization tests pass
+53488, ASan and full exact upstream test262 parity remain unchanged. All 198
+generator tests and the layout check pass; native handler/bridge bytes match.
+
+Three-round full non-PGO/non-LTO means are original 8304/9006, parent 8471/8770,
+current 8491/8934 (ordinary/cached). Current vs parent total +0.239/+1.870%,
+throughput +0.323/+1.220%, but parent cached Gameboy has a 17728 low and candidate
+cached RegExp a 1391 low. Preserve all samples; do not attribute total gains to
+the compiler change. Isolated RegExp does not reproduce 1391, but cached is
+−0.853% in all three pairs, an open small regression. CodeLoad is +1.183/+0.697%
+in the full cohort and +1.149/−0.235% isolated. All scored cohorts stayed on AC
+without sleep/wake events and without overlapping builds/tests/profiles.
+
+Independent fixed compile/free scaling work checks both execution outcomes
+and identical serialized SHA-256: 8192 branches fall about 103 ms → 4.8 ms in
+both ABIs; 32 branches improve about 3–5%. This justifies the compiler algorithm
+without claiming a whole-IC speedup. No persistent layout, bytecode version,
+GPR, ownership, hot IR or dispatch changes. JumpSlot grows 16 → 20 bytes only
+during compilation. Accepted original remains 68a1166. Current cached original-
+relative Gameboy/Typescript/CodeLoad still trail about 4.83/6.84/3.81%; the full
+IC objective and its performance acceptance remain open. Next correlate actual
+hot probe/completion and cold prepare/free costs with fixed original work before
+further rewrites. Preserve guards and do not manually tune code positions.

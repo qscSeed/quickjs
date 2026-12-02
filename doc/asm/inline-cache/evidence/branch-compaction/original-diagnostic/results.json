@@ -1,0 +1,939 @@
+{
+  "scope": "UNSCORED diagnostic clocks and counts; fixed 64 iterations, original checks, no warmup",
+  "manifest": {
+    "original-plain": {
+      "revision": "68a1166",
+      "binary_sha256": "f6833e1a9cf0017fbdff1d8efe7dfc7810d8689c66267ecbd2bdc81f5cd3087a",
+      "production_source_sha256": "664ca8960de73347dea491230df1bca25853363fb39572600c010e82f9dca18b",
+      "diagnostic_source_sha256": "7137000d75c66c61a5ec3eb1a0dfccf9b898b7edf55614392a4bf4e18805bc15",
+      "archive_base": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/plain/libquickjs.a",
+      "archive_base_sha256": "686d7deeb7cb16f752a098d2fc265fb4a9f9dbda2ca627ffa1b7bce07c3b66ba"
+    },
+    "original-tos": {
+      "revision": "68a1166",
+      "binary_sha256": "3b39aff3a4d6d689b5fdbb525df6b4901476429f90dfe3bfd7538ff8279652df",
+      "production_source_sha256": "664ca8960de73347dea491230df1bca25853363fb39572600c010e82f9dca18b",
+      "diagnostic_source_sha256": "7137000d75c66c61a5ec3eb1a0dfccf9b898b7edf55614392a4bf4e18805bc15",
+      "archive_base": "/Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-fixed/tos/libquickjs.a",
+      "archive_base_sha256": "f32e5faa45169c80b85272581038e746abceb32ad7f5c82e3843ee7f96d3444a"
+    },
+    "current-plain": {
+      "revision": "22e0cce",
+      "binary_sha256": "71309a55f7520dd07f4d21eedadb1ff4d0af52409037e805483c9f46a59dc967",
+      "production_source_sha256": "37ab72220b5cb6c831625685259f4fe6c0142b2c42522ff6527a4ed824b7e4b0",
+      "diagnostic_source_sha256": "fdcf3c6ff2801d63234e086fda904610cd1102f09a99d871feebab920ed61f78",
+      "archive_base": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/libquickjs.a",
+      "archive_base_sha256": "28549946180804cd0370de773931a0d890e1024143fdc0db8cad1db028e249c1"
+    },
+    "current-tos": {
+      "revision": "22e0cce",
+      "binary_sha256": "1b3dc9b92196b43d7dc2c0fc27d4819a4bcc0fbd278871e44fe593199700a0b1",
+      "production_source_sha256": "37ab72220b5cb6c831625685259f4fe6c0142b2c42522ff6527a4ed824b7e4b0",
+      "diagnostic_source_sha256": "fdcf3c6ff2801d63234e086fda904610cd1102f09a99d871feebab920ed61f78",
+      "archive_base": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/libquickjs.a",
+      "archive_base_sha256": "409d3b49df7242acb47625d312bfcb154ebcc5069c85d0129885d3e908fd3339"
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "original-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42836000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 65361000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15595000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3189000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 32921000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3668000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 25104000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 1.037009207997471,
+      "unscored": true
+    },
+    {
+      "round": 1,
+      "variant": "original-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 43584000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 66961000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15924000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3324000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 33564000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3702000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 25990000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.7213036671746522,
+      "unscored": true
+    },
+    {
+      "round": 1,
+      "variant": "current-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 43102000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 70017000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15254000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3263000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29591000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12157000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 24638000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.7691043338272721,
+      "unscored": true
+    },
+    {
+      "round": 1,
+      "variant": "current-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 43301000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 70146000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15463000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3172000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29691000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12235000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 24548000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.7602897500619292,
+      "unscored": true
+    },
+    {
+      "round": 2,
+      "variant": "current-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42689000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 70564000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15100000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3110000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29433000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12096000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 25436000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.38585358299314976,
+      "unscored": true
+    },
+    {
+      "round": 2,
+      "variant": "current-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42778000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 69828000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15191000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3222000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29353000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12126000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 24786000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.38015362503938377,
+      "unscored": true
+    },
+    {
+      "round": 2,
+      "variant": "original-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42773000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 64201000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15375000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3021000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 32698000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3629000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 24257000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.3858812500257045,
+      "unscored": true
+    },
+    {
+      "round": 2,
+      "variant": "original-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42785000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 64902000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15606000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3204000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 33153000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3644000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 24508000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.37838945910334587,
+      "unscored": true
+    },
+    {
+      "round": 3,
+      "variant": "current-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42972000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 71212000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15138000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3212000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29628000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12247000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 25631000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.38266416592523456,
+      "unscored": true
+    },
+    {
+      "round": 3,
+      "variant": "current-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/current/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 5236336,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42969000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 71379000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 446720,
+            "realloc_bytes": 21037376
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15168000,
+            "allocs": 76032,
+            "bytes": 31418016,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3208000,
+            "allocs": 38016,
+            "bytes": 13549680,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 29474000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 38016,
+            "realloc_bytes": 12779392
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 12096000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 26124000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.3883776671718806,
+      "unscored": true
+    },
+    {
+      "round": 3,
+      "variant": "original-plain",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/plain/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42464000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 65145000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15354000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3001000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 32626000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3583000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 25367000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.37390458304435015,
+      "unscored": true
+    },
+    {
+      "round": 3,
+      "variant": "original-tos",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compile-phases/original/tos/fixed-octane",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+        "--suite",
+        "CodeLoad"
+      ],
+      "counters": {
+        "functions": 38016,
+        "code_bytes": 4022704,
+        "phases": {
+          "variables": {
+            "calls": 38016,
+            "ns": 42431000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 511360,
+            "realloc_bytes": 48934848
+          },
+          "labels": {
+            "calls": 38016,
+            "ns": 65962000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 744056,
+            "realloc_bytes": 22976480
+          },
+          "stack": {
+            "calls": 38016,
+            "ns": 15266000,
+            "allocs": 76032,
+            "bytes": 24136224,
+            "reallocs": 55744,
+            "realloc_bytes": 430848
+          },
+          "materialize": {
+            "calls": 38016,
+            "ns": 3160000,
+            "allocs": 38016,
+            "bytes": 12031920,
+            "reallocs": 38016,
+            "realloc_bytes": 2222712
+          },
+          "emission": {
+            "calls": 38016,
+            "ns": 32804000,
+            "allocs": 224384,
+            "bytes": 14680064,
+            "reallocs": 335352,
+            "realloc_bytes": 14718496
+          },
+          "shortening": {
+            "calls": 38016,
+            "ns": 3546000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 0,
+            "realloc_bytes": 0
+          },
+          "debug": {
+            "calls": 38016,
+            "ns": 26062000,
+            "allocs": 0,
+            "bytes": 0,
+            "reallocs": 370688,
+            "realloc_bytes": 8257984
+          }
+        }
+      },
+      "process_seconds": 0.3852892080321908,
+      "unscored": true
+    }
+  ]
+}

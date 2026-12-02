@@ -1,0 +1,11 @@
+{
+  "directed_checks": "all three modes passed",
+  "asan": "both fixtures, both quarantine configurations passed",
+  "full_test262": "all three modes exact upstream parity",
+  "initial_diagnostic_error": "nested-directory driver included ../quickjs.h; compile failed before any measurement",
+  "correction": "use quickjs.h and quickjs-libc.h via the existing root include path",
+  "resumed_command": "caffeinate -d -i -s python3 .obj-ic-shrink/diagnose.py",
+  "resumed_log": "diagnose-fixed.log",
+  "resumed_result": "diagnostic/results.json",
+  "production_sources_affected_by_correction": false
+}

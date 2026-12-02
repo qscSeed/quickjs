@@ -1,0 +1,542 @@
+[
+  {
+    "round": 1,
+    "variant": "plain-original",
+    "started": "2026-12-02T10:16:41.229072+08:00",
+    "finished": "2026-12-02T10:16:43.405388+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1672.0,
+      "Score (version 9)": 1672.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1763141669798642
+  },
+  {
+    "round": 1,
+    "variant": "plain-parent",
+    "started": "2026-12-02T10:16:43.417834+08:00",
+    "finished": "2026-12-02T10:16:45.554109+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1699.0,
+      "Score (version 9)": 1699.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.136272415984422
+  },
+  {
+    "round": 1,
+    "variant": "plain-candidate",
+    "started": "2026-12-02T10:16:45.567030+08:00",
+    "finished": "2026-12-02T10:16:47.705899+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1707.0,
+      "Score (version 9)": 1707.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.13886750000529
+  },
+  {
+    "round": 1,
+    "variant": "tos-original",
+    "started": "2026-12-02T10:16:47.719389+08:00",
+    "finished": "2026-12-02T10:16:49.866403+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1695.0,
+      "Score (version 9)": 1695.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.147017457988113
+  },
+  {
+    "round": 1,
+    "variant": "tos-parent",
+    "started": "2026-12-02T10:16:49.879354+08:00",
+    "finished": "2026-12-02T10:16:51.997583+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1717.0,
+      "Score (version 9)": 1717.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1182240420021117
+  },
+  {
+    "round": 1,
+    "variant": "tos-candidate",
+    "started": "2026-12-02T10:16:52.010722+08:00",
+    "finished": "2026-12-02T10:16:54.147558+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1705.0,
+      "Score (version 9)": 1705.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.136831333162263
+  },
+  {
+    "round": 2,
+    "variant": "tos-candidate",
+    "started": "2026-12-02T10:16:54.161364+08:00",
+    "finished": "2026-12-02T10:16:56.308078+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1699.0,
+      "Score (version 9)": 1699.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1467087909113616
+  },
+  {
+    "round": 2,
+    "variant": "tos-parent",
+    "started": "2026-12-02T10:16:56.320925+08:00",
+    "finished": "2026-12-02T10:16:58.441740+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1719.0,
+      "Score (version 9)": 1719.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1208087080158293
+  },
+  {
+    "round": 2,
+    "variant": "tos-original",
+    "started": "2026-12-02T10:16:58.455597+08:00",
+    "finished": "2026-12-02T10:17:00.586318+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1710.0,
+      "Score (version 9)": 1710.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1307124169543386
+  },
+  {
+    "round": 2,
+    "variant": "plain-candidate",
+    "started": "2026-12-02T10:17:00.599753+08:00",
+    "finished": "2026-12-02T10:17:02.745508+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1699.0,
+      "Score (version 9)": 1699.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1457507500890642
+  },
+  {
+    "round": 2,
+    "variant": "plain-parent",
+    "started": "2026-12-02T10:17:02.759559+08:00",
+    "finished": "2026-12-02T10:17:04.897868+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1709.0,
+      "Score (version 9)": 1709.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.138304959051311
+  },
+  {
+    "round": 2,
+    "variant": "plain-original",
+    "started": "2026-12-02T10:17:04.910908+08:00",
+    "finished": "2026-12-02T10:17:07.073246+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1680.0,
+      "Score (version 9)": 1680.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1623353748582304
+  },
+  {
+    "round": 3,
+    "variant": "tos-original",
+    "started": "2026-12-02T10:17:07.086368+08:00",
+    "finished": "2026-12-02T10:17:09.231577+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/tos/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1695.0,
+      "Score (version 9)": 1695.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1452052081003785
+  },
+  {
+    "round": 3,
+    "variant": "tos-parent",
+    "started": "2026-12-02T10:17:09.244772+08:00",
+    "finished": "2026-12-02T10:17:11.366834+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1721.0,
+      "Score (version 9)": 1721.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1220576660707593
+  },
+  {
+    "round": 3,
+    "variant": "tos-candidate",
+    "started": "2026-12-02T10:17:11.379875+08:00",
+    "finished": "2026-12-02T10:17:13.513498+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1709.0,
+      "Score (version 9)": 1709.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1336203338578343
+  },
+  {
+    "round": 3,
+    "variant": "plain-original",
+    "started": "2026-12-02T10:17:13.527214+08:00",
+    "finished": "2026-12-02T10:17:15.687653+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/octane-baseline",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-ic-bench/arm64-bytecode-20261108/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1687.0,
+      "Score (version 9)": 1687.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.160437125014141
+  },
+  {
+    "round": 3,
+    "variant": "plain-parent",
+    "started": "2026-12-02T10:17:15.701972+08:00",
+    "finished": "2026-12-02T10:17:17.849713+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-autoinit/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1695.0,
+      "Score (version 9)": 1695.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.147736042039469
+  },
+  {
+    "round": 3,
+    "variant": "plain-candidate",
+    "started": "2026-12-02T10:17:17.864905+08:00",
+    "finished": "2026-12-02T10:17:20.001064+08:00",
+    "before": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "after": {
+      "batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=35717219)\t100%; charged; 0:00 remaining present: true\n",
+      "therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded\n"
+    },
+    "command": [
+      "/usr/bin/time",
+      "-l",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/octane",
+      "--run",
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+      "--suite",
+      "RegExp"
+    ],
+    "scores": {
+      "RegExp": 1707.0,
+      "Score (version 9)": 1707.0
+    },
+    "valid": true,
+    "returncode": 0,
+    "seconds": 2.1361532919108868
+  }
+]

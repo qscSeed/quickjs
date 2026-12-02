@@ -1,0 +1,101 @@
+{
+  "parent_revision": "22e0cce",
+  "parent_runtime": "ad4e45b",
+  "accepted_original": "68a1166",
+  "candidate_source_sha256": {
+    "quickjs.c": "ad4373b4031faff07b80e36af8ceb62d82af24851820561d588cc28dcf39029c",
+    "quickjs-bytecode-shrink.inc": "47a109b0b54a6f7dbf50b5c726cf8a275eec6e7463e3d247335f45acc8ff00de",
+    "Makefile": "4a2f6c7eda2cc93e914466e869340853bb9ec82311851a84121640371747b7f4",
+    "tests/test_bc_shrink.c": "c559175804dec619db77fdc547b7cb298051bcf0d1dd4a34e234c6007db83d76"
+  },
+  "native_objects": {
+    "plain": {
+      "handlers.o": {
+        "sha256": "eebdf80b00bb11acd282a619ed48809f4388ef7c5fdf04c316e5871eec76257f",
+        "byte_identical_to_parent": true
+      },
+      "quickjs-asm-aarch64.o": {
+        "sha256": "27bc1d207d2f218c18229da0c216c0f046e3f6b20f26d3786f9fd85a0a7e8143",
+        "byte_identical_to_parent": true
+      }
+    },
+    "tos": {
+      "handlers.o": {
+        "sha256": "a546e8bf89325a0c2b9cdf96752de902072cfc06a62c54c6366da9cf90a2d63e",
+        "byte_identical_to_parent": true
+      },
+      "quickjs-asm-aarch64.o": {
+        "sha256": "e8d7629d864df224a6bee0512a1ec60e376124be2763940d47a680bffc257f62",
+        "byte_identical_to_parent": true
+      }
+    }
+  },
+  "pinned_test262_corpus": "7ab7fafa0003f73fc85c1b95d88094d33f7eb8bd",
+  "test262": [
+    {
+      "mode": "plain",
+      "returncode": 0,
+      "seconds": 27.122749082976952,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 85.586s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "cd504299ff07cc40dc65b777863d144acab687839b5994efd160192880a64007",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/plain/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    },
+    {
+      "mode": "tos",
+      "returncode": 0,
+      "seconds": 26.040874333120883,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 85.769s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "bcecf1ab3f57c75ab9a59251a213fefda562656709bf5d651d305e00e1ec4837",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/tos/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    },
+    {
+      "mode": "c",
+      "returncode": 0,
+      "seconds": 24.118217792129144,
+      "summary": "Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 80.325s (nthreads=4)",
+      "exact_upstream_failures": true,
+      "binary_sha256": "8d768ee21c4ae517b60d462e299f61f91b7ab4d70b4334773366abb5fcf84908",
+      "command": [
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/c/run-test262",
+        "-c",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-shrink/c/test262.conf",
+        "-a",
+        "-T",
+        "4",
+        "-q",
+        "-t",
+        "-u",
+        "-r",
+        "none"
+      ]
+    }
+  ],
+  "non_pgo_non_lto": true,
+  "evidence_text_logs": "Trailing whitespace normalized; raw object-directory logs retained."
+}
