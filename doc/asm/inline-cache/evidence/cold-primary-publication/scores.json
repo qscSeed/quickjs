@@ -1,0 +1,698 @@
+{
+  "summary": {
+    "plain-baseline": {
+      "scores": [
+        8205.0,
+        8297.0,
+        8286.0
+      ],
+      "geometric_mean": 8262.564602938828,
+      "median": 8286.0,
+      "cv_percent": 0.608069357185958,
+      "median_elapsed_seconds": 57.40145341702737,
+      "median_max_rss_bytes": 695992320
+    },
+    "plain-parent": {
+      "scores": [
+        8489.0,
+        8399.0,
+        8442.0
+      ],
+      "geometric_mean": 8443.253347829288,
+      "median": 8442.0,
+      "cv_percent": 0.533140296608346,
+      "median_elapsed_seconds": 57.549262874992564,
+      "median_max_rss_bytes": 703594496
+    },
+    "plain-current": {
+      "scores": [
+        8530.0,
+        8483.0,
+        8520.0
+      ],
+      "geometric_mean": 8510.97596975292,
+      "median": 8520.0,
+      "cv_percent": 0.29090396905510396,
+      "median_elapsed_seconds": 57.36285508307628,
+      "median_max_rss_bytes": 701808640
+    },
+    "tos-baseline": {
+      "scores": [
+        8999.0,
+        9001.0,
+        8825.0
+      ],
+      "geometric_mean": 8941.284405473873,
+      "median": 8999.0,
+      "cv_percent": 1.1300046117829312,
+      "median_elapsed_seconds": 55.340477833058685,
+      "median_max_rss_bytes": 692944896
+    },
+    "tos-parent": {
+      "scores": [
+        8965.0,
+        9103.0,
+        8831.0
+      ],
+      "geometric_mean": 8965.645724078498,
+      "median": 8965.0,
+      "cv_percent": 1.5168396803499546,
+      "median_elapsed_seconds": 56.354972125031054,
+      "median_max_rss_bytes": 699908096
+    },
+    "tos-current": {
+      "scores": [
+        9038.0,
+        8924.0,
+        8984.0
+      ],
+      "geometric_mean": 8981.87928572183,
+      "median": 8984.0,
+      "cv_percent": 0.6348954544370187,
+      "median_elapsed_seconds": 56.47135541704483,
+      "median_max_rss_bytes": 703315968
+    }
+  },
+  "contrasts": {
+    "plain": {
+      "baseline-to-current": {
+        "total": {
+          "change_percent": 3.00646807319056,
+          "paired_changes_percent": [
+            3.9609993906154717,
+            2.2417741352295906,
+            2.824040550325857
+          ]
+        },
+        "throughput": {
+          "change_percent": 3.3834583521965556,
+          "paired_changes_percent": [
+            4.150896698255435,
+            2.8413628844504712,
+            3.162612346264826
+          ]
+        },
+        "Box2D": {
+          "change_percent": 7.761571090115038,
+          "paired_changes_percent": [
+            8.016797098682948,
+            7.582711799579278,
+            7.685681470137817
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -4.088966520581194,
+          "paired_changes_percent": [
+            -4.869769862641715,
+            -4.638880632844833,
+            -2.7441297055534886
+          ]
+        },
+        "Crypto": {
+          "change_percent": -4.203788522671381,
+          "paired_changes_percent": [
+            -4.922042188933052,
+            -4.345165238678095,
+            -3.3374536464771287
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 29.59739037162885,
+          "paired_changes_percent": [
+            28.01400700350176,
+            31.406649616368277,
+            29.393939393939394
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -2.0724304255328896,
+          "paired_changes_percent": [
+            -2.026578073089702,
+            -0.996453301807132,
+            -3.1820465583654367
+          ]
+        },
+        "Gameboy": {
+          "change_percent": 3.472349227102045,
+          "paired_changes_percent": [
+            3.732388563895528,
+            3.3492037432277133,
+            3.3359449094882754
+          ]
+        },
+        "Mandreel": {
+          "change_percent": -0.37703643249060725,
+          "paired_changes_percent": [
+            -0.33639143730886945,
+            -0.4889975550122272,
+            -0.3056234718826434
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": -1.3541638444768744,
+          "paired_changes_percent": [
+            -1.1628303495311187,
+            -1.7357203751065642,
+            -1.1628303495311187
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": -1.1960748188512338,
+          "paired_changes_percent": [
+            -1.6002064782552616,
+            -0.5872373743964543,
+            -1.3978772974372222
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.09068787577994897,
+          "paired_changes_percent": [
+            -1.1331861662987497,
+            0.2838998879342469,
+            1.1344853493613805
+          ]
+        },
+        "RayTrace": {
+          "change_percent": 2.593624673386574,
+          "paired_changes_percent": [
+            4.933128699846523,
+            1.9991212653778456,
+            0.8909169926119009
+          ]
+        },
+        "RegExp": {
+          "change_percent": 1.4471083677531693,
+          "paired_changes_percent": [
+            1.292596944770863,
+            1.9807923169267605,
+            1.0701545778834642
+          ]
+        },
+        "Richards": {
+          "change_percent": 24.643533313400813,
+          "paired_changes_percent": [
+            23.346495557749257,
+            24.762855716425356,
+            25.83374813339969
+          ]
+        },
+        "Splay": {
+          "change_percent": -3.056371292505633,
+          "paired_changes_percent": [
+            -4.287624140565316,
+            -1.588693957115006,
+            -3.2736670814587865
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 1.7515871234381697,
+          "paired_changes_percent": [
+            6.335780402170443,
+            -2.6158209895997486,
+            1.731569833842972
+          ]
+        },
+        "Typescript": {
+          "change_percent": 1.8941304206990806,
+          "paired_changes_percent": [
+            18.321793944404252,
+            -9.230680474226205,
+            -1.498311152169518
+          ]
+        },
+        "zlib": {
+          "change_percent": 0.35382079762198426,
+          "paired_changes_percent": [
+            0.5875077303648668,
+            0.3211991434689532,
+            0.15323322096230108
+          ]
+        }
+      },
+      "parent-to-current": {
+        "total": {
+          "change_percent": 0.8020915532643169,
+          "paired_changes_percent": [
+            0.4829779714925264,
+            1.00011906179307,
+            0.9239516702203243
+          ]
+        },
+        "throughput": {
+          "change_percent": 0.9717779970231044,
+          "paired_changes_percent": [
+            0.9932207399010018,
+            1.0147035802123616,
+            0.9074415746434417
+          ]
+        },
+        "Box2D": {
+          "change_percent": 0.49308665408975827,
+          "paired_changes_percent": [
+            1.189092534644609,
+            0.19592127526939507,
+            0.09786476868327565
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -0.4986827631355495,
+          "paired_changes_percent": [
+            0.0714132685853075,
+            -0.403543542109408,
+            -1.1600378787878785
+          ]
+        },
+        "Crypto": {
+          "change_percent": -0.04074729762799656,
+          "paired_changes_percent": [
+            0.22558814050919196,
+            -0.8248730964466988,
+            0.48185030517184924
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 3.277062865017566,
+          "paired_changes_percent": [
+            2.7710843373494054,
+            3.6304961678095937,
+            3.4315704481227227
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": 1.144088559954226,
+          "paired_changes_percent": [
+            2.218370883882148,
+            1.436234642671752,
+            -0.20714655618850886
+          ]
+        },
+        "Gameboy": {
+          "change_percent": 4.93816673419496,
+          "paired_changes_percent": [
+            5.267558528428085,
+            4.68983868285382,
+            4.857943847022894
+          ]
+        },
+        "Mandreel": {
+          "change_percent": 1.0478821584153142,
+          "paired_changes_percent": [
+            1.1169717654359257,
+            -0.18393623543838666,
+            2.2250078345346314
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": 0.5745100660470515,
+          "paired_changes_percent": [
+            0.0,
+            -0.5796301407673177,
+            2.3265666372462412
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": 0.5669803013806041,
+          "paired_changes_percent": [
+            -0.599661061139356,
+            0.9541478929234071,
+            1.3571048430015997
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.6314154437393027,
+          "paired_changes_percent": [
+            0.471098482016008,
+            0.569416348243057,
+            0.8541245223645744
+          ]
+        },
+        "RayTrace": {
+          "change_percent": 0.5549032223560069,
+          "paired_changes_percent": [
+            2.177625960717333,
+            0.0,
+            -0.49292756108015867
+          ]
+        },
+        "RegExp": {
+          "change_percent": 0.2327564798584092,
+          "paired_changes_percent": [
+            1.292596944770863,
+            -0.5851375073142151,
+            0.0
+          ]
+        },
+        "Richards": {
+          "change_percent": 0.2411301064929816,
+          "paired_changes_percent": [
+            -0.9904912836767088,
+            0.8474576271186418,
+            0.8778930566640142
+          ]
+        },
+        "Splay": {
+          "change_percent": 0.5967611184027666,
+          "paired_changes_percent": [
+            -0.2488057324840809,
+            1.6408294745319019,
+            0.40739268680445306
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": -1.501728364509558,
+          "paired_changes_percent": [
+            -6.448102776510234,
+            2.3781475482255843,
+            -0.22402890695573108
+          ]
+        },
+        "Typescript": {
+          "change_percent": 1.2198395621540792,
+          "paired_changes_percent": [
+            0.7272300744824323,
+            2.515067600586418,
+            0.42974038970977624
+          ]
+        },
+        "zlib": {
+          "change_percent": 0.3019677428529155,
+          "paired_changes_percent": [
+            -0.6110601894286583,
+            0.9076923076922983,
+            0.6157635467980205
+          ]
+        }
+      }
+    },
+    "tos": {
+      "baseline-to-current": {
+        "total": {
+          "change_percent": 0.4540162062520725,
+          "paired_changes_percent": [
+            0.43338148683187416,
+            -0.8554605043884056,
+            1.8016997167138893
+          ]
+        },
+        "throughput": {
+          "change_percent": 1.0464596189065922,
+          "paired_changes_percent": [
+            0.3358857118081815,
+            0.7439750230119113,
+            2.0676071977458355
+          ]
+        },
+        "Box2D": {
+          "change_percent": 0.7753243964077727,
+          "paired_changes_percent": [
+            0.09128630705395047,
+            0.7202680067001754,
+            1.5195002532500501
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -2.579757500265234,
+          "paired_changes_percent": [
+            -2.215335169880628,
+            -2.437633967254982,
+            -3.0842093103846557
+          ]
+        },
+        "Crypto": {
+          "change_percent": -3.6943789943214456,
+          "paired_changes_percent": [
+            -4.252362423568645,
+            -2.610892756878158,
+            -4.210819854991632
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 18.885812958596524,
+          "paired_changes_percent": [
+            18.93874029335634,
+            18.677544010304857,
+            19.041450777202073
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -2.340245397422047,
+          "paired_changes_percent": [
+            -3.655311868097677,
+            -1.7263427109974416,
+            -1.6256236922581713
+          ]
+        },
+        "Gameboy": {
+          "change_percent": 0.22893180083711773,
+          "paired_changes_percent": [
+            0.7823384417533052,
+            0.0,
+            -0.09324009324008786
+          ]
+        },
+        "Mandreel": {
+          "change_percent": 0.7094583618469041,
+          "paired_changes_percent": [
+            0.1129943502824915,
+            -0.33840947546531774,
+            2.37467018469657
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": -0.24834059758163107,
+          "paired_changes_percent": [
+            0.0,
+            -4.373446275665227,
+            3.7963023883150315
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": 0.5149615499761229,
+          "paired_changes_percent": [
+            -0.11045147038519776,
+            -1.4730176211453783,
+            3.1850789096126153
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 3.696375760565762,
+          "paired_changes_percent": [
+            -0.7797410401316207,
+            -1.266184991773378,
+            13.821540491505857
+          ]
+        },
+        "RayTrace": {
+          "change_percent": -3.097155089145809,
+          "paired_changes_percent": [
+            -5.626697710516105,
+            -0.1987281399046137,
+            -3.3894945490584694
+          ]
+        },
+        "RegExp": {
+          "change_percent": 1.1119125320241174,
+          "paired_changes_percent": [
+            0.5834305717619559,
+            1.5294117647058902,
+            1.225204200700114
+          ]
+        },
+        "Richards": {
+          "change_percent": 15.977707262049323,
+          "paired_changes_percent": [
+            16.30794701986755,
+            15.251442704039576,
+            16.377171215880892
+          ]
+        },
+        "Splay": {
+          "change_percent": -5.065965197554756,
+          "paired_changes_percent": [
+            -4.897587619481114,
+            -5.608504398826975,
+            -4.6893531612079205
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": -7.360445754383349,
+          "paired_changes_percent": [
+            2.3085975356500033,
+            -19.09431688868063,
+            -3.9498141263940467
+          ]
+        },
+        "Typescript": {
+          "change_percent": -4.215500690362639,
+          "paired_changes_percent": [
+            -4.336701391608577,
+            -3.1180691454664067,
+            -5.180521448351538
+          ]
+        },
+        "zlib": {
+          "change_percent": -2.0447714406969464,
+          "paired_changes_percent": [
+            -2.5053078556263264,
+            -3.2898389783453608,
+            -0.3150057273768603
+          ]
+        }
+      },
+      "parent-to-current": {
+        "total": {
+          "change_percent": 0.1810640543125963,
+          "paired_changes_percent": [
+            0.8142777467930795,
+            -1.9663847083379093,
+            1.7325331219567364
+          ]
+        },
+        "throughput": {
+          "change_percent": 0.21306265083973486,
+          "paired_changes_percent": [
+            0.841831531868853,
+            -0.6915864083887335,
+            0.49541216973614244
+          ]
+        },
+        "Box2D": {
+          "change_percent": 0.09011846574844551,
+          "paired_changes_percent": [
+            0.575383589059375,
+            -0.77557755775578,
+            0.476230261508892
+          ]
+        },
+        "CodeLoad": {
+          "change_percent": -0.801435904072334,
+          "paired_changes_percent": [
+            0.7212106881059333,
+            -0.9239533160429803,
+            -2.1802495044887515
+          ]
+        },
+        "Crypto": {
+          "change_percent": 1.1431425621783564,
+          "paired_changes_percent": [
+            1.4727540500736325,
+            1.4624159110851132,
+            0.4973668812170873
+          ]
+        },
+        "DeltaBlue": {
+          "change_percent": 0.024420256233304016,
+          "paired_changes_percent": [
+            -0.39739884393064084,
+            0.47255543438748937,
+            0.0
+          ]
+        },
+        "EarleyBoyer": {
+          "change_percent": -0.7044803811997902,
+          "paired_changes_percent": [
+            1.275343361674297,
+            -2.951854775059193,
+            -0.39113428943937656
+          ]
+        },
+        "Gameboy": {
+          "change_percent": 5.106001742609201,
+          "paired_changes_percent": [
+            6.831263253559516,
+            4.170844939647167,
+            4.3369162203662714
+          ]
+        },
+        "Mandreel": {
+          "change_percent": -1.505625976945335,
+          "paired_changes_percent": [
+            0.2262443438914019,
+            -2.6446280991735516,
+            -2.0751542344363383
+          ]
+        },
+        "MandreelLatency": {
+          "change_percent": -0.8394211044201239,
+          "paired_changes_percent": [
+            0.0,
+            -1.2487322515213006,
+            -1.2642383277005842
+          ]
+        },
+        "NavierStokes": {
+          "change_percent": -0.4834230125801642,
+          "paired_changes_percent": [
+            0.4861111111111205,
+            -1.810948003841406,
+            -0.11111111111110628
+          ]
+        },
+        "PdfJS": {
+          "change_percent": 0.48030071939382246,
+          "paired_changes_percent": [
+            0.0,
+            1.8447461629279793,
+            -0.38972286374133747
+          ]
+        },
+        "RayTrace": {
+          "change_percent": -0.21143618169435774,
+          "paired_changes_percent": [
+            -1.4985824220332122,
+            -0.6528189910979254,
+            1.5416666666666634
+          ]
+        },
+        "RegExp": {
+          "change_percent": 1.845479797830052,
+          "paired_changes_percent": [
+            0.8187134502924076,
+            -0.23121387283236983,
+            5.024213075060535
+          ]
+        },
+        "Richards": {
+          "change_percent": -0.5650088315945823,
+          "paired_changes_percent": [
+            -0.4957507082152923,
+            -1.7223198594024658,
+            0.5359056806002238
+          ]
+        },
+        "Splay": {
+          "change_percent": -1.390535673776605,
+          "paired_changes_percent": [
+            1.1032613955288983,
+            -5.67765567765568,
+            0.5486044273339763
+          ]
+        },
+        "SplayLatency": {
+          "change_percent": 0.6795749634929571,
+          "paired_changes_percent": [
+            1.2190528370372933,
+            -19.826871413883453,
+            25.75724653426623
+          ]
+        },
+        "Typescript": {
+          "change_percent": 1.8736801367106093,
+          "paired_changes_percent": [
+            1.6676378367879163,
+            3.2306494661921814,
+            0.738294151933161
+          ]
+        },
+        "zlib": {
+          "change_percent": -1.4994544081975203,
+          "paired_changes_percent": [
+            0.07264274298997009,
+            -3.6775888289782954,
+            -0.8544574195385901
+          ]
+        }
+      }
+    }
+  }
+}

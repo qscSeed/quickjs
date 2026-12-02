@@ -1,0 +1,10 @@
+BEGIN plain test_ic_feedback
+IC feedback: 208 checks passed
+BEGIN plain test_ic_named
+named IC: 242 checks passed; real primary/polymorphic loads and stores bypass hash lookup
+BEGIN plain test_ic_prototypes
+prototype IC: 582 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+BEGIN plain test_ic_transitions
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+BEGIN plain test_ic_keyed
+keyed IC: 2966 checks passed

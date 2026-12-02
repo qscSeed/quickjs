@@ -31,7 +31,9 @@ static JSICHandler *record(JSValue fn) {
     JSFeedbackVector *v=js_ic_feedback(bytecode(fn));CHECK(v&&v->slot_count==1);
     JSICFeedbackSlot *slot=v->slots;
     CHECK(slot->state==JS_IC_MONOMORPHIC||slot->state==JS_IC_POLYMORPHIC);
-    return slot->state==JS_IC_MONOMORPHIC?&slot->monomorphic:&slot->polymorphic[slot->count-1];
+    /* Each fixture follows one receiver through initialization. Its newest
+     * layout is the primary; do not assume it is at the end of the array. */
+    return &slot->monomorphic;
 }
 #endif
 static void initialized(JSContext *ctx,unsigned depth,BOOL keyed,BOOL method_call) {

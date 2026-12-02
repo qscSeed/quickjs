@@ -151,6 +151,7 @@ static void check_state_and_keys(JSContext *ctx)
         js_ic_feedback_record(ctx->rt, slot, &handler);
         JS_FreeAtom(ctx, handler.key);
         CHECK(slot->state == JS_IC_POLYMORPHIC && slot->count == i);
+        CHECK(slot->monomorphic.shape_id == i);
     }
     JS_RunGC(ctx->rt);
     handler = slot->polymorphic[1];

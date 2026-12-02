@@ -1,0 +1,49 @@
+[
+  {
+    "mode": "plain",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-Wall",
+      "-Werror",
+      "-I.",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-c",
+      "quickjs.c"
+    ],
+    "core_sha256": "6cb3a98cb9d56f7447eb9658d0ee15528ce6171f62bbb257bff8308a19dec9e4",
+    "parent_core_sha256": "aa1d4924059e3acce40c470fee66fefec72665f619bbd1f658d7a847b1451c1c",
+    "binary_sha256": "72fb338e842a4a42dccd93e2388941efef1fd8f20079e35642b901d4366c7e3c",
+    "handler_object_sha256": "c7ff5c3e7b27baec757e8ef75929f2f154d44022863fc09b64d7b7e3d0413fc6"
+  },
+  {
+    "mode": "tos",
+    "command": [
+      "clang",
+      "-O2",
+      "-g",
+      "-Wall",
+      "-Werror",
+      "-I.",
+      "-fwrapv",
+      "-funsigned-char",
+      "-D_GNU_SOURCE",
+      "-DCONFIG_VERSION=\"2026-06-04\"",
+      "-DCONFIG_TEMPORAL_INTL",
+      "-DCONFIG_ASM_AARCH64",
+      "-DCONFIG_ASM_TOS_CACHE",
+      "-c",
+      "quickjs.c"
+    ],
+    "core_sha256": "1d39ca466392e506807744a56315933b4fe1a7482f2f7595117f2040ba3265ab",
+    "parent_core_sha256": "3d3030a3485ca6b4996f81ab3d9dc1ad4ec3e736b4c1ddfd5a7be6d4d7701c02",
+    "binary_sha256": "00cb77d95c26e8116c8fd8786344d9d7af014f06bc9320dc241a2db4ca977bf7",
+    "handler_object_sha256": "d36c7b9a68fd5cae5c7cc24bd9505847ddc7be8bf4c2181261abdbcaa7db1330"
+  }
+]

@@ -312,10 +312,12 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
             return;
         }
         /* Transfer the retained monomorphic key, do not retain it twice. */
-        slot->polymorphic[0] = slot->monomorphic;
-        /* Keep a borrowed mirror of entry zero for the primary fast check.
-         * The array owns this key; the mirror never adds a reference. */
-        js_ic_handler_copy(rt, &slot->polymorphic[1], handler);
+        slot->polymorphic[1] = slot->monomorphic;
+        js_ic_handler_copy(rt, &slot->polymorphic[0], handler);
+        /* Prefer the newly observed layout on cold publication. All entries
+         * remain owned by the array; the inline primary is a borrowed mirror.
+         * Cache hits do not update ordering or write feedback. */
+        slot->monomorphic = slot->polymorphic[0];
         slot->count = 2;
         slot->state = JS_IC_POLYMORPHIC;
         return;
@@ -334,7 +336,12 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
             }
         }
         if (slot->count < JS_IC_MAX_POLYMORPHIC) {
-            js_ic_handler_copy(rt, &slot->polymorphic[slot->count++], handler);
+            i = slot->count++;
+            js_ic_handler_copy(rt, &slot->polymorphic[i], handler);
+            JSICHandler previous = slot->polymorphic[0];
+            slot->polymorphic[0] = slot->polymorphic[i];
+            slot->polymorphic[i] = previous;
+            slot->monomorphic = slot->polymorphic[0];
             return;
         }
         js_ic_feedback_promote(rt, slot, handler);

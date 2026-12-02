@@ -133,7 +133,7 @@ static void check_compaction_and_value_owners(JSContext *ctx)
     for(unsigned i=0;i<20;i++){char name[32];snprintf(name,sizeof(name),"field%u",i);JSAtom atom=JS_NewAtom(ctx,name);CHECK(JS_DeleteProperty(ctx,object,atom,0)==1);JS_FreeAtom(ctx,atom);}
     CHECK(call_get(ctx,fn,object)==31);CHECK(js_ic_test_named_misses[0]==2);
     JSICFeedbackSlot *slot=js_ic_feedback(bytecode(fn))->slots;
-    CHECK(slot->state==JS_IC_POLYMORPHIC&&slot->polymorphic[1].property_index<index);
+    CHECK(slot->state==JS_IC_POLYMORPHIC&&slot->monomorphic.property_index<index);
     JSAtom atom=JS_NewAtom(ctx,"field31");prove_get_hit(ctx,fn,object,atom,31);
     JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,object);JS_FreeValue(ctx,fn);
 
