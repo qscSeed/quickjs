@@ -178,7 +178,7 @@ static void check_disabled_oom(JSContext *ctx)
     JSValue fn=eval(ctx,"(function(o){return o.value;})");
     JSFunctionBytecode *b=bytecode(fn);JSRuntime *rt=ctx->rt;
     CHECK(js_ic_feedback(b)==NULL);
-    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot)+(b->byte_code_len+1)*sizeof(uint32_t);
+    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot);
     size_t limit=rt->malloc_ctx.malloc_state.malloc_limit;
     void *held[1024];size_t count=0;JSAtom atom=JS_NewAtom(ctx,"value");
     JS_ThrowTypeError(ctx,"IC OOM pending exception");JS_SetMemoryLimit(rt,0);
