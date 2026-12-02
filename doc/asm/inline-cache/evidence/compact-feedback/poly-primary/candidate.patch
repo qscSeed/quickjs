@@ -1,0 +1,923 @@
+diff --git a/Makefile b/Makefile
+index 7a9d306..6535d80 100644
+--- a/Makefile
++++ b/Makefile
+@@ -682,0 +683,3 @@ $(OBJDIR)/test_ic_feedback: $(OBJDIR)/tests/test_ic_feedback.o $(filter-out $(OB
++$(OBJDIR)/test_ic_compact: $(OBJDIR)/tests/test_ic_compact.o $(filter-out $(OBJDIR)/quickjs.o,$(QJS_LIB_OBJS))
++	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
++
+@@ -702 +705 @@ $(OBJDIR)/ic-bytecode-inventory: $(OBJDIR)/ic-bytecode-inventory.o $(filter-out
+-test-ic: $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
++test-ic: $(OBJDIR)/test_ic_compact $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_initial $(OBJDIR)/test_ic_bytecode $(OBJDIR)/test_ic_feedback $(OBJDIR)/test_ic_shapes $(OBJDIR)/test_ic_named $(OBJDIR)/test_ic_prototypes $(OBJDIR)/test_ic_megamorphic
+@@ -706,0 +710 @@ test-ic: $(OBJDIR)/test_bc_shrink $(OBJDIR)/test_ic_keyed $(OBJDIR)/test_ic_init
++	$(WINE) $(OBJDIR)/test_ic_compact
+diff --git a/quickjs-asm-layout.h b/quickjs-asm-layout.h
+index 4db529c..be87281 100644
+--- a/quickjs-asm-layout.h
++++ b/quickjs-asm-layout.h
+@@ -118,4 +118,2 @@
+-#define JS_ASM_IC_PRIMARY                16
+-#define JS_ASM_IC_STATE                  10
+-#define JS_ASM_IC_COUNT                  11
+-#define JS_ASM_IC_POLY                   48
++#define JS_ASM_IC_STATE                  30
++#define JS_ASM_IC_COUNT                  31
+@@ -154 +152 @@
+-#define JS_ASM_IC_SLOT_SIZE              64
++#define JS_ASM_IC_SLOT_SIZE              32
+@@ -159,0 +158,3 @@
++#define JS_ASM_IC_SLOT_SHAPE             0
++#define JS_ASM_IC_SLOT_PAYLOAD           8
++#define JS_ASM_IC_SLOT_RICH              16
+diff --git a/quickjs-asm-layout.inc b/quickjs-asm-layout.inc
+index ab13f7d..c5d71be 100644
+--- a/quickjs-asm-layout.inc
++++ b/quickjs-asm-layout.inc
+@@ -46 +46,3 @@ ASM_OFFSET(JSFeedbackVector, bytecode_start, JS_ASM_FEEDBACK_CODE);
+-ASM_OFFSET(JSICFeedbackSlot, monomorphic, JS_ASM_IC_PRIMARY);
++ASM_OFFSET(JSICFeedbackSlot, shape_id, JS_ASM_IC_SLOT_SHAPE);
++ASM_OFFSET(JSICFeedbackSlot, payload, JS_ASM_IC_SLOT_PAYLOAD);
++ASM_OFFSET(JSICFeedbackSlot, rich, JS_ASM_IC_SLOT_RICH);
+@@ -49 +51 @@ ASM_OFFSET(JSICFeedbackSlot, count, JS_ASM_IC_COUNT);
+-ASM_OFFSET(JSICFeedbackSlot, polymorphic, JS_ASM_IC_POLY);
++
+diff --git a/quickjs-ic-runtime.inc b/quickjs-ic-runtime.inc
+index 1f3fa60..867f21d 100644
+--- a/quickjs-ic-runtime.inc
++++ b/quickjs-ic-runtime.inc
+@@ -162,10 +162,12 @@ static void js_ic_feedback_clear_slot(JSRuntime *rt, JSICFeedbackSlot *slot)
+-    uint32_t i;
+-    if (slot->state == JS_IC_MONOMORPHIC) {
+-        js_ic_handler_clear(rt, &slot->monomorphic);
+-    } else if (slot->state == JS_IC_POLYMORPHIC) {
+-        for (i = 0; i < slot->count; i++)
+-            js_ic_handler_clear(rt, &slot->polymorphic[i]);
+-        js_free_rt(rt, slot->polymorphic);
+-    }
+-    memset(&slot->monomorphic, 0, sizeof(slot->monomorphic));
+-    slot->polymorphic = NULL;
++    JSICHandler *rich = js_ic_slot_rich(slot);
++    JSAtom atom = js_ic_slot_atom(slot);
++    uint32_t count = slot->state == JS_IC_MONOMORPHIC ? 1 :
++                     slot->state == JS_IC_POLYMORPHIC ? slot->count : 0;
++    /* Invalidate hot words/state before releasing backing storage. Named
++     * publication enforces the canonical key, owned by the bytecode. */
++    slot->shape_id = 0;
++    slot->payload = 0;
++    slot->state = JS_IC_UNINITIALIZED;
++    slot->rich = NULL;
++    slot->atom = atom;
++    slot->flags = 0;
+@@ -172,0 +175,5 @@ static void js_ic_feedback_clear_slot(JSRuntime *rt, JSICFeedbackSlot *slot)
++    if (rich) {
++        for (uint32_t i = 0; i < count; i++)
++            js_ic_handler_clear(rt, &rich[i]);
++        js_free_rt(rt, rich);
++    }
+@@ -275,3 +282,5 @@ static void js_ic_feedback_promote(JSRuntime *rt, JSICFeedbackSlot *slot,
+-    if (slot->state == JS_IC_MONOMORPHIC)
+-        js_ic_mega_record(rt, &slot->monomorphic, store);
+-    else
++    if (slot->state == JS_IC_MONOMORPHIC) {
++        JSICHandler primary = js_ic_slot_primary(slot);
++        js_ic_mega_record(rt, &primary, store);
++    } else {
++        JSICHandler *rich = js_ic_slot_rich(slot);
+@@ -279 +288,2 @@ static void js_ic_feedback_promote(JSRuntime *rt, JSICFeedbackSlot *slot,
+-            js_ic_mega_record(rt, &slot->polymorphic[i], store);
++            js_ic_mega_record(rt, &rich[i], store);
++    }
+@@ -284,0 +295,50 @@ static void js_ic_feedback_promote(JSRuntime *rt, JSICFeedbackSlot *slot,
++/* Named own-field keys are already owned by the bytecode. Preserve every
++ * descriptor flag in the cold byte, and all 32 property-index bits in payload.
++ * Test observations with a different key or a validity owner remain rich. */
++static BOOL js_ic_slot_can_inline(const JSICFeedbackSlot *slot,
++                                 const JSICHandler *handler)
++{
++    return handler->key == js_ic_slot_atom(slot) && !handler->validity &&
++        ((slot->kind == JS_IC_LOAD_NAMED && handler->kind == JS_IC_LOAD_FIELD) ||
++         (slot->kind == JS_IC_STORE_NAMED && handler->kind == JS_IC_STORE_FIELD));
++}
++
++static void js_ic_slot_publish(JSICFeedbackSlot *slot, JSICHandler *rich)
++{
++    BOOL compact = js_ic_slot_can_inline(slot, &rich[0]);
++    uint32_t guard = rich[0].class_id | ((uint32_t)rich[0].kind << 16);
++    slot->rich = rich;
++    slot->payload = compact ? ((uint64_t)rich[0].property_index << 32) |
++                             ((uint64_t)guard << 1) : 1;
++    slot->shape_id = rich[0].shape_id;
++}
++
++static void js_ic_slot_install(JSRuntime *rt, JSICFeedbackSlot *slot,
++                               const JSICHandler *handler)
++{
++    /* Retain/materialize before clearing: handler may alias the old rich data. */
++    JSICHandler copy = *handler;
++    JSICHandler *rich = NULL;
++    BOOL compact = js_ic_slot_can_inline(slot, &copy);
++    if (!compact) {
++        rich = js_malloc_rt(rt, sizeof(*rich));
++        if (!rich) {
++            js_ic_feedback_clear_slot(rt, slot);
++            slot->state = JS_IC_GENERIC;
++            return;
++        }
++        js_ic_handler_copy(rt, rich, &copy);
++    }
++    js_ic_feedback_clear_slot(rt, slot);
++    if (compact) {
++        uint32_t guard = copy.class_id | ((uint32_t)copy.kind << 16);
++        slot->payload = ((uint64_t)copy.property_index << 32) | ((uint64_t)guard << 1);
++        slot->flags = copy.flags;
++        slot->shape_id = copy.shape_id;
++    } else {
++        js_ic_slot_publish(slot, rich);
++    }
++    slot->state = JS_IC_MONOMORPHIC;
++    slot->count = 1;
++}
++
+@@ -288,0 +349,2 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++    JSICHandler primary;
++    JSICHandler *rich;
+@@ -290,0 +353,5 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++    /* Named sites describe one immutable bytecode key. This also lets rich
++     * data carry that key while the 8-byte cold union holds its pointer. */
++    if ((slot->kind == JS_IC_LOAD_NAMED || slot->kind == JS_IC_STORE_NAMED) &&
++        handler->key != js_ic_slot_atom(slot))
++        return;
+@@ -293,3 +360 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-        js_ic_handler_copy(rt, &slot->monomorphic, handler);
+-        slot->count = 1;
+-        slot->state = JS_IC_MONOMORPHIC;
++        js_ic_slot_install(rt, slot, handler);
+@@ -298,2 +363,8 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-        if (js_ic_handler_same_guard(&slot->monomorphic, handler)) {
+-            js_ic_handler_replace(rt, &slot->monomorphic, handler);
++        primary = js_ic_slot_primary(slot);
++        if (js_ic_handler_same_guard(&primary, handler)) {
++            if ((rich = js_ic_slot_rich(slot)) && !js_ic_slot_can_inline(slot, handler)) {
++                js_ic_handler_replace(rt, rich, handler);
++                js_ic_slot_publish(slot, rich);
++            } else {
++                js_ic_slot_install(rt, slot, handler);
++            }
+@@ -303 +374 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-            slot->monomorphic.key != handler->key) {
++            primary.key != handler->key) {
+@@ -307,3 +378,2 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-        slot->polymorphic = js_malloc_rt(rt, JS_IC_MAX_POLYMORPHIC *
+-                                        sizeof(*slot->polymorphic));
+-        if (!slot->polymorphic) {
++        rich = js_malloc_rt(rt, JS_IC_MAX_POLYMORPHIC * sizeof(*rich));
++        if (!rich) {
+@@ -314,5 +384,5 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-        /* Transfer the retained monomorphic key, do not retain it twice. */
+-        slot->polymorphic[0] = slot->monomorphic;
+-        /* Keep a borrowed mirror of entry zero for the primary fast check.
+-         * The array owns this key; the mirror never adds a reference. */
+-        js_ic_handler_copy(rt, &slot->polymorphic[1], handler);
++        /* Both sources can alias live rich metadata. Copy before release. */
++        js_ic_handler_copy(rt, &rich[0], &primary);
++        js_ic_handler_copy(rt, &rich[1], handler);
++        js_ic_feedback_clear_slot(rt, slot);
++        js_ic_slot_publish(slot, rich);
+@@ -322,0 +393 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
++        rich = js_ic_slot_rich(slot);
+@@ -324 +395 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-            slot->monomorphic.key != handler->key) {
++            rich[0].key != handler->key) {
+@@ -329,2 +400,2 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-            if (js_ic_handler_same_guard(&slot->polymorphic[i], handler)) {
+-                js_ic_handler_replace(rt, &slot->polymorphic[i], handler);
++            if (js_ic_handler_same_guard(&rich[i], handler)) {
++                js_ic_handler_replace(rt, &rich[i], handler);
+@@ -332 +403 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-                    slot->monomorphic = slot->polymorphic[i];
++                    js_ic_slot_publish(slot, rich);
+@@ -337 +408 @@ static __maybe_unused void js_ic_feedback_record(JSRuntime *rt,
+-            js_ic_handler_copy(rt, &slot->polymorphic[slot->count++], handler);
++            js_ic_handler_copy(rt, &rich[slot->count++], handler);
+@@ -423 +494 @@ static __maybe_unused void js_ic_record(JSRuntime *rt, JSFunctionBytecode *b,
+-                           slot->atom != atom))
++                           js_ic_slot_atom(slot) != atom))
+@@ -559 +630 @@ static __maybe_unused void js_ic_store_end(JSContext *ctx, JSFunctionBytecode *b
+-        (!observation->keyed && slot->atom != atom))
++        (!observation->keyed && js_ic_slot_atom(slot) != atom))
+diff --git a/quickjs-ic.h b/quickjs-ic.h
+index 1719997..3e79f6e 100644
+--- a/quickjs-ic.h
++++ b/quickjs-ic.h
+@@ -103,0 +104,9 @@ typedef struct JSICMegamorphicCache {
++/* Named own-field feedback is two scalar words, never an allocated handler.
++ * An odd payload selects retained rich handler data; an even payload encodes
++ * (property_index << 32) | (canonical_fast_guard << 1). The tag can never
++ * alias the even class/kind comparison, including class zero and index UINT_MAX.
++ * Rich mono owns one handler; rich poly owns a bounded handler array. A poly
++ * site can still encode its first own-field handler in the two hot words. Its
++ * separately owned array keeps the canonical key/flags, so the cold union does
++ * not need an additional atom or duplicate owner. An odd payload always has
++ * live rich data; POLYMORPHIC owns rich data even with an even hot payload. */
+@@ -104,0 +114,10 @@ typedef struct JSICFeedbackSlot {
++    uint64_t shape_id;
++    uint64_t payload;
++    union {
++        struct {
++            JSAtom atom; /* borrowed canonical named key before/rather than rich data */
++            uint8_t flags;
++            uint8_t reserved[3];
++        };
++        JSICHandler *rich; /* owns one mono handler or the bounded poly array */
++    };
+@@ -106 +124,0 @@ typedef struct JSICFeedbackSlot {
+-    JSAtom atom; /* borrowed from the bytecode; null at a keyed access */
+@@ -111,3 +128,0 @@ typedef struct JSICFeedbackSlot {
+-    JSICHandler monomorphic;
+-    JSICHandler *polymorphic;
+-    uint64_t reserved; /* 64-byte stride for direct scaled slot indexing */
+@@ -115,0 +131,33 @@ typedef struct JSICFeedbackSlot {
++static inline JSICHandler *js_ic_slot_rich(const JSICFeedbackSlot *slot)
++{
++    return slot->state == JS_IC_POLYMORPHIC ||
++        (slot->state == JS_IC_MONOMORPHIC && (slot->payload & 1)) ? slot->rich : NULL;
++}
++
++static inline JSAtom js_ic_slot_atom(const JSICFeedbackSlot *slot)
++{
++    if (slot->kind != JS_IC_LOAD_NAMED && slot->kind != JS_IC_STORE_NAMED)
++        return JS_ATOM_NULL;
++    JSICHandler *rich = js_ic_slot_rich(slot);
++    return rich ? rich[0].key : slot->atom;
++}
++
++/* A borrowed logical snapshot. It owns no atom or cell. Rich entries remain
++ * canonical JSICHandlers; only named own-field entries can use inline form. */
++static inline JSICHandler js_ic_slot_primary(const JSICFeedbackSlot *slot)
++{
++    JSICHandler *rich = js_ic_slot_rich(slot);
++    if (rich)
++        return rich[0];
++    uint32_t guard = (uint32_t)slot->payload >> 1;
++    return (JSICHandler) {
++        .shape_id = slot->shape_id,
++        .key = slot->shape_id ? slot->atom : JS_ATOM_NULL,
++        .property_index = slot->payload >> 32,
++        .class_id = guard & UINT16_MAX,
++        .kind = (guard >> 16) & UINT8_MAX,
++        .flags = slot->flags,
++        .fast_guard = guard,
++    };
++}
++
+diff --git a/quickjs.c b/quickjs.c
+index a377012..20b434f 100644
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -7160,4 +7160,5 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
+-            JSICHandler *handlers = &entry->monomorphic;
+-            uint32_t count = entry->state == JS_IC_MONOMORPHIC;
+-            if (entry->state == JS_IC_POLYMORPHIC) {
+-                js_func_size += JS_IC_MAX_POLYMORPHIC * sizeof(JSICHandler);
++            JSICHandler *handlers = js_ic_slot_rich(entry);
++            uint32_t count = !handlers ? 0 : entry->count;
++            if (handlers) {
++                js_func_size += (entry->state == JS_IC_POLYMORPHIC ?
++                    JS_IC_MAX_POLYMORPHIC : 1) * sizeof(JSICHandler);
+@@ -7165,2 +7165,0 @@ static void compute_bytecode_size(JSFunctionBytecode *b, JSMemoryUsage_helper *h
+-                handlers = entry->polymorphic;
+-                count = entry->count;
+diff --git a/tests/ic-test-common.h b/tests/ic-test-common.h
+index 33073d0..1b63c60 100644
+--- a/tests/ic-test-common.h
++++ b/tests/ic-test-common.h
+@@ -32 +32,6 @@ static JSICHandler *handler(JSValue fn)
+-    CHECK(js_ic_feedback(b)->slots[0].count==1);return &js_ic_feedback(b)->slots[0].monomorphic;
++    CHECK(js_ic_feedback(b)->slots[0].count==1);
++    JSICFeedbackSlot *slot=&js_ic_feedback(b)->slots[0];
++    JSICHandler *rich=js_ic_slot_rich(slot);
++    if(rich)return rich;
++    /* Own-field callers inspect a borrowed logical snapshot only. */
++    static JSICHandler own;own=js_ic_slot_primary(slot);return &own;
+diff --git a/tests/test_ic_autoinit.c b/tests/test_ic_autoinit.c
+index 6f758c9..9fd24e3 100644
+--- a/tests/test_ic_autoinit.c
++++ b/tests/test_ic_autoinit.c
+@@ -34 +34,3 @@ static JSICHandler *record(JSValue fn) {
+-    return slot->state==JS_IC_MONOMORPHIC?&slot->monomorphic:&slot->polymorphic[slot->count-1];
++    JSICHandler *rich=js_ic_slot_rich(slot);
++    if(rich)return &rich[slot->state==JS_IC_MONOMORPHIC?0:slot->count-1];
++    static JSICHandler own;own=js_ic_slot_primary(slot);return &own;
+diff --git a/tests/test_ic_feedback.c b/tests/test_ic_feedback.c
+index 1a6f064..34433af 100644
+--- a/tests/test_ic_feedback.c
++++ b/tests/test_ic_feedback.c
+@@ -59 +59 @@ static void check_directory(JSContext *ctx)
+-        CHECK(slot->polymorphic == NULL);
++        CHECK(js_ic_slot_rich(slot) == NULL);
+@@ -137 +137 @@ static void check_state_and_keys(JSContext *ctx)
+-    CHECK(slot->monomorphic.fast_guard == ((uint32_t)handler.class_id | (uint32_t)handler.kind << 16));
++    CHECK(js_ic_slot_primary(slot).fast_guard == ((uint32_t)handler.class_id | (uint32_t)handler.kind << 16));
+@@ -140 +140 @@ static void check_state_and_keys(JSContext *ctx)
+-    JSValue key = JS_AtomToString(ctx, slot->monomorphic.key);
++    JSValue key = JS_AtomToString(ctx, js_ic_slot_primary(slot).key);
+@@ -147 +147 @@ static void check_state_and_keys(JSContext *ctx)
+-    CHECK(slot->count == 1 && slot->monomorphic.property_index == 7);
++    CHECK(slot->count == 1 && js_ic_slot_primary(slot).property_index == 7);
+@@ -150 +150 @@ static void check_state_and_keys(JSContext *ctx)
+-        handler.key = JS_DupAtom(ctx, slot->monomorphic.key);
++        handler.key = JS_DupAtom(ctx, js_ic_slot_primary(slot).key);
+@@ -156 +156 @@ static void check_state_and_keys(JSContext *ctx)
+-    handler = slot->polymorphic[1];
++    handler = js_ic_slot_rich(slot)[1];
+@@ -160 +160 @@ static void check_state_and_keys(JSContext *ctx)
+-    CHECK(slot->polymorphic[1].property_index == 42);
++    CHECK(js_ic_slot_rich(slot)[1].property_index == 42);
+@@ -165 +165 @@ static void check_state_and_keys(JSContext *ctx)
+-    CHECK(slot->polymorphic == NULL && slot->monomorphic.shape_id == 0);
++    CHECK(js_ic_slot_rich(slot) == NULL && js_ic_slot_primary(slot).shape_id == 0);
+@@ -197 +197 @@ static void check_packed_guard(JSContext *ctx)
+-        CHECK(slot->monomorphic.fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
++        CHECK(js_ic_slot_primary(slot).fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
+@@ -201 +201 @@ static void check_packed_guard(JSContext *ctx)
+-        JSICHandler *entry=&slot->polymorphic[i];
++        JSICHandler *entry=&js_ic_slot_rich(slot)[i];
+@@ -205 +205 @@ static void check_packed_guard(JSContext *ctx)
+-        if(!i)CHECK(slot->monomorphic.fast_guard==entry->fast_guard);
++        if(!i)CHECK(js_ic_slot_primary(slot).fast_guard==entry->fast_guard);
+@@ -297 +297 @@ static void check_oom(JSContext *ctx)
+-    CHECK(feedback->slots[0].count == 0 && feedback->slots[0].polymorphic == NULL);
++    CHECK(feedback->slots[0].count == 0 && js_ic_slot_rich(&(feedback->slots[0])) == NULL);
+diff --git a/tests/test_ic_initial.c b/tests/test_ic_initial.c
+index b8849c3..23c4ed9 100644
+--- a/tests/test_ic_initial.c
++++ b/tests/test_ic_initial.c
+@@ -77 +77 @@ static void repeated_empty(JSContext *ctx)
+-        CHECK(site(fn)->monomorphic.shape_id==initial);
++        CHECK(js_ic_slot_primary(site(fn)).shape_id==initial);
+@@ -179 +179 @@ static void getters_missing(JSContext *ctx)
+-        CHECK(site(fn)->monomorphic.kind==JS_IC_LOAD_MISSING);
++        CHECK(js_ic_slot_primary(site(fn)).kind==JS_IC_LOAD_MISSING);
+diff --git a/tests/test_ic_keyed.c b/tests/test_ic_keyed.c
+index 28835ba..ed35673 100644
+--- a/tests/test_ic_keyed.c
++++ b/tests/test_ic_keyed.c
+@@ -117 +117 @@ static void prototypes(JSContext *ctx)
+-    CHECK(site(fn,FALSE)->monomorphic.kind==JS_IC_LOAD_PROTO_FIELD);prove(ctx,fn,o,key,JS_VALUE_GET_OBJ(proto),atom,51);
++    CHECK(js_ic_slot_primary(site(fn,FALSE)).kind==JS_IC_LOAD_PROTO_FIELD);prove(ctx,fn,o,key,JS_VALUE_GET_OBJ(proto),atom,51);
+@@ -136 +136 @@ static void variants(JSContext *ctx)
+-    CHECK(site(compound,FALSE)->opcode==OP_get_array_el3);CHECK(site(compound,TRUE)->monomorphic.kind==JS_IC_STORE_FIELD);
++    CHECK(site(compound,FALSE)->opcode==OP_get_array_el3);CHECK(js_ic_slot_primary(site(compound,TRUE)).kind==JS_IC_STORE_FIELD);
+@@ -148 +148 @@ static void getters(JSContext *ctx)
+-    CHECK(site(fn,FALSE)->monomorphic.kind==JS_IC_LOAD_GETTER);prove(ctx,fn,o,key,JS_VALUE_GET_OBJ(o),a,71);
++    CHECK(js_ic_slot_primary(site(fn,FALSE)).kind==JS_IC_LOAD_GETTER);prove(ctx,fn,o,key,JS_VALUE_GET_OBJ(o),a,71);
+@@ -192 +192 @@ static void stores_and_lifetimes(JSContext *ctx)
+-    CHECK(site(fn,TRUE)->monomorphic.kind==JS_IC_STORE_FIELD);
++    CHECK(js_ic_slot_primary(site(fn,TRUE)).kind==JS_IC_STORE_FIELD);
+@@ -315 +315 @@ static void keyed_layouts(JSContext *ctx)
+-    CHECK(site(fn,FALSE)->state==JS_IC_MEGAMORPHIC&&!site(fn,FALSE)->count&&!site(fn,FALSE)->polymorphic);
++    CHECK(site(fn,FALSE)->state==JS_IC_MEGAMORPHIC&&!site(fn,FALSE)->count&&!js_ic_slot_rich(site(fn,FALSE)));
+@@ -346 +346 @@ static void keyed_name_oom(void)
+-        CHECK(slot.state==JS_IC_GENERIC&&!slot.count&&!slot.polymorphic&&!rt->ic_mega);
++        CHECK(slot.state==JS_IC_GENERIC&&!slot.count&&!js_ic_slot_rich(&(slot))&&!rt->ic_mega);
+diff --git a/tests/test_ic_megamorphic.c b/tests/test_ic_megamorphic.c
+index 91ebab1..869ae26 100644
+--- a/tests/test_ic_megamorphic.c
++++ b/tests/test_ic_megamorphic.c
+@@ -42 +42 @@ static void shared_hits(JSContext *ctx)
+-    CHECK(site(a)->state==JS_IC_MEGAMORPHIC&&site(a)->count==0&&site(a)->polymorphic==NULL);
++    CHECK(site(a)->state==JS_IC_MEGAMORPHIC&&site(a)->count==0&&js_ic_slot_rich(site(a))==NULL);
+diff --git a/tests/test_ic_named.c b/tests/test_ic_named.c
+index 4b37323..59cfb9d 100644
+--- a/tests/test_ic_named.c
++++ b/tests/test_ic_named.c
+@@ -87 +87 @@ static void check_stores(JSContext *ctx)
+-    CHECK(slot->state==JS_IC_MONOMORPHIC&&slot->monomorphic.kind==JS_IC_STORE_FIELD);
++    CHECK(slot->state==JS_IC_MONOMORPHIC&&js_ic_slot_primary(slot).kind==JS_IC_STORE_FIELD);
+@@ -97 +97 @@ static void check_stores(JSContext *ctx)
+-    CHECK(JS_VALUE_GET_INT(obj->prop[slot->monomorphic.property_index].u.value)==9);
++    CHECK(JS_VALUE_GET_INT(obj->prop[js_ic_slot_primary(slot).property_index].u.value)==9);
+@@ -132 +132 @@ static void check_compaction_and_value_owners(JSContext *ctx)
+-    uint32_t index=js_ic_feedback(bytecode(fn))->slots[0].monomorphic.property_index;
++    uint32_t index=js_ic_slot_primary(&(js_ic_feedback(bytecode(fn))->slots[0])).property_index;
+@@ -136 +136 @@ static void check_compaction_and_value_owners(JSContext *ctx)
+-    CHECK(slot->state==JS_IC_POLYMORPHIC&&slot->polymorphic[1].property_index<index);
++    CHECK(slot->state==JS_IC_POLYMORPHIC&&js_ic_slot_rich(slot)[1].property_index<index);
+@@ -181 +181 @@ static void check_disabled_oom(JSContext *ctx)
+-    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot)+(b->byte_code_len+1)*sizeof(uint32_t);
++    size_t size=sizeof(JSFeedbackVector)+sizeof(JSICFeedbackSlot);
+diff --git a/tests/test_ic_own_class.c b/tests/test_ic_own_class.c
+index c4bfc09..4a0e79a 100644
+--- a/tests/test_ic_own_class.c
++++ b/tests/test_ic_own_class.c
+@@ -52 +52 @@ static void own(JSContext *ctx,JSClassID custom,BOOL keyed,BOOL store)
+-    CHECK(vector->slots[0].monomorphic.kind==(store?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD));
++    CHECK(js_ic_slot_primary(&(vector->slots[0])).kind==(store?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD));
+diff --git a/tests/test_ic_prototypes.c b/tests/test_ic_prototypes.c
+index 1d08dab..bba352b 100644
+--- a/tests/test_ic_prototypes.c
++++ b/tests/test_ic_prototypes.c
+@@ -201 +201 @@ static void metadata_lifetime(JSContext *ctx)
+-    JSICFeedbackSlot *slot=&feedback->slots[0];JSICValidityCell *cell=slot->monomorphic.validity;
++    JSICFeedbackSlot *slot=&feedback->slots[0];JSICValidityCell *cell=js_ic_slot_primary(slot).validity;
+@@ -203,3 +203,3 @@ static void metadata_lifetime(JSContext *ctx)
+-    CHECK(after.js_func_size-before.js_func_size==bytes);CHECK(after.memory_used_count-before.memory_used_count==1);
+-    js_ic_feedback_record(rt,slot,&slot->monomorphic);CHECK(cell->ref_count==1&&cell->valid);
+-    JSICHandler copy=slot->monomorphic;
++    CHECK(after.js_func_size-before.js_func_size==bytes+sizeof(JSICHandler));CHECK(after.memory_used_count-before.memory_used_count==2);
++    js_ic_feedback_record(rt,slot,js_ic_slot_rich(slot));CHECK(cell->ref_count==1&&cell->valid);
++    JSICHandler copy=js_ic_slot_primary(slot);
+@@ -210,2 +210,2 @@ static void metadata_lifetime(JSContext *ctx)
+-    js_ic_feedback_record(rt,slot,&slot->polymorphic[0]);CHECK(cell->ref_count==JS_IC_MAX_POLYMORPHIC);
+-    CHECK(slot->monomorphic.validity==cell); /* primary mirror is borrowed */
++    js_ic_feedback_record(rt,slot,&js_ic_slot_rich(slot)[0]);CHECK(cell->ref_count==JS_IC_MAX_POLYMORPHIC);
++    CHECK(js_ic_slot_primary(slot).validity==cell); /* logical primary view adds no owner */
+@@ -216 +216 @@ static void metadata_lifetime(JSContext *ctx)
+-    CHECK(slot->state==JS_IC_MEGAMORPHIC&&slot->polymorphic==NULL);
++    CHECK(slot->state==JS_IC_MEGAMORPHIC&&js_ic_slot_rich(slot)==NULL);
+@@ -231,0 +232,6 @@ static void optional_cell_oom(JSContext *ctx)
++    /* Isolate validity-cell failure from the separately tested optional rich
++     * handler allocation. A preinstalled fallback must be refreshed in place. */
++    JSICHandler fallback={.shape_id=JS_VALUE_GET_OBJ(root)->shape->ic_shape_id,
++        .key=atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_FALLBACK};
++    js_ic_feedback_record(rt,feedback->slots,&fallback);
++    CHECK(js_ic_slot_rich(feedback->slots));
+diff --git a/tests/test_ic_transitions.c b/tests/test_ic_transitions.c
+index 4286344..79e352a 100644
+--- a/tests/test_ic_transitions.c
++++ b/tests/test_ic_transitions.c
+@@ -49 +49 @@ static void owners_and_weak_proto(JSContext *ctx)
+-    JSICValidityCell *cell=js_ic_feedback(bytecode(fn))->slots[0].monomorphic.validity;CHECK(cell&&cell->valid);
++    JSICValidityCell *cell=js_ic_slot_primary(&(js_ic_feedback(bytecode(fn))->slots[0])).validity;CHECK(cell&&cell->valid);
+@@ -73 +73 @@ static void transient(JSContext *ctx, BOOL keyed)
+-    for(unsigned i=0;i<3;i++)CHECK(js_ic_feedback(bytecode(fn))->slots[i].monomorphic.kind==JS_IC_STORE_TRANSITION);
++    for(unsigned i=0;i<3;i++)CHECK(js_ic_slot_primary(&(js_ic_feedback(bytecode(fn))->slots[i])).kind==JS_IC_STORE_TRANSITION);
+@@ -152 +152 @@ static void allocator(JSContext *ctx)
+-    JSICHandler *handler=&feedback->slots[0].monomorphic;CHECK(handler->kind==JS_IC_STORE_TRANSITION);
++    JSICHandler *handler=js_ic_slot_rich(&(feedback->slots[0]));CHECK(handler->kind==JS_IC_STORE_TRANSITION);
+@@ -193 +193 @@ static void allocation_oom(JSContext *ctx, BOOL keyed)
+-    JSICHandler *handler=&feedback->slots[0].monomorphic;CHECK(handler->kind==JS_IC_STORE_TRANSITION);
++    JSICHandler *handler=js_ic_slot_rich(&(feedback->slots[0]));CHECK(handler->kind==JS_IC_STORE_TRANSITION);
+@@ -254 +254 @@ static void private_observation(JSContext *ctx)
+-    CHECK(feedback->slots[0].monomorphic.kind==JS_IC_STORE_TRANSITION);
++    CHECK(js_ic_slot_primary(&(feedback->slots[0])).kind==JS_IC_STORE_TRANSITION);
+diff --git a/tools/asmgen/backend.py b/tools/asmgen/backend.py
+index 81cec37..6c5b763 100644
+--- a/tools/asmgen/backend.py
++++ b/tools/asmgen/backend.py
+@@ -429 +429,4 @@ class Function:
+-        if op=='ic_property_slot':
++        if op=='ic_rich_handlers':
++            pointer=self.gep(self.v(args[0]),self.m.c['JS_ASM_IC_SLOT_RICH'])
++            self.assign(lhs,f'load ptr, ptr {pointer}, align 8');return
++        if op in ('ic_property_slot','ic_compact_slot'):
+@@ -432,3 +435,6 @@ class Function:
+-            index=self.gep(self.v(args[1]),self.m.c['JS_ASM_IC_INDEX'])
+-            index=self.assign(self.temp(),f'load i32, ptr {index}, align 4')
+-            index=self.assign(self.temp(),f'zext i32 {index} to i64')
++            if op=='ic_compact_slot':
++                index=self.assign(self.temp(),f'lshr i64 {self.v(args[3])}, 32')
++            else:
++                index=self.gep(self.v(args[1]),self.m.c['JS_ASM_IC_INDEX'])
++                index=self.assign(self.temp(),f'load i32, ptr {index}, align 4')
++                index=self.assign(self.temp(),f'zext i32 {index} to i64')
+diff --git a/tools/asmgen/contract.json b/tools/asmgen/contract.json
+index 6fa8d7f..44d33fe 100644
+--- a/tools/asmgen/contract.json
++++ b/tools/asmgen/contract.json
+@@ -2 +2 @@
+-  "version": 10,
++  "version": 11,
+@@ -118,4 +118,2 @@
+-    "JS_ASM_IC_PRIMARY": 16,
+-    "JS_ASM_IC_STATE": 10,
+-    "JS_ASM_IC_COUNT": 11,
+-    "JS_ASM_IC_POLY": 48,
++    "JS_ASM_IC_STATE": 30,
++    "JS_ASM_IC_COUNT": 31,
+@@ -154 +152 @@
+-    "JS_ASM_IC_SLOT_SIZE": 64,
++    "JS_ASM_IC_SLOT_SIZE": 32,
+@@ -159 +157,4 @@
+-    "JS_ASM_RT_ATOM_ARRAY": 1096
++    "JS_ASM_RT_ATOM_ARRAY": 1096,
++    "JS_ASM_IC_SLOT_SHAPE": 0,
++    "JS_ASM_IC_SLOT_PAYLOAD": 8,
++    "JS_ASM_IC_SLOT_RICH": 16
+diff --git a/tools/asmgen/feedback_ir.py b/tools/asmgen/feedback_ir.py
+index daad75d..353418d 100644
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -44 +43,0 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-    primary=g.address(slot,c(0),offset=C['JS_ASM_IC_PRIMARY'],kind=IC_HANDLER)
+@@ -62,0 +62,15 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
++    payload=g.load_field('ic.payload',slot)
++    rich=g.block('ic_rich_primary')
++    if not keyed:
++        g.guard(g.compare('eq',shape_id,g.load_field('ic.shape',slot)),rich)
++        cls=g.load_field('object.class',obj)
++        tag=g.binary('shl',g.binary('or',g.cast('zext',cls,I32),c(wanted<<16,I32)),c(1,I32))
++        compact=g.block('ic_compact_primary')
++        g.branch(g.compare('eq',g.cast('trunc',payload,I32),tag),compact,rich)
++        g.at(compact)
++        checked=g.emit('ic_compact_slot',SLOT,obj,slot,receiver,payload,store=store)
++        on_hit(checked)
++    else:g.jump(rich)
++    g.at(rich)
++    g.guard(g.compare('eq',g.binary('and',payload,c(1)),c(1)),secondary)
++    primary=g.emit('ic_rich_handlers',IC_HANDLER,slot,payload)
+@@ -92 +106 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-    table=g.load_field('ic.polymorphic',slot)
++    table=g.emit('ic_rich_handlers',IC_HANDLER,slot,payload)
+@@ -126 +140,26 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-    if len(i.args)!=3 or i.result.type!=SLOT or i.args[0].type!=OBJECT or i.args[1].type!=IC_HANDLER:
++    if i.op=='ic_rich_handlers':
++        if len(i.args)!=2 or i.args[0].type!=FEEDBACK_SLOT or i.args[1].type!=I64 or i.result.type!=IC_HANDLER:
++            fail(b,'rich handler data requires its site and tagged payload')
++        site,payload=i.args
++        source=None if payload.constant else definitions[payload.id][2]
++        if not source or source.op!='field' or source.attrs.get('field')!='ic.payload' or source.args!=(site,):
++            fail(b,'rich handler data must decode this site payload')
++        tagged=False;polymorphic=False
++        for block in program.blocks:
++            t=block.terminator
++            if t.op!='branch' or not true_edge_dominates(program,b,block):continue
++            compare=None if t.args[0].constant else definitions[t.args[0].id][2]
++            if not compare or compare.op!='compare' or compare.attrs.get('predicate')!='eq':continue
++            for a,z in (compare.args,tuple(reversed(compare.args))):
++                mask=None if a.constant else definitions[a.id][2]
++                if z==c(1) and mask and mask.op=='and' and mask.args==(payload,c(1)):tagged=True
++                from generate import C
++                if (z==c(C['JS_ASM_IC_POLYMORPHIC'],I8) and mask and mask.op=='field' and
++                    mask.attrs.get('field')=='ic.state' and mask.args==(site,)):
++                    polymorphic=True
++        if not (tagged or polymorphic):
++            fail(b,'rich handler pointer requires its tagged mono or polymorphic state guard')
++        return
++    compact=i.op=='ic_compact_slot'
++    if (len(i.args)!=(4 if compact else 3) or i.result.type!=SLOT or i.args[0].type!=OBJECT or
++            i.args[1].type!=(FEEDBACK_SLOT if compact else IC_HANDLER)):
+@@ -128 +167,7 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-    obj,handler,receiver=i.args
++    obj,handler,receiver=i.args[:3]
++    if compact:
++        word=i.args[3];source=None if word.constant else definitions[word.id][2]
++        if (not source or source.op!='field' or source.attrs.get('field')!='ic.payload' or source.args!=(handler,)):
++            fail(b,'compact field index must use the guarded site payload')
++        if program.spec.name not in ('get_field','get_field2','get_length','put_field'):
++            fail(b,'compact slots require a canonical named access')
+@@ -133 +178 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-    verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,
++    verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,compact=compact,
+@@ -149 +194,13 @@ def verify_special(program,b,t,fail,definitions):
+-def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None):
++def true_edge_dominates(program,b,block):
++    pending=[program.entry];seen=set()
++    while pending:
++        current=pending.pop()
++        if current in seen:continue
++        if current is b:return False
++        seen.add(current);t=current.terminator
++        successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
++        pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
++    return True
++
++
++def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind=None,compact=False):
+@@ -155,0 +213 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
++        if d.op=='ic_rich_handlers':return metadata(d.args[0])
+@@ -176,2 +234,5 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            return origin if origin and origin[0]=='site' else None
+-        if d.op=='field' and d.attrs['field']=='ic.polymorphic':return metadata(d.args[0])
++            if origin and origin[0]=='site':
++                if (d.args[0].type!=IC_HANDLER or d.attrs['scale']!=C['JS_ASM_IC_HANDLER_SIZE'] or d.attrs['offset']!=0):
++                    fail(b,'rich site handler address requires canonical handler-array stride')
++                return origin
++            return None
+@@ -188,9 +249 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-        pending=[program.entry];seen=set()
+-        while pending:
+-            current=pending.pop()
+-            if current in seen:continue
+-            if current is b:return False
+-            seen.add(current);t=current.terminator
+-            successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
+-            pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
+-        return True
++        return true_edge_dominates(program,b,block)
+@@ -225 +278 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
++            if predicate=='eq' and field(a,'ic.shape' if compact else 'handler.shape',handler) and field(z,'shape.identity'):
+@@ -229,0 +283,9 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
++            if compact and predicate=='eq' and expected is not None:
++                truncated=definition(a);shifted=definition(z)
++                if (truncated and truncated.op=='trunc' and field(truncated.args[0],'ic.payload',handler) and
++                    shifted and shifted.op=='shl' and shifted.args[1]==c(1,I32)):
++                    packed=definition(shifted.args[0])
++                    if packed and packed.op=='or' and packed.args[1]==c(expected<<16,I32):
++                        extended=definition(packed.args[0])
++                        if extended and extended.op=='zext' and field(extended.args[0],'object.class',obj):
++                            class_=True;kind=True
+@@ -361,9 +423 @@ def verify_weak_holder(p,b,i,fail,definitions,dom):
+-        pending=[p.entry];seen=set()
+-        while pending:
+-            current=pending.pop()
+-            if current in seen:continue
+-            if current is b:return False
+-            seen.add(current);t=current.terminator
+-            successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
+-            pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
+-        return True
++        return true_edge_dominates(p,b,block)
+diff --git a/tools/asmgen/heap_ir.py b/tools/asmgen/heap_ir.py
+index adffd93..f51c7e8 100644
+--- a/tools/asmgen/heap_ir.py
++++ b/tools/asmgen/heap_ir.py
+@@ -107 +107 @@ def verify_instruction(program,b,i,fail,definitions,dom):
+-        if origin.op=='ic_property_slot':
++        if origin.op in ('ic_property_slot','ic_compact_slot'):
+diff --git a/tools/asmgen/ir.py b/tools/asmgen/ir.py
+index a942488..5951820 100644
+--- a/tools/asmgen/ir.py
++++ b/tools/asmgen/ir.py
+@@ -193 +193,2 @@ FIELDS = {
+-    'ic.polymorphic': Field(FEEDBACK_SLOT, IC_HANDLER, 'JS_ASM_IC_POLY'),
++    'ic.shape': Field(FEEDBACK_SLOT, I64, 'JS_ASM_IC_SLOT_SHAPE'),
++    'ic.payload': Field(FEEDBACK_SLOT, I64, 'JS_ASM_IC_SLOT_PAYLOAD'),
+@@ -656 +657 @@ def check_types(program,b,i,fail,definitions,dom):
+-    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache','ic_property_slot'):
++    if i.op in ('frame_feedback','feedback_index','feedback_snapshot','runtime_megacache','ic_property_slot','ic_compact_slot','ic_rich_handlers'):
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 207fcae..68beee7 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -170 +170 @@ class TypedSemantics(unittest.TestCase):
+-                    if mutation=='stride':slot.attrs['scale']=32
++                    if mutation=='stride':slot.attrs['scale']=CONTRACT['constants']['JS_ASM_IC_SLOT_SIZE']*2
+@@ -179,0 +180,71 @@ class TypedSemantics(unittest.TestCase):
++    def test_compact_site_requires_exact_shape_word_class_kind_and_receiver(self):
++        from ir import verify,FEEDBACK_SLOT
++        for name in ('get_field','get_field2','get_length','put_field'):
++            for mutation in ('shape','class','kind','word','receiver','stride','tag'):
++                with self.subTest(name=name,mutation=mutation):
++                    p=describe(next(o for o in operations() if o.name==name),CONTRACT['constants'],ATOMS.index('length')+1)
++                    verify(p)
++                    d={i.result:i for b in p.blocks for i in b.instructions}
++                    compact=next(i for b in p.blocks for i in b.instructions if i.op=='ic_compact_slot')
++                    if mutation in ('word','receiver'):
++                        args=list(compact.args);args[3 if mutation=='word' else 2]=p.inputs[0] if mutation=='receiver' and name=='put_field' else c(0)
++                        compact.args=tuple(args)
++                    elif mutation=='stride':
++                        d[compact.args[1]].attrs['scale']=CONTRACT['constants']['JS_ASM_IC_SLOT_SIZE']*2
++                    else:
++                        for b in p.blocks:
++                            t=b.terminator;compare=d.get(t.args[0]) if t.op=='branch' else None
++                            if not compare or compare.op!='compare':continue
++                            if mutation=='shape' and any((v:=d.get(a)) and v.op=='field' and v.attrs.get('field')=='ic.shape' for a in compare.args):
++                                t.args=(c(True,I1),*t.args[1:]);break
++                            if any((v:=d.get(a)) and v.op=='trunc' and d.get(v.args[0]) and d[v.args[0]].op=='field' and d[v.args[0]].attrs.get('field')=='ic.payload' for a in compare.args):
++                                shift=d[compare.args[1]];packed=d[shift.args[0]]
++                                if mutation=='class':d[packed.args[0]].args=(c(0,I16),)
++                                if mutation=='kind':packed.args=(packed.args[0],c(2<<16,I32))
++                                if mutation=='tag':shift.args=(shift.args[0],c(0,I32))
++                                break
++                    with self.assertRaises(CompileError):verify(p)
++
++    def test_rich_handler_pointer_requires_its_exact_tagged_site_payload(self):
++        from ir import verify,FEEDBACK_SLOT
++        for name in ('get_field','get_array_el','put_field','put_array_el'):
++            for mutation in ('tag','word','site'):
++                with self.subTest(name=name,mutation=mutation):
++                    spec=next(o for o in operations() if o.name==name)
++                    if name in ('get_array_el','put_array_el'):
++                        from keyed_ir import describe as keyed_program
++                        p=keyed_program(spec,CONTRACT['constants'],'probe')
++                    else:p=describe(spec,CONTRACT['constants'],ATOMS.index('length')+1)
++                    verify(p)
++                    d={i.result:i for b in p.blocks for i in b.instructions}
++                    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
++                    if mutation=='word':rich.args=(rich.args[0],c(1))
++                    elif mutation=='site':rich.args=(c(0,FEEDBACK_SLOT),rich.args[1])
++                    else:
++                        for b in p.blocks:
++                            t=b.terminator;compare=d.get(t.args[0]) if t.op=='branch' else None
++                            if not compare or compare.op!='compare':continue
++                            for a in compare.args:
++                                mask=d.get(a)
++                                if mask and mask.op=='and' and mask.args==(rich.args[1],c(1)):
++                                    t.args=(c(True,I1),*t.args[1:]);break
++                    with self.assertRaises(CompileError):verify(p)
++
++    def test_even_polymorphic_handler_data_requires_its_state_guard(self):
++        from ir import verify
++        for name in ('get_field','put_field','get_array_el','put_array_el'):
++            with self.subTest(name=name):
++                spec=next(o for o in operations() if o.name==name)
++                if name in ('get_array_el','put_array_el'):
++                    from keyed_ir import describe as keyed_program
++                    p=keyed_program(spec,CONTRACT['constants'],'probe')
++                else:p=describe(spec,CONTRACT['constants'],ATOMS.index('length')+1)
++                verify(p);d={i.result:i for b in p.blocks for i in b.instructions};changed=False
++                for b in p.blocks:
++                    t=b.terminator;compare=d.get(t.args[0]) if t.op=='branch' else None
++                    if not compare or compare.op!='compare' or compare.attrs['predicate']!='eq':continue
++                    if any((v:=d.get(a)) and v.op=='field' and v.attrs.get('field')=='ic.state' for a in compare.args):
++                        t.args=(c(True,I1),*t.args[1:]);changed=True;break
++                self.assertTrue(changed)
++                with self.assertRaisesRegex(CompileError,'rich handler pointer requires'):verify(p)
++
+diff --git a/tests/test_ic_compact.c b/tests/test_ic_compact.c
+new file mode 100644
+index 0000000..bb5effd
+--- /dev/null
++++ b/tests/test_ic_compact.c
+@@ -0,0 +1,189 @@
++/* The compact site replaces inline rich storage; it is not a second mirror.
++ * Exercise representation, retained ownership and actual native fast hits. */
++#define CONFIG_IC_TEST 1
++#include "../quickjs.c"
++static unsigned checks;
++#define CHECK(c) do { checks++; if (!(c)) { \
++    fprintf(stderr,"compact IC check %d: %s\n",__LINE__,#c);abort(); \
++} } while (0)
++
++static void packing(JSContext *ctx)
++{
++    const uint16_t classes[]={0,JS_CLASS_OBJECT,UINT16_MAX};
++    const uint32_t indexes[]={0,1,UINT32_MAX};
++    JSAtom atom=JS_NewAtom(ctx,"compact-owned-bytecode-key");CHECK(atom);
++    for(unsigned store=0;store<2;store++)
++        for(unsigned cl=0;cl<countof(classes);cl++)
++            for(unsigned ix=0;ix<countof(indexes);ix++) {
++                JSICFeedbackSlot site={.atom=atom,.kind=store?JS_IC_STORE_NAMED:JS_IC_LOAD_NAMED};
++                JSICHandler h={.shape_id=UINT64_MAX,.key=atom,.property_index=indexes[ix],
++                    .class_id=classes[cl],.kind=store?JS_IC_STORE_FIELD:JS_IC_LOAD_FIELD,
++                    .flags=UINT8_MAX,.fast_guard=UINT32_MAX};
++                int refs=js_rc(ctx->rt->atom_array[atom])->ref_count;
++                js_ic_feedback_record(ctx->rt,&site,&h);
++                CHECK(site.state==JS_IC_MONOMORPHIC&&site.count==1);
++                CHECK(!js_ic_slot_rich(&site)&&!(site.payload&1));
++                CHECK(js_rc(ctx->rt->atom_array[atom])->ref_count==refs);
++                JSICHandler got=js_ic_slot_primary(&site);
++                CHECK(got.shape_id==h.shape_id&&got.key==atom);
++                CHECK(got.property_index==h.property_index&&got.class_id==h.class_id);
++                CHECK(got.kind==h.kind&&got.flags==h.flags&&!got.validity);
++                CHECK(got.fast_guard==((uint32_t)h.class_id|((uint32_t)h.kind<<16)));
++                size_t limit=ctx->rt->malloc_ctx.malloc_state.malloc_limit;
++                JS_SetMemoryLimit(ctx->rt,0);
++                h.property_index^=UINT32_MAX;h.fast_guard=0xdeadbeef;
++                js_ic_feedback_record(ctx->rt,&site,&h);
++                JS_SetMemoryLimit(ctx->rt,limit);
++                CHECK(js_ic_slot_primary(&site).property_index==h.property_index);
++                CHECK(!js_ic_slot_rich(&site));
++                js_ic_feedback_clear_slot(ctx->rt,&site);
++                CHECK(!site.shape_id&&!site.payload&&!site.count);
++                CHECK(js_rc(ctx->rt->atom_array[atom])->ref_count==refs);
++            }
++    JS_FreeAtom(ctx,atom);
++}
++
++static void transitions(JSContext *ctx)
++{
++    JSRuntime *rt=ctx->rt;
++    JSAtom atom=JS_NewAtom(ctx,"compact-transition-key");CHECK(atom);
++    JSICFeedbackSlot site={.atom=atom,.kind=JS_IC_LOAD_NAMED};
++    JSICHandler h={.shape_id=1,.key=atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_FIELD};
++    int refs=js_rc(rt->atom_array[atom])->ref_count;
++    js_ic_feedback_record(rt,&site,&h);CHECK(!js_ic_slot_rich(&site));
++    /* Same-guard own -> rich -> own replacement. The rich source may alias
++     * live storage and must be copied before its allocation is released. */
++    h.kind=JS_IC_LOAD_MISSING;js_ic_feedback_record(rt,&site,&h);
++    JSICHandler *rich=js_ic_slot_rich(&site);CHECK(rich&&(site.payload&1));
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs+1);
++    js_ic_feedback_record(rt,&site,rich);CHECK(js_ic_slot_rich(&site)==rich);
++    rich->kind=JS_IC_LOAD_FIELD;rich->fast_guard=UINT32_MAX;
++    js_ic_feedback_record(rt,&site,rich);CHECK(!js_ic_slot_rich(&site));
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs);
++    CHECK(js_ic_slot_primary(&site).fast_guard==JS_CLASS_OBJECT);
++    for(unsigned i=2;i<=JS_IC_MAX_POLYMORPHIC;i++) {
++        h.shape_id=i;h.kind=JS_IC_LOAD_FIELD;js_ic_feedback_record(rt,&site,&h);
++        CHECK(site.state==JS_IC_POLYMORPHIC&&site.count==i);
++        CHECK(js_ic_slot_rich(&site));CHECK(js_ic_slot_primary(&site).shape_id==1);
++        CHECK(!(site.payload&1));CHECK(js_ic_slot_atom(&site)==atom);
++    }
++    rich=js_ic_slot_rich(&site);rich[0].fast_guard=UINT32_MAX;
++    js_ic_feedback_record(rt,&site,&rich[0]);
++    CHECK(rich[0].fast_guard==JS_CLASS_OBJECT);
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs+JS_IC_MAX_POLYMORPHIC);
++    h.shape_id=100;js_ic_feedback_record(rt,&site,&h);
++    CHECK(site.state==JS_IC_MEGAMORPHIC&&!site.count&&!site.payload&&!site.shape_id);
++    js_ic_feedback_clear_slot(rt,&site);js_ic_mega_free(rt);
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs);
++    /* Keyed own fields remain rich because their dynamic key must be owned. */
++    site=(JSICFeedbackSlot){.kind=JS_IC_LOAD_KEYED};h.shape_id=1;
++    js_ic_feedback_record(rt,&site,&h);CHECK(js_ic_slot_rich(&site));
++    CHECK(js_ic_slot_primary(&site).key==atom);
++    js_ic_feedback_clear_slot(rt,&site);
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs);
++    JS_FreeAtom(ctx,atom);
++}
++
++static void canonical_key(JSContext *ctx)
++{
++    JSAtom atom=JS_NewAtom(ctx,"compact-canonical-key"),other=JS_NewAtom(ctx,"compact-other-key");
++    CHECK(atom&&other);
++    JSICFeedbackSlot site={.atom=atom,.kind=JS_IC_LOAD_NAMED};
++    JSICHandler h={.shape_id=1,.key=atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_FIELD};
++    js_ic_feedback_record(ctx->rt,&site,&h);
++    h.shape_id=2;js_ic_feedback_record(ctx->rt,&site,&h);
++    CHECK(site.state==JS_IC_POLYMORPHIC&&site.count==2);
++    JSICHandler *rich=js_ic_slot_rich(&site);uint64_t word=site.payload;
++    h.shape_id=3;h.key=other;js_ic_feedback_record(ctx->rt,&site,&h);
++    CHECK(site.state==JS_IC_POLYMORPHIC&&site.count==2&&site.payload==word);
++    CHECK(js_ic_slot_rich(&site)==rich&&js_ic_slot_atom(&site)==atom);
++    CHECK(js_rc(ctx->rt->atom_array[other])->ref_count==1);
++    js_ic_feedback_clear_slot(ctx->rt,&site);
++    CHECK(js_ic_slot_atom(&site)==atom&&!site.payload&&!site.shape_id);
++    JS_FreeAtom(ctx,atom);JS_FreeAtom(ctx,other);
++}
++
++static void rich_oom(JSContext *ctx)
++{
++    JSRuntime *rt=ctx->rt;JSAtom atom=JS_NewAtom(ctx,"compact-oom-key");CHECK(atom);
++    JSICHandler h={.shape_id=1,.key=atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_FIELD};
++    JSICFeedbackSlot own={.atom=atom,.kind=JS_IC_LOAD_NAMED};
++    JSICFeedbackSlot keyed={.kind=JS_IC_LOAD_KEYED};
++    js_ic_feedback_record(rt,&own,&h);CHECK(!js_ic_slot_rich(&own));
++    int refs=js_rc(rt->atom_array[atom])->ref_count;
++    JS_ThrowTypeError(ctx,"compact rich OOM keeps pending exception");
++    JSValue pending=rt->current_exception;
++    size_t limit=rt->malloc_ctx.malloc_state.malloc_limit;
++    void *held[1024];size_t count=0;JS_SetMemoryLimit(rt,0);
++    /* Drain the rich-monomorphic allocation class, including arena reuse. */
++    while(count<countof(held)) {
++        void *p=js_malloc_rt(rt,sizeof(JSICHandler));if(!p)break;held[count++]=p;
++    }
++    CHECK(count<countof(held));h.kind=JS_IC_FALLBACK;
++    js_ic_feedback_record(rt,&own,&h);js_ic_feedback_record(rt,&keyed,&h);
++    JS_SetMemoryLimit(rt,limit);while(count)js_free_rt(rt,held[--count]);
++    CHECK(own.state==JS_IC_GENERIC&&!own.payload&&!own.shape_id&&!own.count);
++    CHECK(keyed.state==JS_IC_GENERIC&&!keyed.payload&&!keyed.shape_id&&!keyed.count);
++    CHECK(js_rc(rt->atom_array[atom])->ref_count==refs);
++    CHECK(JS_VALUE_GET_TAG(rt->current_exception)==JS_VALUE_GET_TAG(pending));
++    CHECK(JS_VALUE_GET_PTR(rt->current_exception)==JS_VALUE_GET_PTR(pending));
++    JS_FreeValue(ctx,JS_GetException(ctx));
++    js_ic_feedback_clear_slot(rt,&own);js_ic_feedback_clear_slot(rt,&keyed);
++    JS_FreeAtom(ctx,atom);
++}
++
++#ifdef CONFIG_ASM_AARCH64
++static JSValue eval(JSContext *ctx,const char *source)
++{
++    JSValue v=JS_Eval(ctx,source,strlen(source),"<compact-ic>",JS_EVAL_TYPE_GLOBAL);
++    CHECK(!JS_IsException(v));return v;
++}
++static void real_hits(JSContext *ctx)
++{
++    for(unsigned store=0;store<2;store++) {
++        JSValue fn=eval(ctx,store?"(function(o,v){o.x=v;return v;})":"(function(o){return o.x;})");
++        JSValue root=eval(ctx,"({x:7})");JSValue args[]={root,JS_NewInt32(ctx,7)};
++        JSValue v=JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args);CHECK(JS_VALUE_GET_INT(v)==7);JS_FreeValue(ctx,v);
++        JSFunctionBytecode *b=JS_VALUE_GET_OBJ(fn)->u.func.function_bytecode;
++        JSFeedbackVector *fb=js_ic_feedback(b);CHECK(fb&&fb->slot_count==1);
++        JSICFeedbackSlot *site=fb->slots;
++        CHECK(sizeof(*site)==32&&fb->allocation_size==sizeof(*fb)+32);
++        CHECK(site->state==JS_IC_MONOMORPHIC&&!js_ic_slot_rich(site));
++        CHECK(site->shape_id==JS_VALUE_GET_OBJ(root)->shape->ic_shape_id);
++        JSObject *obj=JS_VALUE_GET_OBJ(root);JSAtom atom=JS_NewAtom(ctx,"x");
++        uint32_t *bucket=&obj->shape->hash_table[atom&obj->shape->prop_hash_mask],saved=*bucket;
++        CHECK(saved);*bucket=0;
++        uint64_t before=js_ic_test_named_misses[store];
++        v=JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args);*bucket=saved;
++        CHECK(!JS_IsException(v)&&JS_VALUE_GET_INT(v)==7);JS_FreeValue(ctx,v);
++        CHECK(js_ic_test_named_misses[store]==before);
++        CHECK(ctx->rt->current_stack_frame==NULL);
++        JSValue second=eval(ctx,"({p:0,x:7})");args[0]=second;
++        v=JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args);CHECK(!JS_IsException(v)&&JS_VALUE_GET_INT(v)==7);JS_FreeValue(ctx,v);
++        CHECK(site->state==JS_IC_POLYMORPHIC&&site->count==2);
++        JSICHandler *rich=js_ic_slot_rich(site);CHECK(rich&&!(site->payload&1));
++        /* The compressed first polymorphic handler must work independently of
++         * the rich array's first shape, with ordinary lookup disabled too. */
++        uint64_t cold_shape=rich[0].shape_id;rich[0].shape_id=0;*bucket=0;
++        args[0]=root;before=js_ic_test_named_misses[store];
++        v=JS_Call(ctx,fn,JS_UNDEFINED,store?2:1,args);
++        *bucket=saved;rich[0].shape_id=cold_shape;
++        CHECK(!JS_IsException(v)&&JS_VALUE_GET_INT(v)==7);JS_FreeValue(ctx,v);
++        CHECK(js_ic_test_named_misses[store]==before);
++        JS_FreeValue(ctx,second);
++        JS_FreeAtom(ctx,atom);JS_FreeValue(ctx,root);JS_FreeValue(ctx,fn);
++    }
++}
++#endif
++
++int main(void)
++{
++    JSRuntime *rt=JS_NewRuntime();CHECK(rt);
++    JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
++    CHECK(sizeof(JSICFeedbackSlot)==32);packing(ctx);transitions(ctx);canonical_key(ctx);rich_oom(ctx);
++#ifdef CONFIG_ASM_AARCH64
++    real_hits(ctx);
++#endif
++    JS_FreeContext(ctx);JS_FreeRuntime(rt);
++    printf("compact feedback: %u checks passed\n",checks);return 0;
++}

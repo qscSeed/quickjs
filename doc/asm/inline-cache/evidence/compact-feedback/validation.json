@@ -1,0 +1,28 @@
+{
+  "decision": "both experimental layouts rejected; production runtime db57c0d restored",
+  "base": "2cbb439",
+  "accepted_original": "68a1166",
+  "full_score_rounds": 3,
+  "scored_processes": 18,
+  "non_pgo_non_lto": true,
+  "full_environment_pass": true,
+  "production_unchanged_during_scoring": true,
+  "both_candidate_patches_replay_exactly": true,
+  "retained_change": "OOM test drains the actual feedback-vector size; runtime unchanged",
+  "goal": "active; performance acceptance remains open",
+  "retained_generator_tests": 199,
+  "retained_native_ir_object_assembly_match_frozen_parent": true,
+  "retained_feedback_checks_per_mode": 205,
+  "retained_named_checks_per_run": 242,
+  "retained_named_runs": {
+    "ordinary": 3,
+    "cached": 3
+  },
+  "retained_named_asan_quarantine": [
+    "default",
+    "zero"
+  ],
+  "profile_text_normalization": "Trailing whitespace/blank lines only in log/profile exports; raw .obj files preserved. Exact upstream error files unchanged.",
+  "poly_primary_final_check_log": "poly-primary/checks-v2.log",
+  "poly_primary_source_ledger": "poly-primary/measure-environment.json"
+}

@@ -1,0 +1,15 @@
+PASS compact-final-plain.log
+PASS compact-final-tos.log
+PASS compact-final-c.log
+PASS bytecode-final.log
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/checks.py", line 10, in <module>
+    run(['python3',O/'asan.py'],'asan.log')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/checks.py", line 5, in run
+    with (O/name).open('w') as log:subprocess.run(list(map(str,args)),check=True,stdout=log,stderr=subprocess.STDOUT)
+                                   ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 692, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['python3', '.obj-ic-compact/asan.py']' returned non-zero exit status 1.

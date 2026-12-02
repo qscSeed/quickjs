@@ -228,3 +228,23 @@ db57c0d; do not call the temporary mirror the final compact V8-style layout or
 claim a proven cache/GC cause. A future replacement should avoid permanent hot/
 cold duplication while retaining all semantic and ABI proofs. Overall original-
 relative performance acceptance remains open.
+
+The subsequent [32-byte feedback replacement](COMPACT-FEEDBACK.md) is also
+rejected after a full integrated batch. Mono-only counters showed that it
+reached just 7.55% of Splay own hits; compressing the first polymorphic handler
+increased real compact hits 101574 -> 559919 per fixed diagnostic without
+growing the site. The final candidate passes 202 generator tests, directed
+fixtures, 16 ASan runs, standard handler PGO semantics and exact full upstream
+test262 error parity in all three modes. However, full three-round totals versus
+retained are -0.724/-0.144%, throughput -0.643/-0.281%, and cached Gameboy loses
+3.312% in all three pairs. Preserve ordinary candidate RegExp's 1380 and cached
+parent EarleyBoyer's 5188 rather than using them to claim stable large effects.
+
+Separate fixed-work OS counters show cached Gameboy instructions -0.433% but
+cycles +0.830%; that does not attribute the entire scored loss to GC, memory
+latency or placement. Peak RSS does not establish a memory win either. Restore
+runtime db57c0d and preserve both replayable experimental layouts plus all
+results. Retain only the independent named OOM test correction to drain the
+actual one-site vector size. Next evaluate the verified local known-width
+decoder experiment without dropping feedback bounds/class/key/lifetime guards;
+overall performance acceptance and original-relative deficits remain open.

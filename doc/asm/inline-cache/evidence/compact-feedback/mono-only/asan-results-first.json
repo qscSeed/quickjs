@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "plain",
+    "test": "test_ic_compact",
+    "default_quarantine": true,
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/plain/test_ic_compact_asan"
+    ],
+    "returncode": 0,
+    "stdout": "compact feedback: 256 checks passed\n",
+    "stderr": "",
+    "sha256": "fbb8edb88ab1835740f9784abf4286df69b30ef8ba29aaae59aec8b0f9852515"
+  },
+  {
+    "mode": "plain",
+    "test": "test_ic_compact",
+    "default_quarantine": false,
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/plain/test_ic_compact_asan"
+    ],
+    "returncode": 0,
+    "stdout": "compact feedback: 256 checks passed\n",
+    "stderr": "",
+    "sha256": "fbb8edb88ab1835740f9784abf4286df69b30ef8ba29aaae59aec8b0f9852515"
+  },
+  {
+    "mode": "plain",
+    "test": "test_ic_prototypes",
+    "default_quarantine": true,
+    "command": [
+      "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/plain/test_ic_prototypes_asan"
+    ],
+    "returncode": -6,
+    "stdout": "",
+    "stderr": "prototype IC check 31: js_ic_feedback(b)->slots[0].state==JS_IC_MONOMORPHIC\n",
+    "sha256": "8acd08bce5977e683aade1878b04f00dbf83e565abd7c551238a388bcb51c084"
+  }
+]

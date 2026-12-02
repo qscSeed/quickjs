@@ -1,0 +1,23 @@
+prototype IC check 31: js_ic_feedback(b)->slots[0].state==JS_IC_MONOMORPHIC
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==96114==ERROR: AddressSanitizer: ABRT on unknown address 0x000191c58650 (pc 0x000191c58650 bp 0x00016b9c9db0 sp 0x00016b9c9d90 T0)
+    #0 0x000191c58650 in __pthread_kill+0x8 (libsystem_kernel.dylib:arm64e+0x9650)
+    #1 0x000191d2847c in abort+0x90 (libsystem_c.dylib:arm64e+0x7b47c)
+    #2 0x00010463bfc8 in handler ic-test-common.h
+    #3 0x0001044be570 in optional_cell_oom test_ic_prototypes.c:236
+    #4 0x0001044be570 in main test_ic_prototypes.c:249
+    #5 0x000191bc0d78 in start+0x19f8 (dyld:arm64e+0x31d78)
+
+==96114==Register values:
+ x[0] = 0x0000000000000000   x[1] = 0x0000000000000000   x[2] = 0x0000000000000000   x[3] = 0x0000000000000000
+ x[4] = 0x000000802d758880   x[5] = 0x0000000000000000   x[6] = 0x0000000000000000   x[7] = 0x0000000000000000
+ x[8] = 0x5480131b62dd385f   x[9] = 0x5480131a9c2eeb5f  x[10] = 0x000000802d7593bb  x[11] = 0x000000002d7393bb
+x[12] = 0x000000002d7393bb  x[13] = 0x0000000000000000  x[14] = 0x0000000000000000  x[15] = 0x0000000000000000
+x[16] = 0x0000000000000148  x[17] = 0x00000001f380f380  x[18] = 0x0000000000000000  x[19] = 0x0000000000000006
+x[20] = 0x0000000000000103  x[21] = 0x00000001fef3d3e0  x[22] = 0x0000000000000000  x[23] = 0x0000607000007fe8
+x[24] = 0x0000008000020000  x[25] = 0x00000001046d8000  x[26] = 0x000061b000000b98  x[27] = 0xffffffffffffffff
+x[28] = 0x000000016b9c9e40     fp = 0x000000016b9c9db0     lr = 0x0000000191c94960     sp = 0x000000016b9c9d90
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: ABRT (libsystem_kernel.dylib:arm64e+0x9650) in __pthread_kill+0x8
+==96114==ABORTING

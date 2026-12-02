@@ -1,0 +1,1 @@
+const a=[{x:1},{p:0,x:1},{p:0,q:0,x:1},{p:0,q:0,r:0,x:1},{p:0,q:0,r:0,s:0,x:1},{p:0,q:0,r:0,s:0,t:0,x:1}];function read(o){return o.x;}let sum=0;for(let i=0;i<606;i++)sum+=read(a[i%6]);if(sum!==606)throw Error(sum);

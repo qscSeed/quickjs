@@ -1,0 +1,53 @@
+..........................................................................................................................................................................EEEEEE..............................
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='get_array_el', mutation='tag')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='get_array_el', mutation='word')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='get_array_el', mutation='site')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='put_array_el', mutation='tag')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='put_array_el', mutation='word')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+======================================================================
+ERROR: test_rich_handler_pointer_requires_its_exact_tagged_site_payload (test_codegen.TypedSemantics.test_rich_handler_pointer_requires_its_exact_tagged_site_payload) (name='put_array_el', mutation='site')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 216, in test_rich_handler_pointer_requires_its_exact_tagged_site_payload
+    rich=next(i for b in p.blocks for i in b.instructions if i.op=='ic_rich_handlers')
+StopIteration
+
+----------------------------------------------------------------------
+Ran 201 tests in 16.627s
+
+FAILED (errors=6)

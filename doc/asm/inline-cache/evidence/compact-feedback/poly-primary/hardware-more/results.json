@@ -1,0 +1,645 @@
+{
+  "scope": "UNSCORED fixed two original body runs, 21-file setup included; OS-reported whole-process counters, not per-handler cycles",
+  "manifest": {
+    "plain-parent": {
+      "binary_sha256": "9b7cabe2babc2317925844474b88154eff86ba653edfecff3e7c5b966a26d675",
+      "library_sha256": "5eabe0e3766ef8b99c42f2231ad217b1721da20cc98c1a4f590094d8e489f76c"
+    },
+    "plain-candidate": {
+      "binary_sha256": "f504b6bf095c7b100b516500fae8c1d5d4bc217d5ccb99b75a07e313acf26966",
+      "library_sha256": "eeb5e79fdcb2e25f55a1c638fee2dd708abdad09c643e708e93d13ca1383249b"
+    },
+    "tos-parent": {
+      "binary_sha256": "a58f434eec5cb6b5bb6085e1cf39ea5fab75d5d1ca25f49764efdcc1a088f212",
+      "library_sha256": "002cc74929358cbcc7d25df3fcfcdd45ae28b67738d6d4c5fe8037b7ca3c012c"
+    },
+    "tos-candidate": {
+      "binary_sha256": "b3bd3ea090b6cb398a292f7d0c0a522acde6c0c4aa6439009c7b9e7667773a03",
+      "library_sha256": "db9ead2b0c187f12808f411fd60a5fe9ffa37f2efa929093978cf0dc2f3f0e43"
+    }
+  },
+  "summary": {
+    "Gameboy": {
+      "plain": {
+        "instructions retired": {
+          "parent_samples": [
+            5827781401,
+            5825392502,
+            5826874601
+          ],
+          "candidate_samples": [
+            5800110298,
+            5798513518,
+            5800985109
+          ],
+          "change_percent": -0.46017950891501513
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            1198607430,
+            1196789150,
+            1194576877
+          ],
+          "candidate_samples": [
+            1195276971,
+            1202940208,
+            1201665705
+          ],
+          "change_percent": 0.2757338960874156
+        }
+      },
+      "tos": {
+        "instructions retired": {
+          "parent_samples": [
+            5746790725,
+            5745911667,
+            5750803705
+          ],
+          "candidate_samples": [
+            5721742726,
+            5722348008,
+            5724757735
+          ],
+          "change_percent": -0.43295658112353363
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            1080624964,
+            1099412090,
+            1087493637
+          ],
+          "candidate_samples": [
+            1096586323,
+            1098912078,
+            1099072391
+          ],
+          "change_percent": 0.8300417317155917
+        }
+      }
+    },
+    "Typescript": {
+      "plain": {
+        "instructions retired": {
+          "parent_samples": [
+            23858872353,
+            23907503005,
+            23928265437
+          ],
+          "candidate_samples": [
+            23767498152,
+            23798541324,
+            23770382340
+          ],
+          "change_percent": -0.4995889594519576
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            6949360020,
+            6958335871,
+            6952910640
+          ],
+          "candidate_samples": [
+            6925584321,
+            6966475799,
+            6883768094
+          ],
+          "change_percent": -0.40757375185583866
+        }
+      },
+      "tos": {
+        "instructions retired": {
+          "parent_samples": [
+            23758459560,
+            23756609980,
+            23719543598
+          ],
+          "candidate_samples": [
+            23674809531,
+            23635152840,
+            23727479459
+          ],
+          "change_percent": -0.2768901623887543
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            6591424943,
+            6559452881,
+            6586874330
+          ],
+          "candidate_samples": [
+            6614021462,
+            6640815819,
+            6583399020
+          ],
+          "change_percent": 0.5086954405822075
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56803328,
+        "involuntary context switches": 31,
+        "instructions retired": 5827781401,
+        "cycles elapsed": 1198607430
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56573952,
+        "involuntary context switches": 41,
+        "instructions retired": 5800110298,
+        "cycles elapsed": 1195276971
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56885248,
+        "involuntary context switches": 77,
+        "instructions retired": 5746790725,
+        "cycles elapsed": 1080624964
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56279040,
+        "involuntary context switches": 45,
+        "instructions retired": 5721742726,
+        "cycles elapsed": 1096586323
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157073408,
+        "involuntary context switches": 139,
+        "instructions retired": 23858872353,
+        "cycles elapsed": 6949360020
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157122560,
+        "involuntary context switches": 259,
+        "instructions retired": 23767498152,
+        "cycles elapsed": 6925584321
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157138944,
+        "involuntary context switches": 136,
+        "instructions retired": 23758459560,
+        "cycles elapsed": 6591424943
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 156778496,
+        "involuntary context switches": 286,
+        "instructions retired": 23674809531,
+        "cycles elapsed": 6614021462
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56590336,
+        "involuntary context switches": 65,
+        "instructions retired": 5722348008,
+        "cycles elapsed": 1098912078
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56885248,
+        "involuntary context switches": 38,
+        "instructions retired": 5745911667,
+        "cycles elapsed": 1099412090
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56655872,
+        "involuntary context switches": 36,
+        "instructions retired": 5798513518,
+        "cycles elapsed": 1202940208
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 57556992,
+        "involuntary context switches": 126,
+        "instructions retired": 5825392502,
+        "cycles elapsed": 1196789150
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157171712,
+        "involuntary context switches": 1022,
+        "instructions retired": 23635152840,
+        "cycles elapsed": 6640815819
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157122560,
+        "involuntary context switches": 180,
+        "instructions retired": 23756609980,
+        "cycles elapsed": 6559452881
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157204480,
+        "involuntary context switches": 270,
+        "instructions retired": 23798541324,
+        "cycles elapsed": 6966475799
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157171712,
+        "involuntary context switches": 179,
+        "instructions retired": 23907503005,
+        "cycles elapsed": 6958335871
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56868864,
+        "involuntary context switches": 29,
+        "instructions retired": 5750803705,
+        "cycles elapsed": 1087493637
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56295424,
+        "involuntary context switches": 38,
+        "instructions retired": 5724757735,
+        "cycles elapsed": 1099072391
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56803328,
+        "involuntary context switches": 35,
+        "instructions retired": 5826874601,
+        "cycles elapsed": 1194576877
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-candidate",
+      "suite": "Gameboy",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Gameboy"
+      ],
+      "counts": {
+        "maximum resident set size": 56541184,
+        "involuntary context switches": 35,
+        "instructions retired": 5800985109,
+        "cycles elapsed": 1201665705
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157122560,
+        "involuntary context switches": 139,
+        "instructions retired": 23719543598,
+        "cycles elapsed": 6586874330
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 156794880,
+        "involuntary context switches": 172,
+        "instructions retired": 23727479459,
+        "cycles elapsed": 6583399020
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157024256,
+        "involuntary context switches": 148,
+        "instructions retired": 23928265437,
+        "cycles elapsed": 6952910640
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-candidate",
+      "suite": "Typescript",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Typescript"
+      ],
+      "counts": {
+        "maximum resident set size": 157106176,
+        "involuntary context switches": 177,
+        "instructions retired": 23770382340,
+        "cycles elapsed": 6883768094
+      },
+      "unscored_fixed_work": true
+    }
+  ]
+}

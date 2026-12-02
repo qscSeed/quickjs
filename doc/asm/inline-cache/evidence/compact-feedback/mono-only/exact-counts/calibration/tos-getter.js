@@ -1,0 +1,1 @@
+const p={get x(){return 1;}},a={__proto__:p};function read(o){return o.x;}let sum=0;for(let i=0;i<1001;i++)sum+=read(a);if(sum!==1001)throw Error(sum);

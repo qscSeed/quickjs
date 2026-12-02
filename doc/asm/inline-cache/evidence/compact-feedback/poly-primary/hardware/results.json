@@ -1,0 +1,645 @@
+{
+  "scope": "UNSCORED fixed two original body runs, 21-file setup included; OS-reported whole-process counters, not per-handler cycles",
+  "manifest": {
+    "plain-parent": {
+      "binary_sha256": "9b7cabe2babc2317925844474b88154eff86ba653edfecff3e7c5b966a26d675",
+      "library_sha256": "5eabe0e3766ef8b99c42f2231ad217b1721da20cc98c1a4f590094d8e489f76c"
+    },
+    "plain-candidate": {
+      "binary_sha256": "f504b6bf095c7b100b516500fae8c1d5d4bc217d5ccb99b75a07e313acf26966",
+      "library_sha256": "eeb5e79fdcb2e25f55a1c638fee2dd708abdad09c643e708e93d13ca1383249b"
+    },
+    "tos-parent": {
+      "binary_sha256": "a58f434eec5cb6b5bb6085e1cf39ea5fab75d5d1ca25f49764efdcc1a088f212",
+      "library_sha256": "002cc74929358cbcc7d25df3fcfcdd45ae28b67738d6d4c5fe8037b7ca3c012c"
+    },
+    "tos-candidate": {
+      "binary_sha256": "b3bd3ea090b6cb398a292f7d0c0a522acde6c0c4aa6439009c7b9e7667773a03",
+      "library_sha256": "db9ead2b0c187f12808f411fd60a5fe9ffa37f2efa929093978cf0dc2f3f0e43"
+    }
+  },
+  "summary": {
+    "Splay": {
+      "plain": {
+        "instructions retired": {
+          "parent_samples": [
+            1986741668,
+            1988822862,
+            1987745247
+          ],
+          "candidate_samples": [
+            1992198360,
+            1991818929,
+            1988063457
+          ],
+          "change_percent": 0.14704735605102215
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            919498329,
+            752801221,
+            753309467
+          ],
+          "candidate_samples": [
+            944327456,
+            748168903,
+            746720224
+          ],
+          "change_percent": 0.3903187364675986
+        }
+      },
+      "tos": {
+        "instructions retired": {
+          "parent_samples": [
+            1994093239,
+            1992454932,
+            1989762165
+          ],
+          "candidate_samples": [
+            1997134903,
+            1994338178,
+            1993419865
+          ],
+          "change_percent": 0.1436193496640481
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            896377966,
+            751794350,
+            739828880
+          ],
+          "candidate_samples": [
+            897611280,
+            751441461,
+            741266733
+          ],
+          "change_percent": 0.09494646143057839
+        }
+      }
+    },
+    "EarleyBoyer": {
+      "plain": {
+        "instructions retired": {
+          "parent_samples": [
+            2219267421,
+            2210066692,
+            2209935863
+          ],
+          "candidate_samples": [
+            2230377125,
+            2221388057,
+            2221338201
+          ],
+          "change_percent": 0.5096076807327377
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            507512913,
+            506009606,
+            506240594
+          ],
+          "candidate_samples": [
+            500447656,
+            505807826,
+            505896367
+          ],
+          "change_percent": -0.5020087100426118
+        }
+      },
+      "tos": {
+        "instructions retired": {
+          "parent_samples": [
+            2233022650,
+            2205148545,
+            2204201301
+          ],
+          "candidate_samples": [
+            2207055185,
+            2231688748,
+            2214809813
+          ],
+          "change_percent": 0.16907749082282209
+        },
+        "cycles elapsed": {
+          "parent_samples": [
+            489868980,
+            486090463,
+            485546378
+          ],
+          "candidate_samples": [
+            490826222,
+            491132697,
+            489001362
+          ],
+          "change_percent": 0.6474953020218388
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192954368,
+        "involuntary context switches": 19,
+        "instructions retired": 1986741668,
+        "cycles elapsed": 919498329
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 195477504,
+        "involuntary context switches": 37,
+        "instructions retired": 1992198360,
+        "cycles elapsed": 944327456
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192823296,
+        "involuntary context switches": 16,
+        "instructions retired": 1994093239,
+        "cycles elapsed": 896377966
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192610304,
+        "involuntary context switches": 13,
+        "instructions retired": 1997134903,
+        "cycles elapsed": 897611280
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58703872,
+        "involuntary context switches": 15,
+        "instructions retired": 2219267421,
+        "cycles elapsed": 507512913
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "plain-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58458112,
+        "involuntary context switches": 14,
+        "instructions retired": 2230377125,
+        "cycles elapsed": 500447656
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58736640,
+        "involuntary context switches": 19,
+        "instructions retired": 2233022650,
+        "cycles elapsed": 489868980
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 1,
+      "variant": "tos-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58376192,
+        "involuntary context switches": 19,
+        "instructions retired": 2207055185,
+        "cycles elapsed": 490826222
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192626688,
+        "involuntary context switches": 21,
+        "instructions retired": 1994338178,
+        "cycles elapsed": 751441461
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 193003520,
+        "involuntary context switches": 137,
+        "instructions retired": 1992454932,
+        "cycles elapsed": 751794350
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192544768,
+        "involuntary context switches": 21,
+        "instructions retired": 1991818929,
+        "cycles elapsed": 748168903
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192921600,
+        "involuntary context switches": 28,
+        "instructions retired": 1988822862,
+        "cycles elapsed": 752801221
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58064896,
+        "involuntary context switches": 17,
+        "instructions retired": 2231688748,
+        "cycles elapsed": 491132697
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "tos-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58556416,
+        "involuntary context switches": 14,
+        "instructions retired": 2205148545,
+        "cycles elapsed": 486090463
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58441728,
+        "involuntary context switches": 18,
+        "instructions retired": 2221388057,
+        "cycles elapsed": 505807826
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 2,
+      "variant": "plain-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58687488,
+        "involuntary context switches": 21,
+        "instructions retired": 2210066692,
+        "cycles elapsed": 506009606
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192823296,
+        "involuntary context switches": 19,
+        "instructions retired": 1989762165,
+        "cycles elapsed": 739828880
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192610304,
+        "involuntary context switches": 22,
+        "instructions retired": 1993419865,
+        "cycles elapsed": 741266733
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192921600,
+        "involuntary context switches": 19,
+        "instructions retired": 1987745247,
+        "cycles elapsed": 753309467
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-candidate",
+      "suite": "Splay",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "Splay"
+      ],
+      "counts": {
+        "maximum resident set size": 192561152,
+        "involuntary context switches": 20,
+        "instructions retired": 1988063457,
+        "cycles elapsed": 746720224
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58572800,
+        "involuntary context switches": 21,
+        "instructions retired": 2204201301,
+        "cycles elapsed": 485546378
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "tos-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/tos-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58376192,
+        "involuntary context switches": 19,
+        "instructions retired": 2214809813,
+        "cycles elapsed": 489001362
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-parent",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-parent",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58720256,
+        "involuntary context switches": 18,
+        "instructions retired": 2209935863,
+        "cycles elapsed": 506240594
+      },
+      "unscored_fixed_work": true
+    },
+    {
+      "round": 3,
+      "variant": "plain-candidate",
+      "suite": "EarleyBoyer",
+      "command": [
+        "/usr/bin/time",
+        "-l",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-compact/hardware/plain-candidate",
+        "--run",
+        "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/plain/bytecode",
+        "--suite",
+        "EarleyBoyer"
+      ],
+      "counts": {
+        "maximum resident set size": 58458112,
+        "involuntary context switches": 19,
+        "instructions retired": 2221338201,
+        "cycles elapsed": 505896367
+      },
+      "unscored_fixed_work": true
+    }
+  ]
+}
