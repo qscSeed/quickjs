@@ -14,6 +14,13 @@ alternating-representation checks are retained.
 The prior [numeric-service fix](CACHED-NUMERIC-SERVICES.md) and milestones below
 retain their original evidence; neither is a completion claim.
 
+The [feedback lifetime study](FEEDBACK-LIFETIMES.md) rules out unused cold-vector
+allocation as the main Typescript deficit in the measured fixed workload. Its
+current active-guard experiment targets frequent queries, retains explicit
+checks on special/miss routes and changes the private empty-entry contract.
+Final correctness passes; performance acceptance is pending. Accepted production
+remains `3012801` with the `5ac716c` runtime instructions.
+
 Objective: migrate V8's inline-cache architecture into this QuickJS interpreter, preserve JavaScript semantics and ownership, and validate an actual performance benefit. This is an active implementation plan, not a completion report. The accepted baseline is `68a1166` in `../quickjs-llvm-builtins`; implementation lives on `perf/v8-inline-cache` in `quickjs-llvm-ic`. Baseline binaries and the pinned test262 corpus remain frozen in that worktree.
 
 ## Reference implementation

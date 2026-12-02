@@ -1,0 +1,46 @@
+RUN python3 tools/asmgen/generate.py --check --output-dir /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/gen
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/gen/handlers.o
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_decode.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_decode
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_decode
+IC decode: 310 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_keyed.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_keyed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_keyed
+keyed IC: 2968 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_prototypes.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_prototypes
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_prototypes
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_ic_transitions.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_transitions
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_ic_transitions
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_refcount.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_asm_refcount
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm)
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 tests/test_asm_raw.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_asm_raw
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/test_asm_raw
+raw bytecode: 27092 checks passed (AArch64 backend)
+RUN clang /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/octane
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/plain/run-test262
+plain SHARED ELEMENT COMPLETION AND DIRECTED PASS
+RUN python3 tools/asmgen/generate.py --check --output-dir /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/gen --tos
+RUN ar r /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/gen/handlers.o
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_decode.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_decode
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_decode
+IC decode: 310 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_keyed.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_keyed
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_keyed
+keyed IC: 2968 checks passed
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_prototypes.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_prototypes
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_prototypes
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_ic_transitions.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_transitions
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_ic_transitions
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_asm_refcount.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_asm_refcount
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_asm_refcount
+asm ownership: 421 checks passed (aarch64-asm-tos)
+RUN clang -O2 -g -Wall -Werror -I. -fwrapv -funsigned-char -D_GNU_SOURCE -DCONFIG_VERSION="2026-06-04" -DCONFIG_TEMPORAL_INTL -DCONFIG_ASM_AARCH64 -DCONFIG_ASM_TOS_CACHE tests/test_asm_raw.c /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_asm_raw
+RUN /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/test_asm_raw
+raw bytecode: 27092 checks passed (AArch64 backend)
+RUN clang /Users/wangyimin/workspace/meituan/quickjs-llvm-ic/.obj-ic-vector/octane-bytecode.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/octane
+RUN clang -rdynamic /Users/wangyimin/workspace/meituan/quickjs-llvm-builtins/.obj-validation-20261201/run-test262.o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/libquickjs.a -lm -lpthread -ldl -o /Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-probe-guard/tos/run-test262
+tos SHARED ELEMENT COMPLETION AND DIRECTED PASS

@@ -1,0 +1,30 @@
+IC feedback: 1743 checks passed
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+IC decode: 331 checks passed
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+keyed IC: 2968 checks passed
+IC feedback: 1743 checks passed
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+IC decode: 331 checks passed
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+keyed IC: 2968 checks passed
+IC feedback: 1743 checks passed
+transition IC: 982 checks; records=3/1 hits=4 declines=4 errors=2
+BEGIN plain
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/status-run.py", line 19, in <module>
+    child=subprocess.Popen(command,start_new_session=True);data['child_pid']=child.pid;write();code=child.wait()
+                                                                                                    ~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1445, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2357, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.0/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2208, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/status-run.py", line 16, in stop
+    def stop(signum,frame):raise KeyboardInterrupt
+                           ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

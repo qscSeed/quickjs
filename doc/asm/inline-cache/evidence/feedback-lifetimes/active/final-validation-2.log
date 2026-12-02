@@ -1,0 +1,21 @@
+IC feedback: 3279 checks passed
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+IC decode: 331 checks passed
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+keyed IC: 2968 checks passed
+IC feedback: 3279 checks passed
+transition IC: 1186 checks; records=12/8 hits=719 declines=4 errors=4
+IC decode: 331 checks passed
+prototype IC: 584 checks passed; guarded fields/getters/missing/intrinsic bypass lookup
+keyed IC: 2968 checks passed
+IC feedback: 3279 checks passed
+transition IC: 982 checks; records=3/1 hits=4 declines=4 errors=2
+BEGIN plain
+{'mode': 'plain', 'returncode': 0, 'seconds': 25.268199333921075, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 83.362s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': '0650919c76ae312be7deec07431e676fe722c30d9a217c596118411087861f4b', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/plain/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/plain/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+BEGIN tos
+{'mode': 'tos', 'returncode': 0, 'seconds': 25.17668170807883, 'summary': 'Result: 19/52644 errors, 47 excluded, 903 skipped\nTotal user time: 85.159s (nthreads=4)', 'exact_upstream_failures': True, 'binary_sha256': '40b3fdb318fb7a1c66a504d756c27ed8af658d23dc8471d541ec7feeaaad114a', 'command': ['/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/tos/run-test262', '-c', '/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-feedback/.obj-active-guard/tos/test262.conf', '-a', '-T', '4', '-q', '-t', '-u', '-r', 'none']}
+plain True False IC decode: 331 checks passed PASS
+plain True True IC decode: 331 checks passed PASS
+tos True False IC decode: 331 checks passed PASS
+tos True True IC decode: 331 checks passed PASS
+FINAL ACTIVE-GUARD CORRECTNESS PASS

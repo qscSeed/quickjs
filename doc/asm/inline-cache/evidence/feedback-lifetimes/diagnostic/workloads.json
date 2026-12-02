@@ -1,0 +1,1423 @@
+[
+  {
+    "suite": "Typescript",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 66,
+              "bytes": 16560,
+              "slots": 234,
+              "probes": 175,
+              "uninitialized_slots": 1,
+              "mono_slots": 233,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 50840,
+              "slots": 767,
+              "probes": 787,
+              "uninitialized_slots": 14,
+              "mono_slots": 750,
+              "poly_slots": 3,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 103928,
+              "slots": 1604,
+              "probes": 1723,
+              "uninitialized_slots": 58,
+              "mono_slots": 1528,
+              "poly_slots": 15,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 27,
+              "bytes": 175112,
+              "slots": 2726,
+              "probes": 3421,
+              "uninitialized_slots": 285,
+              "mono_slots": 2400,
+              "poly_slots": 28,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 667,
+          "allocated_bytes": 1227528,
+          "freed_before_dump": 0,
+          "live_before_teardown": 667,
+          "buckets": [
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 15,
+              "bytes": 2984,
+              "slots": 41,
+              "probes": 15,
+              "uninitialized_slots": 23,
+              "mono_slots": 12,
+              "poly_slots": 6,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 14,
+              "bytes": 2896,
+              "slots": 40,
+              "probes": 39,
+              "uninitialized_slots": 11,
+              "mono_slots": 22,
+              "poly_slots": 7,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 18,
+              "bytes": 5616,
+              "slots": 81,
+              "probes": 102,
+              "uninitialized_slots": 26,
+              "mono_slots": 42,
+              "poly_slots": 13,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 19,
+              "bytes": 11400,
+              "slots": 171,
+              "probes": 229,
+              "uninitialized_slots": 73,
+              "mono_slots": 81,
+              "poly_slots": 16,
+              "mega_slots": 1,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 47,
+              "bytes": 40936,
+              "slots": 622,
+              "probes": 1615,
+              "uninitialized_slots": 142,
+              "mono_slots": 237,
+              "poly_slots": 240,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 42,
+              "bytes": 48496,
+              "slots": 742,
+              "probes": 6134,
+              "uninitialized_slots": 157,
+              "mono_slots": 364,
+              "poly_slots": 210,
+              "mega_slots": 11,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 510,
+              "bytes": 1115024,
+              "slots": 17231,
+              "probes": 162386672,
+              "uninitialized_slots": 4483,
+              "mono_slots": 9545,
+              "poly_slots": 2386,
+              "mega_slots": 817,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "Splay",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 104696,
+              "slots": 1616,
+              "probes": 1705,
+              "uninitialized_slots": 58,
+              "mono_slots": 1554,
+              "poly_slots": 1,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 26,
+              "bytes": 173360,
+              "slots": 2699,
+              "probes": 3341,
+              "uninitialized_slots": 285,
+              "mono_slots": 2398,
+              "poly_slots": 3,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 33,
+          "allocated_bytes": 16152,
+          "freed_before_dump": 0,
+          "live_before_teardown": 33,
+          "buckets": [
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 4,
+              "bytes": 992,
+              "slots": 14,
+              "probes": 4,
+              "uninitialized_slots": 6,
+              "mono_slots": 8,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 5,
+              "bytes": 1528,
+              "slots": 22,
+              "probes": 11,
+              "uninitialized_slots": 6,
+              "mono_slots": 16,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 4,
+              "bytes": 1824,
+              "slots": 27,
+              "probes": 24,
+              "uninitialized_slots": 4,
+              "mono_slots": 23,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 2312,
+              "slots": 35,
+              "probes": 27,
+              "uninitialized_slots": 8,
+              "mono_slots": 27,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 1,
+              "bytes": 1688,
+              "slots": 26,
+              "probes": 23,
+              "uninitialized_slots": 2,
+              "mono_slots": 24,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 0,
+              "bytes": 0,
+              "slots": 0,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 0,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 14,
+              "bytes": 7632,
+              "slots": 114,
+              "probes": 1910943,
+              "uninitialized_slots": 8,
+              "mono_slots": 50,
+              "poly_slots": 56,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "CodeLoad",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 104696,
+              "slots": 1616,
+              "probes": 1705,
+              "uninitialized_slots": 58,
+              "mono_slots": 1554,
+              "poly_slots": 1,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 26,
+              "bytes": 173360,
+              "slots": 2699,
+              "probes": 3341,
+              "uninitialized_slots": 285,
+              "mono_slots": 2397,
+              "poly_slots": 4,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 129,
+          "allocated_bytes": 112088,
+          "freed_before_dump": 60,
+          "live_before_teardown": 69,
+          "buckets": [
+            {
+              "vectors": 16,
+              "bytes": 2432,
+              "slots": 32,
+              "probes": 0,
+              "uninitialized_slots": 16,
+              "mono_slots": 14,
+              "poly_slots": 0,
+              "mega_slots": 2,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 14,
+              "bytes": 2384,
+              "slots": 32,
+              "probes": 14,
+              "uninitialized_slots": 8,
+              "mono_slots": 20,
+              "poly_slots": 0,
+              "mega_slots": 4,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 18,
+              "bytes": 7536,
+              "slots": 111,
+              "probes": 48,
+              "uninitialized_slots": 61,
+              "mono_slots": 41,
+              "poly_slots": 4,
+              "mega_slots": 5,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 29,
+              "bytes": 25976,
+              "slots": 395,
+              "probes": 153,
+              "uninitialized_slots": 276,
+              "mono_slots": 95,
+              "poly_slots": 6,
+              "mega_slots": 18,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 17,
+              "bytes": 8152,
+              "slots": 121,
+              "probes": 167,
+              "uninitialized_slots": 36,
+              "mono_slots": 72,
+              "poly_slots": 0,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 22,
+              "bytes": 22672,
+              "slots": 346,
+              "probes": 712,
+              "uninitialized_slots": 75,
+              "mono_slots": 232,
+              "poly_slots": 9,
+              "mega_slots": 30,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 10,
+              "bytes": 40432,
+              "slots": 628,
+              "probes": 1716,
+              "uninitialized_slots": 60,
+              "mono_slots": 544,
+              "poly_slots": 0,
+              "mega_slots": 24,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 2504,
+              "slots": 38,
+              "probes": 1891,
+              "uninitialized_slots": 8,
+              "mono_slots": 13,
+              "poly_slots": 9,
+              "mega_slots": 8,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "Richards",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 104696,
+              "slots": 1616,
+              "probes": 1705,
+              "uninitialized_slots": 58,
+              "mono_slots": 1554,
+              "poly_slots": 1,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 26,
+              "bytes": 173360,
+              "slots": 2699,
+              "probes": 3341,
+              "uninitialized_slots": 285,
+              "mono_slots": 2397,
+              "poly_slots": 4,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 47,
+          "allocated_bytes": 20648,
+          "freed_before_dump": 0,
+          "live_before_teardown": 47,
+          "buckets": [
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 5,
+              "bytes": 824,
+              "slots": 11,
+              "probes": 5,
+              "uninitialized_slots": 4,
+              "mono_slots": 7,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 6,
+              "bytes": 1488,
+              "slots": 21,
+              "probes": 15,
+              "uninitialized_slots": 6,
+              "mono_slots": 15,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 7,
+              "bytes": 2024,
+              "slots": 29,
+              "probes": 37,
+              "uninitialized_slots": 2,
+              "mono_slots": 27,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 6,
+              "bytes": 4624,
+              "slots": 70,
+              "probes": 60,
+              "uninitialized_slots": 22,
+              "mono_slots": 48,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 1,
+              "bytes": 728,
+              "slots": 11,
+              "probes": 17,
+              "uninitialized_slots": 2,
+              "mono_slots": 9,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 1288,
+              "slots": 19,
+              "probes": 221,
+              "uninitialized_slots": 1,
+              "mono_slots": 18,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 17,
+              "bytes": 9496,
+              "slots": 142,
+              "probes": 504793,
+              "uninitialized_slots": 5,
+              "mono_slots": 136,
+              "poly_slots": 1,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "DeltaBlue",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 104696,
+              "slots": 1616,
+              "probes": 1705,
+              "uninitialized_slots": 58,
+              "mono_slots": 1554,
+              "poly_slots": 1,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 26,
+              "bytes": 173360,
+              "slots": 2699,
+              "probes": 3341,
+              "uninitialized_slots": 285,
+              "mono_slots": 2397,
+              "poly_slots": 4,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 76,
+          "allocated_bytes": 30560,
+          "freed_before_dump": 0,
+          "live_before_teardown": 76,
+          "buckets": [
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 2,
+              "bytes": 560,
+              "slots": 8,
+              "probes": 2,
+              "uninitialized_slots": 4,
+              "mono_slots": 4,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 5,
+              "bytes": 1400,
+              "slots": 20,
+              "probes": 12,
+              "uninitialized_slots": 6,
+              "mono_slots": 14,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 1224,
+              "slots": 18,
+              "probes": 15,
+              "uninitialized_slots": 2,
+              "mono_slots": 16,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 8,
+              "bytes": 4864,
+              "slots": 73,
+              "probes": 88,
+              "uninitialized_slots": 28,
+              "mono_slots": 44,
+              "poly_slots": 1,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 712,
+              "slots": 10,
+              "probes": 81,
+              "uninitialized_slots": 0,
+              "mono_slots": 10,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 3,
+              "bytes": 1544,
+              "slots": 23,
+              "probes": 347,
+              "uninitialized_slots": 1,
+              "mono_slots": 22,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 50,
+              "bytes": 20080,
+              "slots": 295,
+              "probes": 711858,
+              "uninitialized_slots": 9,
+              "mono_slots": 219,
+              "poly_slots": 67,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "Gameboy",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 40,
+              "bytes": 6976,
+              "slots": 94,
+              "probes": 40,
+              "uninitialized_slots": 16,
+              "mono_slots": 78,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36552,
+              "slots": 540,
+              "probes": 461,
+              "uninitialized_slots": 32,
+              "mono_slots": 508,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 53,
+              "bytes": 104696,
+              "slots": 1616,
+              "probes": 1705,
+              "uninitialized_slots": 58,
+              "mono_slots": 1554,
+              "poly_slots": 1,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 26,
+              "bytes": 173360,
+              "slots": 2699,
+              "probes": 3341,
+              "uninitialized_slots": 285,
+              "mono_slots": 2397,
+              "poly_slots": 4,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 381,
+          "allocated_bytes": 367864,
+          "freed_before_dump": 1,
+          "live_before_teardown": 380,
+          "buckets": [
+            {
+              "vectors": 3,
+              "bytes": 264,
+              "slots": 3,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 3,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 44,
+              "bytes": 23776,
+              "slots": 355,
+              "probes": 44,
+              "uninitialized_slots": 308,
+              "mono_slots": 25,
+              "poly_slots": 22,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 17,
+              "bytes": 7832,
+              "slots": 116,
+              "probes": 47,
+              "uninitialized_slots": 75,
+              "mono_slots": 23,
+              "poly_slots": 18,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 13,
+              "bytes": 6520,
+              "slots": 97,
+              "probes": 73,
+              "uninitialized_slots": 46,
+              "mono_slots": 40,
+              "poly_slots": 11,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 27,
+              "bytes": 16584,
+              "slots": 249,
+              "probes": 315,
+              "uninitialized_slots": 83,
+              "mono_slots": 107,
+              "poly_slots": 59,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 39,
+              "bytes": 30312,
+              "slots": 459,
+              "probes": 1406,
+              "uninitialized_slots": 176,
+              "mono_slots": 113,
+              "poly_slots": 170,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 37,
+              "bytes": 39288,
+              "slots": 600,
+              "probes": 4937,
+              "uninitialized_slots": 322,
+              "mono_slots": 107,
+              "poly_slots": 171,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 201,
+              "bytes": 243288,
+              "slots": 3726,
+              "probes": 45025085,
+              "uninitialized_slots": 1396,
+              "mono_slots": 811,
+              "poly_slots": 1506,
+              "mega_slots": 13,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  },
+  {
+    "suite": "Crypto",
+    "data": {
+      "scope": "C allocation cohorts; exact IR probes after non-null/bounds guards; live at dump plus freed before dump",
+      "groups": [
+        {
+          "cohort": "setup",
+          "allocated": 418,
+          "allocated_bytes": 634160,
+          "freed_before_dump": 333,
+          "live_before_teardown": 85,
+          "buckets": [
+            {
+              "vectors": 64,
+              "bytes": 6016,
+              "slots": 70,
+              "probes": 0,
+              "uninitialized_slots": 6,
+              "mono_slots": 64,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 38,
+              "bytes": 6608,
+              "slots": 89,
+              "probes": 38,
+              "uninitialized_slots": 13,
+              "mono_slots": 76,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 67,
+              "bytes": 16776,
+              "slots": 237,
+              "probes": 177,
+              "uninitialized_slots": 1,
+              "mono_slots": 236,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 83,
+              "bytes": 36232,
+              "slots": 535,
+              "probes": 460,
+              "uninitialized_slots": 30,
+              "mono_slots": 504,
+              "poly_slots": 1,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 73,
+              "bytes": 51608,
+              "slots": 779,
+              "probes": 793,
+              "uninitialized_slots": 14,
+              "mono_slots": 765,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 54,
+              "bytes": 105104,
+              "slots": 1622,
+              "probes": 1723,
+              "uninitialized_slots": 60,
+              "mono_slots": 1555,
+              "poly_slots": 4,
+              "mega_slots": 3,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 27,
+              "bytes": 173640,
+              "slots": 2703,
+              "probes": 3540,
+              "uninitialized_slots": 286,
+              "mono_slots": 2397,
+              "poly_slots": 7,
+              "mega_slots": 13,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 238176,
+              "slots": 3717,
+              "probes": 9628,
+              "uninitialized_slots": 25,
+              "mono_slots": 3690,
+              "poly_slots": 2,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        },
+        {
+          "cohort": "suite",
+          "allocated": 64,
+          "allocated_bytes": 43584,
+          "freed_before_dump": 0,
+          "live_before_teardown": 64,
+          "buckets": [
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 0,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 2,
+              "bytes": 176,
+              "slots": 2,
+              "probes": 2,
+              "uninitialized_slots": 0,
+              "mono_slots": 2,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 6,
+              "bytes": 1232,
+              "slots": 17,
+              "probes": 16,
+              "uninitialized_slots": 4,
+              "mono_slots": 12,
+              "poly_slots": 1,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 12,
+              "bytes": 4000,
+              "slots": 58,
+              "probes": 64,
+              "uninitialized_slots": 17,
+              "mono_slots": 41,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 6,
+              "bytes": 3792,
+              "slots": 57,
+              "probes": 62,
+              "uninitialized_slots": 23,
+              "mono_slots": 34,
+              "poly_slots": 0,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 14,
+              "bytes": 10384,
+              "slots": 157,
+              "probes": 500,
+              "uninitialized_slots": 51,
+              "mono_slots": 99,
+              "poly_slots": 7,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 4,
+              "bytes": 3936,
+              "slots": 60,
+              "probes": 738,
+              "uninitialized_slots": 19,
+              "mono_slots": 28,
+              "poly_slots": 13,
+              "mega_slots": 0,
+              "generic_slots": 0
+            },
+            {
+              "vectors": 18,
+              "bytes": 19888,
+              "slots": 304,
+              "probes": 1274124,
+              "uninitialized_slots": 123,
+              "mono_slots": 154,
+              "poly_slots": 27,
+              "mega_slots": 0,
+              "generic_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    "binary_sha256": "0b2602c2f26e0fb05d0648f6fab921c7969b807a03760e977d65c5bdf4f59ec9"
+  }
+]

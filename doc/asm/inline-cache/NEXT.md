@@ -15,9 +15,16 @@ sparse integration. Common-completion and separate-region candidates preserve
 correctness but fail to establish a worthwhile tradeoff; production instructions
 are restored byte for byte. Isolated NavierStokes -0.73% remains unresolved.
 Do not hand-adjust layout or treat instruction count as proportional speedup.
-Prioritize larger feedback allocation/learning/lifetime costs in cold functions,
-using the local V8 lazy-feedback policy as a reference and actual work counts
-before another performance change.
+The [feedback lifetime study](FEEDBACK-LIFETIMES.md) now measures actual IR
+queries rather than treating recording counts as heat. Typescript allocates
+667 suite-cohort vectors; only two / 176 bytes are never queried, while the
+vectors serve 162 million lifetime queries. A cold-vector warmup threshold is
+not supported as the main repair. Other allocation/transition costs remain
+separate possibilities. The next candidate establishes an invalid empty packed
+guard so a successful own-field guard proves publication without an independent
+nonzero-layout branch. Contract 12 requires coherent runtime/handler rebuilding;
+final correctness passes; reliable performance acceptance remains pending. Accepted
+production remains `3012801`, with runtime instructions identical to `5ac716c`.
 
 Preceding diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
 Those numeric C calls do not probe keyed ICs. Splitting learning into private

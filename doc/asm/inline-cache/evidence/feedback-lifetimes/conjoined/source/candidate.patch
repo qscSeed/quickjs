@@ -1,0 +1,177 @@
+diff --git a/tests/test_ic_decode.c b/tests/test_ic_decode.c
+index 41aa379..4bf145c 100644
+--- a/tests/test_ic_decode.c
++++ b/tests/test_ic_decode.c
+@@ -56,6 +56,24 @@ static void bounded_index(JSContext *ctx)
+     }
+ }
+ 
++static void unassigned_layout(JSContext *ctx)
++{
++    for (unsigned store=0;store<2;store++) {
++        JSValue root=eval(ctx,"({value:17})");
++        JSValue fn=eval(ctx,store?"(function(o,v){o.value=v;return v+1;})":"(function(o){return o.value+1;})");
++        JSFunctionBytecode *b=bytecode(fn);JSShape *shape=JS_VALUE_GET_OBJ(root)->shape;
++        uint64_t identity=shape->ic_shape_id,before=js_ic_test_named_misses[store];CHECK(identity&&!js_ic_feedback(b));
++        shape->ic_shape_id=0;CHECK(call(ctx,fn,root,store)==18);shape->ic_shape_id=identity;
++        CHECK(!js_ic_feedback(b)&&js_ic_test_named_misses[store]==before);
++        CHECK(call(ctx,fn,root,store)==18);JSFeedbackVector *feedback=js_ic_feedback(b);CHECK(feedback);
++        before=js_ic_test_named_misses[store];shape->ic_shape_id=0;
++        CHECK(call(ctx,fn,root,store)==18);shape->ic_shape_id=identity;
++        CHECK(js_ic_feedback(b)==feedback&&js_ic_test_named_misses[store]==before);
++        CHECK(call(ctx,fn,root,store)==18&&js_ic_test_named_misses[store]==before);
++        JS_FreeValue(ctx,fn);JS_FreeValue(ctx,root);
++    }
++}
++
+ static void unsigned_atom(JSContext *ctx)
+ {
+     const uint32_t keys[]={0,1,UINT32_C(0x7ffffffe),UINT32_C(0x7fffffff)};
+@@ -93,7 +111,7 @@ static void unsigned_atom(JSContext *ctx)
+ int main(void)
+ {
+     JSRuntime *rt=JS_NewRuntime();CHECK(rt);JSContext *ctx=JS_NewContext(rt);CHECK(ctx);
+-    bounded_index(ctx);unsigned_atom(ctx);
++    bounded_index(ctx);unsigned_atom(ctx);unassigned_layout(ctx);
+     JS_FreeContext(ctx);JS_FreeRuntime(rt);
+     printf("IC decode: %u checks passed\n",checks);return 0;
+ }
+diff --git a/tools/asmgen/feedback_ir.py b/tools/asmgen/feedback_ir.py
+index daad75d..83287a0 100644
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -33,12 +33,13 @@ def field_entry(spec,C):
+ 
+ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=None,feedback_index=None,keyed=False):
+     shape_id=g.load_field('shape.identity',g.load_field('object.shape',obj))
+-    g.guard(g.compare('ne',shape_id,c(0)),fallback)
++    identified=g.compare('ne',shape_id,c(0))
+     g.borrow_roots.add(FrameRoot('feedback').owner)
+     feedback=g.emit('frame_feedback',FEEDBACK)
+-    g.guard(g.compare('ne',feedback,c(0,FEEDBACK)),miss)
++    no_vector=g.block('ic_no_vector')
++    g.guard(g.compare('ne',feedback,c(0,FEEDBACK)),no_vector)
+     count=g.load_field('feedback.count',feedback)
+-    g.guard(g.compare('ult',feedback_index,count),fallback)
++    g.guard(g.binary('and',identified,g.compare('ult',feedback_index,count)),fallback)
+     slot=g.address(feedback,g.cast('zext',feedback_index,I64),
+                    C['JS_ASM_IC_SLOT_SIZE'],C['JS_ASM_FEEDBACK_SLOTS'],FEEDBACK_SLOT)
+     primary=g.address(slot,c(0),offset=C['JS_ASM_IC_PRIMARY'],kind=IC_HANDLER)
+@@ -101,6 +102,8 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+     attempt(handler,advance)
+     g.at(advance)
+     next_=g.binary('add',index,c(1));g.jump(loop);g.add_incoming(index,next_,advance)
++    g.at(no_vector)
++    g.branch(identified,miss,fallback)
+ 
+ 
+ def verify_instruction(program,b,i,fail,definitions,dom):
+@@ -194,6 +197,11 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+             successors=t.args[1:] if t.op=='branch' else t.args if t.op=='jump' else ()
+             pending.extend(target for n,target in enumerate(successors) if current is not block or n!=0)
+         return True
++    def comparisons(v):
++        d=definition(v)
++        if not d:return ()
++        if d.op=='and' and v.type==I1:return (*comparisons(d.args[0]),*comparisons(d.args[1]))
++        return (d,) if d.op=='compare' else ()
+     shape=False;class_=False;kind=False;nonzero=False;key=False;cache_live=False;vector_live=False;bounded=False
+     from keyed_ir import keyed
+     dynamic=keyed(program.spec);normalized=False;dynamic_key=False
+@@ -206,36 +214,35 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+     for block in program.blocks:
+         t=block.terminator
+         if t.op!='branch' or not true_dominates(block):continue
+-        compare=definition(t.args[0])
+-        if not compare or compare.op!='compare':continue
+-        left,right=compare.args
+-        if (origin[0]=='site' and compare.attrs['predicate']=='ult' and
+-            left==origin[2] and field(right,'feedback.count',origin[1])):bounded=True
+-        for a,z in [(left,right),(right,left)]:
+-            predicate=compare.attrs['predicate']
+-            if dynamic:
+-                if predicate=='ne' and key_atom(a) and z==c(0,I32):normalized=True
+-                if predicate=='eq' and field(a,'handler.key',handler) and key_atom(z):dynamic_key=True
+-            if origin[0]=='site':
+-                if predicate=='ne' and a==origin[1] and z==c(0,FEEDBACK):vector_live=True
+-            if origin[0]=='shared':
+-                if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
+-                atom=definition(z)
+-                if predicate=='eq' and field(a,'handler.key',handler) and atom and atom.op in ('atom','decode','normalized_atom'):key=True
+-            if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
+-                shape_field=definition(z);base=definition(shape_field.args[0])
+-                if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):shape=True
+-            if predicate=='eq' and field(a,'handler.class',handler) and field(z,'object.class',obj):class_=True
+-            if predicate=='eq' and expected is not None and field(a,'handler.kind',handler) and z==c(expected,I8):kind=True
+-            if predicate=='eq' and expected is not None and field(a,'handler.guard',handler):
+-                tag=definition(z)
+-                if tag and tag.op=='or' and tag.args[1]==c(expected<<16,I32):
+-                    extended=definition(tag.args[0])
+-                    if extended and extended.op=='zext' and field(extended.args[0],'object.class',obj):
+-                        class_=True;kind=True
+-            if predicate=='ne' and field(a,'shape.identity') and z==c(0):
+-                base=definition(definition(a).args[0])
+-                if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):nonzero=True
++        for compare in comparisons(t.args[0]):
++            left,right=compare.args
++            if (origin[0]=='site' and compare.attrs['predicate']=='ult' and
++                left==origin[2] and field(right,'feedback.count',origin[1])):bounded=True
++            for a,z in [(left,right),(right,left)]:
++                predicate=compare.attrs['predicate']
++                if dynamic:
++                    if predicate=='ne' and key_atom(a) and z==c(0,I32):normalized=True
++                    if predicate=='eq' and field(a,'handler.key',handler) and key_atom(z):dynamic_key=True
++                if origin[0]=='site':
++                    if predicate=='ne' and a==origin[1] and z==c(0,FEEDBACK):vector_live=True
++                if origin[0]=='shared':
++                    if predicate=='ne' and a==origin[1] and z==c(0,MEGA_CACHE):cache_live=True
++                    atom=definition(z)
++                    if predicate=='eq' and field(a,'handler.key',handler) and atom and atom.op in ('atom','decode','normalized_atom'):key=True
++                if predicate=='eq' and field(a,'handler.shape',handler) and field(z,'shape.identity'):
++                    shape_field=definition(z);base=definition(shape_field.args[0])
++                    if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):shape=True
++                if predicate=='eq' and field(a,'handler.class',handler) and field(z,'object.class',obj):class_=True
++                if predicate=='eq' and expected is not None and field(a,'handler.kind',handler) and z==c(expected,I8):kind=True
++                if predicate=='eq' and expected is not None and field(a,'handler.guard',handler):
++                    tag=definition(z)
++                    if tag and tag.op=='or' and tag.args[1]==c(expected<<16,I32):
++                        extended=definition(tag.args[0])
++                        if extended and extended.op=='zext' and field(extended.args[0],'object.class',obj):
++                            class_=True;kind=True
++                if predicate=='ne' and field(a,'shape.identity') and z==c(0):
++                    base=definition(definition(a).args[0])
++                    if base and base.op=='field' and base.attrs['field']=='object.shape' and base.args==(obj,):nonzero=True
+     if not (shape and class_ and (kind or expected is None) and nonzero):
+         fail(b,'cached slot requires nonzero layout, shape, class and handler-kind guards')
+     if origin[0]=='site' and not(vector_live and bounded):
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 52485e9..d84d1c8 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -137,9 +137,8 @@ class TypedSemantics(unittest.TestCase):
+         from ir import verify
+         p=describe(next(s for s in operations() if s.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+         defs={i.result:i for b in p.blocks for i in b.instructions}
+-        for b in p.blocks:
+-            t=b.terminator;condition=defs.get(t.args[0]) if t.op=='branch' else None
+-            if condition and condition.op=='compare' and condition.attrs['predicate']=='ult' and (value:=defs.get(condition.args[0])) and value.op=='feedback_index':
++        for condition in defs.values():
++            if condition.op=='compare' and condition.attrs['predicate']=='ult' and (value:=defs.get(condition.args[0])) and value.op=='feedback_index':
+                 condition.args=tuple(reversed(condition.args));break
+         else:self.fail('feedback guard not found')
+         with self.assertRaisesRegex(CompileError,'site cache requires'):verify(p)
+@@ -160,10 +159,10 @@ class TypedSemantics(unittest.TestCase):
+                 p=describe(next(o for o in operations() if o.name=='get_field'),CONTRACT['constants'],ATOMS.index('length')+1)
+                 d={i.result:i for b in p.blocks for i in b.instructions}
+                 if mutation=='bounds':
+-                    for b in p.blocks:
+-                        t=b.terminator;check=d.get(t.args[0]) if t.op=='branch' else None
+-                        if check and check.op=='compare' and check.attrs['predicate']=='ult' and d.get(check.args[1]) and d[check.args[1]].op=='field' and d[check.args[1]].attrs['field']=='feedback.count':
+-                            t.args=(c(True,I1),*t.args[1:]);break
++                    for check in d.values():
++                        if check.op=='compare' and check.attrs['predicate']=='ult' and d.get(check.args[1]) and d[check.args[1]].op=='field' and d[check.args[1]].attrs['field']=='feedback.count':
++                            check.attrs['predicate']='uge';break
++                    else:self.fail('feedback bound comparison missing')
+                 else:
+                     slot=next(i for b in p.blocks for i in b.instructions if i.op=='address' and i.result.type==FEEDBACK_SLOT)
+                     if mutation=='index':slot.args=(slot.args[0],c(0))

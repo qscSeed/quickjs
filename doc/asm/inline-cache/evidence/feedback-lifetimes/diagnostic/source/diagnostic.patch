@@ -1,0 +1,35 @@
+diff --git a/quickjs-ic-runtime.inc b/quickjs-ic-runtime.inc
+index 555631c..cf0c0e2 100644
+--- a/quickjs-ic-runtime.inc
++++ b/quickjs-ic-runtime.inc
+@@ -2,6 +2,10 @@
+  * allocation failure disables optimization without creating a JS exception.
+  * The IR hit path will consume this data directly; these helpers are cold. */
+ 
++#ifdef CONFIG_IC_VECTOR_DIAGNOSTICS
++#include ".obj-feedback/vector-diag.inc"
++#endif
++
+ static JSICKind js_ic_opcode_kind(int op)
+ {
+     switch (op) {
+@@ -49,6 +53,9 @@ js_ic_feedback_prepare(JSRuntime *rt, JSFunctionBytecode *b)
+     /* No JS callbacks, GC entry or executing bytecode between construction
+      * and publication. The bytecode owns the vector and immutable kinds. */
+     js_ic_feedback_set(b, feedback);
++#ifdef CONFIG_IC_VECTOR_DIAGNOSTICS
++    ic_vector_allocated(rt, feedback);
++#endif
+     return feedback;
+ }
+ 
+@@ -331,6 +338,9 @@ static void js_ic_feedback_free(JSRuntime *rt, JSFeedbackVector *feedback)
+     uint32_t i;
+     if (!feedback || feedback == &js_ic_disabled_feedback)
+         return;
++#ifdef CONFIG_IC_VECTOR_DIAGNOSTICS
++    ic_vector_freed(feedback);
++#endif
+     for (i = 0; i < feedback->slot_count; i++)
+         js_ic_feedback_clear_slot(rt, &feedback->slots[i]);
+     js_free_rt(rt, feedback);
