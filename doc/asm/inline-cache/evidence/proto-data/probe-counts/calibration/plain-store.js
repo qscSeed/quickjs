@@ -1,0 +1,1 @@
+const a={x:0};function put(o,v){o.x=v;}for(let i=0;i<1001;i++)put(a,i);if(a.x!==1000)throw Error(a.x);

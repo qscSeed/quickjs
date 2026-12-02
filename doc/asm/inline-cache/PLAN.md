@@ -125,3 +125,21 @@ accepted and the full goal active; original cached Gameboy/Typescript/CodeLoad
 still have material deficits. Next specialize the hot prototype-data completion
 from exact handler kind, preserving class/validity/owner guards and shared ABIs;
 measure a coherent batch. Investigate cold CodeLoad work separately.
+
+
+The prototype-data specialization was tested and reverted:
+[prototype-data experiment](PROTO-DATA.md). After the user's fresh-retest
+request, all 18 scored processes remained on AC with no sleep/wake event.
+Three-round total gains vs ad4e45b are only +0.357/+0.146%; throughput is
+−0.005/−0.201%. Cached RegExp and ordinary Gameboy/CodeLoad decline in every
+pair. Prototype-method micros improve, but matched own-method controls improve
+similarly. Preserve all cohorts separately; no instruction-count speedup claim.
+
+Keep ad4e45b's runtime; regenerated IR/object/assembly bytes are identical in
+both ABIs. Retain stronger nonnull/live weak-holder mutation tests for all six
+named/keyed loads and every holder path; 198 generator tests pass. Candidate
+full upstream parity remains exact (19/52644, unchanged exclusions), with ASan,
+bytecode identity and standard-profile checks. The accepted original remains
+68a1166; Gameboy/Typescript/CodeLoad deficits and the complete goal remain open.
+Investigate cold CodeLoad work and remaining method-completion costs using
+measured evidence; avoid manual code-position tuning or weakening guards.

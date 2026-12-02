@@ -1,0 +1,107 @@
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -278 +278 @@
+-    """Cold non-own handlers, with no C between validation and live-slot read."""
++    """Non-own handlers, with no C between validation and live-slot read."""
+@@ -288 +288,26 @@
+-    supported=p.binary('and',p.compare('uge',kind,c(C['JS_ASM_IC_LOAD_PROTO_FIELD'],I8)),
++
++    def descriptor_slot(holder):
++        values=p.load(holder,C['JS_ASM_OBJECT_PROP'],P)
++        index=p.cast('zext',p.load(handler,C['JS_ASM_IC_INDEX'],I32),I64)
++        return p.address(values,index=index,scale=16)
++
++    def data_result(slot):
++        value=p.value(slot)
++        p.retain(value);p.jump_native(result_role,*value)
++
++    # A prototype-data handler has a known descriptor kind and always needs
++    # a live ancestor cell. Keep its completion independent of missing/getter/
++    # intrinsic dispatch. get_length retains its intrinsic-oriented path.
++    split_data=not op.length
++    if split_data:
++        data,other=p.block('prototype_data'),p.block('other_handler_kind')
++        p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_PROTO_FIELD'],I8)),data,other)
++        p.at(data)
++        cell=p.load(handler,C['JS_ASM_IC_VALIDITY'],P)
++        p.guard(p.compare('ne',cell,c(0,P)),miss)
++        p.guard(p.compare('eq',p.load(cell,C['JS_ASM_IC_CELL_VALID'],I32),c(1,I32)),miss)
++        value=p.block('prototype_data_value');p.jump(value);p.at(value)
++        data_result(descriptor_slot(p.emit('native_ic_holder',P,cell)))
++        p.at(other)
++    first=C['JS_ASM_IC_LOAD_GETTER'] if split_data else C['JS_ASM_IC_LOAD_PROTO_FIELD']
++    supported=p.binary('and',p.compare('uge',kind,c(first,I8)),
+@@ -318,10 +343,13 @@
+-    values=p.load(holder,C['JS_ASM_OBJECT_PROP'],P)
+-    index=p.cast('zext',p.load(handler,C['JS_ASM_IC_INDEX'],I32),I64)
+-    slot=p.address(values,index=index,scale=16)
+-    getter,data=p.block('getter'),p.block('prototype_field')
+-    p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_GETTER'],I8)),getter,data)
+-    p.at(getter)
+-    p.jump_native('property_accessor_'+op.name,
+-                  c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),slot)
+-    p.at(data)
+-    value=p.value(slot);p.retain(value);p.jump_native(result_role,*value)
++    if split_data:
++        # Remaining supported kinds are getter/missing/intrinsic; the latter
++        # two have already completed, so this is exactly the getter case.
++        p.jump_native('property_accessor_'+op.name,
++                      c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),descriptor_slot(holder))
++    else:
++        slot=descriptor_slot(holder)
++        getter,data=p.block('getter'),p.block('prototype_field')
++        p.branch(p.compare('eq',kind,c(C['JS_ASM_IC_LOAD_GETTER'],I8)),getter,data)
++        p.at(getter)
++        p.jump_native('property_accessor_'+op.name,
++                      c(C['JS_ASM_PROP_GETSET']<<C['JS_ASM_SHAPE_PROP_FLAGS_SHIFT'],I32),slot)
++        p.at(data);data_result(slot)
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -194 +194 @@
+-    def ic_continuation(self):
++    def ic_continuation(self,name='get_field'):
+@@ -198 +198 @@
+-        op=next(o for o in operations() if o.name=='get_field')
++        op=next(o for o in operations() if o.name==name)
+@@ -199,0 +200,3 @@
++        if op.family=='indexed':
++            from keyed_ir import programs as keyed_programs
++            keyed_programs(op,CONTRACT['constants'])
+@@ -206,13 +209,24 @@
+-        for check in ('nonnull','valid'):
+-            with self.subTest(check=check):
+-                p=self.ic_continuation()
+-                d={i.result:i for b in p.blocks for i in b.instructions}
+-                for b in p.blocks:
+-                    t=b.terminator
+-                    if t.op!='branch':continue
+-                    i=d.get(t.args[0])
+-                    if not i or i.op!='compare':continue
+-                    target=(i.attrs['predicate']=='ne' and i.args[1].type==P) if check=='nonnull' else (i.attrs['predicate']=='eq' and i.args[1]==c(1,I32))
+-                    if target:t.args=(c(True,I1),*t.args[1:]);break
+-                else:self.fail('validity guard was not generated')
+-                with self.assertRaisesRegex(CompileError,'nonnull and live validity guards'):verify(p)
++        C=CONTRACT['constants']
++        for name in ('get_field','get_field2','get_length','get_array_el','get_array_el2','get_array_el3'):
++            template=self.ic_continuation(name)
++            holders=[i for b in template.blocks for i in b.instructions if i.op=='native_ic_holder']
++            for n in range(len(holders)):
++                for check in ('nonnull','valid'):
++                    with self.subTest(opcode=name,holder=n,guard=check):
++                        p=self.ic_continuation(name)
++                        cell=[i for b in p.blocks for i in b.instructions if i.op=='native_ic_holder'][n].args[0]
++                        d={i.result:i for b in p.blocks for i in b.instructions}
++                        def validity(v):
++                            load=d.get(v);address=d.get(load.args[0]) if load and load.op=='load' else None
++                            return bool(address and address.op=='address' and address.args[0]==cell and
++                                        address.attrs['offset']==C['JS_ASM_IC_CELL_VALID'])
++                        for b in p.blocks:
++                            t=b.terminator
++                            if t.op!='branch':continue
++                            i=d.get(t.args[0])
++                            if not i or i.op!='compare':continue
++                            target=(i.attrs['predicate']=='ne' and i.args==(cell,c(0,P))) if check=='nonnull' else (
++                                i.attrs['predicate']=='eq' and i.args[1]==c(1,I32) and validity(i.args[0]))
++                            if target:t.args=(c(True,I1),*t.args[1:]);break
++                        else:self.fail('validity guard was not generated')
++                        with self.assertRaisesRegex(CompileError,'nonnull and live validity guards'):verify(p)

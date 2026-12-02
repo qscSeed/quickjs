@@ -191,31 +191,45 @@ class TypedSemantics(unittest.TestCase):
                 with self.assertRaisesRegex(CompileError,'cached slot requires'):
                     verify(program)
 
-    def ic_continuation(self):
+    def ic_continuation(self,name='get_field'):
         from native_ir import property_programs
         from field_getters import programs as getters
         from feedback_ir import programs
-        op=next(o for o in operations() if o.name=='get_field')
+        op=next(o for o in operations() if o.name==name)
         property_programs(op,CONTRACT['constants'],ATOMS.index('length')+1)
+        if op.family=='indexed':
+            from keyed_ir import programs as keyed_programs
+            keyed_programs(op,CONTRACT['constants'])
         getters(op,CONTRACT['constants'])
         return programs(op,CONTRACT['constants'])[0]
 
     def test_weak_ic_holder_rejects_missing_or_forged_validity_guards(self):
         from ir import verify
         from native_ir import P
-        for check in ('nonnull','valid'):
-            with self.subTest(check=check):
-                p=self.ic_continuation()
-                d={i.result:i for b in p.blocks for i in b.instructions}
-                for b in p.blocks:
-                    t=b.terminator
-                    if t.op!='branch':continue
-                    i=d.get(t.args[0])
-                    if not i or i.op!='compare':continue
-                    target=(i.attrs['predicate']=='ne' and i.args[1].type==P) if check=='nonnull' else (i.attrs['predicate']=='eq' and i.args[1]==c(1,I32))
-                    if target:t.args=(c(True,I1),*t.args[1:]);break
-                else:self.fail('validity guard was not generated')
-                with self.assertRaisesRegex(CompileError,'nonnull and live validity guards'):verify(p)
+        C=CONTRACT['constants']
+        for name in ('get_field','get_field2','get_length','get_array_el','get_array_el2','get_array_el3'):
+            template=self.ic_continuation(name)
+            holders=[i for b in template.blocks for i in b.instructions if i.op=='native_ic_holder']
+            for n in range(len(holders)):
+                for check in ('nonnull','valid'):
+                    with self.subTest(opcode=name,holder=n,guard=check):
+                        p=self.ic_continuation(name)
+                        cell=[i for b in p.blocks for i in b.instructions if i.op=='native_ic_holder'][n].args[0]
+                        d={i.result:i for b in p.blocks for i in b.instructions}
+                        def validity(v):
+                            load=d.get(v);address=d.get(load.args[0]) if load and load.op=='load' else None
+                            return bool(address and address.op=='address' and address.args[0]==cell and
+                                        address.attrs['offset']==C['JS_ASM_IC_CELL_VALID'])
+                        for b in p.blocks:
+                            t=b.terminator
+                            if t.op!='branch':continue
+                            i=d.get(t.args[0])
+                            if not i or i.op!='compare':continue
+                            target=(i.attrs['predicate']=='ne' and i.args==(cell,c(0,P))) if check=='nonnull' else (
+                                i.attrs['predicate']=='eq' and i.args[1]==c(1,I32) and validity(i.args[0]))
+                            if target:t.args=(c(True,I1),*t.args[1:]);break
+                        else:self.fail('validity guard was not generated')
+                        with self.assertRaisesRegex(CompileError,'nonnull and live validity guards'):verify(p)
 
     def test_weak_ic_holder_cannot_use_a_forged_cell(self):
         from ir import verify
