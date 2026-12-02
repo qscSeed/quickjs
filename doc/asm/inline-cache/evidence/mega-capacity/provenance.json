@@ -1,0 +1,2065 @@
+{
+  "reference": "41e2552 runtime 3012801 / 5ac716c",
+  "bytecode_version": 7,
+  "private_contract": 13,
+  "table_entries": {
+    "parent": [
+      1024,
+      512
+    ],
+    "current": [
+      4096,
+      1024
+    ]
+  },
+  "table_bytes": {
+    "parent": 98304,
+    "current": 327680
+  },
+  "decision": "Experimental; correctness and counted work verified, formal scored performance acceptance pending",
+  "timing_accepted": false,
+  "source_hashes": {
+    "quickjs.c": "9f540d49416777c294ca2e0eb976b3288c3af0e1d9df6f1314abff6ea8757bad",
+    "quickjs-ic-runtime.inc": "e4ccbd19de87a21491a2ec2e45a4e16be214535b482ff0875798996959c56f55",
+    "quickjs-ic.h": "5a995fbb38d560393325d3fc9cf2eab360fe609312694a15ec158ae570f06b47",
+    "quickjs-asm-layout.h": "7b4e9eb9d896fcf0af4d6f359ad75bd154474cfe42f7dfc6a405a94b1cdeb131",
+    "tools/asmgen/contract.json": "9027c3d060df77b9eefa24d012dc209d2a066a6689004129cc57c66719447b9f",
+    "tests/test_ic_megamorphic.c": "06b00eb865b940ba8f96ef7d90b6c5a739e4064ec0472f17b8fc26e0f53ff7b4"
+  },
+  "frozen_images": [
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/plain/libquickjs.a",
+      "sha256": "1fcb5aaa2bb52d1b1c4bbf788a440f2dcf07c20ed2a9c5ac5f03bea9062293f3"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/plain/quickjs.o",
+      "sha256": "5d91685070605215355b46425012284082ace5ca3c98e16a25223f782df1c115"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/plain/octane",
+      "sha256": "9512ebd467cfc6d8c5fb96ca89d52450c3cfb3fc3170a0ca0e7553a4b3933cb5"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/plain/run-test262",
+      "sha256": "435a692602c553fb485c151bf5e150f03f727b91e52e7c89932239ca3f17689e"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/tos/libquickjs.a",
+      "sha256": "95d885ca0f442f6ee98526fc4434f6e61210562458813b2469a979d5163c21c1"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/tos/quickjs.o",
+      "sha256": "0d183c7b6d3c96b4738077c5ba3be7c68a9ab29605489703c69813b4a0fb33cc"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/tos/octane",
+      "sha256": "8f4f9acbf61fd669d47bf74cf26688f0050d781d3d21ef9370d4011a9903dc10"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/tos/run-test262",
+      "sha256": "1dc0aa74ffe7a259ca7537fd7f24eb54a79a0dd7f82038420a4f317e354bffe0"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/c/libquickjs.a",
+      "sha256": "6d5ebf6ae8021b2b5e13013780d2acc63991287989a8267d717a55065885125a"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/c/quickjs.o",
+      "sha256": "cca354ac7f16661a7b16465b8afaa02d8f764f21caea75fa2cf0237e7d387886"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-cell-diag/libquickjs.a",
+      "sha256": "abb543995ce789d25f77c12071b699f71343d29acf9739d2984e59672ab13f04"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-cell-diag/quickjs.o",
+      "sha256": "6da8e9e5e29cb9b25e95918103821cbaa92d8b1c78a95bd3d872b862767c77dc"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-cell-diag/fixed",
+      "sha256": "334dee58cc7801376b26413e0aa14fa1d1058ae9b9ca775b5c5fe4c5c54da1a0"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-cell-diag/calibrate",
+      "sha256": "2ce5aa4f55b420f0b3ce9355f29ef54ce61c1ee72dc7505238343090c7a668c5"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/phase/parent",
+      "sha256": "e2a2d89719352e4fc6d3b54a5a492ec85494d6b8ddfec2f2b308593e76fab0b3"
+    },
+    {
+      "path": "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic-capacity/.obj-capacity/phase/current",
+      "sha256": "145796bc60fbeb754427a1e6ce3167076d0febda7635da3c6d297dfbeaa67c7a"
+    }
+  ],
+  "records": [
+    {
+      "source": ".obj-capacity/status-run.py",
+      "artifact": "candidate/status-run.py",
+      "bytes": 1940,
+      "raw_sha256": "7210afbfdcb46bee3e76e4a45d30033816607f71c2b0955c9ab00ea75466e956",
+      "stored_sha256": "7210afbfdcb46bee3e76e4a45d30033816607f71c2b0955c9ab00ea75466e956"
+    },
+    {
+      "source": ".obj-capacity/phase.py",
+      "artifact": "candidate/phase.py",
+      "bytes": 4515,
+      "raw_sha256": "c0edc9e47c7c6d877fa5e96abfc1186e13eca1932949025e619814f488c6731e",
+      "stored_sha256": "c0edc9e47c7c6d877fa5e96abfc1186e13eca1932949025e619814f488c6731e"
+    },
+    {
+      "source": ".obj-capacity/build.py",
+      "artifact": "candidate/build.py",
+      "bytes": 2114,
+      "raw_sha256": "be71e24d02b4b993296ca63b887d7f85472708d0c385329e5a56e8967604c59e",
+      "stored_sha256": "be71e24d02b4b993296ca63b887d7f85472708d0c385329e5a56e8967604c59e"
+    },
+    {
+      "source": ".obj-capacity/octane.py",
+      "artifact": "candidate/octane.py",
+      "bytes": 6553,
+      "raw_sha256": "d8045d0a26ef2064928e9472b296a065b21371075d3e999ab6dda86660a9f0ca",
+      "stored_sha256": "d8045d0a26ef2064928e9472b296a065b21371075d3e999ab6dda86660a9f0ca"
+    },
+    {
+      "source": ".obj-capacity/measure-targeted.py",
+      "artifact": "candidate/measure-targeted.py",
+      "bytes": 3567,
+      "raw_sha256": "fa6c1961bcb0bae0dfd55a5d5fb2b5693cef89eda260ad337a17f713080448b7",
+      "stored_sha256": "fa6c1961bcb0bae0dfd55a5d5fb2b5693cef89eda260ad337a17f713080448b7"
+    },
+    {
+      "source": ".obj-capacity/validate-all.py",
+      "artifact": "candidate/validate-all.py",
+      "bytes": 396,
+      "raw_sha256": "fe4bd1eb59ec04ea7f91b08b69e6c9921e854149e0d0351ace882d99a4dae520",
+      "stored_sha256": "fe4bd1eb59ec04ea7f91b08b69e6c9921e854149e0d0351ace882d99a4dae520"
+    },
+    {
+      "source": ".obj-capacity/quiet-run.py",
+      "artifact": "candidate/quiet-run.py",
+      "bytes": 1391,
+      "raw_sha256": "776d8f4b925e0fe699ada0f4076ef7756fb81c36091d0165934a126f5912052c",
+      "stored_sha256": "776d8f4b925e0fe699ada0f4076ef7756fb81c36091d0165934a126f5912052c"
+    },
+    {
+      "source": ".obj-capacity/compiler.log",
+      "artifact": "candidate/compiler.log",
+      "bytes": 306,
+      "raw_sha256": "a9fd5edf9bcc5b9f6ad886fd5bc6a24ad13814b3c6cfe9e5bebfdfc1aca483e0",
+      "stored_sha256": "a9fd5edf9bcc5b9f6ad886fd5bc6a24ad13814b3c6cfe9e5bebfdfc1aca483e0"
+    },
+    {
+      "source": ".obj-capacity/diagnostic-source.patch",
+      "artifact": "candidate/diagnostic-source.patch",
+      "bytes": 13478,
+      "raw_sha256": "2f88de2ea51a11a06583bb6f12689b15b41a9cc5dcae9d881ee8a3da2862d143",
+      "stored_sha256": "2f88de2ea51a11a06583bb6f12689b15b41a9cc5dcae9d881ee8a3da2862d143"
+    },
+    {
+      "source": ".obj-capacity/wait-own-queue.json",
+      "artifact": "candidate/wait-own-queue.json",
+      "bytes": 17503,
+      "raw_sha256": "34cf9bf4b4b019e6c409c591c7439c00514c9c7a652008f3576fd72e431bfe7b",
+      "stored_sha256": "34cf9bf4b4b019e6c409c591c7439c00514c9c7a652008f3576fd72e431bfe7b"
+    },
+    {
+      "source": ".obj-capacity/phase-instructions.log",
+      "artifact": "candidate/phase-instructions.log",
+      "bytes": 8024,
+      "raw_sha256": "7c55d9bfb7bdcc1ba9c6c9d1ab53ff7e610b661bd1d3ec0ed675ae308d4b3598",
+      "stored_sha256": "7c55d9bfb7bdcc1ba9c6c9d1ab53ff7e610b661bd1d3ec0ed675ae308d4b3598"
+    },
+    {
+      "source": ".obj-capacity/archive-after-queue.log",
+      "artifact": "candidate/archive-after-queue.log",
+      "bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".obj-capacity/diagnostic-source-hashes.json",
+      "artifact": "candidate/diagnostic-source-hashes.json",
+      "bytes": 268,
+      "raw_sha256": "a75ce29ac9948fbf2d4f1eedd24afff497c2994210805127fae69b7cf2bcaf8c",
+      "stored_sha256": "a75ce29ac9948fbf2d4f1eedd24afff497c2994210805127fae69b7cf2bcaf8c"
+    },
+    {
+      "source": ".obj-capacity/build-diagnostic.py",
+      "artifact": "candidate/build-diagnostic.py",
+      "bytes": 1727,
+      "raw_sha256": "5e0e9ea8e2583d9ae65ae258c30ff45ae11638421aa49ffb8a4acda5c13fb5bb",
+      "stored_sha256": "5e0e9ea8e2583d9ae65ae258c30ff45ae11638421aa49ffb8a4acda5c13fb5bb"
+    },
+    {
+      "source": ".obj-capacity/after-codecache.py",
+      "artifact": "candidate/after-codecache.py",
+      "bytes": 1380,
+      "raw_sha256": "e95c6310be7c45c56e25911305aa4d08c432f0f8d6deee6c203db57f9c1db737",
+      "stored_sha256": "e95c6310be7c45c56e25911305aa4d08c432f0f8d6deee6c203db57f9c1db737"
+    },
+    {
+      "source": ".obj-capacity/asan-results.json",
+      "artifact": "candidate/asan-results.json",
+      "bytes": 1449,
+      "raw_sha256": "acf0d694851bc240fd5c0c4baa7e30fc006b568b41b054d0b909ace35750bf00",
+      "stored_sha256": "acf0d694851bc240fd5c0c4baa7e30fc006b568b41b054d0b909ace35750bf00"
+    },
+    {
+      "source": ".obj-capacity/prepare-phase.log",
+      "artifact": "candidate/prepare-phase.log",
+      "bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".obj-capacity/test262-results.json",
+      "artifact": "candidate/test262-results.json",
+      "bytes": 1302,
+      "raw_sha256": "46c2cbcc3d3c48bb2c68fdfb0bcd5d59f756df30afea952e10ad9685552b127e",
+      "stored_sha256": "46c2cbcc3d3c48bb2c68fdfb0bcd5d59f756df30afea952e10ad9685552b127e"
+    },
+    {
+      "source": ".obj-capacity/asan.py",
+      "artifact": "candidate/asan.py",
+      "bytes": 1244,
+      "raw_sha256": "e06d231789b8fb80115f4f3df3bd67ebd2e4f5e17f03310b9e5277cc4a064e52",
+      "stored_sha256": "e06d231789b8fb80115f4f3df3bd67ebd2e4f5e17f03310b9e5277cc4a064e52"
+    },
+    {
+      "source": ".obj-capacity/validate.py",
+      "artifact": "candidate/validate.py",
+      "bytes": 1385,
+      "raw_sha256": "9470a389f0d24a78363d6a9ac4b8108dd73f0814b56ae80abc8372320aadbc58",
+      "stored_sha256": "9470a389f0d24a78363d6a9ac4b8108dd73f0814b56ae80abc8372320aadbc58"
+    },
+    {
+      "source": ".obj-capacity/collect-diagnostic.py",
+      "artifact": "candidate/collect-diagnostic.py",
+      "bytes": 1177,
+      "raw_sha256": "160cb09c66cb13ff28510dbe1f5b25671d4180eccf5fae0a45b1f1a929cab328",
+      "stored_sha256": "160cb09c66cb13ff28510dbe1f5b25671d4180eccf5fae0a45b1f1a929cab328"
+    },
+    {
+      "source": ".obj-capacity/wait-codecache.json",
+      "artifact": "candidate/wait-codecache.json",
+      "bytes": 35615,
+      "raw_sha256": "dcf7bdac43cfe928b3dde099182b80df0f2d3eb6e3b1d6792e5e31df5031de75",
+      "stored_sha256": "dcf7bdac43cfe928b3dde099182b80df0f2d3eb6e3b1d6792e5e31df5031de75"
+    },
+    {
+      "source": ".obj-capacity/archive.py",
+      "artifact": "candidate/archive.py",
+      "bytes": 3458,
+      "raw_sha256": "fc3b306c5bf7942873b83bc15a949dc9198251904db734e62ab36d5923e8f8da",
+      "stored_sha256": "fc3b306c5bf7942873b83bc15a949dc9198251904db734e62ab36d5923e8f8da"
+    },
+    {
+      "source": ".obj-capacity/environment.py",
+      "artifact": "candidate/environment.py",
+      "bytes": 3156,
+      "raw_sha256": "b371d08d81ee0af18be30ec0b8140421e511dc9ee08b237cf570c62766850026",
+      "stored_sha256": "b371d08d81ee0af18be30ec0b8140421e511dc9ee08b237cf570c62766850026"
+    },
+    {
+      "source": ".obj-capacity/after-codecache.log",
+      "artifact": "candidate/after-codecache.log",
+      "bytes": 51,
+      "raw_sha256": "a27697c9df3805f5d3255348cb3b119fa6c4381dfe98808b707279cf1dafbab9",
+      "stored_sha256": "a27697c9df3805f5d3255348cb3b119fa6c4381dfe98808b707279cf1dafbab9"
+    },
+    {
+      "source": ".obj-capacity/queued-diagnostic-collection.log",
+      "artifact": "candidate/queued-diagnostic-collection.log",
+      "bytes": 13852,
+      "raw_sha256": "1205ce164b3b8c2621de6549c300407cfdfcb88588841f102276fc959ef4888a",
+      "stored_sha256": "1205ce164b3b8c2621de6549c300407cfdfcb88588841f102276fc959ef4888a"
+    },
+    {
+      "source": ".obj-capacity/diagnostic-comparison.json",
+      "artifact": "candidate/diagnostic-comparison.json",
+      "bytes": 10779,
+      "raw_sha256": "e25fa738ab9dc7251a8eb6f7e14392cb9385bb869d53b9524cdaa371d8def3eb",
+      "stored_sha256": "e25fa738ab9dc7251a8eb6f7e14392cb9385bb869d53b9524cdaa371d8def3eb"
+    },
+    {
+      "source": ".obj-capacity/queued-validation.log",
+      "artifact": "candidate/queued-validation.log",
+      "bytes": 17460,
+      "raw_sha256": "d79cb97108906fccf5d624dede49a615e5d85f6dbb3d62d2db1cf1021da6a587",
+      "stored_sha256": "d79cb97108906fccf5d624dede49a615e5d85f6dbb3d62d2db1cf1021da6a587"
+    },
+    {
+      "source": ".obj-capacity/prepare-phase.py",
+      "artifact": "candidate/prepare-phase.py",
+      "bytes": 764,
+      "raw_sha256": "eb815a9de31bb2d8718dcc2021cc4111188195f0d50a175f62f99e7dc9f1c635",
+      "stored_sha256": "eb815a9de31bb2d8718dcc2021cc4111188195f0d50a175f62f99e7dc9f1c635"
+    },
+    {
+      "source": ".obj-capacity/queued-parent-archive.log",
+      "artifact": "candidate/queued-parent-archive.log",
+      "bytes": 94,
+      "raw_sha256": "547cc2189e0913ae46665319c7e24d543c8c467ed6507be5c7436ceb14a7c937",
+      "stored_sha256": "547cc2189e0913ae46665319c7e24d543c8c467ed6507be5c7436ceb14a7c937"
+    },
+    {
+      "source": ".obj-capacity/archive-after-queue.py",
+      "artifact": "candidate/archive-after-queue.py",
+      "bytes": 1392,
+      "raw_sha256": "b703a711f9a17164598b8d073996b151bd330d183aa3d7f00e7e24ba7e05e485",
+      "stored_sha256": "b703a711f9a17164598b8d073996b151bd330d183aa3d7f00e7e24ba7e05e485"
+    },
+    {
+      "source": ".obj-capacity/archive.log",
+      "artifact": "candidate/archive.log",
+      "bytes": 0,
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stored_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".obj-capacity/build.json",
+      "artifact": "candidate/build.json",
+      "bytes": 354,
+      "raw_sha256": "0ac6c8a6f8a6ba406b30bedd2858629c6a225f1174ad75228afe4b3fa58adc17",
+      "stored_sha256": "0ac6c8a6f8a6ba406b30bedd2858629c6a225f1174ad75228afe4b3fa58adc17"
+    },
+    {
+      "source": ".obj-capacity/queued-diagnostic-build.log",
+      "artifact": "candidate/queued-diagnostic-build.log",
+      "bytes": 1399,
+      "raw_sha256": "e64732cbdf4ad92745959434e933abd7da9ade62e34e2248256861fc74762630",
+      "stored_sha256": "e64732cbdf4ad92745959434e933abd7da9ade62e34e2248256861fc74762630"
+    },
+    {
+      "source": ".obj-capacity/validate-all.log",
+      "artifact": "candidate/validate-all.log",
+      "bytes": 34,
+      "raw_sha256": "65a63b51c31ab51624507cddf84b6e68fd7aae7ad86ad732c9617f7d27a1c519",
+      "stored_sha256": "65a63b51c31ab51624507cddf84b6e68fd7aae7ad86ad732c9617f7d27a1c519"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-Typescript.log",
+      "artifact": "candidate/phase/3-current-Typescript.log",
+      "bytes": 1271,
+      "raw_sha256": "019cefcd92b3d8b11cd7ef5066892f4e4110b4eca5e390763320da01b1ee4e7d",
+      "stored_sha256": "019cefcd92b3d8b11cd7ef5066892f4e4110b4eca5e390763320da01b1ee4e7d"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-NavierStokes.log",
+      "artifact": "candidate/phase/3-parent-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "48e0ddd731dbd2efeb6330627fa11505227631f8012a8a59caf307e1442ae380",
+      "stored_sha256": "48e0ddd731dbd2efeb6330627fa11505227631f8012a8a59caf307e1442ae380"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-DeltaBlue.log",
+      "artifact": "candidate/phase/3-current-DeltaBlue.log",
+      "bytes": 1259,
+      "raw_sha256": "b91731fd203e7c1cbb66be46ab7e010d90130cdf476e9e66679fdca2b612997f",
+      "stored_sha256": "b91731fd203e7c1cbb66be46ab7e010d90130cdf476e9e66679fdca2b612997f"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-DeltaBlue.log",
+      "artifact": "candidate/phase/3-parent-DeltaBlue.log",
+      "bytes": 1259,
+      "raw_sha256": "0696f93ceec81ccafa79e50902055291c40780eb65074163fc7dfa2b8cd5e470",
+      "stored_sha256": "0696f93ceec81ccafa79e50902055291c40780eb65074163fc7dfa2b8cd5e470"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-Richards.log",
+      "artifact": "candidate/phase/1-current-Richards.log",
+      "bytes": 1254,
+      "raw_sha256": "5a47c539b0cc6ca5f8be72de012c84ea0aba60b49e1f1f007cb4e78c101b1be1",
+      "stored_sha256": "5a47c539b0cc6ca5f8be72de012c84ea0aba60b49e1f1f007cb4e78c101b1be1"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-DeltaBlue.log",
+      "artifact": "candidate/phase/1-current-DeltaBlue.log",
+      "bytes": 1259,
+      "raw_sha256": "659385694206cf3fc872413fb563c1edf34f27d829bde7d73fbff75211feb2a5",
+      "stored_sha256": "659385694206cf3fc872413fb563c1edf34f27d829bde7d73fbff75211feb2a5"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-Gameboy.log",
+      "artifact": "candidate/phase/3-parent-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "c4871b384c6ea118ed96d325e3df051844830c87652c67b469577b02a03b1883",
+      "stored_sha256": "c4871b384c6ea118ed96d325e3df051844830c87652c67b469577b02a03b1883"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-Splay.log",
+      "artifact": "candidate/phase/1-parent-Splay.log",
+      "bytes": 1278,
+      "raw_sha256": "f7d64726df659a48d5123a73856b528dc5d8a7e483cd0a4d14b39659dc3bbca6",
+      "stored_sha256": "f7d64726df659a48d5123a73856b528dc5d8a7e483cd0a4d14b39659dc3bbca6"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-Splay.log",
+      "artifact": "candidate/phase/1-current-Splay.log",
+      "bytes": 1277,
+      "raw_sha256": "48a2fb77476c84fb1c0f9ee6d7089d1b1fb6d5a70cbbf3f5e9cd4a9c49fdf74c",
+      "stored_sha256": "48a2fb77476c84fb1c0f9ee6d7089d1b1fb6d5a70cbbf3f5e9cd4a9c49fdf74c"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-NavierStokes.log",
+      "artifact": "candidate/phase/1-current-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "44c91472aa4e9bf3f5f531a05cfd1111416abb655264911683ed8b6b17104824",
+      "stored_sha256": "44c91472aa4e9bf3f5f531a05cfd1111416abb655264911683ed8b6b17104824"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-Typescript.log",
+      "artifact": "candidate/phase/2-parent-Typescript.log",
+      "bytes": 1271,
+      "raw_sha256": "3e83db4bacb6c9161c5e6ddcb7f2aadb53d102b26062b1ceaa595edd82af3142",
+      "stored_sha256": "3e83db4bacb6c9161c5e6ddcb7f2aadb53d102b26062b1ceaa595edd82af3142"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-CodeLoad.log",
+      "artifact": "candidate/phase/2-current-CodeLoad.log",
+      "bytes": 1265,
+      "raw_sha256": "84b12b486764eff8627676e5d00a362a047bf3ca248df73cb81e41282c52ad04",
+      "stored_sha256": "84b12b486764eff8627676e5d00a362a047bf3ca248df73cb81e41282c52ad04"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-CodeLoad.log",
+      "artifact": "candidate/phase/1-parent-CodeLoad.log",
+      "bytes": 1259,
+      "raw_sha256": "8dd1bd4831ea4084bc9e967b8e628de67bb90b9948f8ec3d748c618f4de53b74",
+      "stored_sha256": "8dd1bd4831ea4084bc9e967b8e628de67bb90b9948f8ec3d748c618f4de53b74"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-Gameboy.log",
+      "artifact": "candidate/phase/1-current-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "46f13b5492a54dd10a4c47e6dd65bbce6d32ef86d2c77843a4bbdde6ad211a37",
+      "stored_sha256": "46f13b5492a54dd10a4c47e6dd65bbce6d32ef86d2c77843a4bbdde6ad211a37"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-Typescript.log",
+      "artifact": "candidate/phase/1-current-Typescript.log",
+      "bytes": 1272,
+      "raw_sha256": "914e2af5049a16a8f1864004f6a1ac890a8c01c8f10e665c7181bae5a390f04a",
+      "stored_sha256": "914e2af5049a16a8f1864004f6a1ac890a8c01c8f10e665c7181bae5a390f04a"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-DeltaBlue.log",
+      "artifact": "candidate/phase/2-parent-DeltaBlue.log",
+      "bytes": 1259,
+      "raw_sha256": "4850ee43c4fa5ead79ebaf13ca91bbf2051f97561038d2e6db2d738007f3a116",
+      "stored_sha256": "4850ee43c4fa5ead79ebaf13ca91bbf2051f97561038d2e6db2d738007f3a116"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-Gameboy.log",
+      "artifact": "candidate/phase/3-current-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "b8c6d41fc183ab018def7e29b837cb0b022958dd21ad5134a8bd7f258e069a99",
+      "stored_sha256": "b8c6d41fc183ab018def7e29b837cb0b022958dd21ad5134a8bd7f258e069a99"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-CodeLoad.log",
+      "artifact": "candidate/phase/3-parent-CodeLoad.log",
+      "bytes": 1259,
+      "raw_sha256": "ac31462821b0a53b2bf411ffd0df0b57051574f23ecaf65f7f6b896f9eeead8d",
+      "stored_sha256": "ac31462821b0a53b2bf411ffd0df0b57051574f23ecaf65f7f6b896f9eeead8d"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-Splay.log",
+      "artifact": "candidate/phase/2-current-Splay.log",
+      "bytes": 1277,
+      "raw_sha256": "e3293ea8eff5f0f0fa56db4b1c779a6eefa95320fd71b6a4b08dab41ba5a249f",
+      "stored_sha256": "e3293ea8eff5f0f0fa56db4b1c779a6eefa95320fd71b6a4b08dab41ba5a249f"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-CodeLoad.log",
+      "artifact": "candidate/phase/2-parent-CodeLoad.log",
+      "bytes": 1259,
+      "raw_sha256": "63a796f0978d43775cfb5c7044e73c19d02b69ae9715855a50efd3073863f955",
+      "stored_sha256": "63a796f0978d43775cfb5c7044e73c19d02b69ae9715855a50efd3073863f955"
+    },
+    {
+      "source": ".obj-capacity/phase/results.json",
+      "artifact": "candidate/phase/results.json.gz",
+      "bytes": 13534272,
+      "raw_sha256": "a42a30bb868a9328e18238cc3d90f265c0e9d995d0a91de15cf5b5f94b3024f8",
+      "stored_sha256": "dca5133eb085d5f88603ee6a1be36a10d2cc5937ceb4e0626e0fd0e86f5d6cb4"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-Gameboy.log",
+      "artifact": "candidate/phase/2-current-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "e6d5ec4d882329e29d1f3b982a0612261bf1f00758652e809124182b6547a55d",
+      "stored_sha256": "e6d5ec4d882329e29d1f3b982a0612261bf1f00758652e809124182b6547a55d"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-Crypto.log",
+      "artifact": "candidate/phase/3-current-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "37c589b81240bb16aa573da5294f90a827cb9da1c2d131618db258308599b0c4",
+      "stored_sha256": "37c589b81240bb16aa573da5294f90a827cb9da1c2d131618db258308599b0c4"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-CodeLoad.log",
+      "artifact": "candidate/phase/3-current-CodeLoad.log",
+      "bytes": 1259,
+      "raw_sha256": "42296593c06008605a4a92d3c1c213259308b9d5ae534bd117aa399b0301b109",
+      "stored_sha256": "42296593c06008605a4a92d3c1c213259308b9d5ae534bd117aa399b0301b109"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-Splay.log",
+      "artifact": "candidate/phase/3-current-Splay.log",
+      "bytes": 1277,
+      "raw_sha256": "060f45bdcb84d575f3f52443292843963ec145f2fa1e03d369ae584e55ae19c5",
+      "stored_sha256": "060f45bdcb84d575f3f52443292843963ec145f2fa1e03d369ae584e55ae19c5"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-Typescript.log",
+      "artifact": "candidate/phase/2-current-Typescript.log",
+      "bytes": 1271,
+      "raw_sha256": "dc6cb365a6de6d65fcbbf669790abf6259a124709ded89f68d3bbf8ca05ab5a5",
+      "stored_sha256": "dc6cb365a6de6d65fcbbf669790abf6259a124709ded89f68d3bbf8ca05ab5a5"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-Typescript.log",
+      "artifact": "candidate/phase/1-parent-Typescript.log",
+      "bytes": 1272,
+      "raw_sha256": "b082201e18739c012eeba4c273bea0b76c620d7d274ec7b8f16d801b3b14b20c",
+      "stored_sha256": "b082201e18739c012eeba4c273bea0b76c620d7d274ec7b8f16d801b3b14b20c"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-Richards.log",
+      "artifact": "candidate/phase/2-parent-Richards.log",
+      "bytes": 1254,
+      "raw_sha256": "c3a6c98e6820008750eb4159de09b738aa3d9bc85b60d499ff9864894971a1a5",
+      "stored_sha256": "c3a6c98e6820008750eb4159de09b738aa3d9bc85b60d499ff9864894971a1a5"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-Crypto.log",
+      "artifact": "candidate/phase/2-parent-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "1953c022105b6915e6c8f80370fd4e6a44fbb0e885faecdd7264c5438cf6b022",
+      "stored_sha256": "1953c022105b6915e6c8f80370fd4e6a44fbb0e885faecdd7264c5438cf6b022"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-Crypto.log",
+      "artifact": "candidate/phase/2-current-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "978e354f40b92da3732cd84d2c40d1f2441b106d580d85acf16812a41d7a7ed0",
+      "stored_sha256": "978e354f40b92da3732cd84d2c40d1f2441b106d580d85acf16812a41d7a7ed0"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-NavierStokes.log",
+      "artifact": "candidate/phase/2-current-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "c06ac43b118ea6e7a18d8441e90cb82fc959d5618dff8f88427205d8be7e0479",
+      "stored_sha256": "c06ac43b118ea6e7a18d8441e90cb82fc959d5618dff8f88427205d8be7e0479"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-Richards.log",
+      "artifact": "candidate/phase/3-parent-Richards.log",
+      "bytes": 1254,
+      "raw_sha256": "c5d09201eaa29138c284236814d8bcb77b1def8127fc6ee6b3b1acf5669788b8",
+      "stored_sha256": "c5d09201eaa29138c284236814d8bcb77b1def8127fc6ee6b3b1acf5669788b8"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-Richards.log",
+      "artifact": "candidate/phase/1-parent-Richards.log",
+      "bytes": 1255,
+      "raw_sha256": "c94782037c6e9f666a7f3c3ac8c5fa44d67bff675b4ec599fb714ae299869c3d",
+      "stored_sha256": "c94782037c6e9f666a7f3c3ac8c5fa44d67bff675b4ec599fb714ae299869c3d"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-DeltaBlue.log",
+      "artifact": "candidate/phase/2-current-DeltaBlue.log",
+      "bytes": 1259,
+      "raw_sha256": "2ed3c8d9e3658409e7c13b77337191aeb98e10f587b7adae79598c38ddfef575",
+      "stored_sha256": "2ed3c8d9e3658409e7c13b77337191aeb98e10f587b7adae79598c38ddfef575"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-Typescript.log",
+      "artifact": "candidate/phase/3-parent-Typescript.log",
+      "bytes": 1271,
+      "raw_sha256": "d016562511b2c90527ea4a3eb113ab472d1c6600258bb0d4ddf45f8b18544131",
+      "stored_sha256": "d016562511b2c90527ea4a3eb113ab472d1c6600258bb0d4ddf45f8b18544131"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-Crypto.log",
+      "artifact": "candidate/phase/3-parent-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "cefd8ce2e6225af4db8006b446ed5d8f72a5f3cfc4633d32f3a42173244ec7e4",
+      "stored_sha256": "cefd8ce2e6225af4db8006b446ed5d8f72a5f3cfc4633d32f3a42173244ec7e4"
+    },
+    {
+      "source": ".obj-capacity/phase/watch.json",
+      "artifact": "candidate/phase/watch.json.gz",
+      "bytes": 140337,
+      "raw_sha256": "ab120d0e8ecbfae695ac409c1ecdc135c76d6bafe577db5b8f1237483f9efb53",
+      "stored_sha256": "9ff2573c20188588675e88ddd07bddab577732fd2a885fa7aa65b56c454011a1"
+    },
+    {
+      "source": ".obj-capacity/phase/manifest.json",
+      "artifact": "candidate/phase/manifest.json",
+      "bytes": 409,
+      "raw_sha256": "386529fad9f39c70790bfd706cc168c759d3295ca31d43e1b5664fdcc5fe0c5d",
+      "stored_sha256": "386529fad9f39c70790bfd706cc168c759d3295ca31d43e1b5664fdcc5fe0c5d"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-Crypto.log",
+      "artifact": "candidate/phase/1-current-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "340ae63d3d25e6e15a07c63bc4a2da7fd08d5e24ee742b20815e3545c12eac7e",
+      "stored_sha256": "340ae63d3d25e6e15a07c63bc4a2da7fd08d5e24ee742b20815e3545c12eac7e"
+    },
+    {
+      "source": ".obj-capacity/phase/3-parent-Splay.log",
+      "artifact": "candidate/phase/3-parent-Splay.log",
+      "bytes": 1278,
+      "raw_sha256": "62c1a1bac037481792f8d82be5b3a8966e68006b567c20d253bd955909f8c739",
+      "stored_sha256": "62c1a1bac037481792f8d82be5b3a8966e68006b567c20d253bd955909f8c739"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-NavierStokes.log",
+      "artifact": "candidate/phase/2-parent-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "f7ac18960eb5b47d5730d33f4d9b621de062d02c9a79f889a491b79dd88bf49d",
+      "stored_sha256": "f7ac18960eb5b47d5730d33f4d9b621de062d02c9a79f889a491b79dd88bf49d"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-Richards.log",
+      "artifact": "candidate/phase/3-current-Richards.log",
+      "bytes": 1254,
+      "raw_sha256": "80eaede9b2c74edabf4c3f300c040c02ab1add2302a61c4633e494cac8c73b25",
+      "stored_sha256": "80eaede9b2c74edabf4c3f300c040c02ab1add2302a61c4633e494cac8c73b25"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-DeltaBlue.log",
+      "artifact": "candidate/phase/1-parent-DeltaBlue.log",
+      "bytes": 1258,
+      "raw_sha256": "14321c34f53df9fe329a2a9bf0cf4bad1a3cac7e66f750df35ddd89e601821e7",
+      "stored_sha256": "14321c34f53df9fe329a2a9bf0cf4bad1a3cac7e66f750df35ddd89e601821e7"
+    },
+    {
+      "source": ".obj-capacity/phase/1-current-CodeLoad.log",
+      "artifact": "candidate/phase/1-current-CodeLoad.log",
+      "bytes": 1265,
+      "raw_sha256": "74a7f2bfd95f9bbb65251b76d1f073d036648e90fc3223dfd6a4316903e99d7c",
+      "stored_sha256": "74a7f2bfd95f9bbb65251b76d1f073d036648e90fc3223dfd6a4316903e99d7c"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-NavierStokes.log",
+      "artifact": "candidate/phase/1-parent-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "2257516f7c08ce2e79640fd8212d62fb079ad31fb03782867fd887b6e89d872b",
+      "stored_sha256": "2257516f7c08ce2e79640fd8212d62fb079ad31fb03782867fd887b6e89d872b"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-Gameboy.log",
+      "artifact": "candidate/phase/2-parent-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "12870f3e32ae06a3577d03495229ebf043872376bff3b73b0162c0ece1d95953",
+      "stored_sha256": "12870f3e32ae06a3577d03495229ebf043872376bff3b73b0162c0ece1d95953"
+    },
+    {
+      "source": ".obj-capacity/phase/2-current-Richards.log",
+      "artifact": "candidate/phase/2-current-Richards.log",
+      "bytes": 1255,
+      "raw_sha256": "967ed637f7f266d8fc438e9e4140ef136572acc0c497e5d6b7840231bee1c9d1",
+      "stored_sha256": "967ed637f7f266d8fc438e9e4140ef136572acc0c497e5d6b7840231bee1c9d1"
+    },
+    {
+      "source": ".obj-capacity/phase/3-current-NavierStokes.log",
+      "artifact": "candidate/phase/3-current-NavierStokes.log",
+      "bytes": 1267,
+      "raw_sha256": "0beeeb31dc4fcedb4043820ba6ef8d88f7a01542220a8585ad1a687c6d91fcb1",
+      "stored_sha256": "0beeeb31dc4fcedb4043820ba6ef8d88f7a01542220a8585ad1a687c6d91fcb1"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-Crypto.log",
+      "artifact": "candidate/phase/1-parent-Crypto.log",
+      "bytes": 1256,
+      "raw_sha256": "e72c35a3e7b54752a715964d146b3b0cd089f108cbb04b372d4c9e974c81341f",
+      "stored_sha256": "e72c35a3e7b54752a715964d146b3b0cd089f108cbb04b372d4c9e974c81341f"
+    },
+    {
+      "source": ".obj-capacity/phase/runs.json",
+      "artifact": "candidate/phase/runs.json.gz",
+      "bytes": 13504906,
+      "raw_sha256": "f55edff320a10e79adbff4747f86ce84fd645be07eef85c005e964564cdd84e6",
+      "stored_sha256": "89252013f8ea4fd14ad7858028e3efd2b4513c00845b8ccb052e0e268704d6e6"
+    },
+    {
+      "source": ".obj-capacity/phase/1-parent-Gameboy.log",
+      "artifact": "candidate/phase/1-parent-Gameboy.log",
+      "bytes": 1261,
+      "raw_sha256": "e8b95bb00f8a08f6077268671d962ab06aaf6927ecbf2f264be45bfc2fb5273f",
+      "stored_sha256": "e8b95bb00f8a08f6077268671d962ab06aaf6927ecbf2f264be45bfc2fb5273f"
+    },
+    {
+      "source": ".obj-capacity/phase/2-parent-Splay.log",
+      "artifact": "candidate/phase/2-parent-Splay.log",
+      "bytes": 1277,
+      "raw_sha256": "5e82ee2adc04846b9f844c551cda73313ee5b30aadbb8cdb4935f4873fec4a0e",
+      "stored_sha256": "5e82ee2adc04846b9f844c551cda73313ee5b30aadbb8cdb4935f4873fec4a0e"
+    },
+    {
+      "source": ".obj-capacity/plain/test262.log",
+      "artifact": "candidate/plain/test262.log",
+      "bytes": 88,
+      "raw_sha256": "b69ea4b922e7153a772a90860139c8252c63b8b505f2703519c24db295d76acb",
+      "stored_sha256": "b69ea4b922e7153a772a90860139c8252c63b8b505f2703519c24db295d76acb"
+    },
+    {
+      "source": ".obj-capacity/plain/live-errors.txt",
+      "artifact": "candidate/plain/live-errors.txt",
+      "bytes": 4485,
+      "raw_sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d",
+      "stored_sha256": "025e95603ede7e0923f3e528e210495e225c8842c93e93372c15dd031708525d"
+    },
+    {
+      "source": ".obj-capacity/plain/errors.txt",
+      "artifact": "candidate/plain/errors.txt",
+      "bytes": 4485,
+      "raw_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "stored_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "source": ".obj-capacity/tos/test262.log",
+      "artifact": "candidate/tos/test262.log",
+      "bytes": 88,
+      "raw_sha256": "66534bd950f4df5871fcf5b60c9202a6bb24bf0d37b3f7df8dbd300f8f7a8184",
+      "stored_sha256": "66534bd950f4df5871fcf5b60c9202a6bb24bf0d37b3f7df8dbd300f8f7a8184"
+    },
+    {
+      "source": ".obj-capacity/tos/live-errors.txt",
+      "artifact": "candidate/tos/live-errors.txt",
+      "bytes": 4485,
+      "raw_sha256": "a3c0d6558a0b7f170a0f8a1182e04ad610b4c708d7f1cd3b4747c8e338f63942",
+      "stored_sha256": "a3c0d6558a0b7f170a0f8a1182e04ad610b4c708d7f1cd3b4747c8e338f63942"
+    },
+    {
+      "source": ".obj-capacity/tos/errors.txt",
+      "artifact": "candidate/tos/errors.txt",
+      "bytes": 4485,
+      "raw_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22",
+      "stored_sha256": "89cff79d6ad1975ba8165b268dca17023be0221fcb54ae9b27b5716b70ef3f22"
+    },
+    {
+      "source": ".obj-capacity/tos/gen/handlers.ll",
+      "artifact": "candidate/tos/gen/handlers.ll.gz",
+      "bytes": 4273826,
+      "raw_sha256": "eb8dac8a4d21dc07a99de8aa7ae697a81467db2e42b974b82c0c1b4373686416",
+      "stored_sha256": "d2781e8626d1e41bc46c734a5da661d42efb7bd83a6585a9d52e9febaba16fff"
+    },
+    {
+      "source": ".obj-capacity/tos/gen/manifest.json",
+      "artifact": "candidate/tos/gen/manifest.json.gz",
+      "bytes": 2342949,
+      "raw_sha256": "5e7315bee05d213bd28fd1dbafb862332fe4a68b7fbfeeb0683583d81d9536c0",
+      "stored_sha256": "91a44532cf5d5e0e60f6a0728b36a46476c6b5f58306b932488fa9b8719852f0"
+    },
+    {
+      "source": ".obj-capacity/tos/gen/quickjs-asm-generated.S.inc",
+      "artifact": "candidate/tos/gen/quickjs-asm-generated.S.inc.gz",
+      "bytes": 280823,
+      "raw_sha256": "422b22ceb40b026dd1c9b210d55c34b041491dfd24d8fea187fc0d536f0f69b9",
+      "stored_sha256": "88a4a5ae72743dea81913cf7200f6bcbffaf5d03ef9052b89bd44dd813b58a93"
+    },
+    {
+      "source": ".obj-capacity/tos/gen/source-map.json",
+      "artifact": "candidate/tos/gen/source-map.json.gz",
+      "bytes": 2774135,
+      "raw_sha256": "24bcb8ca4e7b22f567fa2c8f666c88fe43ef7c27a21d02e13680dc834c9eda36",
+      "stored_sha256": "433d760e3d9f14ddacec6fe453ab322b9f30147a6d5b089830a69231ef4e2d42"
+    },
+    {
+      "source": ".obj-capacity/plain/gen/handlers.ll",
+      "artifact": "candidate/plain/gen/handlers.ll.gz",
+      "bytes": 3235176,
+      "raw_sha256": "62b97f9402afc875d163b24f6dfd3085b788fee42bc1073899ad86c225fc56c4",
+      "stored_sha256": "f19e01f8de00e50fcc5f59f2ceea368e270ccd80ef6a91621314d757289fe824"
+    },
+    {
+      "source": ".obj-capacity/plain/gen/manifest.json",
+      "artifact": "candidate/plain/gen/manifest.json.gz",
+      "bytes": 1736492,
+      "raw_sha256": "94b6c3248464a1ba3cf5777c98816eb040e8a267dae949dec2ce3417afdbf9b6",
+      "stored_sha256": "9645b631129290c2acbcae812ce9583d61ff38db97b67e4ff63173c6ef3a7541"
+    },
+    {
+      "source": ".obj-capacity/plain/gen/quickjs-asm-generated.S.inc",
+      "artifact": "candidate/plain/gen/quickjs-asm-generated.S.inc.gz",
+      "bytes": 212494,
+      "raw_sha256": "47d86b9d36a25fbca1d6ec1be49f268c9dda0354fc2a2ab10f970d3df5804ca5",
+      "stored_sha256": "63f690cd412064759fce8c82c33ba6c7d7a0ab32221f0584a99e352d0ab22894"
+    },
+    {
+      "source": ".obj-capacity/plain/gen/source-map.json",
+      "artifact": "candidate/plain/gen/source-map.json.gz",
+      "bytes": 2067664,
+      "raw_sha256": "34ec2c9614b3749d1373d22de7f2675b2ca1a5c6ce5f332ad363a9092f6f0197",
+      "stored_sha256": "7cfd8e734bf473e594dd17e47cab6c2eeab808fb9916898db4650372e0516504"
+    },
+    {
+      "source": ".obj-cell-diag/status-run.py",
+      "artifact": "diagnostic/status-run.py",
+      "bytes": 1951,
+      "raw_sha256": "b5ddf52f3af012c1912ecbe072350467e9e1b012cc41f5e204709a02f5dec5df",
+      "stored_sha256": "b5ddf52f3af012c1912ecbe072350467e9e1b012cc41f5e204709a02f5dec5df"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-RegExp.log",
+      "artifact": "diagnostic/2-work-RegExp.log",
+      "bytes": 3416,
+      "raw_sha256": "1b2acc45b70013abc2744e429b84a873dd436f94b9c50290467cdc9454923ea2",
+      "stored_sha256": "1b2acc45b70013abc2744e429b84a873dd436f94b9c50290467cdc9454923ea2"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "45834398e844a77cfc04bd068d0d3c52a4d6a4b27610a599c2cc3d0df0c7e8c2",
+      "stored_sha256": "45834398e844a77cfc04bd068d0d3c52a4d6a4b27610a599c2cc3d0df0c7e8c2"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-CodeLoad.log",
+      "artifact": "diagnostic/1-work-CodeLoad.log",
+      "bytes": 3513,
+      "raw_sha256": "ccf21aa4fe91791aea315f7f5654e8f29dd1adfb4c9a749bb25e7f0a9d1f2437",
+      "stored_sha256": "ccf21aa4fe91791aea315f7f5654e8f29dd1adfb4c9a749bb25e7f0a9d1f2437"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "367ad50c50cce6f29c51a7e3e90331def04644d3238401e6dfd852fb73103cff",
+      "stored_sha256": "367ad50c50cce6f29c51a7e3e90331def04644d3238401e6dfd852fb73103cff"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "996c44005b9705c75444f61b0e430d9e30da444858d47a8f4e9a08283bf20267",
+      "stored_sha256": "996c44005b9705c75444f61b0e430d9e30da444858d47a8f4e9a08283bf20267"
+    },
+    {
+      "source": ".obj-cell-diag/build.py",
+      "artifact": "diagnostic/build.py",
+      "bytes": 1149,
+      "raw_sha256": "f991b7c7c6f791bfb2fe9b832f047e3ac99b55ac617a1467cd8aa6b6e3921c8a",
+      "stored_sha256": "f991b7c7c6f791bfb2fe9b832f047e3ac99b55ac617a1467cd8aa6b6e3921c8a"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-0-2.log",
+      "bytes": 3392,
+      "raw_sha256": "9534c1857e4b19848d8365caa657325fba72397c4883e08d81bad92d4004db94",
+      "stored_sha256": "9534c1857e4b19848d8365caa657325fba72397c4883e08d81bad92d4004db94"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01",
+      "stored_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5",
+      "stored_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "3e59b6cc50359498a7d7e16203eda3356473dd19a17e7044fe5eba775ad1416e",
+      "stored_sha256": "3e59b6cc50359498a7d7e16203eda3356473dd19a17e7044fe5eba775ad1416e"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "9d8c672849cd5736d5804c5ce2a0775f60be2f89d1d2d53f51f4832b6c846da0",
+      "stored_sha256": "9d8c672849cd5736d5804c5ce2a0775f60be2f89d1d2d53f51f4832b6c846da0"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "b2fa94fd1a2f8cbf352d929199030ea2d66e180a20783fff137d883677b90240",
+      "stored_sha256": "b2fa94fd1a2f8cbf352d929199030ea2d66e180a20783fff137d883677b90240"
+    },
+    {
+      "source": ".obj-cell-diag/summary.json",
+      "artifact": "diagnostic/summary.json",
+      "bytes": 20440,
+      "raw_sha256": "57d1567ca4ff9fb12afe3e5ee221a16f494816b11fe740e969febd00c64c7bed",
+      "stored_sha256": "57d1567ca4ff9fb12afe3e5ee221a16f494816b11fe740e969febd00c64c7bed"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "a035c04de1f814bf545b56ba6bfffe6d068658b8e9f1c35ac8873f9f24cb34d7",
+      "stored_sha256": "a035c04de1f814bf545b56ba6bfffe6d068658b8e9f1c35ac8873f9f24cb34d7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-1-2.log",
+      "bytes": 3494,
+      "raw_sha256": "1146628ede874e5fba51f3bf142436866460041a2608fd769b55c52c63f4c4a1",
+      "stored_sha256": "1146628ede874e5fba51f3bf142436866460041a2608fd769b55c52c63f4c4a1"
+    },
+    {
+      "source": ".obj-cell-diag/collect.py",
+      "artifact": "diagnostic/collect.py",
+      "bytes": 2969,
+      "raw_sha256": "e0d91862f36fbb17b79f02ddded9e27cfad6017f0917c90801dcd3f11a52825b",
+      "stored_sha256": "e0d91862f36fbb17b79f02ddded9e27cfad6017f0917c90801dcd3f11a52825b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "9fa4c8a022bbc3572d1ddd756fb9a2823c488ce50138576613579b77bc072598",
+      "stored_sha256": "9fa4c8a022bbc3572d1ddd756fb9a2823c488ce50138576613579b77bc072598"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "01079ec76dc64ac6bb84edfba45752567e34b10814e2897d84646eace4864bc9",
+      "stored_sha256": "01079ec76dc64ac6bb84edfba45752567e34b10814e2897d84646eace4864bc9"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "e2062c2e29dd97faba5f72dc7b1025932419b66dd18b027ccf69cb79981f2601",
+      "stored_sha256": "e2062c2e29dd97faba5f72dc7b1025932419b66dd18b027ccf69cb79981f2601"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01",
+      "stored_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5",
+      "stored_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "9d8c672849cd5736d5804c5ce2a0775f60be2f89d1d2d53f51f4832b6c846da0",
+      "stored_sha256": "9d8c672849cd5736d5804c5ce2a0775f60be2f89d1d2d53f51f4832b6c846da0"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "b2fa94fd1a2f8cbf352d929199030ea2d66e180a20783fff137d883677b90240",
+      "stored_sha256": "b2fa94fd1a2f8cbf352d929199030ea2d66e180a20783fff137d883677b90240"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "7c82d41d72910f62085d3a6690757378952b6f7b65248b8f5e783e1f5cd0a7dd",
+      "stored_sha256": "7c82d41d72910f62085d3a6690757378952b6f7b65248b8f5e783e1f5cd0a7dd"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "9cadac063a4082e8ed2c0ad0a9571c60f9e593a16a66365a1269d314372e658b",
+      "stored_sha256": "9cadac063a4082e8ed2c0ad0a9571c60f9e593a16a66365a1269d314372e658b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "2dc4a4f9e877f92b7eea813476468ad417e76ccc60553178f8de0e2dd4c7b04f",
+      "stored_sha256": "2dc4a4f9e877f92b7eea813476468ad417e76ccc60553178f8de0e2dd4c7b04f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-1-2.log",
+      "bytes": 3492,
+      "raw_sha256": "e13b67d53aa267aec3b31e63e63097386587cf67c517970b55c9cb4392f6db89",
+      "stored_sha256": "e13b67d53aa267aec3b31e63e63097386587cf67c517970b55c9cb4392f6db89"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "68d6ddbff47d1986285f44a1c471d214a33b98f7eb73b8325be880e5c11c7448",
+      "stored_sha256": "68d6ddbff47d1986285f44a1c471d214a33b98f7eb73b8325be880e5c11c7448"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "fbc68050666237c756bd8478e1c2f6f00181cf5214b5b2482d7576cbf4f23921",
+      "stored_sha256": "fbc68050666237c756bd8478e1c2f6f00181cf5214b5b2482d7576cbf4f23921"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "e146869b92bda172830cecb6f0cd880f1a5e3808cab44dc1a7fc3e9c9ed29081",
+      "stored_sha256": "e146869b92bda172830cecb6f0cd880f1a5e3808cab44dc1a7fc3e9c9ed29081"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "025d506a75dcb5d30a8870f933ba4f4485ea150b2b5b7cfb279b082aeb7288cc",
+      "stored_sha256": "025d506a75dcb5d30a8870f933ba4f4485ea150b2b5b7cfb279b082aeb7288cc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "f7a54387576ab8c22de61fb9f5583eded6e36e504b5b99c2a977c0056704fa8e",
+      "stored_sha256": "f7a54387576ab8c22de61fb9f5583eded6e36e504b5b99c2a977c0056704fa8e"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "96345f5e6f6f1726e331d943844eb0d3c34938e86f7c6f966b3df793e566be6b",
+      "stored_sha256": "96345f5e6f6f1726e331d943844eb0d3c34938e86f7c6f966b3df793e566be6b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-0-2.log",
+      "bytes": 3390,
+      "raw_sha256": "9cadac063a4082e8ed2c0ad0a9571c60f9e593a16a66365a1269d314372e658b",
+      "stored_sha256": "9cadac063a4082e8ed2c0ad0a9571c60f9e593a16a66365a1269d314372e658b"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-Gameboy.log",
+      "artifact": "diagnostic/2-work-Gameboy.log",
+      "bytes": 3472,
+      "raw_sha256": "01e313de6122ca0ef862f29baccdcee74c7ae68f0ea53777961a58de04edd3be",
+      "stored_sha256": "01e313de6122ca0ef862f29baccdcee74c7ae68f0ea53777961a58de04edd3be"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "b3c566d7403a370b17ba31aad1e8a7e39913abc993480959dae7cd911807c3c8",
+      "stored_sha256": "b3c566d7403a370b17ba31aad1e8a7e39913abc993480959dae7cd911807c3c8"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "e13b67d53aa267aec3b31e63e63097386587cf67c517970b55c9cb4392f6db89",
+      "stored_sha256": "e13b67d53aa267aec3b31e63e63097386587cf67c517970b55c9cb4392f6db89"
+    },
+    {
+      "source": ".obj-cell-diag/calibration.json",
+      "artifact": "diagnostic/calibration.json.gz",
+      "bytes": 1237587,
+      "raw_sha256": "61fccf7cbc19377c1c19381595231a148d64ab33d5a483a957e41a564895adc6",
+      "stored_sha256": "014bb6238a75e284fd1431bb093a6ef5bda3323db0ed7dc94bad9b73384465d1"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "d0c9e2ea25ed54e018b629de85886af138d3a9b6e19548ccc802c4f5e820c739",
+      "stored_sha256": "d0c9e2ea25ed54e018b629de85886af138d3a9b6e19548ccc802c4f5e820c739"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "819e1297511911cc9739f703a1cb51e5f9695c3d5c23e94f386210df836b1650",
+      "stored_sha256": "819e1297511911cc9739f703a1cb51e5f9695c3d5c23e94f386210df836b1650"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "fb1a477cb7997118cbbf001571724c8b8398595562768359bfd339ff3352f2d1",
+      "stored_sha256": "fb1a477cb7997118cbbf001571724c8b8398595562768359bfd339ff3352f2d1"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "6c5dc7e12cdc6a2b01ca9d7bb3609047021ddea2f265f7f2bd52d0490cc7f3f9",
+      "stored_sha256": "6c5dc7e12cdc6a2b01ca9d7bb3609047021ddea2f265f7f2bd52d0490cc7f3f9"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "cf1bacdfa56a90f4a124478deaec80ed0d48352f8f5d6381801264dd6d4b3402",
+      "stored_sha256": "cf1bacdfa56a90f4a124478deaec80ed0d48352f8f5d6381801264dd6d4b3402"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "a278166bf6e8f9511a58d87e55c8e16563259d8fd8bf41491645c36b7d90ca95",
+      "stored_sha256": "a278166bf6e8f9511a58d87e55c8e16563259d8fd8bf41491645c36b7d90ca95"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "93d2cdf6e32ed8d66d7e00ebef63d9d7efd2809b96be64d720fc3a493ab600d1",
+      "stored_sha256": "93d2cdf6e32ed8d66d7e00ebef63d9d7efd2809b96be64d720fc3a493ab600d1"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "e572a526531271b32ea9d5031cdd38b0452bd27f0a0605e5007c12e90ccea9db",
+      "stored_sha256": "e572a526531271b32ea9d5031cdd38b0452bd27f0a0605e5007c12e90ccea9db"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-0-2.log",
+      "bytes": 3392,
+      "raw_sha256": "59120646b8104d2c42be03dab20151767bd47c105740ac47f67bb115b8e3b5e4",
+      "stored_sha256": "59120646b8104d2c42be03dab20151767bd47c105740ac47f67bb115b8e3b5e4"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-CodeLoad.log",
+      "artifact": "diagnostic/3-work-CodeLoad.log",
+      "bytes": 3513,
+      "raw_sha256": "ccf21aa4fe91791aea315f7f5654e8f29dd1adfb4c9a749bb25e7f0a9d1f2437",
+      "stored_sha256": "ccf21aa4fe91791aea315f7f5654e8f29dd1adfb4c9a749bb25e7f0a9d1f2437"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "526141401d7cb4f45e56c64b4e23a63b8bdf7b36b0abb4cc17c7ef19961654a3",
+      "stored_sha256": "526141401d7cb4f45e56c64b4e23a63b8bdf7b36b0abb4cc17c7ef19961654a3"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "26b2fa835b236c01838d3dea40166d6d2015d3034953ab72f927c370b4cca369",
+      "stored_sha256": "26b2fa835b236c01838d3dea40166d6d2015d3034953ab72f927c370b4cca369"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "111af0bc3f3d695574ada402726f1b3699d4ed1cdb19e90f7f70f31530bcbf3a",
+      "stored_sha256": "111af0bc3f3d695574ada402726f1b3699d4ed1cdb19e90f7f70f31530bcbf3a"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc",
+      "stored_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c",
+      "stored_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "f7742e2b3d50d50fe955580de173ba5bfc9a85205f936ba23f0eca1cec895df0",
+      "stored_sha256": "f7742e2b3d50d50fe955580de173ba5bfc9a85205f936ba23f0eca1cec895df0"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-3-1-6-1-2.log",
+      "bytes": 3494,
+      "raw_sha256": "8d5871c1c17a57606f061e08a22e1dac90615e4d00fd1b02beff1519ce758a1b",
+      "stored_sha256": "8d5871c1c17a57606f061e08a22e1dac90615e4d00fd1b02beff1519ce758a1b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "81313eab9c6c8834a9bcccb1494fc61342d5e64e0e67dc4bc6c540a9b6338439",
+      "stored_sha256": "81313eab9c6c8834a9bcccb1494fc61342d5e64e0e67dc4bc6c540a9b6338439"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "ea4ed93310803b79ae78fcdb0cca1772cefc4f732fecf875d58b7b6d3856e048",
+      "stored_sha256": "ea4ed93310803b79ae78fcdb0cca1772cefc4f732fecf875d58b7b6d3856e048"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-Crypto.log",
+      "artifact": "diagnostic/1-work-Crypto.log",
+      "bytes": 3450,
+      "raw_sha256": "eef07a857b7f41d45f10b912ff2c8179ad57dd07c55a33d7e4293c7e8fea95e7",
+      "stored_sha256": "eef07a857b7f41d45f10b912ff2c8179ad57dd07c55a33d7e4293c7e8fea95e7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-3-0-6-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "1c8dd62d44c5cdc217bda26c5908304350bedb7b31e1971d4be7d35552d8dcbb",
+      "stored_sha256": "1c8dd62d44c5cdc217bda26c5908304350bedb7b31e1971d4be7d35552d8dcbb"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-0-0-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "526141401d7cb4f45e56c64b4e23a63b8bdf7b36b0abb4cc17c7ef19961654a3",
+      "stored_sha256": "526141401d7cb4f45e56c64b4e23a63b8bdf7b36b0abb4cc17c7ef19961654a3"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-1-1-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "26b2fa835b236c01838d3dea40166d6d2015d3034953ab72f927c370b4cca369",
+      "stored_sha256": "26b2fa835b236c01838d3dea40166d6d2015d3034953ab72f927c370b4cca369"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-0-1-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc",
+      "stored_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-1-0-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c",
+      "stored_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-CodeLoad.log",
+      "artifact": "diagnostic/2-work-CodeLoad.log",
+      "bytes": 3519,
+      "raw_sha256": "809ebe3b8d381316009b6814ca242b3ffedbbfea44ae7b67c060891fc503ae20",
+      "stored_sha256": "809ebe3b8d381316009b6814ca242b3ffedbbfea44ae7b67c060891fc503ae20"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "a3b456155e0977ccd0660c127ef6bf30913df840d0fd55a1e7b2f688be5c0da6",
+      "stored_sha256": "a3b456155e0977ccd0660c127ef6bf30913df840d0fd55a1e7b2f688be5c0da6"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "bb600ecbc24bd9242dcf66ab0b243fc67ee6f4ae100e9b2a54f6a78c796cf81b",
+      "stored_sha256": "bb600ecbc24bd9242dcf66ab0b243fc67ee6f4ae100e9b2a54f6a78c796cf81b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "42dcad8826f14ec929d88ce3f50683da2f25e1bc599a903f9055090a8f38f98b",
+      "stored_sha256": "42dcad8826f14ec929d88ce3f50683da2f25e1bc599a903f9055090a8f38f98b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-1-2.log",
+      "bytes": 3492,
+      "raw_sha256": "a2e1f489a8b913a518fea6917548fd8b10362f428e2deafc3b37591ab0b8d200",
+      "stored_sha256": "a2e1f489a8b913a518fea6917548fd8b10362f428e2deafc3b37591ab0b8d200"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-RegExp.log",
+      "artifact": "diagnostic/3-work-RegExp.log",
+      "bytes": 3416,
+      "raw_sha256": "4c25c7ec6fde0bfd6e4487c47115a16e4e28dff38c9ca7d86cb005a6be0832b8",
+      "stored_sha256": "4c25c7ec6fde0bfd6e4487c47115a16e4e28dff38c9ca7d86cb005a6be0832b8"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "dafb801defe32787198abea7bed99dcdcb83daa0ed42a57cb4f778f96125bae2",
+      "stored_sha256": "dafb801defe32787198abea7bed99dcdcb83daa0ed42a57cb4f778f96125bae2"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "f05af4a957b74337cb10f07d0cd4006b86d6807105ad2660cbbf8f41e7b3887b",
+      "stored_sha256": "f05af4a957b74337cb10f07d0cd4006b86d6807105ad2660cbbf8f41e7b3887b"
+    },
+    {
+      "source": ".obj-cell-diag/images.json",
+      "artifact": "diagnostic/images.json",
+      "bytes": 762,
+      "raw_sha256": "61da1437d89091c4dc979d08294490ab7dc6895b2ee323854c256c50d438ce1c",
+      "stored_sha256": "61da1437d89091c4dc979d08294490ab7dc6895b2ee323854c256c50d438ce1c"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "5b477152516ea091084cba0711511aaf1cbb3176de8f2abd3c24c233737a7722",
+      "stored_sha256": "5b477152516ea091084cba0711511aaf1cbb3176de8f2abd3c24c233737a7722"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "60b026138bb7deec4d09934d31eb917ee164e2d3ccaa1fb0357b7200d2fda390",
+      "stored_sha256": "60b026138bb7deec4d09934d31eb917ee164e2d3ccaa1fb0357b7200d2fda390"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "eb549d14177bf541a87e31ec99cab049620cac9583d685998aa3c7bf1f41fb16",
+      "stored_sha256": "eb549d14177bf541a87e31ec99cab049620cac9583d685998aa3c7bf1f41fb16"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-DeltaBlue.log",
+      "artifact": "diagnostic/3-work-DeltaBlue.log",
+      "bytes": 3466,
+      "raw_sha256": "400da438d97a6069c48dba5e8704ebb6417e911b263007fdd0c49ae70f919229",
+      "stored_sha256": "400da438d97a6069c48dba5e8704ebb6417e911b263007fdd0c49ae70f919229"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "5e5aeaa065ffa1790454e1e56126c7288e87fbc5cea1ac378f8f1e20e34704f7",
+      "stored_sha256": "5e5aeaa065ffa1790454e1e56126c7288e87fbc5cea1ac378f8f1e20e34704f7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-3-1-1-0-2.log",
+      "bytes": 3390,
+      "raw_sha256": "bb600ecbc24bd9242dcf66ab0b243fc67ee6f4ae100e9b2a54f6a78c796cf81b",
+      "stored_sha256": "bb600ecbc24bd9242dcf66ab0b243fc67ee6f4ae100e9b2a54f6a78c796cf81b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "b334b1a7bb469bae72ce746ad079a62a9d50ef1bd23b4e4099fb34353ef61d3b",
+      "stored_sha256": "b334b1a7bb469bae72ce746ad079a62a9d50ef1bd23b4e4099fb34353ef61d3b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "a2e1f489a8b913a518fea6917548fd8b10362f428e2deafc3b37591ab0b8d200",
+      "stored_sha256": "a2e1f489a8b913a518fea6917548fd8b10362f428e2deafc3b37591ab0b8d200"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-3-0-1-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "493c0444b10c745378a0b184eb12187491ff359be59e546953809efa8d57734a",
+      "stored_sha256": "493c0444b10c745378a0b184eb12187491ff359be59e546953809efa8d57734a"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-0-0-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "02bbb3ad0af7d18c5f86d2a51cde184c36878d44efc452ddb4020a6758dcdf74",
+      "stored_sha256": "02bbb3ad0af7d18c5f86d2a51cde184c36878d44efc452ddb4020a6758dcdf74"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-1-1-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "c9eebe378e462d141183da0b8956d24db478dcea2d31c5e3953b5cae97039b56",
+      "stored_sha256": "c9eebe378e462d141183da0b8956d24db478dcea2d31c5e3953b5cae97039b56"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-0-1-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "44e80340a4fd4d06da76351737100145180b2f77b9dd54fb3d961a4ba67e647f",
+      "stored_sha256": "44e80340a4fd4d06da76351737100145180b2f77b9dd54fb3d961a4ba67e647f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-1-0-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "a6bbb7cc4bb3aaf59e44b888830885686ef01c97e30fdee04859944bd6d2004b",
+      "stored_sha256": "a6bbb7cc4bb3aaf59e44b888830885686ef01c97e30fdee04859944bd6d2004b"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-Gameboy.log",
+      "artifact": "diagnostic/3-work-Gameboy.log",
+      "bytes": 3472,
+      "raw_sha256": "7e39b575134f5b4ebc572747a9cdc6b2c0930f2c2d41d795c940d110c593487d",
+      "stored_sha256": "7e39b575134f5b4ebc572747a9cdc6b2c0930f2c2d41d795c940d110c593487d"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-Splay.log",
+      "artifact": "diagnostic/2-work-Splay.log",
+      "bytes": 3478,
+      "raw_sha256": "3f4fe1f9b026842855582b291cf807f88aab6f132fe4fd918eb4090ecdb884d9",
+      "stored_sha256": "3f4fe1f9b026842855582b291cf807f88aab6f132fe4fd918eb4090ecdb884d9"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-Typescript.log",
+      "artifact": "diagnostic/3-work-Typescript.log",
+      "bytes": 3655,
+      "raw_sha256": "e5e66251be9ce34cfe999309ebc115556346f6348999ebc3f170d4acd8371bbf",
+      "stored_sha256": "e5e66251be9ce34cfe999309ebc115556346f6348999ebc3f170d4acd8371bbf"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "114a145c2c71a928d73d1ebef6da1c77499d9fc78738cfc1d4973dffbca8dc43",
+      "stored_sha256": "114a145c2c71a928d73d1ebef6da1c77499d9fc78738cfc1d4973dffbca8dc43"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "a6bbb7cc4bb3aaf59e44b888830885686ef01c97e30fdee04859944bd6d2004b",
+      "stored_sha256": "a6bbb7cc4bb3aaf59e44b888830885686ef01c97e30fdee04859944bd6d2004b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "44e80340a4fd4d06da76351737100145180b2f77b9dd54fb3d961a4ba67e647f",
+      "stored_sha256": "44e80340a4fd4d06da76351737100145180b2f77b9dd54fb3d961a4ba67e647f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "daa846e44a054760673563e63a4a921d4b9014112c4f7acc95b78230bfe8f508",
+      "stored_sha256": "daa846e44a054760673563e63a4a921d4b9014112c4f7acc95b78230bfe8f508"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-DeltaBlue.log",
+      "artifact": "diagnostic/2-work-DeltaBlue.log",
+      "bytes": 3466,
+      "raw_sha256": "2cb64900b2873d8bbcf91f2141902ddf95f560f233e93322aae0484fff5fc274",
+      "stored_sha256": "2cb64900b2873d8bbcf91f2141902ddf95f560f233e93322aae0484fff5fc274"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "a329129e96ce250746f62f9da43fed8aa9a017cb014e72fd0595a7fdef7aea2d",
+      "stored_sha256": "a329129e96ce250746f62f9da43fed8aa9a017cb014e72fd0595a7fdef7aea2d"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "12416d92b808f1a4b0756553fc78b0ca0e312d41d6775e21f9b819112c9b5251",
+      "stored_sha256": "12416d92b808f1a4b0756553fc78b0ca0e312d41d6775e21f9b819112c9b5251"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-1-2.log",
+      "bytes": 3492,
+      "raw_sha256": "f18b9f93039a6a7c5fc4bfebff2373f17905664e3a9b32fe2bb8b4e190bc4e8e",
+      "stored_sha256": "f18b9f93039a6a7c5fc4bfebff2373f17905664e3a9b32fe2bb8b4e190bc4e8e"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-Typescript.log",
+      "artifact": "diagnostic/2-work-Typescript.log",
+      "bytes": 3660,
+      "raw_sha256": "2fb40ce4ec8a38fb9cc020e34acef83914fe5c52fd1adef4177d17b032e30dc4",
+      "stored_sha256": "2fb40ce4ec8a38fb9cc020e34acef83914fe5c52fd1adef4177d17b032e30dc4"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "5e5aeaa065ffa1790454e1e56126c7288e87fbc5cea1ac378f8f1e20e34704f7",
+      "stored_sha256": "5e5aeaa065ffa1790454e1e56126c7288e87fbc5cea1ac378f8f1e20e34704f7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "78ee0bd468155bc538fb0097783ce993236c943042e5cbbbbea40eb9ae0f8c6c",
+      "stored_sha256": "78ee0bd468155bc538fb0097783ce993236c943042e5cbbbbea40eb9ae0f8c6c"
+    },
+    {
+      "source": ".obj-cell-diag/member-comparison.json",
+      "artifact": "diagnostic/member-comparison.json",
+      "bytes": 8125,
+      "raw_sha256": "3f36bba52a4128a8c4b75c0a659ca0cab93e9763be277186e1f19d3b3eaab9ac",
+      "stored_sha256": "3f36bba52a4128a8c4b75c0a659ca0cab93e9763be277186e1f19d3b3eaab9ac"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-Crypto.log",
+      "artifact": "diagnostic/3-work-Crypto.log",
+      "bytes": 3450,
+      "raw_sha256": "715db003bf931c391725779e29cfef024063aeed399fe1bcc79664202a3544fc",
+      "stored_sha256": "715db003bf931c391725779e29cfef024063aeed399fe1bcc79664202a3544fc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "eb549d14177bf541a87e31ec99cab049620cac9583d685998aa3c7bf1f41fb16",
+      "stored_sha256": "eb549d14177bf541a87e31ec99cab049620cac9583d685998aa3c7bf1f41fb16"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "60b026138bb7deec4d09934d31eb917ee164e2d3ccaa1fb0357b7200d2fda390",
+      "stored_sha256": "60b026138bb7deec4d09934d31eb917ee164e2d3ccaa1fb0357b7200d2fda390"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "989c50c28148e3f450508eefc6a302ca3141a5a098ea625d6e780f2149d9bc83",
+      "stored_sha256": "989c50c28148e3f450508eefc6a302ca3141a5a098ea625d6e780f2149d9bc83"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "acd8050c4ab69b4bc9400d975a66e70a9581e96ee542e054874a123f1ae32d17",
+      "stored_sha256": "acd8050c4ab69b4bc9400d975a66e70a9581e96ee542e054874a123f1ae32d17"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-Typescript.log",
+      "artifact": "diagnostic/1-work-Typescript.log",
+      "bytes": 3662,
+      "raw_sha256": "3bf3378a357dc8c02a13350e5c6a36263f9a2c1e48293f6503c6a54e2e9f7814",
+      "stored_sha256": "3bf3378a357dc8c02a13350e5c6a36263f9a2c1e48293f6503c6a54e2e9f7814"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "f580042f9abde9e366fcd0595548878b5221acbf34e28333cf38d3ae63b1e606",
+      "stored_sha256": "f580042f9abde9e366fcd0595548878b5221acbf34e28333cf38d3ae63b1e606"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "52904ad7652bfc4eb09d9bf580e66aae6f6887bc000d6e8b381aac65adc9dabc",
+      "stored_sha256": "52904ad7652bfc4eb09d9bf580e66aae6f6887bc000d6e8b381aac65adc9dabc"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-Richards.log",
+      "artifact": "diagnostic/3-work-Richards.log",
+      "bytes": 3437,
+      "raw_sha256": "b4f1c4f6f548a109473123ef3cbb374415923d88825c8799f766a8a786cd4612",
+      "stored_sha256": "b4f1c4f6f548a109473123ef3cbb374415923d88825c8799f766a8a786cd4612"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "f18b9f93039a6a7c5fc4bfebff2373f17905664e3a9b32fe2bb8b4e190bc4e8e",
+      "stored_sha256": "f18b9f93039a6a7c5fc4bfebff2373f17905664e3a9b32fe2bb8b4e190bc4e8e"
+    },
+    {
+      "source": ".obj-cell-diag/cell-diag.h",
+      "artifact": "diagnostic/cell-diag.h",
+      "bytes": 711,
+      "raw_sha256": "4482713b270a2f26366a12383aa91da86709499c8a099bdf5bb2f9717437c509",
+      "stored_sha256": "4482713b270a2f26366a12383aa91da86709499c8a099bdf5bb2f9717437c509"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "a3b456155e0977ccd0660c127ef6bf30913df840d0fd55a1e7b2f688be5c0da6",
+      "stored_sha256": "a3b456155e0977ccd0660c127ef6bf30913df840d0fd55a1e7b2f688be5c0da6"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-0-2.log",
+      "bytes": 3390,
+      "raw_sha256": "78ee0bd468155bc538fb0097783ce993236c943042e5cbbbbea40eb9ae0f8c6c",
+      "stored_sha256": "78ee0bd468155bc538fb0097783ce993236c943042e5cbbbbea40eb9ae0f8c6c"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "d9ca70c82a0d68988227bf0161137d47dda234a33c29fe6d9a2785513081ce02",
+      "stored_sha256": "d9ca70c82a0d68988227bf0161137d47dda234a33c29fe6d9a2785513081ce02"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c",
+      "stored_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc",
+      "stored_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "708265d0d22e4325e10b03651e4d93b88be1ec4299e622544baf38b3c653e542",
+      "stored_sha256": "708265d0d22e4325e10b03651e4d93b88be1ec4299e622544baf38b3c653e542"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "dd1e6d12b88a33e16b5543ac94ff57623820ac4044a231a11f391bd3c8fff40f",
+      "stored_sha256": "dd1e6d12b88a33e16b5543ac94ff57623820ac4044a231a11f391bd3c8fff40f"
+    },
+    {
+      "source": ".obj-cell-diag/calibrate.c",
+      "artifact": "diagnostic/calibrate.c",
+      "bytes": 2284,
+      "raw_sha256": "a8c6244ff6e312e2e41f6fed31bc697bd135fb0eb0a547dae5053a4958032f86",
+      "stored_sha256": "a8c6244ff6e312e2e41f6fed31bc697bd135fb0eb0a547dae5053a4958032f86"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "a2c85af28524d3ae8142ae65db41b803062edbc6d6aada92cb224beedcaea07e",
+      "stored_sha256": "a2c85af28524d3ae8142ae65db41b803062edbc6d6aada92cb224beedcaea07e"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-0-2.log",
+      "bytes": 3392,
+      "raw_sha256": "fd48803bfb70831df02801bcc98238a4d7ab4d0436607cedd38b8d65b490004e",
+      "stored_sha256": "fd48803bfb70831df02801bcc98238a4d7ab4d0436607cedd38b8d65b490004e"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-RegExp.log",
+      "artifact": "diagnostic/1-work-RegExp.log",
+      "bytes": 3416,
+      "raw_sha256": "1b2acc45b70013abc2744e429b84a873dd436f94b9c50290467cdc9454923ea2",
+      "stored_sha256": "1b2acc45b70013abc2744e429b84a873dd436f94b9c50290467cdc9454923ea2"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "f7742e2b3d50d50fe955580de173ba5bfc9a85205f936ba23f0eca1cec895df0",
+      "stored_sha256": "f7742e2b3d50d50fe955580de173ba5bfc9a85205f936ba23f0eca1cec895df0"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "415493a447982d350f8a9221c6e0cb633831a27a2164d20bcaa6872079c8d439",
+      "stored_sha256": "415493a447982d350f8a9221c6e0cb633831a27a2164d20bcaa6872079c8d439"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c",
+      "stored_sha256": "2617a85d3f55e6f9e2ce5c242265652b3b8aa1a8fc9cfb9071cd168587f6331c"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc",
+      "stored_sha256": "1ceca293318c1a6002e4480458d4c7214d5eba1b24e4270d10a3033575449abc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "56b2b89daef28fcdc04283d8b2eaf81ef0f517da54cac0173faa7a3b7a539cb7",
+      "stored_sha256": "56b2b89daef28fcdc04283d8b2eaf81ef0f517da54cac0173faa7a3b7a539cb7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "708265d0d22e4325e10b03651e4d93b88be1ec4299e622544baf38b3c653e542",
+      "stored_sha256": "708265d0d22e4325e10b03651e4d93b88be1ec4299e622544baf38b3c653e542"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "dd1e6d12b88a33e16b5543ac94ff57623820ac4044a231a11f391bd3c8fff40f",
+      "stored_sha256": "dd1e6d12b88a33e16b5543ac94ff57623820ac4044a231a11f391bd3c8fff40f"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-Richards.log",
+      "artifact": "diagnostic/2-work-Richards.log",
+      "bytes": 3437,
+      "raw_sha256": "f39418458a63a44e713ae860f8911be739e67358a9edf283da59d72fa1c2ca6f",
+      "stored_sha256": "f39418458a63a44e713ae860f8911be739e67358a9edf283da59d72fa1c2ca6f"
+    },
+    {
+      "source": ".obj-cell-diag/cell-diag.inc",
+      "artifact": "diagnostic/cell-diag.inc",
+      "bytes": 10359,
+      "raw_sha256": "e3c2dac5c9b41ac81fb823f6f423964ec53544466ba0b1fe1d2998a56d1d73f0",
+      "stored_sha256": "e3c2dac5c9b41ac81fb823f6f423964ec53544466ba0b1fe1d2998a56d1d73f0"
+    },
+    {
+      "source": ".obj-cell-diag/3-work-Splay.log",
+      "artifact": "diagnostic/3-work-Splay.log",
+      "bytes": 3478,
+      "raw_sha256": "e7c18e5ddadb600212237cec5368507099db9d5f11ca87ccf905a66ae2765663",
+      "stored_sha256": "e7c18e5ddadb600212237cec5368507099db9d5f11ca87ccf905a66ae2765663"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-DeltaBlue.log",
+      "artifact": "diagnostic/1-work-DeltaBlue.log",
+      "bytes": 3466,
+      "raw_sha256": "64ec4db2bad83ed1c78cf1fb1c9aaeabdccb9101280f8c9f903abd01262efb45",
+      "stored_sha256": "64ec4db2bad83ed1c78cf1fb1c9aaeabdccb9101280f8c9f903abd01262efb45"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "08011243e93b9b2182f7235ce65614a4224c4ebae478ffcfb4ea10d4094af3f5",
+      "stored_sha256": "08011243e93b9b2182f7235ce65614a4224c4ebae478ffcfb4ea10d4094af3f5"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "a3b7cbee34a9383f55e5b5f9b36c2e52c2d2eb98737881a5dfdab6cabcd327ae",
+      "stored_sha256": "a3b7cbee34a9383f55e5b5f9b36c2e52c2d2eb98737881a5dfdab6cabcd327ae"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "a278166bf6e8f9511a58d87e55c8e16563259d8fd8bf41491645c36b7d90ca95",
+      "stored_sha256": "a278166bf6e8f9511a58d87e55c8e16563259d8fd8bf41491645c36b7d90ca95"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-1-2.log",
+      "bytes": 3494,
+      "raw_sha256": "17e0f35e09c96522827ac6e39f923a4e5649343e8b69ccd26c1dd55cedbf2292",
+      "stored_sha256": "17e0f35e09c96522827ac6e39f923a4e5649343e8b69ccd26c1dd55cedbf2292"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "093bb65a528be00660442183dcadcac919632ae9862abb59b8a0b253c788b3a6",
+      "stored_sha256": "093bb65a528be00660442183dcadcac919632ae9862abb59b8a0b253c788b3a6"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "422b61ad9b41e61f9643ebc95f9821b95bf70fdf3433d3159fbba685d93c8065",
+      "stored_sha256": "422b61ad9b41e61f9643ebc95f9821b95bf70fdf3433d3159fbba685d93c8065"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "e8275ad1863f1fc77a070c96efae434696797f453e9a3a3c06c215b5b83c1d51",
+      "stored_sha256": "e8275ad1863f1fc77a070c96efae434696797f453e9a3a3c06c215b5b83c1d51"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "fb1a477cb7997118cbbf001571724c8b8398595562768359bfd339ff3352f2d1",
+      "stored_sha256": "fb1a477cb7997118cbbf001571724c8b8398595562768359bfd339ff3352f2d1"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "819e1297511911cc9739f703a1cb51e5f9695c3d5c23e94f386210df836b1650",
+      "stored_sha256": "819e1297511911cc9739f703a1cb51e5f9695c3d5c23e94f386210df836b1650"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "b3c566d7403a370b17ba31aad1e8a7e39913abc993480959dae7cd911807c3c8",
+      "stored_sha256": "b3c566d7403a370b17ba31aad1e8a7e39913abc993480959dae7cd911807c3c8"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-Splay.log",
+      "artifact": "diagnostic/1-work-Splay.log",
+      "bytes": 3478,
+      "raw_sha256": "a9a8fab49b3d250a805781a6719297ba36c21ada9b7884f114478077f0615398",
+      "stored_sha256": "a9a8fab49b3d250a805781a6719297ba36c21ada9b7884f114478077f0615398"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-1-2.log",
+      "bytes": 3492,
+      "raw_sha256": "2197caac0fcd5bb0d76543e78364cb1f79da395a51233759a0a14527e4378364",
+      "stored_sha256": "2197caac0fcd5bb0d76543e78364cb1f79da395a51233759a0a14527e4378364"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "80b281db54c403da5a12c2db91fa373aa1439102bf1060d2ed91c3766985ab9e",
+      "stored_sha256": "80b281db54c403da5a12c2db91fa373aa1439102bf1060d2ed91c3766985ab9e"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "1495d08453fbf3a40e5b2fd217249e69d0e140ff0c26f30866591323f34825af",
+      "stored_sha256": "1495d08453fbf3a40e5b2fd217249e69d0e140ff0c26f30866591323f34825af"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-0-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-0-0-6-0-2.log",
+      "bytes": 3389,
+      "raw_sha256": "f35e6c45b058bd3a7b9a3493c47fb67afccbb1caa8945d9d61b2fbf518833a61",
+      "stored_sha256": "f35e6c45b058bd3a7b9a3493c47fb67afccbb1caa8945d9d61b2fbf518833a61"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "db6246ae34fe24532dfbf76fe48c43b8f5b2d3e1474d83a716a3e55809e29fca",
+      "stored_sha256": "db6246ae34fe24532dfbf76fe48c43b8f5b2d3e1474d83a716a3e55809e29fca"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "fcb1dafbe9cd7d99bd948fe4df5ceb893af744fc1fb521fdb370ac3e9b5f8e6b",
+      "stored_sha256": "fcb1dafbe9cd7d99bd948fe4df5ceb893af744fc1fb521fdb370ac3e9b5f8e6b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "fbc68050666237c756bd8478e1c2f6f00181cf5214b5b2482d7576cbf4f23921",
+      "stored_sha256": "fbc68050666237c756bd8478e1c2f6f00181cf5214b5b2482d7576cbf4f23921"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-1-1-0-6-1-2.log",
+      "bytes": 3491,
+      "raw_sha256": "68d6ddbff47d1986285f44a1c471d214a33b98f7eb73b8325be880e5c11c7448",
+      "stored_sha256": "68d6ddbff47d1986285f44a1c471d214a33b98f7eb73b8325be880e5c11c7448"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-Richards.log",
+      "artifact": "diagnostic/1-work-Richards.log",
+      "bytes": 3437,
+      "raw_sha256": "f39418458a63a44e713ae860f8911be739e67358a9edf283da59d72fa1c2ca6f",
+      "stored_sha256": "f39418458a63a44e713ae860f8911be739e67358a9edf283da59d72fa1c2ca6f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-0-1-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-0-1-6-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "2dc4a4f9e877f92b7eea813476468ad417e76ccc60553178f8de0e2dd4c7b04f",
+      "stored_sha256": "2dc4a4f9e877f92b7eea813476468ad417e76ccc60553178f8de0e2dd4c7b04f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-3-1-1-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "2197caac0fcd5bb0d76543e78364cb1f79da395a51233759a0a14527e4378364",
+      "stored_sha256": "2197caac0fcd5bb0d76543e78364cb1f79da395a51233759a0a14527e4378364"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-1-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-1-1-1-6-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "591d6c5f5ca6c1e97678d61a82ad766c1fbb0754767323f2436dcafefe7b3d9b",
+      "stored_sha256": "591d6c5f5ca6c1e97678d61a82ad766c1fbb0754767323f2436dcafefe7b3d9b"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-3-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-3-0-1-0-2.log",
+      "bytes": 3390,
+      "raw_sha256": "1495d08453fbf3a40e5b2fd217249e69d0e140ff0c26f30866591323f34825af",
+      "stored_sha256": "1495d08453fbf3a40e5b2fd217249e69d0e140ff0c26f30866591323f34825af"
+    },
+    {
+      "source": ".obj-cell-diag/1-work-Gameboy.log",
+      "artifact": "diagnostic/1-work-Gameboy.log",
+      "bytes": 3472,
+      "raw_sha256": "7e39b575134f5b4ebc572747a9cdc6b2c0930f2c2d41d795c940d110c593487d",
+      "stored_sha256": "7e39b575134f5b4ebc572747a9cdc6b2c0930f2c2d41d795c940d110c593487d"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-1-0.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-1-0.log",
+      "bytes": 3492,
+      "raw_sha256": "7876fdd7f1e3f2be6e1e2bd102fcb354f6086e0da428e3cba0e0d028f2bcb9cc",
+      "stored_sha256": "7876fdd7f1e3f2be6e1e2bd102fcb354f6086e0da428e3cba0e0d028f2bcb9cc"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-1-1.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "ae80e2249967232a5256b670142504ef07f2c6622c31f2cc51e3fbe8e46fabc7",
+      "stored_sha256": "ae80e2249967232a5256b670142504ef07f2c6622c31f2cc51e3fbe8e46fabc7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-1-2.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "f6ba47aa601693aea0110fa8e62f436f165a7cc336b50e5f0b0d70707a6509ed",
+      "stored_sha256": "f6ba47aa601693aea0110fa8e62f436f165a7cc336b50e5f0b0d70707a6509ed"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-0-2.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5",
+      "stored_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-0-1.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01",
+      "stored_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-0-0.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "9fa4c8a022bbc3572d1ddd756fb9a2823c488ce50138576613579b77bc072598",
+      "stored_sha256": "9fa4c8a022bbc3572d1ddd756fb9a2823c488ce50138576613579b77bc072598"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-0-2.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-0-2.log",
+      "bytes": 3392,
+      "raw_sha256": "efaf0e40e40871ba1ad242752939efe3001ceccb6e1fce38eb8bea2ee3953648",
+      "stored_sha256": "efaf0e40e40871ba1ad242752939efe3001ceccb6e1fce38eb8bea2ee3953648"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-1-0.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "2e0e05199414372df9b27adbf6f596ac44937127ef5b6b88ec71ab21bc6e3aee",
+      "stored_sha256": "2e0e05199414372df9b27adbf6f596ac44937127ef5b6b88ec71ab21bc6e3aee"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-1-1.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-1-1.log",
+      "bytes": 3492,
+      "raw_sha256": "8406d12e7a6d3656a102c52722e4ed9b2133a51f3b9661f2102ec2aeeedff8f5",
+      "stored_sha256": "8406d12e7a6d3656a102c52722e4ed9b2133a51f3b9661f2102ec2aeeedff8f5"
+    },
+    {
+      "source": ".obj-cell-diag/workloads.json",
+      "artifact": "diagnostic/workloads.json.gz",
+      "bytes": 206274,
+      "raw_sha256": "5bc73c0929f46b1053a5e6861590c1600596f8ed1df8807d77cdb0c8d1a8bcce",
+      "stored_sha256": "b5c195ccec80a49bafb0fac0c2629d57b1a5850c74cf34ffb458cc82cd467f1c"
+    },
+    {
+      "source": ".obj-cell-diag/analyze.py",
+      "artifact": "diagnostic/analyze.py",
+      "bytes": 2202,
+      "raw_sha256": "1df7410112b6ab3c4d6d2cc0750cc4d6e47fc3fe608235fde47b6aaa747bd4ad",
+      "stored_sha256": "1df7410112b6ab3c4d6d2cc0750cc4d6e47fc3fe608235fde47b6aaa747bd4ad"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-0-1-1-2.log",
+      "artifact": "diagnostic/calibration-1-0-0-1-1-2.log",
+      "bytes": 3489,
+      "raw_sha256": "ae80e2249967232a5256b670142504ef07f2c6622c31f2cc51e3fbe8e46fabc7",
+      "stored_sha256": "ae80e2249967232a5256b670142504ef07f2c6622c31f2cc51e3fbe8e46fabc7"
+    },
+    {
+      "source": ".obj-cell-diag/2-work-Crypto.log",
+      "artifact": "diagnostic/2-work-Crypto.log",
+      "bytes": 3450,
+      "raw_sha256": "eef07a857b7f41d45f10b912ff2c8179ad57dd07c55a33d7e4293c7e8fea95e7",
+      "stored_sha256": "eef07a857b7f41d45f10b912ff2c8179ad57dd07c55a33d7e4293c7e8fea95e7"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-1-1.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-1-1.log",
+      "bytes": 3489,
+      "raw_sha256": "f6ba47aa601693aea0110fa8e62f436f165a7cc336b50e5f0b0d70707a6509ed",
+      "stored_sha256": "f6ba47aa601693aea0110fa8e62f436f165a7cc336b50e5f0b0d70707a6509ed"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-0-0.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-0-0.log",
+      "bytes": 3390,
+      "raw_sha256": "477b8c8f0c91844d70355bd0e1dec8e5b8e5d9563bb30ad3095a6e80ba486c9d",
+      "stored_sha256": "477b8c8f0c91844d70355bd0e1dec8e5b8e5d9563bb30ad3095a6e80ba486c9d"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-0-1.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-0-1.log",
+      "bytes": 3387,
+      "raw_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5",
+      "stored_sha256": "e77e17e55ef8e89e53dba4b5dd2fcd3480a1cf90926c13accd83e5ef94b281f5"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-0-1-0-2.log",
+      "artifact": "diagnostic/calibration-0-1-0-1-0-2.log",
+      "bytes": 3387,
+      "raw_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01",
+      "stored_sha256": "bfea22be994c696566588df3e567e3c5a5e4c7633da852953322e70429f7ab01"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-1-0-1-1-0-0.log",
+      "artifact": "diagnostic/calibration-1-0-1-1-0-0.log",
+      "bytes": 3387,
+      "raw_sha256": "996c44005b9705c75444f61b0e430d9e30da444858d47a8f4e9a08283bf20267",
+      "stored_sha256": "996c44005b9705c75444f61b0e430d9e30da444858d47a8f4e9a08283bf20267"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-1-6-0-1.log",
+      "artifact": "diagnostic/calibration-0-3-1-6-0-1.log",
+      "bytes": 3390,
+      "raw_sha256": "9568994bff478c849a219f0ba5bd35294d681806afa6fb6c55e134bfa07b4184",
+      "stored_sha256": "9568994bff478c849a219f0ba5bd35294d681806afa6fb6c55e134bfa07b4184"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-1-1-1-1-0.log",
+      "artifact": "diagnostic/calibration-0-1-1-1-1-0.log",
+      "bytes": 3489,
+      "raw_sha256": "b351da84acc6acba7acb7e9f95cdabc38072a7b0ed157fcd1d527b963b42aa4f",
+      "stored_sha256": "b351da84acc6acba7acb7e9f95cdabc38072a7b0ed157fcd1d527b963b42aa4f"
+    },
+    {
+      "source": ".obj-cell-diag/calibration-0-3-0-6-1-2.log",
+      "artifact": "diagnostic/calibration-0-3-0-6-1-2.log",
+      "bytes": 3494,
+      "raw_sha256": "790f9740b634179c04d43ad980dd45748097ad920a7f63768e92767a95027669",
+      "stored_sha256": "790f9740b634179c04d43ad980dd45748097ad920a7f63768e92767a95027669"
+    }
+  ],
+  "shared_status": "/Users/wangyimin/workspace/meituan/PERF_STATUS.json"
+}

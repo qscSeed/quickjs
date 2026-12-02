@@ -1,0 +1,26 @@
+NavierStokes: 7067
+----
+Score (version 9): 7067
+UNSCORED_DIAGNOSTIC fixed iterations=2 per benchmark, no warmup
+backend=aarch64-asm-tos bytecode_files_loaded=21 source_files_loaded=0
+selected_suite=NavierStokes
+PHASE {"phase":"setup","instructions":192822473,"cycles":77086585,"user_time_raw":343664,"system_time_raw":86204,"footprint_end":43942344}
+PHASE {"phase":"suite","instructions":967724130,"cycles":183038559,"user_time_raw":1018595,"system_time_raw":6266,"footprint_end":45367752}
+        0.06 real         0.06 user         0.00 sys
+            46645248  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                3015  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+                  15  involuntary context switches
+          1217269318  instructions retired
+           294257730  cycles elapsed
+            45367752  peak memory footprint

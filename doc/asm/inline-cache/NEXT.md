@@ -26,6 +26,17 @@ nonzero-layout branch. Contract 12 requires coherent runtime/handler rebuilding;
 final correctness passes; reliable performance acceptance remains pending. Accepted
 production remains `3012801`, with runtime instructions identical to `5ac716c`.
 
+The [validity-cell study](CELL-LIFETIMES.md) identifies a different cost: three
+fixed Typescript processes allocate 235,576–244,051 cells / 28–29 MB, with
+about 99.9% of final frees caused by shared-cache eviction and just 110 actual
+invalidations. All 144 lifecycle/owner calibrations pass. Splay shows no such
+churn. A separate 4,096/1,024 capacity candidate preserves the current hash and
+adds 224 KiB to an allocated shared cache. The [capacity candidate](MEGA-CAPACITY.md)
+passes complete correctness; Typescript cell allocations fall 43.71%, allocation
+bytes 57.37% and fixed-work retired instructions 0.88%. More live metadata and
+Splay +0.20% instructions are retained. Performance acceptance is pending; do
+not combine it with active-guard or promote either on fewer instructions alone.
+
 Preceding diagnosis/fix: [cached numeric services](CACHED-NUMERIC-SERVICES.md).
 Those numeric C calls do not probe keyed ICs. Splitting learning into private
 no_inline helpers removes unnecessary C-wrapper frames; this new stage then

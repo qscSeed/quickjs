@@ -21,6 +21,13 @@ checks on special/miss routes and changes the private empty-entry contract.
 Final correctness passes; performance acceptance is pending. Accepted production
 remains `3012801` with the `5ac716c` runtime instructions.
 
+The [validity-cell study](CELL-LIFETIMES.md) now separates cell allocation and
+victim eviction from actual dependency invalidation. It identifies substantial
+Typescript churn absent in Splay, motivating an isolated capacity experiment.
+The [capacity candidate](MEGA-CAPACITY.md) passes correctness and reduces actual
+Typescript allocation/instruction work. Scored performance acceptance remains
+required; no runtime baseline is advanced with that diagnostic evidence.
+
 Objective: migrate V8's inline-cache architecture into this QuickJS interpreter, preserve JavaScript semantics and ownership, and validate an actual performance benefit. This is an active implementation plan, not a completion report. The accepted baseline is `68a1166` in `../quickjs-llvm-builtins`; implementation lives on `perf/v8-inline-cache` in `quickjs-llvm-ic`. Baseline binaries and the pinned test262 corpus remain frozen in that worktree.
 
 ## Reference implementation

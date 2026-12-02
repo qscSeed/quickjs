@@ -1,0 +1,1079 @@
+{
+  "scope": "UNSCORED allocation cohort, selected setup/teardown included; not score/timing evidence",
+  "calibrations": 144,
+  "workloads": 24,
+  "summary": {
+    "Typescript": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 244051,
+          "bytes": 29178824,
+          "dependencies": 728800,
+          "freed": 238402,
+          "freed_bytes": 28761232,
+          "live": 5649,
+          "live_bytes": 417592,
+          "invalidated": 110,
+          "eviction_frees": 238117,
+          "replacement_frees": 285,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            285,
+            238117,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            111679,
+            13272,
+            422,
+            10333,
+            0,
+            88646,
+            0,
+            139242
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 240614,
+          "bytes": 28731120,
+          "dependencies": 717387,
+          "freed": 235547,
+          "freed_bytes": 28347432,
+          "live": 5067,
+          "live_bytes": 383688,
+          "invalidated": 110,
+          "eviction_frees": 235281,
+          "replacement_frees": 266,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            266,
+            235281,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            111543,
+            13339,
+            413,
+            9689,
+            0,
+            88727,
+            0,
+            136969
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 235576,
+          "bytes": 28025952,
+          "dependencies": 699129,
+          "freed": 230520,
+          "freed_bytes": 27650048,
+          "live": 5056,
+          "live_bytes": 375904,
+          "invalidated": 110,
+          "eviction_frees": 230269,
+          "replacement_frees": 251,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            251,
+            230269,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            111245,
+            12637,
+            414,
+            9746,
+            0,
+            88650,
+            0,
+            131977
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          235576,
+          244051
+        ],
+        "bytes": [
+          28025952,
+          29178824
+        ],
+        "freed": [
+          230520,
+          238402
+        ],
+        "live": [
+          5056,
+          5649
+        ],
+        "live_bytes": [
+          375904,
+          417592
+        ],
+        "invalidated": [
+          110,
+          110
+        ],
+        "eviction_frees": [
+          230269,
+          238117
+        ],
+        "replacement_frees": [
+          251,
+          285
+        ]
+      }
+    },
+    "Splay": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 62,
+          "bytes": 3696,
+          "dependencies": 69,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 62,
+          "live_bytes": 3696,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 62,
+          "bytes": 3696,
+          "dependencies": 69,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 62,
+          "live_bytes": 3696,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 62,
+          "bytes": 3696,
+          "dependencies": 69,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 62,
+          "live_bytes": 3696,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          62,
+          62
+        ],
+        "bytes": [
+          3696,
+          3696
+        ],
+        "freed": [
+          0,
+          0
+        ],
+        "live": [
+          62,
+          62
+        ],
+        "live_bytes": [
+          3696,
+          3696
+        ],
+        "invalidated": [
+          1,
+          1
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          0,
+          0
+        ]
+      }
+    },
+    "CodeLoad": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 1251,
+          "bytes": 78504,
+          "dependencies": 1515,
+          "freed": 367,
+          "freed_bytes": 22760,
+          "live": 884,
+          "live_bytes": 55744,
+          "invalidated": 46,
+          "eviction_frees": 62,
+          "replacement_frees": 33,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            272,
+            33,
+            62,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            49,
+            2,
+            15,
+            0,
+            0,
+            44,
+            0,
+            32
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 1251,
+          "bytes": 78504,
+          "dependencies": 1515,
+          "freed": 367,
+          "freed_bytes": 22760,
+          "live": 884,
+          "live_bytes": 55744,
+          "invalidated": 46,
+          "eviction_frees": 62,
+          "replacement_frees": 33,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            272,
+            33,
+            62,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            49,
+            2,
+            15,
+            0,
+            0,
+            44,
+            0,
+            32
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 1251,
+          "bytes": 78504,
+          "dependencies": 1515,
+          "freed": 367,
+          "freed_bytes": 22760,
+          "live": 884,
+          "live_bytes": 55744,
+          "invalidated": 46,
+          "eviction_frees": 62,
+          "replacement_frees": 33,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            272,
+            33,
+            62,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            49,
+            2,
+            15,
+            0,
+            0,
+            44,
+            0,
+            32
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          1251,
+          1251
+        ],
+        "bytes": [
+          78504,
+          78504
+        ],
+        "freed": [
+          367,
+          367
+        ],
+        "live": [
+          884,
+          884
+        ],
+        "live_bytes": [
+          55744,
+          55744
+        ],
+        "invalidated": [
+          46,
+          46
+        ],
+        "eviction_frees": [
+          62,
+          62
+        ],
+        "replacement_frees": [
+          33,
+          33
+        ]
+      }
+    },
+    "Gameboy": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 807,
+          "bytes": 56968,
+          "dependencies": 1175,
+          "freed": 5,
+          "freed_bytes": 536,
+          "live": 802,
+          "live_bytes": 56432,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 807,
+          "bytes": 56968,
+          "dependencies": 1175,
+          "freed": 5,
+          "freed_bytes": 536,
+          "live": 802,
+          "live_bytes": 56432,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 807,
+          "bytes": 56968,
+          "dependencies": 1175,
+          "freed": 5,
+          "freed_bytes": 536,
+          "live": 802,
+          "live_bytes": 56432,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            2,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          807,
+          807
+        ],
+        "bytes": [
+          56968,
+          56968
+        ],
+        "freed": [
+          5,
+          5
+        ],
+        "live": [
+          802,
+          802
+        ],
+        "live_bytes": [
+          56432,
+          56432
+        ],
+        "invalidated": [
+          4,
+          4
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          3,
+          3
+        ]
+      }
+    },
+    "Richards": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 81,
+          "bytes": 5624,
+          "dependencies": 115,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 81,
+          "live_bytes": 5624,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 81,
+          "bytes": 5624,
+          "dependencies": 115,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 81,
+          "live_bytes": 5624,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 81,
+          "bytes": 5624,
+          "dependencies": 115,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 81,
+          "live_bytes": 5624,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          81,
+          81
+        ],
+        "bytes": [
+          5624,
+          5624
+        ],
+        "freed": [
+          0,
+          0
+        ],
+        "live": [
+          81,
+          81
+        ],
+        "live_bytes": [
+          5624,
+          5624
+        ],
+        "invalidated": [
+          1,
+          1
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          0,
+          0
+        ]
+      }
+    },
+    "DeltaBlue": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 200,
+          "bytes": 16192,
+          "dependencies": 356,
+          "freed": 2,
+          "freed_bytes": 112,
+          "live": 198,
+          "live_bytes": 16080,
+          "invalidated": 3,
+          "eviction_frees": 0,
+          "replacement_frees": 2,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 200,
+          "bytes": 16192,
+          "dependencies": 356,
+          "freed": 2,
+          "freed_bytes": 112,
+          "live": 198,
+          "live_bytes": 16080,
+          "invalidated": 3,
+          "eviction_frees": 0,
+          "replacement_frees": 2,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 200,
+          "bytes": 16192,
+          "dependencies": 356,
+          "freed": 2,
+          "freed_bytes": 112,
+          "live": 198,
+          "live_bytes": 16080,
+          "invalidated": 3,
+          "eviction_frees": 0,
+          "replacement_frees": 2,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          200,
+          200
+        ],
+        "bytes": [
+          16192,
+          16192
+        ],
+        "freed": [
+          2,
+          2
+        ],
+        "live": [
+          198,
+          198
+        ],
+        "live_bytes": [
+          16080,
+          16080
+        ],
+        "invalidated": [
+          3,
+          3
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          2,
+          2
+        ]
+      }
+    },
+    "Crypto": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 146,
+          "bytes": 9488,
+          "dependencies": 187,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 146,
+          "live_bytes": 9488,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 151,
+          "bytes": 9864,
+          "dependencies": 195,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 151,
+          "live_bytes": 9864,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 151,
+          "bytes": 9864,
+          "dependencies": 195,
+          "freed": 0,
+          "freed_bytes": 0,
+          "live": 151,
+          "live_bytes": 9864,
+          "invalidated": 1,
+          "eviction_frees": 0,
+          "replacement_frees": 0,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          146,
+          151
+        ],
+        "bytes": [
+          9488,
+          9864
+        ],
+        "freed": [
+          0,
+          0
+        ],
+        "live": [
+          146,
+          151
+        ],
+        "live_bytes": [
+          9488,
+          9864
+        ],
+        "invalidated": [
+          1,
+          1
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          0,
+          0
+        ]
+      }
+    },
+    "RegExp": {
+      "samples": [
+        {
+          "round": 1,
+          "allocated": 19,
+          "bytes": 1256,
+          "dependencies": 25,
+          "freed": 3,
+          "freed_bytes": 168,
+          "live": 16,
+          "live_bytes": 1088,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 2,
+          "allocated": 19,
+          "bytes": 1256,
+          "dependencies": 25,
+          "freed": 3,
+          "freed_bytes": 168,
+          "live": 16,
+          "live_bytes": 1088,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "round": 3,
+          "allocated": 19,
+          "bytes": 1256,
+          "dependencies": 25,
+          "freed": 3,
+          "freed_bytes": 168,
+          "live": 16,
+          "live_bytes": 1088,
+          "invalidated": 4,
+          "eviction_frees": 0,
+          "replacement_frees": 3,
+          "frees_by_reason": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          "evicted_handlers_by_kind": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ranges": {
+        "allocated": [
+          19,
+          19
+        ],
+        "bytes": [
+          1256,
+          1256
+        ],
+        "freed": [
+          3,
+          3
+        ],
+        "live": [
+          16,
+          16
+        ],
+        "live_bytes": [
+          1088,
+          1088
+        ],
+        "invalidated": [
+          4,
+          4
+        ],
+        "eviction_frees": [
+          0,
+          0
+        ],
+        "replacement_frees": [
+          3,
+          3
+        ]
+      }
+    }
+  }
+}
