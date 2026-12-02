@@ -1,0 +1,30 @@
+--- a/quickjs.c
++++ b/quickjs.c
+@@ -329,0 +330,3 @@
++/* Unscored C-boundary inventory. Fixed storage, no atom/value retain. */
++static struct { int tag;unsigned cls;char name[64];uint64_t count; } ic_get_rows[512];
++static unsigned ic_get_used;static uint64_t ic_get_overflow;
+@@ -2529,0 +2533,7 @@
++    for(unsigned row=0;row<ic_get_used;row++) {
++        fprintf(stderr,"ICGET {\"tag\":%d,\"class\":%u,\"name_hex\":\"",ic_get_rows[row].tag,ic_get_rows[row].cls);
++        for(const unsigned char *p=(const unsigned char *)ic_get_rows[row].name;*p;p++)fprintf(stderr,"%02x",*p);
++        fprintf(stderr,"\",\"count\":%llu}\n",(unsigned long long)ic_get_rows[row].count);
++    }
++    fprintf(stderr,"ICGETOVERFLOW %llu\n",(unsigned long long)ic_get_overflow);
++
+--- a/quickjs-asm-properties-runtime.inc
++++ b/quickjs-asm-properties-runtime.inc
+@@ -60,0 +61,13 @@
++    {
++        char atom_buf[64],name[64];int tag=JS_VALUE_GET_TAG(receiver);
++        unsigned cls=tag==JS_TAG_OBJECT?JS_VALUE_GET_OBJ(receiver)->class_id:0,row;
++        snprintf(name,sizeof(name),"%s",JS_AtomGetStrRT(s->b->realm->rt,atom_buf,sizeof(atom_buf),atom));
++        for(row=0;row<ic_get_used;row++)
++            if(ic_get_rows[row].tag==tag&&ic_get_rows[row].cls==cls&&!strcmp(ic_get_rows[row].name,name))break;
++        if(row<ic_get_used)ic_get_rows[row].count++;
++        else if(row<countof(ic_get_rows)) {
++            ic_get_rows[row].tag=tag;ic_get_rows[row].cls=cls;
++            memcpy(ic_get_rows[row].name,name,sizeof(name));ic_get_rows[row].count=1;ic_get_used++;
++        } else ic_get_overflow++;
++    }
++

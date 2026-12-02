@@ -262,6 +262,15 @@ class TypedSemantics(unittest.TestCase):
             t.args=(c(0,I32),)
             with self.assertRaisesRegex(CompileError,'original atom'):verify(p)
 
+    def test_ic_entry_rejects_an_unguarded_native_jump(self):
+        from native_ir import N,ROLES
+        self.ic_continuation()
+        p=N('property_result_get_field',CONTRACT['constants'])
+        role='property_ic_get_field'
+        p.jump_native(role,*(c(0,t) for t in ROLES[role][1]))
+        with self.assertRaisesRegex(CompileError,'IC entry requires a guarded stack-handler handoff'):
+            p.build()
+
     def test_shared_cache_requires_original_key_and_nonnull_cache(self):
         from ir import verify,MEGA_CACHE
         for target in ('key','nonnull'):

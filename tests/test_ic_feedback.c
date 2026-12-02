@@ -169,6 +169,52 @@ static void check_state_and_keys(JSContext *ctx)
     JS_FreeValue(ctx, function);
 }
 
+/* Every publication derives the packed guard from class/kind, even when the
+ * source aliases live metadata or contains a stale/poisoned packed value. */
+static void check_packed_guard(JSContext *ctx)
+{
+    const uint16_t classes[]={0,JS_CLASS_OBJECT,UINT16_MAX};
+    for(unsigned cl=0;cl<countof(classes);cl++) {
+        for(unsigned kind=JS_IC_LOAD_FIELD;kind<=JS_IC_STORE_TRANSITION;kind++) {
+            JSICHandler source={.shape_id=1,.class_id=classes[cl],.kind=kind,
+                                .flags=0xff,.fast_guard=UINT32_MAX},copy;
+            js_ic_handler_copy(ctx->rt,&copy,&source);
+            CHECK(copy.fast_guard==((uint32_t)copy.class_id|((uint32_t)copy.kind<<16)));
+            copy.fast_guard=0xdeadbeef;
+            js_ic_handler_replace(ctx->rt,&copy,&copy);
+            CHECK(copy.fast_guard==((uint32_t)copy.class_id|((uint32_t)copy.kind<<16)));
+            js_ic_handler_clear(ctx->rt,&copy);
+        }
+    }
+    JSValue fn=eval(ctx,"(function(o){return o.x;})",JS_EVAL_TYPE_GLOBAL);
+    JSFeedbackVector *feedback=js_ic_feedback_prepare(ctx->rt,function_bytecode(fn));
+    CHECK(feedback&&feedback->slot_count==1);
+    JSICFeedbackSlot *slot=feedback->slots;
+    JSICHandler source={.key=slot->atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_PROTO_FIELD,
+                        .fast_guard=UINT32_MAX};
+    for(unsigned shape=1;shape<=JS_IC_MAX_POLYMORPHIC;shape++) {
+        source.shape_id=shape;js_ic_feedback_record(ctx->rt,slot,&source);
+        CHECK(slot->monomorphic.fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
+    }
+    CHECK(slot->state==JS_IC_POLYMORPHIC);
+    for(unsigned i=0;i<slot->count;i++) {
+        JSICHandler *entry=&slot->polymorphic[i];
+        source=*entry;source.kind=JS_IC_LOAD_GETTER;source.fast_guard=0xdeadbeef;
+        js_ic_feedback_record(ctx->rt,slot,&source);
+        CHECK(entry->fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
+        if(!i)CHECK(slot->monomorphic.fast_guard==entry->fast_guard);
+    }
+    source.shape_id=100;source.fast_guard=0;js_ic_feedback_record(ctx->rt,slot,&source);
+    CHECK(slot->state==JS_IC_MEGAMORPHIC&&ctx->rt->ic_mega);
+    for(unsigned table=0;table<2;table++) {
+        JSICHandler *entries=table?ctx->rt->ic_mega->secondary[0]:ctx->rt->ic_mega->primary[0];
+        unsigned size=1u<<(table?JS_IC_MEGA_SECONDARY_BITS:JS_IC_MEGA_PRIMARY_BITS);
+        for(unsigned i=0;i<size;i++)if(entries[i].shape_id)
+            CHECK(entries[i].fast_guard==((uint32_t)entries[i].class_id|((uint32_t)entries[i].kind<<16)));
+    }
+    JS_FreeValue(ctx,fn);
+}
+
 static void check_serialization(JSContext *ctx)
 {
     const char *source = "globalThis.icAnswer=({value:42}).value;";
@@ -261,6 +307,7 @@ int main(void)
     check_directory(ctx);
     check_closure_sharing(ctx);
     check_state_and_keys(ctx);
+    check_packed_guard(ctx);
     check_cleanup(ctx);
     check_serialization(ctx);
     check_oom(ctx);

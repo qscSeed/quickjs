@@ -1,0 +1,2330 @@
+{
+  "qjs_ic_probe.qjs_asm_handler_get_field": {
+    "function": "qjs_asm_handler_get_field",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !708"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !711"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !713"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !714"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !723"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered30, label %retain_ref_26, label %retain_done_26, !dbg !729",
+          "br label %retain_done_26, !dbg !729",
+          "br i1 %lowered37, label %release_2, label %commit_2, !dbg !729",
+          "br i1 %lowered42, label %destroy_2, label %commit_2, !dbg !729",
+          "unreachable, !dbg !729",
+          "unreachable, !dbg !729"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !731"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !735"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !739"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered67, label %retain_ref_59, label %retain_done_59, !dbg !729",
+          "br label %retain_done_59, !dbg !729",
+          "br i1 %lowered74, label %release_5, label %commit_5, !dbg !729",
+          "br i1 %lowered79, label %destroy_5, label %commit_5, !dbg !729",
+          "unreachable, !dbg !729",
+          "unreachable, !dbg !729"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !731"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered93, label %retain_ref_81, label %retain_done_81, !dbg !729",
+          "br label %retain_done_81, !dbg !729",
+          "br i1 %lowered100, label %release_8, label %commit_8, !dbg !729",
+          "br i1 %lowered105, label %destroy_8, label %commit_8, !dbg !729",
+          "unreachable, !dbg !729",
+          "unreachable, !dbg !729"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !731"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered120, label %retain_ref_100, label %retain_done_100, !dbg !729",
+          "br label %retain_done_100, !dbg !729",
+          "br i1 %lowered127, label %release_11, label %commit_11, !dbg !729",
+          "br i1 %lowered132, label %destroy_11, label %commit_11, !dbg !729",
+          "unreachable, !dbg !729",
+          "unreachable, !dbg !729"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !731"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_field": {
+    "function": "qjs_bc_cached_get_field",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !820"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !823"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !825"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !826"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !835"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered28, label %retain_ref_26, label %retain_done_26, !dbg !841",
+          "br label %retain_done_26, !dbg !841",
+          "br i1 %lowered35, label %release_2, label %commit_2, !dbg !841",
+          "br i1 %lowered40, label %destroy_2, label %commit_2, !dbg !841",
+          "unreachable, !dbg !841",
+          "unreachable, !dbg !841"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !843"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !847"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !851"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered67, label %retain_ref_59, label %retain_done_59, !dbg !841",
+          "br label %retain_done_59, !dbg !841",
+          "br i1 %lowered74, label %release_5, label %commit_5, !dbg !841",
+          "br i1 %lowered79, label %destroy_5, label %commit_5, !dbg !841",
+          "unreachable, !dbg !841",
+          "unreachable, !dbg !841"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !843"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered95, label %retain_ref_81, label %retain_done_81, !dbg !841",
+          "br label %retain_done_81, !dbg !841",
+          "br i1 %lowered102, label %release_8, label %commit_8, !dbg !841",
+          "br i1 %lowered107, label %destroy_8, label %commit_8, !dbg !841",
+          "unreachable, !dbg !841",
+          "unreachable, !dbg !841"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !843"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered124, label %retain_ref_100, label %retain_done_100, !dbg !841",
+          "br label %retain_done_100, !dbg !841",
+          "br i1 %lowered131, label %release_11, label %commit_11, !dbg !841",
+          "br i1 %lowered136, label %destroy_11, label %commit_11, !dbg !841",
+          "unreachable, !dbg !841",
+          "unreachable, !dbg !841"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !843"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_get_field2": {
+    "function": "qjs_asm_handler_get_field2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !932"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !935"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !937"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !938"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !947"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered30, label %retain_ref_26, label %retain_done_26, !dbg !953",
+          "br label %retain_done_26, !dbg !953",
+          "unreachable, !dbg !953"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !955"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !959"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !963"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered59, label %retain_ref_59, label %retain_done_59, !dbg !953",
+          "br label %retain_done_59, !dbg !953",
+          "unreachable, !dbg !953"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !955"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered77, label %retain_ref_81, label %retain_done_81, !dbg !953",
+          "br label %retain_done_81, !dbg !953",
+          "unreachable, !dbg !953"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !955"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered96, label %retain_ref_100, label %retain_done_100, !dbg !953",
+          "br label %retain_done_100, !dbg !953",
+          "unreachable, !dbg !953"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !955"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_field2": {
+    "function": "qjs_bc_cached_get_field2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !1044"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !1047"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !1049"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !1050"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1059"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered28, label %retain_ref_26, label %retain_done_26, !dbg !1065",
+          "br label %retain_done_26, !dbg !1065",
+          "unreachable, !dbg !1065"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !1067"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1071"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !1075"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered61, label %retain_ref_59, label %retain_done_59, !dbg !1065",
+          "br label %retain_done_59, !dbg !1065",
+          "unreachable, !dbg !1065"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1067"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered83, label %retain_ref_81, label %retain_done_81, !dbg !1065",
+          "br label %retain_done_81, !dbg !1065",
+          "unreachable, !dbg !1065"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !1067"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered106, label %retain_ref_100, label %retain_done_100, !dbg !1065",
+          "br label %retain_done_100, !dbg !1065",
+          "unreachable, !dbg !1065"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !1067"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_get_length": {
+    "function": "qjs_asm_handler_get_length",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !1156"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !1159"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !1161"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !1162"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1171"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered34, label %retain_ref_26, label %retain_done_26, !dbg !1177",
+          "br label %retain_done_26, !dbg !1177",
+          "br i1 %lowered41, label %release_2, label %commit_2, !dbg !1177",
+          "br i1 %lowered46, label %destroy_2, label %commit_2, !dbg !1177",
+          "unreachable, !dbg !1177",
+          "unreachable, !dbg !1177"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !1179"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1183"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !1187"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered71, label %retain_ref_59, label %retain_done_59, !dbg !1177",
+          "br label %retain_done_59, !dbg !1177",
+          "br i1 %lowered78, label %release_5, label %commit_5, !dbg !1177",
+          "br i1 %lowered83, label %destroy_5, label %commit_5, !dbg !1177",
+          "unreachable, !dbg !1177",
+          "unreachable, !dbg !1177"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1179"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered97, label %retain_ref_81, label %retain_done_81, !dbg !1177",
+          "br label %retain_done_81, !dbg !1177",
+          "br i1 %lowered104, label %release_8, label %commit_8, !dbg !1177",
+          "br i1 %lowered109, label %destroy_8, label %commit_8, !dbg !1177",
+          "unreachable, !dbg !1177",
+          "unreachable, !dbg !1177"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !1179"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered124, label %retain_ref_100, label %retain_done_100, !dbg !1177",
+          "br label %retain_done_100, !dbg !1177",
+          "br i1 %lowered131, label %release_11, label %commit_11, !dbg !1177",
+          "br i1 %lowered136, label %destroy_11, label %commit_11, !dbg !1177",
+          "unreachable, !dbg !1177",
+          "unreachable, !dbg !1177"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !1179"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_length": {
+    "function": "qjs_bc_cached_get_length",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b1_ic_object, label %b2_ic_primitive, !dbg !1275"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_ic_object",
+        "terminator": [
+          "br i1 %v6, label %b5_guard_ok, label %b3_ic_original_lookup, !dbg !1278"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !1280"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b4_ic_record_miss",
+        "terminator": [
+          "unreachable, !dbg !1281"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b8_ic_secondary",
+        "terminator": [
+          "br i1 %v28, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1290"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered32, label %retain_ref_26, label %retain_done_26, !dbg !1296",
+          "br label %retain_done_26, !dbg !1296",
+          "br i1 %lowered39, label %release_2, label %commit_2, !dbg !1296",
+          "br i1 %lowered44, label %destroy_2, label %commit_2, !dbg !1296",
+          "unreachable, !dbg !1296",
+          "unreachable, !dbg !1296"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b12_guard_ok, label %b8_ic_secondary, !dbg !1298"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1302"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v32, label %b17_guard_ok, label %b3_ic_original_lookup, !dbg !1306"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered71, label %retain_ref_59, label %retain_done_59, !dbg !1296",
+          "br label %retain_done_59, !dbg !1296",
+          "br i1 %lowered78, label %release_5, label %commit_5, !dbg !1296",
+          "br i1 %lowered83, label %destroy_5, label %commit_5, !dbg !1296",
+          "unreachable, !dbg !1296",
+          "unreachable, !dbg !1296"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v55, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1298"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered99, label %retain_ref_81, label %retain_done_81, !dbg !1296",
+          "br label %retain_done_81, !dbg !1296",
+          "br i1 %lowered106, label %release_8, label %commit_8, !dbg !1296",
+          "br i1 %lowered111, label %destroy_8, label %commit_8, !dbg !1296",
+          "unreachable, !dbg !1296",
+          "unreachable, !dbg !1296"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v77, label %b28_guard_ok, label %b4_ic_record_miss, !dbg !1298"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b33_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered128, label %retain_ref_100, label %retain_done_100, !dbg !1296",
+          "br label %retain_done_100, !dbg !1296",
+          "br i1 %lowered135, label %release_11, label %commit_11, !dbg !1296",
+          "br i1 %lowered140, label %destroy_11, label %commit_11, !dbg !1296",
+          "unreachable, !dbg !1296",
+          "unreachable, !dbg !1296"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b34_ic_other_handler",
+        "terminator": [
+          "br i1 %v96, label %b35_guard_ok, label %b31_ic_poly_next, !dbg !1298"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_get_array_el": {
+    "function": "qjs_asm_handler_get_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1392"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_keyed_probe_get_array_el": {
+    "function": "qjs_bc_resume_keyed_probe_get_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v0, label %b2_guard_ok, label %b1_keyed_slow, !dbg !1477"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_keyed_slow",
+        "terminator": [
+          "unreachable, !dbg !1478"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v31, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1492"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered30, label %retain_ref_29, label %retain_done_29, !dbg !1499",
+          "br label %retain_done_29, !dbg !1499",
+          "unreachable, !dbg !1499"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v25, label %b12_guard_ok, label %b7_ic_secondary, !dbg !1501"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1505"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v35, label %b17_guard_ok, label %b1_keyed_slow, !dbg !1509"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered59, label %retain_ref_62, label %retain_done_62, !dbg !1499",
+          "br label %retain_done_62, !dbg !1499",
+          "unreachable, !dbg !1499"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v58, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1501"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered77, label %retain_ref_84, label %retain_done_84, !dbg !1499",
+          "br label %retain_done_84, !dbg !1499",
+          "unreachable, !dbg !1499"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v80, label %b28_guard_ok, label %b1_keyed_slow, !dbg !1501"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b34_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered97, label %retain_ref_105, label %retain_done_105, !dbg !1499",
+          "br label %retain_done_105, !dbg !1499",
+          "unreachable, !dbg !1499"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b35_ic_other_handler",
+        "terminator": [
+          "br i1 %v101, label %b36_guard_ok, label %b31_ic_poly_next, !dbg !1501"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_array_el": {
+    "function": "qjs_bc_cached_get_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1528"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_get_array_el2": {
+    "function": "qjs_asm_handler_get_array_el2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1561"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_keyed_probe_get_array_el2": {
+    "function": "qjs_bc_resume_keyed_probe_get_array_el2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v0, label %b2_guard_ok, label %b1_keyed_slow, !dbg !1645"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_keyed_slow",
+        "terminator": [
+          "unreachable, !dbg !1646"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v31, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1660"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered30, label %retain_ref_29, label %retain_done_29, !dbg !1667",
+          "br label %retain_done_29, !dbg !1667",
+          "unreachable, !dbg !1667"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v25, label %b12_guard_ok, label %b7_ic_secondary, !dbg !1669"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1673"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v35, label %b17_guard_ok, label %b1_keyed_slow, !dbg !1677"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered59, label %retain_ref_62, label %retain_done_62, !dbg !1667",
+          "br label %retain_done_62, !dbg !1667",
+          "unreachable, !dbg !1667"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v58, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1669"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered77, label %retain_ref_84, label %retain_done_84, !dbg !1667",
+          "br label %retain_done_84, !dbg !1667",
+          "unreachable, !dbg !1667"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v80, label %b28_guard_ok, label %b1_keyed_slow, !dbg !1669"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b34_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered97, label %retain_ref_105, label %retain_done_105, !dbg !1667",
+          "br label %retain_done_105, !dbg !1667",
+          "unreachable, !dbg !1667"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b35_ic_other_handler",
+        "terminator": [
+          "br i1 %v101, label %b36_guard_ok, label %b31_ic_poly_next, !dbg !1669"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_array_el2": {
+    "function": "qjs_bc_cached_get_array_el2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1696"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_get_array_el3": {
+    "function": "qjs_asm_handler_get_array_el3",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1729"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_keyed_probe_get_array_el3": {
+    "function": "qjs_bc_resume_keyed_probe_get_array_el3",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v0, label %b2_guard_ok, label %b1_keyed_slow, !dbg !1813"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_keyed_slow",
+        "terminator": [
+          "unreachable, !dbg !1814"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v31, label %b13_ic_polymorphic, label %b14_ic_other_state, !dbg !1828"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered30, label %retain_ref_29, label %retain_done_29, !dbg !1835",
+          "br label %retain_done_29, !dbg !1835",
+          "unreachable, !dbg !1835"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v25, label %b12_guard_ok, label %b7_ic_secondary, !dbg !1837"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b13_ic_polymorphic",
+        "terminator": [
+          "br label %b29_ic_poly_loop, !dbg !1841"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b15_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v35, label %b17_guard_ok, label %b1_keyed_slow, !dbg !1845"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b21_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered59, label %retain_ref_62, label %retain_done_62, !dbg !1835",
+          "br label %retain_done_62, !dbg !1835",
+          "unreachable, !dbg !1835"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b22_ic_other_handler",
+        "terminator": [
+          "br i1 %v58, label %b23_guard_ok, label %b18_ic_shared_victim, !dbg !1837"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered77, label %retain_ref_84, label %retain_done_84, !dbg !1835",
+          "br label %retain_done_84, !dbg !1835",
+          "unreachable, !dbg !1835"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v80, label %b28_guard_ok, label %b1_keyed_slow, !dbg !1837"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b34_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered97, label %retain_ref_105, label %retain_done_105, !dbg !1835",
+          "br label %retain_done_105, !dbg !1835",
+          "unreachable, !dbg !1835"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b35_ic_other_handler",
+        "terminator": [
+          "br i1 %v101, label %b36_guard_ok, label %b31_ic_poly_next, !dbg !1837"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_get_array_el3": {
+    "function": "qjs_bc_cached_get_array_el3",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v3, label %b5_guard_ok, label %b4_keyed_ic, !dbg !1893"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_put_field": {
+    "function": "qjs_asm_handler_put_field",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b2_guard_ok, label %b1_property_service, !dbg !3763"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_property_service",
+        "terminator": [
+          "unreachable, !dbg !3765"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_store",
+        "terminator": [
+          "br label %b55_hash_chain, !dbg !3776"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v41, label %b17_ic_polymorphic, label %b18_ic_other_state, !dbg !3785"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b9_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered44, label %lowered43_release_heap_owner, label %lowered43_heap_owner_released, !dbg !3794",
+          "br i1 %lowered49, label %lowered43_destroy_heap_owner, label %lowered43_heap_owner_released, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered53, label %lowered50_release_0, label %lowered50_released_0, !dbg !3794",
+          "br i1 %lowered58, label %lowered50_destroy_0, label %lowered50_released_0, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered60, label %lowered50_failed, label %lowered50_done, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "unreachable, !dbg !3794"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b11_guard_ok, label %b7_ic_secondary, !dbg !3796"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b17_ic_polymorphic",
+        "terminator": [
+          "br label %b43_ic_poly_loop, !dbg !3806"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b19_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v45, label %b21_guard_ok, label %b3_ic_original_store, !dbg !3810"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b25_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered97, label %lowered96_release_heap_owner, label %lowered96_heap_owner_released, !dbg !3794",
+          "br i1 %lowered102, label %lowered96_destroy_heap_owner, label %lowered96_heap_owner_released, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered106, label %lowered103_release_0, label %lowered103_released_0, !dbg !3794",
+          "br i1 %lowered111, label %lowered103_destroy_0, label %lowered103_released_0, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered113, label %lowered103_failed, label %lowered103_done, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "unreachable, !dbg !3794"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b26_ic_other_handler",
+        "terminator": [
+          "br i1 %v68, label %b27_guard_ok, label %b22_ic_shared_victim, !dbg !3796"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b35_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered138, label %lowered137_release_heap_owner, label %lowered137_heap_owner_released, !dbg !3794",
+          "br i1 %lowered143, label %lowered137_destroy_heap_owner, label %lowered137_heap_owner_released, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered147, label %lowered144_release_0, label %lowered144_released_0, !dbg !3794",
+          "br i1 %lowered152, label %lowered144_destroy_0, label %lowered144_released_0, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered154, label %lowered144_failed, label %lowered144_done, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "unreachable, !dbg !3794"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b36_ic_other_handler",
+        "terminator": [
+          "br i1 %v103, label %b37_guard_ok, label %b1_property_service, !dbg !3796"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b47_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered180, label %lowered179_release_heap_owner, label %lowered179_heap_owner_released, !dbg !3794",
+          "br i1 %lowered185, label %lowered179_destroy_heap_owner, label %lowered179_heap_owner_released, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered189, label %lowered186_release_0, label %lowered186_released_0, !dbg !3794",
+          "br i1 %lowered194, label %lowered186_destroy_0, label %lowered186_released_0, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "br i1 %lowered196, label %lowered186_failed, label %lowered186_done, !dbg !3794",
+          "unreachable, !dbg !3794",
+          "unreachable, !dbg !3794"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b48_ic_other_handler",
+        "terminator": [
+          "br i1 %v135, label %b49_guard_ok, label %b45_ic_poly_next, !dbg !3796"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_put_field": {
+    "function": "qjs_bc_cached_put_field",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v2, label %b2_guard_ok, label %b1_property_service, !dbg !3873"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_property_service",
+        "terminator": [
+          "unreachable, !dbg !3875"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b3_ic_original_store",
+        "terminator": [
+          "br label %b55_hash_chain, !dbg !3886"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v41, label %b17_ic_polymorphic, label %b18_ic_other_state, !dbg !3895"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b9_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered44, label %lowered43_release_heap_owner, label %lowered43_heap_owner_released, !dbg !3904",
+          "br i1 %lowered49, label %lowered43_destroy_heap_owner, label %lowered43_heap_owner_released, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered55, label %lowered52_release_0, label %lowered52_released_0, !dbg !3904",
+          "br i1 %lowered60, label %lowered52_destroy_0, label %lowered52_released_0, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered64, label %lowered52_failed, label %lowered52_done, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "unreachable, !dbg !3904"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b10_ic_other_handler",
+        "terminator": [
+          "br i1 %v22, label %b11_guard_ok, label %b7_ic_secondary, !dbg !3906"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b17_ic_polymorphic",
+        "terminator": [
+          "br label %b43_ic_poly_loop, !dbg !3916"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b19_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v45, label %b21_guard_ok, label %b3_ic_original_store, !dbg !3920"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b25_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered103, label %lowered102_release_heap_owner, label %lowered102_heap_owner_released, !dbg !3904",
+          "br i1 %lowered108, label %lowered102_destroy_heap_owner, label %lowered102_heap_owner_released, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered114, label %lowered111_release_0, label %lowered111_released_0, !dbg !3904",
+          "br i1 %lowered119, label %lowered111_destroy_0, label %lowered111_released_0, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered123, label %lowered111_failed, label %lowered111_done, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "unreachable, !dbg !3904"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b26_ic_other_handler",
+        "terminator": [
+          "br i1 %v68, label %b27_guard_ok, label %b22_ic_shared_victim, !dbg !3906"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b35_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered150, label %lowered149_release_heap_owner, label %lowered149_heap_owner_released, !dbg !3904",
+          "br i1 %lowered155, label %lowered149_destroy_heap_owner, label %lowered149_heap_owner_released, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered161, label %lowered158_release_0, label %lowered158_released_0, !dbg !3904",
+          "br i1 %lowered166, label %lowered158_destroy_0, label %lowered158_released_0, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered170, label %lowered158_failed, label %lowered158_done, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "unreachable, !dbg !3904"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b36_ic_other_handler",
+        "terminator": [
+          "br i1 %v103, label %b37_guard_ok, label %b1_property_service, !dbg !3906"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b47_ic_direct_slot",
+        "terminator": [
+          "br i1 %lowered198, label %lowered197_release_heap_owner, label %lowered197_heap_owner_released, !dbg !3904",
+          "br i1 %lowered203, label %lowered197_destroy_heap_owner, label %lowered197_heap_owner_released, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered209, label %lowered206_release_0, label %lowered206_released_0, !dbg !3904",
+          "br i1 %lowered214, label %lowered206_destroy_0, label %lowered206_released_0, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "br i1 %lowered218, label %lowered206_failed, label %lowered206_done, !dbg !3904",
+          "unreachable, !dbg !3904",
+          "unreachable, !dbg !3904"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b48_ic_other_handler",
+        "terminator": [
+          "br i1 %v135, label %b49_guard_ok, label %b45_ic_poly_next, !dbg !3906"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_asm_handler_put_array_el": {
+    "function": "qjs_asm_handler_put_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v1, label %b2_guard_ok, label %b1_property_service, !dbg !3952"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_keyed_probe_put_array_el": {
+    "function": "qjs_bc_resume_keyed_probe_put_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v0, label %b2_guard_ok, label %b1_keyed_slow, !dbg !4066"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_keyed_slow",
+        "terminator": [
+          "unreachable, !dbg !4068"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b7_ic_secondary",
+        "terminator": [
+          "br i1 %v44, label %b18_ic_polymorphic, label %b19_ic_other_state, !dbg !4082"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b10_ic_direct_slot",
+        "terminator": [
+          "unreachable, !dbg !4092"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b11_ic_other_handler",
+        "terminator": [
+          "br i1 %v25, label %b12_guard_ok, label %b7_ic_secondary, !dbg !4094"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b18_ic_polymorphic",
+        "terminator": [
+          "br label %b44_ic_poly_loop, !dbg !4104"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b20_ic_shared_megamorphic",
+        "terminator": [
+          "br i1 %v48, label %b22_guard_ok, label %b1_keyed_slow, !dbg !4108"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b26_ic_direct_slot",
+        "terminator": [
+          "unreachable, !dbg !4092"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b27_ic_other_handler",
+        "terminator": [
+          "br i1 %v71, label %b28_guard_ok, label %b23_ic_shared_victim, !dbg !4094"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b36_ic_direct_slot",
+        "terminator": [
+          "unreachable, !dbg !4092"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b37_ic_other_handler",
+        "terminator": [
+          "br i1 %v106, label %b38_guard_ok, label %b1_keyed_slow, !dbg !4094"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b49_ic_direct_slot",
+        "terminator": [
+          "unreachable, !dbg !4092"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b50_ic_other_handler",
+        "terminator": [
+          "br i1 %v140, label %b51_guard_ok, label %b46_ic_poly_next, !dbg !4094"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_cached_put_array_el": {
+    "function": "qjs_bc_cached_put_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v1, label %b2_guard_ok, label %b1_property_service, !dbg !4152"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_field": {
+    "function": "qjs_bc_resume_native_property_ic_get_field",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !6624"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !6625"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !6626"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !6627"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !6630"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !6631"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !6634"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !6636"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6638"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6641"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !6642"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !6643"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !6642"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !6647"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !6642"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered16, label %native_ref_43, label %native_rc_done_43, !dbg !6648",
+          "br label %native_rc_done_43, !dbg !6648",
+          "unreachable, !dbg !6642"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !6649"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !6650"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_field2": {
+    "function": "qjs_bc_resume_native_property_ic_get_field2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !6718"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !6719"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !6720"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !6721"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !6724"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !6725"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !6728"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !6730"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6732"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6735"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !6736"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !6737"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !6736"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !6741"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !6736"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered16, label %native_ref_43, label %native_rc_done_43, !dbg !6742",
+          "br label %native_rc_done_43, !dbg !6742",
+          "unreachable, !dbg !6736"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !6743"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !6744"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_length": {
+    "function": "qjs_bc_resume_native_property_ic_get_length",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !6825"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !6826"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !6827"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !6828"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !6831"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !6832"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !6835"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !6837"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6839"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6842"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !6843"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !6844"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !6843"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !6848"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !6843"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered16, label %native_ref_43, label %native_rc_done_43, !dbg !6849",
+          "br label %native_rc_done_43, !dbg !6849",
+          "unreachable, !dbg !6843"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !6850"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !6851"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_array_el": {
+    "function": "qjs_bc_resume_native_property_ic_get_array_el",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !6951"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !6952"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !6953"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !6954"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !6957"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !6958"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !6961"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !6963"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6965"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !6968"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !6969"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !6970"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !6969"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !6974"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !6969"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered14, label %native_ref_43, label %native_rc_done_43, !dbg !6975",
+          "br label %native_rc_done_43, !dbg !6975",
+          "unreachable, !dbg !6969"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !6976"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !6977"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_array_el2": {
+    "function": "qjs_bc_resume_native_property_ic_get_array_el2",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !7065"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !7066"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !7067"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !7068"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !7071"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !7072"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !7075"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !7077"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !7079"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !7082"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !7083"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !7084"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !7083"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !7088"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !7083"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered14, label %native_ref_43, label %native_rc_done_43, !dbg !7089",
+          "br label %native_rc_done_43, !dbg !7089",
+          "unreachable, !dbg !7083"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !7090"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !7091"
+        ]
+      }
+    ]
+  },
+  "qjs_ic_probe.qjs_bc_resume_native_property_ic_get_array_el3": {
+    "function": "qjs_bc_resume_native_property_ic_get_array_el3",
+    "blocks": [
+      {
+        "index": 0,
+        "block": "b0_entry",
+        "terminator": [
+          "br i1 %v7, label %b4_guard_ok, label %b3_pending_initialization, !dbg !7171"
+        ]
+      },
+      {
+        "index": 1,
+        "block": "b1_original_lookup",
+        "terminator": [
+          "unreachable, !dbg !7172"
+        ]
+      },
+      {
+        "index": 2,
+        "block": "b2_invalidated_record",
+        "terminator": [
+          "unreachable, !dbg !7173"
+        ]
+      },
+      {
+        "index": 3,
+        "block": "b3_pending_initialization",
+        "terminator": [
+          "br i1 %v44, label %b16_guard_ok, label %b1_original_lookup, !dbg !7174"
+        ]
+      },
+      {
+        "index": 4,
+        "block": "b4_guard_ok",
+        "terminator": [
+          "br i1 %v10, label %b5_weak_cell, label %b6_own_descriptor, !dbg !7177"
+        ]
+      },
+      {
+        "index": 5,
+        "block": "b5_weak_cell",
+        "terminator": [
+          "br i1 %v13, label %b8_guard_ok, label %b2_invalidated_record, !dbg !7178"
+        ]
+      },
+      {
+        "index": 6,
+        "block": "b6_own_descriptor",
+        "terminator": [
+          "br i1 %v17, label %b9_guard_ok, label %b2_invalidated_record, !dbg !7181"
+        ]
+      },
+      {
+        "index": 7,
+        "block": "b7_special_kind",
+        "terminator": [
+          "br i1 %v23, label %b10_missing, label %b11_present, !dbg !7183"
+        ]
+      },
+      {
+        "index": 8,
+        "block": "b8_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !7185"
+        ]
+      },
+      {
+        "index": 9,
+        "block": "b9_guard_ok",
+        "terminator": [
+          "br label %b7_special_kind, !dbg !7188"
+        ]
+      },
+      {
+        "index": 10,
+        "block": "b10_missing",
+        "terminator": [
+          "unreachable, !dbg !7189"
+        ]
+      },
+      {
+        "index": 11,
+        "block": "b11_present",
+        "terminator": [
+          "br i1 %v24, label %b12_typed_length, label %b13_live_descriptor, !dbg !7190"
+        ]
+      },
+      {
+        "index": 12,
+        "block": "b12_typed_length",
+        "terminator": [
+          "unreachable, !dbg !7189"
+        ]
+      },
+      {
+        "index": 13,
+        "block": "b13_live_descriptor",
+        "terminator": [
+          "br i1 %v38, label %b14_getter, label %b15_prototype_field, !dbg !7194"
+        ]
+      },
+      {
+        "index": 14,
+        "block": "b14_getter",
+        "terminator": [
+          "unreachable, !dbg !7189"
+        ]
+      },
+      {
+        "index": 15,
+        "block": "b15_prototype_field",
+        "terminator": [
+          "br i1 %lowered14, label %native_ref_43, label %native_rc_done_43, !dbg !7195",
+          "br label %native_rc_done_43, !dbg !7195",
+          "unreachable, !dbg !7189"
+        ]
+      },
+      {
+        "index": 16,
+        "block": "b16_guard_ok",
+        "terminator": [
+          "br i1 %v47, label %b17_guard_ok, label %b1_original_lookup, !dbg !7196"
+        ]
+      },
+      {
+        "index": 17,
+        "block": "b17_guard_ok",
+        "terminator": [
+          "br i1 %v50, label %b2_invalidated_record, label %b1_original_lookup, !dbg !7197"
+        ]
+      }
+    ]
+  }
+}

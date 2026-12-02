@@ -173,3 +173,43 @@ relative Gameboy/Typescript/CodeLoad still trail about 4.83/6.84/3.81%; the full
 IC objective and its performance acceptance remain open. Next correlate actual
 hot probe/completion and cold prepare/free costs with fixed original work before
 further rewrites. Preserve guards and do not manually tune code positions.
+
+
+The canonical guard-forwarding experiment was tested and reverted:
+[guard snapshot](GUARD-SNAPSHOT.md). It removes two redundant special-handler
+metadata loads (one becomes bit extraction), passes all semantic/ABI gates and
+200 generator tests, and improves warmed prototype-method micros about 4.4%.
+Full three-round totals vs db57c0d are −1.271/−0.240%, throughput −0.933/+0.253%;
+Gameboy is essentially flat and Typescript +0.418/−0.018%. Ordinary zlib declines
+in every pair. Keep all samples; do not promote the micro result to whole-suite
+acceptance. Fixed-work OS counters and calibrated event counts explain the
+small eligible-work share: about 3.27m/17.41m special rechecks in Gameboy/TS versus
+5.8b/23.8b process instructions. The broader ordinary regression is not fully
+attributed. Preserve candidate sources, standard-profile/full test262/ASan
+checks and both micro cohorts in evidence.
+
+Production runtime is restored to db57c0d. Retain canonical-publication tests
+(205 checks per ABI/C) and typed unguarded IC-entry rejection coverage. All 199
+retained generator tests pass; regenerated IR/object/assembly bytes match the
+parent in both ABIs. Original accepted baseline remains 68a1166 and the entire
+IC correctness/performance objective is active.
+
+At the user's request, the other eleven suites now have an audited fixed-work
+inventory (22 fresh processes, 16 calibration cases), plus ten separate actual
+C-boundary inventories: [broader suite review](SUITE-REVIEW.md). These include
+setup plus two deterministic body runs and are not timed-region profiles.
+Current retained Splay throughput is −3.34/−5.67% vs original; EarleyBoyer
+−1.90/−2.69%, both lower in every pair. Their named reads are about 94.05/99.83%
+own hits; prioritize ordinary-own probe/metadata work and stores, preserving
+class/key/layout/lifetime/OOM guards. Evaluate compact hot feedback versus rich
+cold handler data from V8 before further special-only rewrites; do not manually
+tune code addresses or drop bounds checks.
+
+PdfJS has about 1.035m original-IR routes but only 34041 actual js_asm_rt_get
+C calls in this fixed workload. 33410 are numeric .charAt queries from the
+Type1 command classification, not charAt builtin invocations. This is a concrete
+secondary primitive-lookup target requiring realm/prototype/getter proofs, not
+a million-call C-bridge opportunity. Crypto's original-relative −3.23/−4.48%
+needs setup/GC/body separation; tiny C field-get counts do not rule out other
+C/runtime work. Ordinary RegExp's apparent +15.93% is influenced by the original
+1129 low sample, retained rather than discarded.

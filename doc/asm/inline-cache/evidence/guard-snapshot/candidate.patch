@@ -1,0 +1,156 @@
+diff --git a/tests/test_ic_feedback.c b/tests/test_ic_feedback.c
+index 7fa3490..1a6f064 100644
+--- a/tests/test_ic_feedback.c
++++ b/tests/test_ic_feedback.c
+@@ -171,0 +172,46 @@ static void check_state_and_keys(JSContext *ctx)
++/* Every publication derives the packed guard from class/kind, even when the
++ * source aliases live metadata or contains a stale/poisoned packed value. */
++static void check_packed_guard(JSContext *ctx)
++{
++    const uint16_t classes[]={0,JS_CLASS_OBJECT,UINT16_MAX};
++    for(unsigned cl=0;cl<countof(classes);cl++) {
++        for(unsigned kind=JS_IC_LOAD_FIELD;kind<=JS_IC_STORE_TRANSITION;kind++) {
++            JSICHandler source={.shape_id=1,.class_id=classes[cl],.kind=kind,
++                                .flags=0xff,.fast_guard=UINT32_MAX},copy;
++            js_ic_handler_copy(ctx->rt,&copy,&source);
++            CHECK(copy.fast_guard==((uint32_t)copy.class_id|((uint32_t)copy.kind<<16)));
++            copy.fast_guard=0xdeadbeef;
++            js_ic_handler_replace(ctx->rt,&copy,&copy);
++            CHECK(copy.fast_guard==((uint32_t)copy.class_id|((uint32_t)copy.kind<<16)));
++            js_ic_handler_clear(ctx->rt,&copy);
++        }
++    }
++    JSValue fn=eval(ctx,"(function(o){return o.x;})",JS_EVAL_TYPE_GLOBAL);
++    JSFeedbackVector *feedback=js_ic_feedback_prepare(ctx->rt,function_bytecode(fn));
++    CHECK(feedback&&feedback->slot_count==1);
++    JSICFeedbackSlot *slot=feedback->slots;
++    JSICHandler source={.key=slot->atom,.class_id=JS_CLASS_OBJECT,.kind=JS_IC_LOAD_PROTO_FIELD,
++                        .fast_guard=UINT32_MAX};
++    for(unsigned shape=1;shape<=JS_IC_MAX_POLYMORPHIC;shape++) {
++        source.shape_id=shape;js_ic_feedback_record(ctx->rt,slot,&source);
++        CHECK(slot->monomorphic.fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
++    }
++    CHECK(slot->state==JS_IC_POLYMORPHIC);
++    for(unsigned i=0;i<slot->count;i++) {
++        JSICHandler *entry=&slot->polymorphic[i];
++        source=*entry;source.kind=JS_IC_LOAD_GETTER;source.fast_guard=0xdeadbeef;
++        js_ic_feedback_record(ctx->rt,slot,&source);
++        CHECK(entry->fast_guard==((uint32_t)source.class_id|((uint32_t)source.kind<<16)));
++        if(!i)CHECK(slot->monomorphic.fast_guard==entry->fast_guard);
++    }
++    source.shape_id=100;source.fast_guard=0;js_ic_feedback_record(ctx->rt,slot,&source);
++    CHECK(slot->state==JS_IC_MEGAMORPHIC&&ctx->rt->ic_mega);
++    for(unsigned table=0;table<2;table++) {
++        JSICHandler *entries=table?ctx->rt->ic_mega->secondary[0]:ctx->rt->ic_mega->primary[0];
++        unsigned size=1u<<(table?JS_IC_MEGA_SECONDARY_BITS:JS_IC_MEGA_PRIMARY_BITS);
++        for(unsigned i=0;i<size;i++)if(entries[i].shape_id)
++            CHECK(entries[i].fast_guard==((uint32_t)entries[i].class_id|((uint32_t)entries[i].kind<<16)));
++    }
++    JS_FreeValue(ctx,fn);
++}
++
+@@ -263,0 +310 @@ int main(void)
++    check_packed_guard(ctx);
+diff --git a/tools/asmgen/feedback_ir.py b/tools/asmgen/feedback_ir.py
+index daad75d..729a631 100644
+--- a/tools/asmgen/feedback_ir.py
++++ b/tools/asmgen/feedback_ir.py
+@@ -20 +20 @@ def field_entry(spec,C):
+-          special=lambda handler:g.end('ic_special',handler,atom,obj),atom=atom,feedback_index=feedback_index)
++          special=lambda handler,guard:g.end('ic_special',handler,atom,obj,guard),atom=atom,feedback_index=feedback_index)
+@@ -54 +54,2 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-        g.branch(g.compare('eq',g.load_field('handler.guard',handler),tag),fast,other)
++        guard=g.load_field('handler.guard',handler)
++        g.branch(g.compare('eq',guard,tag),fast,other)
+@@ -56,2 +57,3 @@ def probe(g,C,receiver,obj,fallback,miss,on_hit,store=False,special=None,atom=No
+-        g.guard(g.compare('eq',cls,g.load_field('handler.class',handler)),next_)
+-        if special:special(handler)
++        handler_class=g.load_field('handler.class',handler) if store else g.cast('trunc',guard,I16)
++        g.guard(g.compare('eq',cls,handler_class),next_)
++        if special:special(handler,guard)
+@@ -139 +141 @@ def verify_special(program,b,t,fail,definitions):
+-    if len(t.args)!=3 or t.args[0].type!=IC_HANDLER or t.args[2].type!=OBJECT:
++    if len(t.args)!=4 or t.args[0].type!=IC_HANDLER or t.args[2].type!=OBJECT:
+@@ -145,0 +148,5 @@ def verify_special(program,b,t,fail,definitions):
++    snapshot=t.args[3]
++    packed=None if snapshot.constant else definitions[snapshot.id][2]
++    if (snapshot.type!=I32 or not packed or packed.op!='field' or
++            packed.attrs.get('field')!='handler.guard' or packed.args!=(t.args[0],)):
++        fail(b,'special class/kind snapshot requires its guarded handler')
+@@ -186,0 +194,4 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
++    def packed_class(v):
++        d=definition(v)
++        return bool(d and d.op=='trunc' and d.result.type==I16 and
++                    field(d.args[0],'handler.guard',handler))
+@@ -228 +239 @@ def verify_handler_guards(program,b,obj,handler,receiver,fail,definitions,C_kind
+-            if predicate=='eq' and field(a,'handler.class',handler) and field(z,'object.class',obj):class_=True
++            if predicate=='eq' and (field(a,'handler.class',handler) or packed_class(a)) and field(z,'object.class',obj):class_=True
+@@ -253,0 +265 @@ def terminal(f,t):
++        guard=f.assign(f.temp(),f'zext {f.typed(t.args[3])} to i64')
+@@ -255 +267 @@ def terminal(f,t):
+-                   [('x0',handler),('x1',atom)])
++                   [('x0',handler),('x1',atom),('x2',guard)])
+@@ -283 +295 @@ def programs(op,C):
+-    define(role,op.name,(P,I32),
++    define(role,op.name,(P,I32,I32),
+@@ -286 +298,3 @@ def programs(op,C):
+-    kind=p.load(handler,C['JS_ASM_IC_KIND'],I8)
++    # The incoming snapshot is the exact canonical guard already checked by
++    # the caller. No callback or C boundary can intervene before this handoff.
++    kind=p.cast('trunc',p.binary('lshr',p.param(2),c(16,I32)),I8)
+diff --git a/tools/asmgen/heap_ir.py b/tools/asmgen/heap_ir.py
+index adffd93..a4273e7 100644
+--- a/tools/asmgen/heap_ir.py
++++ b/tools/asmgen/heap_ir.py
+@@ -27 +27 @@ def describe_heap(spec,constants):
+-              special=lambda handler:guarded(g,constants,handler,decoded,obj,slow))
++              special=lambda handler,guard:guarded(g,constants,handler,decoded,obj,slow))
+diff --git a/tools/asmgen/keyed_ir.py b/tools/asmgen/keyed_ir.py
+index c1e556c..89bf149 100644
+--- a/tools/asmgen/keyed_ir.py
++++ b/tools/asmgen/keyed_ir.py
+@@ -74 +74 @@ def describe(spec,C,phase):
+-              special=lambda handler:guarded(g,C,handler,atom,obj,slow))
++              special=lambda handler,guard:guarded(g,C,handler,atom,obj,slow))
+@@ -78 +78 @@ def describe(spec,C,phase):
+-              special=lambda handler:g.end('ic_special',handler,atom,obj),
++              special=lambda handler,guard:g.end('ic_special',handler,atom,obj,guard),
+diff --git a/tools/asmgen/test_codegen.py b/tools/asmgen/test_codegen.py
+index 981946b..e20ab14 100644
+--- a/tools/asmgen/test_codegen.py
++++ b/tools/asmgen/test_codegen.py
+@@ -249 +249 @@ class TypedSemantics(unittest.TestCase):
+-            if i and i.op=='compare' and any((x:=d.get(v)) and x.op=='field' and x.attrs['field']=='handler.class' for v in i.args):
++            if i and i.op=='compare' and any((x:=d.get(v)) and (x.op=='field' and x.attrs['field']=='handler.class' or x.op=='trunc' and x.result.type==I16) for v in i.args):
+@@ -258 +258 @@ class TypedSemantics(unittest.TestCase):
+-        t.args=(t.args[0],c(0,I32),t.args[2])
++        t.args=(t.args[0],c(0,I32),*t.args[2:])
+@@ -264,0 +265,28 @@ class TypedSemantics(unittest.TestCase):
++    def test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler(self):
++        from ir import verify
++        for name in ('get_field','get_field2','get_length','get_array_el','get_array_el2','get_array_el3'):
++            for mode in ('constant','other_handler','atom'):
++                with self.subTest(opcode=name,mutation=mode):
++                    op=next(o for o in operations() if o.name==name)
++                    if op.family=='indexed':
++                        from keyed_ir import describe as keyed_describe
++                        p=keyed_describe(op,CONTRACT['constants'],'probe')
++                    else:p=describe(op,CONTRACT['constants'],ATOMS.index('length')+1)
++                    ts=[b.terminator for b in p.blocks if b.terminator.op=='ic_special']
++                    t=ts[0]
++                    if mode=='constant':guard=c(3<<16,I32)
++                    elif mode=='other_handler':
++                        from ir import IC_HANDLER
++                        t.args=(c(0,IC_HANDLER),*t.args[1:]);guard=t.args[3]
++                    else:guard=t.args[1]
++                    t.args=(*t.args[:3],guard)
++                    with self.assertRaisesRegex(CompileError,'snapshot requires its guarded handler'):verify(p)
++
++    def test_ic_snapshot_entry_rejects_an_unguarded_native_jump(self):
++        from native_ir import N,P
++        self.ic_continuation()
++        p=N('property_result_get_field',CONTRACT['constants'])
++        p.jump_native('property_ic_get_field',c(0,P),c(0,I32),c(0,I32))
++        with self.assertRaisesRegex(CompileError,'IC entry requires a guarded stack-handler handoff'):
++            p.build()
++

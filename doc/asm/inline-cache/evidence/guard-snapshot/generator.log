@@ -1,0 +1,86 @@
+.................................................................................................................................EEEEEEEEE.....................................................................
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el', mutation='constant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el', mutation='other_handler')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el', mutation='shifted')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el2', mutation='constant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el2', mutation='other_handler')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el2', mutation='shifted')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el3', mutation='constant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el3', mutation='other_handler')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler (test_codegen.TypedSemantics.test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler) (opcode='get_array_el3', mutation='shifted')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/wangyimin/workspace/meituan/quickjs-llvm-ic/tools/asmgen/test_codegen.py", line 272, in test_ic_special_snapshot_cannot_be_forged_or_borrowed_from_another_handler
+    t=ts[0]
+      ~~^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 199 tests in 15.777s
+
+FAILED (errors=9)

@@ -1,0 +1,35 @@
+{
+  "runtime": "db57c0d",
+  "scope": "22 extra-suite fixed-work IR diagnostics plus 10 C-boundary diagnostics; setup and 2 deterministic runs per benchmark; no scored timing claims",
+  "generator_object_audits": {
+    "plain": {
+      "format": "macho",
+      "handlers": 743,
+      "dispatch_sites": 581,
+      "normal_calls": 0,
+      "native_local_links": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 9,
+      "profile_instrumentation": true
+    },
+    "tos": {
+      "format": "macho",
+      "handlers": 1004,
+      "dispatch_sites": 880,
+      "normal_calls": 0,
+      "native_local_links": 0,
+      "returns": 0,
+      "native_frame_return_sites": 4,
+      "native_boundary_return_sites": 9,
+      "profile_instrumentation": true
+    }
+  },
+  "known_count_calibrations": 16,
+  "new_js_expectations_or_exclusions": false,
+  "instrumented_c_source_sha256": {
+    "quickjs.c": "67d3e1569f5f6a4f7cd78a2df356f1c816462a6f35bddd6acab49b22bc4b8436",
+    "quickjs-asm-properties-runtime.inc": "33d7a01fb612bbee47614493dc98d486d0d15cfb1b348ec46e5abf3251fbcba1"
+  },
+  "score_source": "../guard-snapshot/octane/results.json; parent retained, baseline pre-IC original; three full-suite rounds; not the rejected candidate"
+}
